@@ -9,7 +9,9 @@ risks. The other documents give the design decisions:
 - [memory.md](memory.md): DDR3L, flash and the memory modes
 - [clock_speeds.md](clock_speeds.md): Z80 speed grades and system clocks
 - [usb_power.md](usb_power.md): USB-C, isolation and power
-- [mechanical.md](mechanical.md): outline, socket pins, PCB, assembly
+- [mechanical.md](mechanical.md): outline, socket pins, PCB, assembly, placement study
+- [bus_timing.md](bus_timing.md): Z84C00 AC timing, module delays, core changes
+- [fpga_pinout.md](fpga_pinout.md): csfBGA285 banks and the bank split
 - [toolchain.md](toolchain.md): the open-source tools
 - [prior_art.md](prior_art.md): other Z80 replacement projects
 - [open_questions.md](open_questions.md): decisions that are not made yet
@@ -57,6 +59,15 @@ These four tasks can occur at the same time.
 
 Result: the board outline, the layer stack, and proof that the timing
 closes.
+
+Status, 6 November 2026:
+
+| Task | Status |
+|---|---|
+| 1, gateware | Probe build done: 6272 LUT4, highest bus clock 17.4 MHz to 18.5 MHz. The three changes to the z80fpga core are done. The pin stage RTL and its test bench are next. See [bus_timing.md](bus_timing.md). |
+| 2, timing table | Done for the estimates in [bus_timing.md](bus_timing.md). Calculate again after the LPF pin locations exist. |
+| 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The HDI quotation from PCBWay and the routing study are open. |
+| 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |
 
 ### Phase 2: bus interface on a large board
 

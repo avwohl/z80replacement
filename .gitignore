@@ -22,3 +22,8 @@ firmware/**/build/
 __pycache__/
 *.pyc
 .venv/
+# Copies of the z80fpga microcode ROMs that the gateware builds make
+gateware/**/z80_*.mem
+# KiCad DRC reports
+hardware/**/drc.json
+hardware/**/drc.rpt

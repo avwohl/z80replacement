@@ -37,10 +37,12 @@ The project has a plan and no hardware yet.
 - [docs/plan.md](docs/plan.md) - the phases, the tests and the risks
 - [docs/fpga.md](docs/fpga.md) - the FPGA family, and the lite and full versions
 - [docs/bus_interface.md](docs/bus_interface.md) - pins, level translators, high-impedance states, bus timing
+- [docs/bus_timing.md](docs/bus_timing.md) - Z84C00 AC timing against the module delays, and the changes to the z80fpga core
+- [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check and the bank split
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
-- [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay
+- [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay, placement study
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
 - [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet

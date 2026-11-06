@@ -1,0 +1,100 @@
+# FPGA pinout
+
+This file gives the result of the phase 1 pinout check for the ECP5 in the
+csfBGA285 package. See [fpga.md](fpga.md) for the selection of the FPGA.
+
+## Sources
+
+| File | Version | Link |
+|---|---|---|
+| ECP5U-12 Pinout | FPGA-SC-02032 v2.1, 25 February 2026 | <https://www.latticesemi.com/view_document?document_id=51576> |
+| ECP5U-25 Pinout | FPGA-SC-02033 v2.0, 17 September 2021 | <https://www.latticesemi.com/view_document?document_id=50485> |
+| ECP5U-45 Pinout | FPGA-SC-02034 v3.0, 17 September 2021 | <https://www.latticesemi.com/view_document?document_id=50486> |
+| ECP5U-85 Pinout | v1.0, 2 November 2015 | <https://www.latticesemi.com/view_document?document_id=50487> |
+| Project Trellis database | prjtrellis-db commit 9754ff4, `iodb.json` per device | <https://github.com/YosysHQ/prjtrellis-db> |
+| OrangeCrab r0.2.1 | orangecrab-hardware commit c511d56 | <https://github.com/orangecrab-fpga/orangecrab-hardware> |
+
+## One footprint for all densities
+
+The result is yes. One PCB footprint takes the LFE5U-12F, -25F, -45F and
+-85F.
+
+- Each density has the same 285 balls. No ball is NC on any density.
+- The 167 balls that are not user I/O (power, ground, configuration,
+  JTAG, RESERVED) have the same function on all densities.
+- Each density has 118 user I/O balls. They are the same balls, with the
+  same bank, the same differential pair and the same DQS function.
+- The Project Trellis database agrees with the Lattice files for all 118
+  balls on all four densities.
+
+Two differences need care:
+
+- **PIO names.** The internal PIO names (for example PL20A) and the DQS
+  group numbers on the 45F and 85F differ from those on the 12F and 25F.
+  The balls do not change. Thus the LPF file must use ball names, not PIO
+  names.
+- **PLL inputs.** On the 45F and 85F, the balls B7, B8, B11, B12, C7, C8,
+  C11 and C12 are also PLL inputs. On the 12F and 25F, they are plain I/O.
+  Use these eight balls only as plain I/O.
+
+## Banks
+
+| Bank | User I/O | VCCIO balls | PCLK balls | DQS groups |
+|---|---|---|---|---|
+| 0 | 6 | 1 | 4 | none |
+| 1 | 6 | 1 | 4 | none |
+| 2 | 21 | 2 | 6 | 2 |
+| 3 | 28 | 2 | 6 | 2 |
+| 6 | 26 | 2 | 6 | 2 |
+| 7 | 18 | 2 | 6 | 2 |
+| 8 | 13 | 2 | none | none |
+| Total | 118 | 12 | | |
+
+All 13 I/O balls of bank 8 are also configuration pins. The SPI flash
+uses D0 (U18), D1 (T18), D2 (R18), D3 (N18) and the chip select. CCLK
+(U16), PROGRAMN, INITN, DONE, CFG_0 to CFG_2 and the JTAG pins (TCK, TDI,
+TDO, TMS) are dedicated pins outside the 118.
+
+A full DDR3 byte lane (8 DQ, DM and a DQS pair) fits in only six DQS
+groups: one in bank 2, two in bank 3, two in bank 6 and one in bank 7.
+
+## Bank split for this design
+
+| Banks | VCCIO | Use | Balls | Needed |
+|---|---|---|---|---|
+| 3 and 6 | 1.35 V | DDR3L: both byte lanes in bank 3, address, command and CK in bank 6 | 54 | 49, plus VREF |
+| 0, 1, 2, 7 | 3.3 V | Z80 bus, translator controls, UART link, oscillator, LEDs | 51 | 55 in total, with bank 8 |
+| 8 | 3.3 V | QSPI flash (5 balls), and 8 more balls for slow signals | 13 | |
+
+Notes on this split:
+
+- The Z80 CLK must go to a PCLK ball in bank 0, 1, 2 or 7, for example B18
+  or B10.
+- At least 4 of the 3.3 V signals must use the configuration balls of bank
+  8. Use slow signals there, for example the LEDs, /RESET or the UART.
+- VCCIO8 must be 3.3 V, because the flash is on bank 8.
+- Banks 3 and 6 are on opposite sides of the package (ball columns 1 to 7
+  and 14 to 18). The DDR3L traces must reach both sides.
+- **VREF.** An SSTL input needs the VREF ball of its bank. In this split,
+  the DDR3L inputs (DQ and DQS) are all in bank 3, so only bank 3 needs
+  its VREF ball (J1). Bank 6 has only outputs. Then bank 3 has 27 usable
+  balls for 27 signals, and bank 6 has 26 balls for 22 signals. Confirm
+  this rule in the ECP5 sysIO usage guide before the schematic.
+- Banks 6 and 7 together have 44 I/O, which is too few for DDR3L.
+
+## OrangeCrab, for comparison
+
+The OrangeCrab r0.2.1 puts an LFE5U-25F-8MG285C and one MT41K64M16TW
+(1 Gbit DDR3L) on one board. Its DDR3L uses banks 2, 6 and 7 at 1.35 V, and
+banks 0, 1, 3 and 8 at 3.3 V. That split leaves only 48 balls at 3.3 V,
+which is too few for this design. The OrangeCrab feeds each VREF ball from
+a 1 kΩ / 1 kΩ divider from 1.35 V. It has no VTT regulator and no series
+termination, except 51 Ω on CK to a capacitor and 240 Ω for ZQ. It ties the
+unused balls of the DDR3L banks to 1.35 V or GND.
+
+## Items still open
+
+- Read the ECP5 data sheet (FPGA-DS-02012) and the sysIO usage guide for
+  the VREF rule and the JTAG supply voltage.
+- Download the Lattice csfBGA285 migration file and compare it with this
+  result.

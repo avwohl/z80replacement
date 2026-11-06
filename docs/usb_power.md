@@ -86,7 +86,7 @@ WARNING: WHEN YOU CLOSE JP1 AND JP2, THE USB CABLE IS NOT ISOLATED. The
 ground of the computer then connects to the ground of the Z80 system.
 
 The reverse current blocking prevents current from the Z80 supply into the
-USB host if both supplies are connected.
+USB host if both supplies operate at the same time.
 
 A USB-C sink with 5.1 kΩ CC resistors gets the default USB current, 500 mA
 for USB 2.0. A USB-C source can advertise 1.5 A or 3.0 A on the CC line.

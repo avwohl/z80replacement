@@ -145,8 +145,9 @@ This method has these properties:
 ### Edges to reproduce
 
 The pin stage must reproduce the edges of the Z80 bus cycles. This table
-comes from the Z80 CPU User Manual (UM0080). Before you write the RTL,
-compare the table with the Z84C00 product specification.
+comes from the Z80 CPU User Manual (UM0080). [bus_timing.md](bus_timing.md)
+has the version checked against the Z84C00 product specification PS0178,
+with the parameter numbers. Use that version for the RTL.
 
 | Cycle | Edges |
 |---|---|
@@ -162,8 +163,10 @@ compare the table with the Z84C00 product specification.
 
 The z80fpga core already produces the cycle lengths, the refresh address,
 WAIT stretching and the interrupt acknowledge. Its strobes change on whole
-T-states. The new pin stage adds the half T-state edges. The core itself
-does not change, and `make test-full` in z80fpga must stay at 0 failures.
+T-states. The new pin stage adds the half T-state edges. Phase 1 found
+three changes that the core needed for a real bus: status outputs, a later
+data latch for memory and I/O reads, and /BUSREQ. z80fpga now has all three.
+See [bus_timing.md](bus_timing.md).
 
 ### Timing budget
 

@@ -1,0 +1,289 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Copyright (C) 2026 Aaron Wohl
+#
+# Phase 1 placement study: put every part of the full version on a DIP-40
+# outline, on both sides, and let KiCad's DRC report courtyard overlaps.
+#
+# Run with KiCad's own Python, which has the pcbnew module:
+#   "<KiCad>/bin/python.exe" make_study.py
+# It writes placement_study.kicad_pcb next to this script.
+#
+# This is a study, not a layout: no nets, no tracks.  The csfBGA285 and the
+# DHVQFN24 footprints are generated here (KiCad has no library footprint for
+# either) and are approximate: right body size, right pitch.
+
+import os
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KICAD_FP = os.path.join(os.path.dirname(os.path.dirname(pcbnew.__file__)),
+                        "share", "kicad", "footprints")
+if not os.path.isdir(KICAD_FP):
+    KICAD_FP = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "KiCad",
+                            "10.0", "share", "kicad", "footprints")
+
+MM = pcbnew.FromMM
+
+# Board: 600 mil DIP-40.  The rows are 15.24 mm apart.  The width is set by
+# the pin pads (1.5 mm) plus 0.3 mm copper-to-edge clearance on each side:
+# 15.24 + 1.5 + 0.6 = 17.34 mm.  A 600 mil socket body is wider than that.
+BW = 52.4
+BH = 17.34
+PIN_PAD = 1.5
+PIN_DRILL = 0.9
+CY = BH / 2
+
+board = pcbnew.BOARD()
+
+
+def outline():
+    r = pcbnew.PCB_SHAPE(board)
+    r.SetShape(pcbnew.SHAPE_T_RECT)
+    r.SetStart(pcbnew.VECTOR2I(MM(0), MM(0)))
+    r.SetEnd(pcbnew.VECTOR2I(MM(BW), MM(BH)))
+    r.SetLayer(pcbnew.Edge_Cuts)
+    r.SetWidth(MM(0.1))
+    board.Add(r)
+
+
+def note_line(x, label):
+    """A vertical line on User.Comments: the isolation boundary."""
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    s.SetStart(pcbnew.VECTOR2I(MM(x), MM(0)))
+    s.SetEnd(pcbnew.VECTOR2I(MM(x), MM(BH)))
+    s.SetLayer(pcbnew.Cmts_User)
+    s.SetWidth(MM(0.15))
+    board.Add(s)
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(label)
+    t.SetLayer(pcbnew.Cmts_User)
+    t.SetPosition(pcbnew.VECTOR2I(MM(x), MM(-1.0)))
+    board.Add(t)
+
+
+def lib(libname, name):
+    fp = pcbnew.FootprintLoad(os.path.join(KICAD_FP, libname + ".pretty"), name)
+    if fp is None:
+        raise SystemExit(f"footprint not found: {libname}:{name}")
+    return fp
+
+
+def rect_courtyard(fp, w, h, layer=pcbnew.F_CrtYd):
+    r = pcbnew.PCB_SHAPE(fp)
+    r.SetShape(pcbnew.SHAPE_T_RECT)
+    r.SetStart(pcbnew.VECTOR2I(MM(-w / 2), MM(-h / 2)))
+    r.SetEnd(pcbnew.VECTOR2I(MM(w / 2), MM(h / 2)))
+    r.SetLayer(layer)
+    r.SetWidth(MM(0.05))
+    fp.Add(r)
+    f = pcbnew.PCB_SHAPE(fp)
+    f.SetShape(pcbnew.SHAPE_T_RECT)
+    f.SetStart(pcbnew.VECTOR2I(MM(-w / 2 + 0.25), MM(-h / 2 + 0.25)))
+    f.SetEnd(pcbnew.VECTOR2I(MM(w / 2 - 0.25), MM(h / 2 - 0.25)))
+    f.SetLayer(pcbnew.F_Fab)
+    f.SetWidth(MM(0.1))
+    fp.Add(f)
+
+
+def smd_pad(fp, num, x, y, w, h, shape=pcbnew.PAD_SHAPE_RECT):
+    p = pcbnew.PAD(fp)
+    p.SetNumber(str(num))
+    p.SetShape(shape)
+    p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+    p.SetLayerSet(p.SMDMask())
+    p.SetSize(pcbnew.VECTOR2I(MM(w), MM(h)))
+    p.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+    fp.Add(p)
+
+
+def socket_pins():
+    """40 plated holes for turned DIP pins, 2.54 mm pitch, rows 15.24 mm
+    apart.  Each pad has its own courtyard, so parts may sit between the
+    rows.  Pin 1 is at the USB-C end, on the -y row, as on a Z80 viewed
+    from the top."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID("study", "DIP40_socket_pins_W15.24mm"))
+    for n in range(1, 41):
+        if n <= 20:
+            x, y = (n - 10.5) * 2.54, -7.62
+        else:
+            x, y = (30.5 - n) * 2.54, 7.62
+        p = pcbnew.PAD(fp)
+        p.SetNumber(str(n))
+        p.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+        p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        p.SetLayerSet(p.PTHMask())
+        p.SetSize(pcbnew.VECTOR2I(MM(PIN_PAD), MM(PIN_PAD)))
+        p.SetDrillSize(pcbnew.VECTOR2I(MM(PIN_DRILL), MM(PIN_DRILL)))
+        p.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+        fp.Add(p)
+        for layer in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+            c = pcbnew.PCB_SHAPE(fp)
+            c.SetShape(pcbnew.SHAPE_T_RECT)
+            h = PIN_PAD / 2 + 0.1
+            c.SetStart(pcbnew.VECTOR2I(MM(x - h), MM(y - h)))
+            c.SetEnd(pcbnew.VECTOR2I(MM(x + h), MM(y + h)))
+            c.SetLayer(layer)
+            c.SetWidth(MM(0.05))
+            fp.Add(c)
+    return fp
+
+
+def csfbga285():
+    """Lattice csfBGA285: 10 x 10 mm, 17 x 17 grid at 0.5 mm, 285 balls.
+    The four depopulated positions do not matter for a placement study, so
+    all 289 positions get a pad."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID("study", "Lattice_csfBGA-285_10x10mm_P0.5mm"))
+    rows = "ABCDEFGHJKLMNPRTU"
+    for i, r in enumerate(rows):
+        for c in range(17):
+            smd_pad(fp, f"{r}{c + 1}", (c - 8) * 0.5, (i - 8) * 0.5, 0.25, 0.25,
+                    pcbnew.PAD_SHAPE_CIRCLE)
+    rect_courtyard(fp, 11.0, 11.0)
+    return fp
+
+
+def dhvqfn24():
+    """Nexperia DHVQFN24 (SOT815-1): 3.5 x 5.5 mm, 0.5 mm pitch."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID("study", "DHVQFN-24-1EP_3.5x5.5mm_P0.5mm"))
+    n = 1
+    for k in range(10):                       # long sides, 10 pads each
+        y = (k - 4.5) * 0.5
+        smd_pad(fp, n, -1.6, y, 0.7, 0.25); n += 1
+    for k in range(2):                        # short side
+        smd_pad(fp, n, (k - 0.5) * 0.5, 2.6, 0.25, 0.7); n += 1
+    for k in range(10):
+        y = (4.5 - k) * 0.5
+        smd_pad(fp, n, 1.6, y, 0.7, 0.25); n += 1
+    for k in range(2):
+        smd_pad(fp, n, (0.5 - k) * 0.5, -2.6, 0.25, 0.7); n += 1
+    smd_pad(fp, n, 0, 0, 2.0, 4.0)            # exposed pad
+    rect_courtyard(fp, 4.1, 6.1)
+    return fp
+
+
+def place(fp, ref, x, y, rot=0, bottom=False, value=""):
+    fp.SetReference(ref)
+    fp.SetValue(value or ref)
+    board.Add(fp)
+    fp.SetOrientationDegrees(rot)
+    if bottom:
+        fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    # Put the centre of the courtyard (or the pads, if no courtyard) on (x, y).
+    # The socket pins go by their pads, so that the rows land on the outline.
+    layer = pcbnew.B_CrtYd if bottom else pcbnew.F_CrtYd
+    poly = fp.GetCourtyard(layer)
+    if ref == "P1" or not poly.OutlineCount():
+        bb = fp.GetBoundingBox(False)
+    else:
+        bb = poly.BBox()
+    cx = (bb.GetLeft() + bb.GetRight()) / 2
+    cy = (bb.GetTop() + bb.GetBottom()) / 2
+    pos = fp.GetPosition()
+    fp.SetPosition(pcbnew.VECTOR2I(int(pos.x + MM(x) - cx), int(pos.y + MM(y) - cy)))
+    return fp
+
+
+# Each entry: ref, footprint, x, y, rotation, bottom, value.  x runs along the
+# module from the USB-C end, y across it.  Positions are courtyard centres.
+PARTS = [
+    # --- the 40 socket pins: rows along x, pin 1 at the USB-C end
+    ("P1",  socket_pins(), BW / 2, CY, 0, False, "40 socket pins"),
+
+    # --- top side, USB domain.  The receptacle front sits 0.5 mm past the
+    # board end, as the GCT drawing intends.
+    ("J1",  lib("Connector_USB", "USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"),
+            4.0, CY, 270, False, "USB-C"),
+    ("U6",  lib("Package_TO_SOT_SMD", "SOT-23-5"), 11.0, CY - 4.4, 0, False, "LDO 3V3 (USB)"),
+    ("D1",  lib("Package_TO_SOT_SMD", "SOT-23-6"), 11.0, CY + 4.4, 0, False, "USB ESD"),
+    ("Y1",  lib("Crystal", "Crystal_SMD_2016-4Pin_2.0x1.6mm"), 11.0, CY, 0, False, "12 MHz"),
+    ("L4",  lib("Inductor_SMD", "L_0805_2012Metric"), 14.6, CY, 90, False, "L RP2354A core"),
+    ("R3",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY - 3.6, 90, False, "5.1k CC1"),
+    ("R4",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY + 3.6, 90, False, "5.1k CC2"),
+
+    # --- top side, the isolators straddle the boundary
+    ("U3",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY - 2.95, 0, False, "ISO7741"),
+    ("U4",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY + 2.95, 0, False, "ISO7742"),
+
+    # --- top side, Z80 domain
+    ("U1",  csfbga285(), 29.1, CY, 0, False, "LFE5U-85F csfBGA285"),
+    ("U5",  lib("Package_BGA", "FBGA-96_8x14mm_Layout9x16_P0.8mm"), 42.85, CY, 90, False, "DDR3L 2Gb x16"),
+    ("R1",  lib("Resistor_SMD", "R_0402_1005Metric"), 51.4, CY - 1.2, 90, False, "VREF 1k"),
+    ("R2",  lib("Resistor_SMD", "R_0402_1005Metric"), 51.4, CY + 1.2, 90, False, "VREF 1k"),
+
+    # --- bottom side, USB domain
+    ("U2",  lib("Package_DFN_QFN", "QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"),
+            12.6, CY, 0, True, "RP2354A"),
+
+    # --- bottom side, Z80 domain, beside the isolators
+    ("U17", lib("Package_DFN_QFN", "DFN-8-1EP_4x4mm_P0.8mm_EP2.3x3.24mm"), 22.7, CY - 3.6, 0, True, "QSPI flash 128Mb"),
+    ("X1",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 23.1, CY + 0.6, 0, True, "25 MHz"),
+    ("U18", lib("Package_TO_SOT_SMD", "SOT-563"), 22.3, CY + 4.4, 0, True, "buck 3V3"),
+    ("L1",  lib("Inductor_SMD", "L_0805_2012Metric"), 24.4, CY + 4.4, 90, True, "L 3V3"),
+
+    # --- bottom side, Z80 domain, between the FPGA decoupling and the
+    # translators: the FPGA core and DDR3L supplies, close to their loads
+    ("U19", lib("Package_TO_SOT_SMD", "SOT-563"), 33.9, CY - 5.0, 0, True, "buck 1V1"),
+    ("L2",  lib("Inductor_SMD", "L_0805_2012Metric"), 33.9, CY - 2.1, 90, True, "L 1V1"),
+    ("U20", lib("Package_TO_SOT_SMD", "SOT-563"), 33.9, CY + 1.0, 0, True, "buck 1V35"),
+    ("L3",  lib("Inductor_SMD", "L_0805_2012Metric"), 33.9, CY + 3.9, 90, True, "L 1V35"),
+
+    # --- bottom side, Z80 domain, under the DDR3L: the six translators
+    ("U10", dhvqfn24(), 37.6, CY - 3.2, 0, True, "74LVC4245A A0-7"),
+    ("U11", dhvqfn24(), 37.6, CY + 3.2, 0, True, "74LVC4245A A8-15"),
+    ("U12", dhvqfn24(), 42.0, CY - 3.2, 0, True, "74LVC4245A D0-7"),
+    ("U13", dhvqfn24(), 42.0, CY + 3.2, 0, True, "74LVC4245A ctrl"),
+    ("U14", dhvqfn24(), 46.4, CY - 3.2, 0, True, "74LVC4245A status"),
+    ("U15", dhvqfn24(), 46.4, CY + 3.2, 0, True, "74LVC4245A inputs"),
+    ("U16", lib("Package_TO_SOT_SMD", "SOT-353_SC-70-5"), 50.4, CY, 90, True, "74LVC1G17 CLK"),
+    ("U21", lib("Package_TO_SOT_SMD", "SOT-563"), 50.4, CY - 4.0, 0, True, "LDO 2V5"),
+]
+
+# Decoupling: a grid of 0201 capacitors under the FPGA (bottom), the usual
+# size under a 0.5 mm BGA, and a row of 0402 beside the DDR3L (top).  Counts
+# are first estimates.
+for k in range(16):
+    r, c = divmod(k, 4)
+    PARTS.append((f"C{1 + k}", lib("Capacitor_SMD", "C_0201_0603Metric"),
+                  26.2 + c * 1.9, CY - 3.0 + r * 2.0, 0, True, "100n"))
+for k in range(12):
+    side = -1 if k < 6 else 1
+    PARTS.append((f"C{20 + k}", lib("Capacitor_SMD", "C_0402_1005Metric"),
+                  35.8 + (k % 6) * 2.5, CY + side * 5.6, 0, False, "100n"))
+
+# Not placed: the input and output capacitors of the regulators (about
+# 12 parts) and the RP2354A decoupling (about 10 parts).
+UNPLACED = [
+    ("C*", "regulator input and output capacitors, about 12 x 0402", 20.0),
+    ("C*", "RP2354A decoupling, about 10 x 0402", 16.0),
+]
+
+board.GetDesignSettings().m_CopperEdgeClearance = MM(0.3)   # PCBWay minimum
+outline()
+note_line(19.7, "isolation boundary (USB | Z80)")
+for ref, fp, x, y, rot, bot, val in PARTS:
+    place(fp, ref, x, y, rot, bot, val)
+
+out = os.path.join(HERE, "placement_study.kicad_pcb")
+board.Save(out)
+print("wrote", out)
+for ref, what, area in UNPLACED:
+    print(f"not placed: {ref} {what} (about {area} mm2)")
+
+# Area in use per side: courtyard areas against the strip between the pin
+# rows (the pin courtyards bound it), the full length of the board.
+strip_lo = CY - 7.62 + PIN_PAD / 2 + 0.1
+strip_hi = CY + 7.62 - PIN_PAD / 2 - 0.1
+strip = (strip_hi - strip_lo) * BW
+for name, layer, bottom in (("top", pcbnew.F_CrtYd, False), ("bottom", pcbnew.B_CrtYd, True)):
+    used = 0.0
+    for fp in board.GetFootprints():
+        if fp.GetReference() == "P1" or fp.IsFlipped() != bottom:
+            continue
+        poly = fp.GetCourtyard(layer)
+        if poly.OutlineCount():
+            used += poly.Area() / 1e12
+    print(f"{name}: courtyards {used:.0f} mm2 of {strip:.0f} mm2 between the pin rows")

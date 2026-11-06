@@ -9,12 +9,13 @@ exact limits from the Zilog package drawing before the PCB layout.
 | Item | Value |
 |---|---|
 | Board length | 52.5 mm maximum |
-| Board width | 15.24 mm plus the pin pad, about 16 mm maximum |
+| Board width | 17.34 mm: 15.24 mm between the rows, a 1.5 mm pin pad, 0.3 mm from pad to edge |
 | Height above the socket | not limited by R2. Target 10 mm or less. |
 
 Chips and capacitors near the Z80 socket on the host board limit the
-overhang. The board must not be longer or wider than the Z80 body plus its
-pins.
+overhang. The board must not be longer or wider than the Z80 socket. A
+600 mil socket body is about 17.5 mm to 18 mm wide, so a 17.34 mm board
+does not extend past the socket.
 
 ## Socket pins
 
@@ -24,11 +25,11 @@ sockets. These pins are through-hole parts. PCBWay solders through-hole
 parts during assembly, so R13 stays true.
 
 CAUTION: A HOST BOARD WITH A SOLDERED Z80 AND NO SOCKET CANNOT TAKE THE
-MODULE. The Z80 must first be removed and a socket installed.
+MODULE. Remove the Z80 and install a socket first.
 
-The pin holes take the two long edges of the board, about 1.5 mm to 2 mm on
-each edge, on all layers. The space between the pin rows is about 12 mm
-wide.
+The pin holes take the two long edges of the board, on all layers. The
+placement study uses a 0.9 mm hole and a 1.5 mm pad. The space between the
+pin courtyards is 13.5 mm wide.
 
 ## Area budget
 
@@ -48,9 +49,8 @@ These are first estimates, with space around each part for routing.
 | Oscillator, LEDs, jumpers | | 20 |
 | Total, without decoupling capacitors | | about 770 |
 
-The board is about 52 mm × 15 mm = 780 mm² per side. The pin edges remove
-about 190 mm². Thus one side has about 590 mm², which is less than the
-budget. The full version needs parts on both sides, or two boards.
+These first estimates showed that one side is not enough. The placement
+study below gives the measured result.
 
 ## Layout choices
 
@@ -59,9 +59,60 @@ budget. The full version needs parts on both sides, or two boards.
 | A, one board, parts on two sides | 6-layer HDI board. Tall parts on the top. Thin parts (translators, capacitors) on the bottom, between the pin rows. | One board, no board-to-board connector. | The bottom parts must clear the socket. Some sockets have a plastic bar between the rows. |
 | B, two boards | The lower board has the pins, the translators and the 5 V input. The upper board has the FPGA, DDR3L, flash, USB and isolator. A board-to-board connector joins them. | Each board is simpler. The lower board can be a 4-layer board with no HDI. | Two boards, a connector with about 60 contacts, more height. |
 
-Choice A is the first choice. Do a placement study in KiCad before the
-schematic is complete. Measure the space under the board with the common
-sockets: a leaf socket, a turned-pin socket and a ZIF socket. Then decide.
+Choice A is the first choice. The placement study below shows that the
+parts fit with choice A. Measure the space under the board with the common
+sockets (a leaf socket, a turned-pin socket and a ZIF socket) before the
+final decision.
+
+## Placement study
+
+`hardware/placement_study/make_study.py` puts all the parts of the full
+version on the outline and writes a KiCad board. The KiCad DRC then checks
+for courtyard overlaps. Run the script with the Python that comes with
+KiCad:
+
+```
+"%LOCALAPPDATA%\Programs\KiCad\10.0\bin\python.exe" make_study.py
+kicad-cli pcb drc --severity-all -o drc.rpt placement_study.kicad_pcb
+```
+
+The study is not a layout. It has no nets and no tracks. KiCad has no
+footprint for the csfBGA285 or the DHVQFN24, so the script makes
+approximate footprints with the correct body size and pitch.
+
+### Result
+
+All parts fit, on two sides, with no courtyard overlap (KiCad 10.0.7 DRC,
+6 November 2026).
+
+| Side | Parts | Courtyard area |
+|---|---|---|
+| Top | USB-C, USB LDO, ESD diodes, 12 MHz crystal, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
+| Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors | 300 mm² of 709 mm² |
+
+The area is the strip between the pin courtyards, over the full length.
+The top side is almost full along the length: USB-C, isolators, ECP5 and
+DDR3L take 51 mm of the 52.4 mm. Thus the RP2354A and two of the
+regulators are on the bottom side.
+
+Not placed yet: about 12 regulator capacitors and about 10 RP2354A
+decoupling capacitors, about 36 mm² in total. The bottom side has room
+for them.
+
+### What the study does not prove
+
+- **Routing.** The ECP5 and the DDR3L need fanout with microvias, and the
+  40 pins connect to translators that are on the bottom side. A routing
+  study on the real layer stack is necessary before the schematic is
+  final.
+- **Height under the board.** The tallest bottom parts are the 0805
+  inductors, about 1.0 mm to 1.2 mm. The pin shoulder must hold the board
+  at least 1.5 mm above the socket.
+- **Isolation.** The USB side is the end of the board with the USB-C
+  connector, from x = 0 mm to x = 19.7 mm. The socket pins in that area
+  belong to the Z80 side and are about 1 mm from the USB-side copper. This
+  distance is enough to stop ground loops (functional isolation). It is
+  not safety isolation.
 
 ## PCB technology
 

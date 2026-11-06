@@ -48,8 +48,8 @@ of the csfBGA285 package before the schematic.
 
 The Lattice lifetime dates come from the Lattice blog post
 [Product Longevity You Can Count On](https://www.latticesemi.com/Blog/2024/06/03/20/14/Product-Longevity-You-Can-Count-On)
-(June 2024). The dates are anticipated earliest obsolescence, not a supply
-guarantee.
+(June 2024). Lattice calls each date the earliest anticipated obsolescence. The dates
+are not a supply guarantee.
 
 ## The ECP5 csfBGA285 package
 
