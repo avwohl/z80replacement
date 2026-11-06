@@ -139,7 +139,7 @@ This method has these properties:
 - The timing of each output follows CLK, not an internal oscillator. The
   delay from the CLK pin to an output pin has three parts: U7, the FPGA
   clock network and output, and the translator.
-- The SDRAM controller uses a separate oscillator, because SDRAM refresh
+- The DDR3L controller uses a separate oscillator, because DRAM refresh
   must continue when CLK stops.
 
 ### Edges to reproduce
@@ -167,8 +167,9 @@ does not change, and `make test-full` in z80fpga must stay at 0 failures.
 
 ### Timing budget
 
-The worst case is a 20 MHz system (Z84C0020): 50 ns per T-state, 25 ns per
-half T-state.
+The required range ends at 10 MHz: 100 ns per T-state, 50 ns per half
+T-state. The goal is 20 MHz (Z84C0020): 50 ns per T-state, 25 ns per half
+T-state. See [clock_speeds.md](clock_speeds.md).
 
 - Only the pin stage has paths from one CLK edge to the opposite edge. Keep
   these paths register to register.

@@ -6,7 +6,7 @@ The module has two power domains with a digital isolator between them.
 
 | Domain | Supply | Contents |
 |---|---|---|
-| Z80 side | +5V from DIP pin 11, GND from DIP pin 29 | Level translators, FPGA, SDRAM, flash, regulators, the Z80 side of the isolator |
+| Z80 side | +5V from DIP pin 11, GND from DIP pin 29 | Level translators, FPGA, DDR3L, flash, regulators, the Z80 side of the isolator |
 | USB side | VBUS and GND of the USB-C connector | USB-C connector, ESD protection, 3.3 V LDO, USB microcontroller, the USB side of the isolator |
 
 By default, no copper connects the two domains (R8). A computer on the
@@ -55,10 +55,12 @@ the FPGA does not answer.
 | Rail | Source | Loads |
 |---|---|---|
 | 5 V | DIP pin 11 | Translator A ports, input of the regulators |
-| 3.3 V | Buck converter from 5 V | FPGA VCCIO, SDRAM, flash, translator B ports, Z80 side of the isolator |
+| 3.3 V | Buck converter from 5 V | FPGA VCCIO of the bus banks, flash, translator B ports, Z80 side of the isolator |
+| 1.35 V | Buck converter from 5 V (full version) | DDR3L VDD and VDDQ, FPGA VCCIO of the DDR3L banks |
+| 0.675 V | VREF divider or DDR termination regulator (full version) | DDR3L VREF. Decide if the short traces need VTT termination. |
 | 2.5 V | LDO from 3.3 V | ECP5 VCCAUX |
 | 1.1 V | Buck converter from 5 V | ECP5 core (VCC) |
-| Oscillator | 25 MHz or 50 MHz, 2.0 mm × 1.6 mm | SDRAM controller and housekeeping logic |
+| Oscillator | 25 MHz or 50 MHz, 2.0 mm × 1.6 mm | DDR3L controller and housekeeping logic |
 
 Before the schematic, read the Lattice ECP5 hardware checklist for the
 power-up order, the decoupling and the VCCAUX requirements.

@@ -2,30 +2,50 @@
 
 ## Amount of RAM
 
-The request says "256mb". This plan reads that as 256 megabits (32 MB),
-for these reasons:
+The full version has 256 MB (2 Gbit) of RAM, if the parts fit on the
+board (R10). The fallback is 32 MB (256 Mbit) of SDR SDRAM.
 
-- 256 Mbit is a standard size of SDR SDRAM in one small package.
-- The Z80 addresses 64 KB. A RomWBW system uses 512 KB of ROM and 512 KB of
-  RAM. 32 MB is 32 times more than a RomWBW system uses, and the extra
-  space can hold RAM disks and ROM images.
-- 256 MB (2 Gbit) needs DDR3 memory. DDR3 needs more FPGA pins, a
-  termination supply, a more difficult PCB and a more complex controller.
-  See [open_questions.md](open_questions.md).
+The Z80 addresses 64 KB. A RomWBW system uses 512 KB of ROM and 512 KB of
+RAM. The rest of the 256 MB can hold RAM disks and ROM images.
 
-## The SDRAM part
+## Why DDR3L
+
+The largest SDR SDRAM chip is 512 Mbit (64 MB). Thus 256 MB of SDR SDRAM
+needs four chips, and four chips do not fit. The ECP5 does not support DDR4.
+DDR3L is the only memory type that gives 256 MB in one chip on an ECP5.
 
 | Item | Selection |
 |---|---|
-| Type | SDR SDRAM, 3.3 V, 16-bit, 256 Mbit (16M × 16) |
-| Candidates | ISSI IS42S16160J, Winbond W9825G6KH, Alliance AS4C16M16SA |
-| Package | 54-ball BGA (8 mm × 8 mm) if available, else TSOP-II 54 (22.2 mm × 10.2 mm) |
-| FPGA pins | 38 |
-| Clock | 100 MHz to 133 MHz from the local oscillator and an ECP5 PLL |
+| Type | DDR3L, 1.35 V, 16-bit, 2 Gbit (128M × 16) |
+| Candidates | ISSI IS43TR16128, Micron MT41K128M16, Nanya, Alliance. Check each for stock and status. |
+| Package | 96-ball FBGA, about 8 mm × 14 mm |
+| FPGA pins | about 49, in the DDR-capable banks |
+| Controller | LiteDRAM (BSD-2-Clause), which runs on the ECP5 with yosys and nextpnr |
+| Precedent | The OrangeCrab board has an LFE5U-25F in csfBGA285 with 128 MB of DDR3L and LiteDRAM. |
 
-SDR SDRAM has three or more manufacturers, a simple interface and a long
-production history, which helps R14. The z80fpga project already has an
-SDRAM backing store that runs on the Icepi Zero (ECP5) with open tools.
+A 4 Gbit (512 MB) part has the same package. The module uses 2 Gbit
+because the Z80 cannot use more.
+
+## Problems that DDR3L adds
+
+- **Supply rails.** DDR3L needs 1.35 V for VDD and VDDQ, and a VREF of
+  half of VDDQ. The ECP5 banks for DDR3L also operate at 1.35 V. See
+  [usb_power.md](usb_power.md).
+- **Pins.** The DDR3L banks operate at 1.35 V, so their unused pins cannot
+  connect to the 3.3 V translators. Count the pins in each csfBGA285 bank.
+  The 3.3 V banks must hold about 55 pins: the bus, the translator controls,
+  the flash and the UART.
+- **Layout.** DDR3L needs length-matched traces and controlled impedance.
+  The traces are short on a board of this size, which helps.
+- **Supply life.** Samsung stopped DDR3 production in 2024, and SK hynix
+  stopped at the end of 2023. Micron, Nanya and ISSI continue to make
+  DDR3. Before the schematic, find two sources of the selected part.
+- **Area.** The 96-ball FBGA is larger than a 54-ball SDRAM. See
+  [mechanical.md](mechanical.md).
+
+If the placement study or the pin count fails, the full version uses
+256 Mbit SDR SDRAM (ISSI IS42S16160J, Winbond W9825G6KH or Alliance
+AS4C16M16SA) and a 3.3 V bank.
 
 ## Memory modes
 
@@ -45,22 +65,22 @@ addition.
 ## Access time
 
 In mode 1 and mode 2, the internal memory must deliver data before the CPU
-reads it. At 20 MHz, an opcode fetch gives about 1.5 T-states (75 ns) from
-the address to the data read. A random SDRAM access at 100 MHz, plus the
-clock domain crossing, is close to this limit.
+reads it. An opcode fetch gives about 1.5 T-states from the address to the
+data read:
 
-The plan has three steps for this problem:
+| Bus clock | Time for an opcode fetch |
+|---|---|
+| 4 MHz | about 375 ns |
+| 7.3728 MHz | about 200 ns |
+| 10 MHz | about 150 ns |
+| 20 MHz | about 75 ns |
 
-1. Measure the real latency of the SDRAM controller in simulation.
-2. If the latency is too long at the fastest bus clock, put the most used
-   area (the low 64 KB, or the common bank) in block RAM. The 85F has
-   468 KB of block RAM.
-3. As a last choice, the core inserts internal wait states for internal
-   memory only. This changes software timing, so it is a setting and not
-   the default.
-
-At 4 MHz to 10 MHz, which covers most RC2014 systems (7.3728 MHz), the
-SDRAM latency is not a problem.
+A random DDR3L access through LiteDRAM, plus the clock domain crossing,
+takes some tens of nanoseconds more than an SDR SDRAM access. Up to
+10 MHz, which is the required range (see [clock_speeds.md](clock_speeds.md)),
+the time is sufficient. At 20 MHz, the module puts the most used area in
+block RAM (the 85F has 468 KB), or inserts internal wait states as a
+setting. Measure the real latency in simulation in phase 1.
 
 ## Configuration flash
 

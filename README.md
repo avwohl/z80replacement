@@ -2,7 +2,7 @@
 
 An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
 socket. The module has the length and width of a DIP-40 Z80. It contains
-a Lattice ECP5 FPGA, 5 V bus transceivers, optional 32 MB SDRAM, and an
+a Lattice ECP5 FPGA, 5 V bus transceivers, optional 256 MB DDR3L RAM, and an
 isolated USB-C port that loads the FPGA, ROM images and RAM.
 
 Zilog stopped the Z84C00 (the standalone Z80) in 2024. Kits such as the
@@ -20,11 +20,11 @@ The project has a plan and no hardware yet.
   [z80fpga](https://github.com/avwohl/z80fpga), which passes the
   SingleStepTests suite with a cycle-by-cycle bus trace.
 - FPGA: Lattice ECP5 in the 10 mm csfBGA285 package. The lite version
-  uses the LFE5U-12F and has no SDRAM. The full version uses the
-  LFE5U-85F and has 256 Mbit of SDRAM.
+  uses the LFE5U-12F and has no external RAM. The full version uses the
+  LFE5U-85F and has 256 MB of DDR3L RAM.
 - Bus: SN74LVC4245A transceivers with TTL-level inputs and 5 V outputs.
   The external CLK clocks the bus logic, so external bus cycles have
-  Z80 timing.
+  Z80 timing, from DC to 10 MHz, with 20 MHz as a goal.
 - USB-C: an RP2354A microcontroller behind a digital isolator. Solder
   jumpers let USB power the Z80 system as an option.
 - Tools: KiCad, yosys, nextpnr, Project Trellis, openFPGALoader. No
@@ -37,7 +37,8 @@ The project has a plan and no hardware yet.
 - [docs/plan.md](docs/plan.md) - the phases, the tests and the risks
 - [docs/fpga.md](docs/fpga.md) - the FPGA family, and the lite and full versions
 - [docs/bus_interface.md](docs/bus_interface.md) - pins, level translators, high-impedance states, bus timing
-- [docs/memory.md](docs/memory.md) - SDRAM, flash and the memory modes
+- [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
+- [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
 - [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad

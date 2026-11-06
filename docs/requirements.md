@@ -19,12 +19,12 @@ When the remaining stock is gone, these kits need a different CPU.
 | R2 | The module has the same length and width as a DIP-40 Z80. The module can be taller than the chip. |
 | R3 | The module drives and receives 5 V Z80 bus levels. The FPGA operates at 3.3 V or less, so the module has level translators. |
 | R4 | The module puts the address bus, the data bus, MREQ, IORQ, RD and WR into the high-impedance state when a real Z80 does: during reset and after BUSACK. |
-| R5 | Every bus cycle that goes outside the module has Z80 timing. Existing memory and I/O boards must operate with no change. |
+| R5 | Every bus cycle that goes outside the module has Z80 timing. Existing memory and I/O boards must operate with no change. The module operates from DC to 10 MHz. 20 MHz is a goal. See [clock_speeds.md](clock_speeds.md). |
 | R6 | All components are surface-mount parts. The only exception is the 40 socket pins, because a DIP socket needs through-hole pins. |
 | R7 | A USB-C connector loads the FPGA configuration, ROM images and RAM contents. |
 | R8 | By default, the USB-C connector is electrically isolated from the Z80 power and ground. |
 | R9 | As an option, the USB-C connector can supply power to the Z80 system. |
-| R10 | The full version has 256 Mbit (32 MB) of RAM. See [memory.md](memory.md) for this interpretation. |
+| R10 | The full version has 256 MB of RAM if the parts fit. If 256 MB does not fit, the full version has 32 MB. See [memory.md](memory.md). |
 | R11 | All design tools are open source: schematic and PCB, FPGA synthesis, place and route, bitstream, and loader. No Vivado, no vendor IDE. |
 | R12 | The schematic and PCB use KiCad, unless a better open-source tool exists. See [toolchain.md](toolchain.md). |
 | R13 | PCBWay makes and assembles the boards. The design must not need hand soldering of surface-mount parts. |

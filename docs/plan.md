@@ -6,7 +6,8 @@ risks. The other documents give the design decisions:
 - [requirements.md](requirements.md): what the module must do
 - [fpga.md](fpga.md): the FPGA family and the lite and full versions
 - [bus_interface.md](bus_interface.md): pins, level translators, timing
-- [memory.md](memory.md): SDRAM, flash and the memory modes
+- [memory.md](memory.md): DDR3L, flash and the memory modes
+- [clock_speeds.md](clock_speeds.md): Z80 speed grades and system clocks
 - [usb_power.md](usb_power.md): USB-C, isolation and power
 - [mechanical.md](mechanical.md): outline, socket pins, PCB, assembly
 - [toolchain.md](toolchain.md): the open-source tools
@@ -22,7 +23,7 @@ risks. The other documents give the design decisions:
                            ├──UART──────┤
             isolation gap ═╪════════════╪═══════════════
                            │            │
-              5 V (pin 11) ─ regulators ─ ECP5 ── SDRAM (full)
+              5 V (pin 11) ─ regulators ─ ECP5 ── DDR3L (full)
                                           │
                        SN74LVC4245A × 6, 74LVC1G17 (CLK)
                                           │
@@ -34,7 +35,7 @@ risks. The other documents give the design decisions:
 ### Phase 0: decisions
 
 1. Answer the questions in [open_questions.md](open_questions.md).
-2. Get prices and stock for the FPGA, SDRAM, translators and RP2354A.
+2. Get prices and stock for the FPGA, DDR3L, translators and RP2354A.
 
 Result: a fixed part list for the first board.
 
@@ -62,15 +63,15 @@ Before the small module, prove the bus interface on a board that is easy
 to probe.
 
 1. Use an ECP5 development board with enough I/O pins, for example the
-   ULX3S. The ULX3S is open hardware, comes with an LFE5U-85F, and has
-   32 MB of SDRAM.
+   OrangeCrab or the ULX3S. The OrangeCrab has the same csfBGA285 package
+   and DDR3L. The ULX3S has more I/O pins and an LFE5U-85F option.
 2. Design a 2-layer or 4-layer adapter board in KiCad. The adapter board
    has the same translators as the module and a cable to a DIP-40 plug.
 3. Connect the logic analyzer to an RC2014 with a real Z84C00. Record the
    bus during a known program, for example the RomWBW boot.
 4. Put the adapter in the same RC2014. Record the same program. Compare
    the two recordings cycle by cycle.
-5. Test the memory modes 1 and 2 with the SDRAM of the ULX3S.
+5. Test the memory modes 1 and 2 with the DRAM of the development board.
 
 The cable adds delay. Thus phase 2 proves the logic at 7.3728 MHz, and
 phase 4 proves the timing at higher clocks.
@@ -96,8 +97,7 @@ fails.
 5. Put the module in an RC2014 at 7.3728 MHz in mode 0. Boot the ROM of
    the system.
 6. Do the trace comparison of phase 2 again with the module.
-7. Increase the bus clock in steps up to the highest clock of
-   the target systems.
+7. Increase the bus clock in steps to 10 MHz, then to 20 MHz.
 8. Test the memory modes 1 and 2.
 9. Test the USB power option (JP1, JP2).
 10. Measure the current at 5 V. Write the result in
@@ -130,8 +130,10 @@ fails.
 |---|---|---|
 | The parts do not fit the outline. | No module of DIP size. | Placement study in phase 1. Two-board design as a fallback. |
 | HDI cost is high. | Each module costs too much. | Quotation in phase 1. Larger batch. |
-| Half T-state paths do not close at 20 MHz. | The module does not operate in fast systems. | Timing table in phase 1. State the highest clock that the module supports. |
-| SDRAM latency is too long at high clock. | Memory modes 1 and 2 fail at high clock. | Block RAM for the most used area. See [memory.md](memory.md). |
+| Half T-state paths do not close at 20 MHz. | The module operates only up to 10 MHz, the required range. | Timing table in phase 1. State the highest clock that the module supports. |
+| DRAM latency is too long at 20 MHz. | Memory modes 1 and 2 fail above 10 MHz. | Block RAM for the most used area. See [memory.md](memory.md). |
+| DDR3L does not fit, or the banks have too few pins. | 256 MB is not possible. | Placement study and pin count in phase 1. Fallback: 32 MB SDR SDRAM. |
+| DDR3L supply ends. | The full version cannot be built. | Two sources before the schematic. |
 | The csfBGA285 pinouts differ between densities. | Lite and full need two PCBs. | Pinout check in phase 1. |
 | The module takes more current than the Z80. | Weak supplies fail. | Measure in phase 4. Write the value in the documents. |
 | A socket type has no space below the module. | The module does not seat. | Measure sockets in phase 1. |

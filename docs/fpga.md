@@ -17,7 +17,7 @@ the core alone:
 | iCE40 | 4641 LUT4 | 338 | 3 SB_RAM40_4K |
 | ECP5 (LFE5U-25F) | 5303 LUT4 + 261 CCU2C (5825 LUT4 positions) | 335 | 1 DP16KD |
 
-The module also needs a bus interface, an SDRAM controller (full version),
+The module also needs a bus interface, a DDR3L controller (full version),
 a JTAG or UART link to the USB side, and the memory map logic.
 
 The module needs these I/O pins:
@@ -26,11 +26,15 @@ The module needs these I/O pins:
 |---|---|
 | Z80 bus signals | 38 |
 | Level translator controls (DIR, OE) | 5 to 8 |
-| SDRAM, 16-bit (full version) | 38 |
+| DDR3L, 16-bit (full version), in 1.35 V banks | about 49 |
 | Configuration flash (shared with the configuration pins) | 4 to 6 |
 | Link to the USB side (UART and control) | 3 to 4 |
 | Oscillator, LEDs | 3 |
-| Total | about 95 |
+| Total | about 105 of the 118 pins |
+
+The DDR3L pins must be in the banks that have DQS groups, and those banks
+operate at 1.35 V. The other pins need 3.3 V banks. Check the bank sizes
+of the csfBGA285 package before the schematic.
 
 ## Candidates
 
@@ -67,8 +71,8 @@ pads that are filled and plated over. PCBWay offers this technology. See
 | FPGA | LFE5U-12F-6MG285C | LFE5U-85F-6MG285C |
 | LUT4 | about 12,000 | about 84,000 |
 | Block RAM | 32 EBR, 576 Kbit (72 KB) | 208 EBR, 3744 Kbit (468 KB) |
-| SDRAM | not fitted | 256 Mbit (32 MB) |
-| Internal memory | up to 64 KB in block RAM | 32 MB SDRAM, and up to about 440 KB in block RAM |
+| RAM | not fitted | 2 Gbit DDR3L (256 MB) |
+| Internal memory | up to 64 KB in block RAM | 256 MB DDR3L, and up to about 440 KB in block RAM |
 | Price of the FPGA | not checked yet | LCSC listed US$41.54 for one part (seen November 2026) |
 
 A real Z80 has no internal memory. Thus the lite version is a complete Z80
@@ -82,8 +86,9 @@ part with 32 KB of ROM and 64 KB of RAM in block RAM.
 
 1. Compare the csfBGA285 pinout files of the 12F and the 85F from Lattice.
    Use only balls that have the same function on all densities.
-2. Confirm that all I/O banks that the design uses can operate at 3.3 V
-   VCCIO in this package.
+2. Count the pins of each bank in this package. The DDR3L banks operate at
+   1.35 V, and the other banks that the design uses operate at 3.3 V. The
+   OrangeCrab board uses DDR3L on an LFE5U-25F in this package.
 3. Get current prices and stock for the 12F, 25F and 85F from two
    distributors and from the PCBWay parts service.
 4. Build the z80fpga core with the bus interface for the LFE5U-12F at
