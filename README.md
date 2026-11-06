@@ -1,0 +1,78 @@
+# z80replacement
+
+An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
+socket. The module has the length and width of a DIP-40 Z80. It contains
+a Lattice ECP5 FPGA, 5 V bus transceivers, optional 32 MB SDRAM, and an
+isolated USB-C port that loads the FPGA, ROM images and RAM.
+
+Zilog stopped the Z84C00 (the standalone Z80) in 2024. Kits such as the
+[RC2014](https://rc2014.co.uk/) need a CPU that stays available. This
+module is one answer.
+
+## Status
+
+The project has a plan and no hardware yet.
+[docs/plan.md](docs/plan.md) gives the phases and the risks.
+
+## Summary of the design
+
+- CPU: the microcoded Z80 core from
+  [z80fpga](https://github.com/avwohl/z80fpga), which passes the
+  SingleStepTests suite with a cycle-by-cycle bus trace.
+- FPGA: Lattice ECP5 in the 10 mm csfBGA285 package. The lite version
+  uses the LFE5U-12F and has no SDRAM. The full version uses the
+  LFE5U-85F and has 256 Mbit of SDRAM.
+- Bus: SN74LVC4245A transceivers with TTL-level inputs and 5 V outputs.
+  The external CLK clocks the bus logic, so external bus cycles have
+  Z80 timing.
+- USB-C: an RP2354A microcontroller behind a digital isolator. Solder
+  jumpers let USB power the Z80 system as an option.
+- Tools: KiCad, yosys, nextpnr, Project Trellis, openFPGALoader. No
+  vendor tools.
+- Manufacture: PCBWay makes and assembles the boards.
+
+## Documentation
+
+- [docs/requirements.md](docs/requirements.md) - what the module must do
+- [docs/plan.md](docs/plan.md) - the phases, the tests and the risks
+- [docs/fpga.md](docs/fpga.md) - the FPGA family, and the lite and full versions
+- [docs/bus_interface.md](docs/bus_interface.md) - pins, level translators, high-impedance states, bus timing
+- [docs/memory.md](docs/memory.md) - SDRAM, flash and the memory modes
+- [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
+- [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay
+- [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
+- [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
+- [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet
+
+## License
+
+Copyright (C) 2026 Aaron Wohl.
+
+This project is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version. See [LICENSE](LICENSE).
+
+## Related Projects
+
+- [z80fpga](https://github.com/avwohl/z80fpga) - Zilog Z80 in SystemVerilog with RomWBW-compatible banked memory. It boots RomWBW and CP/M 2.2 on a Digilent Nexys A7-100T, and it is the CPU core of this module.
+- [80un](https://github.com/avwohl/80un) - Unpacker for the CP/M archive and compression formats LBR, ARC, squeeze, crunch, and CrLZH. A Python 3 program and a native CP/M program give the same output.
+- [cpmdroid](https://github.com/avwohl/cpmdroid) - Z80/CP/M emulator for Android phones and tablets. It emulates the RomWBW HBIOS interface and a VT100 terminal.
+- [cpmemu](https://github.com/avwohl/cpmemu) - Z80/CP/M emulator for Linux and Windows, with Z80 and 8080 CPU cores. It translates the BDOS and BIOS calls of CP/M 2.2 programs to the host file system.
+- [ioscpm](https://github.com/avwohl/ioscpm) - Z80/CP/M emulator for iOS and macOS. It emulates the RomWBW HBIOS interface and runs CP/M 2.2 and CP/M 3.
+- [learn-ada-z80](https://github.com/avwohl/learn-ada-z80) - Collection of more than 90 Ada example programs for uada80, the Ada compiler for the Z80 processor and CP/M.
+- [mbasic](https://github.com/avwohl/mbasic) - Python interpreter for MBASIC 5.21, the Microsoft BASIC-80 for CP/M. Two compiler backends compile the programs to CP/M .COM files or to JavaScript.
+- [mbasic2025](https://github.com/avwohl/mbasic2025) - Reconstruction of the lost source code of MBASIC 5.21, the Microsoft BASIC-80 for CP/M. The MACRO-80 source code assembles to a binary that matches mbasic.com byte for byte.
+- [mbasicc](https://github.com/avwohl/mbasicc) - C++17 interpreter for MBASIC 5.21, the Microsoft BASIC-80 for CP/M. It runs on Linux and macOS.
+- [mbasicc_web](https://github.com/avwohl/mbasicc_web) - Web browser interpreter for MBASIC 5.21, the Microsoft BASIC-80 for CP/M. Emscripten compiles the mbasicc interpreter to WebAssembly.
+- [mpm2](https://github.com/avwohl/mpm2) - Z80 emulator for MP/M II, the multi-user CP/M operating system. Users connect over SSH, and SFTP clients transfer files.
+- [romwbw_disks](https://github.com/avwohl/romwbw_disks) - ROM images and CP/M disk images for the RomWBW emulators, served from a two-level JSON catalog. One stable index URL reaches every published RomWBW release, and every asset carries the SHA-256 a client checks it against.
+- [romwbw_emu](https://github.com/avwohl/romwbw_emu) - Hardware-level Z80/CP/M emulator for Linux and macOS. It emulates the RomWBW HBIOS interface and switches banks in 512 KB of ROM and 512 KB of RAM.
+- [scelbal](https://github.com/avwohl/scelbal) - Floating-point BASIC interpreter for the 8080 processor and CP/M. A translator converts the original 8008 source code to 8080 source code.
+- [uada80](https://github.com/avwohl/uada80) - Ada compiler for the Z80 processor and CP/M 2.2. It compiles a subset of Ada 2012 to CP/M .COM files.
+- [uc80](https://github.com/avwohl/uc80) - C compiler for the Z80 processor and CP/M. It optimizes for small code size.
+- [ucow](https://github.com/avwohl/ucow) - Cowgol compiler for the Z80 processor and CP/M. It runs on Linux in Python.
+- [um80_and_friends](https://github.com/avwohl/um80_and_friends) - Linux toolchain that is compatible with Microsoft MACRO-80. It has an assembler, a linker, a librarian, and a disassembler.
+- [upeepz80](https://github.com/avwohl/upeepz80) - Peephole optimizer for Z80 compilers that write lowercase Z80 assembly language. It shortens jumps to jr, builds djnz loops, and removes dead stores.
+- [uplm80](https://github.com/avwohl/uplm80) - PL/M-80 compiler for the Z80 processor and CP/M. It writes Intel 8080 and Zilog Z80 assembly language.
+- [z80cpmw](https://github.com/avwohl/z80cpmw) - Z80/CP/M emulator for Windows. It emulates the RomWBW HBIOS interface and boots CP/M from disk images.

@@ -1,0 +1,33 @@
+# Requirements
+
+This file lists what the module must do. Each requirement has an
+identifier, so that the other documents can refer to it.
+
+## Why the project exists
+
+Zilog (a Littelfuse company) issued an end-of-life notice for the Z84C00
+family on 15 April 2024. The last-time-buy date was 14 June 2024. The
+Z84C00 is the standalone CMOS Z80 in DIP-40 and other packages. Kit
+suppliers such as [RC2014](https://rc2014.co.uk/) use the DIP-40 part.
+When the remaining stock is gone, these kits need a different CPU.
+
+## Requirements
+
+| ID | Requirement |
+|---|---|
+| R1 | The module plugs into a Z80 DIP-40 socket and replaces the Z80 CPU. |
+| R2 | The module has the same length and width as a DIP-40 Z80. The module can be taller than the chip. |
+| R3 | The module drives and receives 5 V Z80 bus levels. The FPGA operates at 3.3 V or less, so the module has level translators. |
+| R4 | The module puts the address bus, the data bus, MREQ, IORQ, RD and WR into the high-impedance state when a real Z80 does: during reset and after BUSACK. |
+| R5 | Every bus cycle that goes outside the module has Z80 timing. Existing memory and I/O boards must operate with no change. |
+| R6 | All components are surface-mount parts. The only exception is the 40 socket pins, because a DIP socket needs through-hole pins. |
+| R7 | A USB-C connector loads the FPGA configuration, ROM images and RAM contents. |
+| R8 | By default, the USB-C connector is electrically isolated from the Z80 power and ground. |
+| R9 | As an option, the USB-C connector can supply power to the Z80 system. |
+| R10 | The full version has 256 Mbit (32 MB) of RAM. See [memory.md](memory.md) for this interpretation. |
+| R11 | All design tools are open source: schematic and PCB, FPGA synthesis, place and route, bitstream, and loader. No Vivado, no vendor IDE. |
+| R12 | The schematic and PCB use KiCad, unless a better open-source tool exists. See [toolchain.md](toolchain.md). |
+| R13 | PCBWay makes and assembles the boards. The design must not need hand soldering of surface-mount parts. |
+| R14 | The FPGA family has a long remaining production life. |
+| R15 | If the large FPGA is expensive, there are two versions: a lite version with the smallest FPGA that fits and little or no RAM, and a full version with the largest FPGA in the family and all of the RAM. |
+| R16 | The documents are written for a public repository. |
