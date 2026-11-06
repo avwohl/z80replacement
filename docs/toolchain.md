@@ -51,7 +51,7 @@ The repository will contain:
 
 | Directory | Contents |
 |---|---|
-| `hardware/` | KiCad projects, one per board, with the libraries that the boards use |
+| `hardware/` | KiCad projects, one per board, with the libraries that the boards use. CERN-OHL-S-2.0, see [licensing.md](licensing.md). |
 | `gateware/` | The top level, the bus interface, the memory modes and the board constraint files |
 | `firmware/` | RP2354A firmware |
 | `tools/` | Host tools, for example the ROM image loader |

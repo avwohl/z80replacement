@@ -44,15 +44,22 @@ The project has a plan and no hardware yet.
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
 - [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet
+- [docs/licensing.md](docs/licensing.md) - which files use CERN-OHL-S-2.0 and which use GPL-3.0, and the notices
 
 ## License
 
 Copyright (C) 2026 Aaron Wohl.
 
-This project is free software: you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the Free
-Software Foundation, either version 3 of the License, or (at your option)
-any later version. See [LICENSE](LICENSE).
+The hardware design files in `hardware/` are licensed under the CERN Open
+Hardware Licence Version 2, Strongly Reciprocal (CERN-OHL-S-2.0). See
+[LICENSE-HARDWARE](LICENSE-HARDWARE).
+
+All other files are free software: you can redistribute them and/or modify
+them under the terms of the GNU General Public License as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See [LICENSE](LICENSE).
+
+[docs/licensing.md](docs/licensing.md) gives the details.
 
 ## Related Projects
 

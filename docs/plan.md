@@ -13,6 +13,7 @@ risks. The other documents give the design decisions:
 - [toolchain.md](toolchain.md): the open-source tools
 - [prior_art.md](prior_art.md): other Z80 replacement projects
 - [open_questions.md](open_questions.md): decisions that are not made yet
+- [licensing.md](licensing.md): the two licenses and the notices
 
 ## Block diagram
 
@@ -80,8 +81,10 @@ Result: the module design runs RomWBW and CP/M on a real RC2014.
 
 ### Phase 3: module revision A
 
-1. Draw the schematic of the full version in KiCad.
-2. Do the layout with the layer stack from phase 1.
+1. Draw the schematic of the full version in KiCad. Put the license notice
+   from [licensing.md](licensing.md) in each sheet.
+2. Do the layout with the layer stack from phase 1. Put the source
+   location and the license name on the silkscreen.
 3. Write the RP2354A firmware: the JTAG adapter and the USB serial port.
 4. Order 5 full boards, assembled, from PCBWay.
 
