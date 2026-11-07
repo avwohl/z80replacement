@@ -34,6 +34,7 @@ The project has a plan and no hardware yet.
 
 ## Documentation
 
+- [docs/project_spec.txt](docs/project_spec.txt) - the original project request
 - [docs/requirements.md](docs/requirements.md) - what the module must do
 - [docs/plan.md](docs/plan.md) - the phases, the tests and the risks
 - [docs/fpga.md](docs/fpga.md) - the FPGA family, and the lite and full versions
