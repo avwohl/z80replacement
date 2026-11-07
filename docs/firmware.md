@@ -1,0 +1,163 @@
+# RP2354A firmware
+
+The firmware in `firmware/` runs on the RP2354A of the module. It makes one
+USB device with three functions: a JTAG adapter for openFPGALoader, the
+console port, and the debug port for GDB and udb80.
+[usb_power.md](usb_power.md) gives the design, and
+[debugger.md](debugger.md) gives the debug path.
+
+STATUS: BUILT AND TESTED ON THE HOST ONLY. The firmware compiles for the
+RP2354A, and a host test examines its JTAG logic on a model of the ECP5
+TAP. No board test is done yet.
+
+CAUTION: The schematic does not assign the GPIOs of the RP2354A yet.
+`firmware/src/board.h` has a proposal. Change `board.h` when the schematic
+exists.
+
+## Tools
+
+| Tool | Version | Use |
+|---|---|---|
+| pico-sdk | 2.1.1, with its submodules (TinyUSB 0.18) | SDK and USB stack |
+| Arm GNU Toolchain (`arm-none-eabi`) | 14.2.Rel1 | Compiler for the RP2354A |
+| CMake | 3.13 or later | Build files |
+| Ninja | any | Build |
+| A host C compiler (`gcc` or `cc`) | any | picotool, and the host test |
+
+The pico-sdk downloads and builds picotool at the first build. picotool
+makes the UF2 file.
+
+## Install the tools
+
+On the Windows test computer the tools are in `C:\temp\tools`:
+
+1. Get the pico-sdk:
+
+   ```
+   git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git C:/temp/tools/pico-sdk
+   cd C:/temp/tools/pico-sdk
+   git submodule update --init --depth 1
+   ```
+
+2. Download the zip of the Arm GNU Toolchain 14.2.Rel1 for
+   `mingw-w64-x86_64-arm-none-eabi` from developer.arm.com.
+3. Compare the SHA-256 of the zip with the `.sha256asc` file from the
+   same page.
+4. Extract the zip into `C:\temp\tools\arm-gnu-14.2`. The zip has no
+   top folder, so extract it into an empty folder.
+
+On macOS and Linux, use the same pico-sdk clone and the Arm GNU Toolchain
+for that system.
+
+## Build
+
+Put the `bin` folder of the toolchain first on PATH. Then, in `firmware/`:
+
+```
+cmake -S . -B build -G Ninja -DPICO_SDK_PATH=C:/temp/tools/pico-sdk -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+The result is `build/z80r_usb.uf2`. The build uses `-Werror`, so a warning
+stops the build.
+
+To load the firmware, hold the BOOTSEL input of the RP2354A low during a
+reset. The RP2354A then shows a USB drive. Copy the UF2 file to the drive.
+The DirtyJTAG command `GOTOBOOTLOADER` (08H) also restarts the RP2354A in
+this mode.
+
+## Host test
+
+The host test runs `tap.c`, `djtag.c` and `er1.c` on a model of the ECP5
+TAP (`firmware/test/hal_host.c`). The model has the instruction register,
+IDCODE, BYPASS, ER1 with the link rules of z80fpga `dbg_jtag_link.sv`,
+DONE and the power of the Z80 side. The debug unit of the model takes the
+bytes slowly at random times, so the firmware sees RJ.
+
+```
+cd firmware/test
+make            (mingw32-make CC=gcc on Windows)
+```
+
+The test examines these items:
+
+1. The IDCODE through the TAP code.
+2. The debug port: 3000 random bytes to the unit and back, in order, with
+   rejects. Also a slow unit, and a host port with little room.
+3. Power: when the Z80 side has no power, the firmware reports it and
+   makes no scans. When the power comes back, the firmware reports it, and
+   the debug port operates again.
+4. DONE: no scans until DONE is high.
+5. DirtyJTAG: the packets of openFPGALoader (`dirtyJtag.cpp`) read the
+   IDCODE. A command in two parts. No ER1 scan while openFPGALoader uses
+   the pins, and the debug port operates again after the idle time.
+
+The last line is `PASS` or `FAIL`.
+
+## USB functions
+
+| Interface | Class | Endpoints | Function |
+|---|---|---|---|
+| 0 | Vendor-specific, DirtyJTAG | OUT 01H, IN 82H | JTAG adapter for openFPGALoader |
+| 1, 2 | CDC ACM with an IAD | 83H, 04H, 84H | Console port |
+| 3, 4 | CDC ACM with an IAD | 85H, 06H, 86H | Debug port |
+
+The VID is 1209H and the PID is C0CAH, the IDs of DirtyJTAG. Thus
+openFPGALoader finds the module with `-c dirtyJtag` and no other options.
+MS OS 2.0 descriptors give interface 0 the compatible ID `WINUSB`. Thus
+Windows uses WinUSB for interface 0 with no driver installation, and
+libusb can open interface 0. The two CDC ports use the CDC driver of the
+system.
+
+## DirtyJTAG
+
+The firmware answers `CMD_INFO` with `DJTAG2`. With version 2, each
+command of openFPGALoader fits in one packet of 64 bytes. The firmware
+does the commands `STOP`, `INFO`, `FREQ`, `XFER` (with `NO_READ` and
+`EXTEND_LENGTH`), `SETSIG`, `GETSIG`, `CLK` and `GOTOBOOTLOADER`.
+
+The highest TCK is 6 MHz (`TCK_MAX_KHZ` in `board.h`). TDO goes through
+the isolator two times before the firmware samples it
+([usb_power.md](usb_power.md), "JTAG clock"). A higher `FREQ` gives 6 MHz.
+
+## Debug port
+
+The debug port moves the bytes of the CDC port on interfaces 3 and 4 through
+the link register of the debug unit on ER1. The rules are those of
+`JtagLink` in z80fpga `tools/z80dbg_bridge.py`. The bridge opens the
+debug port with `--serial`, and the bridge needs no change.
+
+- At the start, the firmware reads the IDCODE. If the IDCODE is all 0 or
+  all 1, the Z80 side has no power. If the Z80 side has power and DONE is
+  high, the firmware loads ER1 (32H) into the instruction register.
+- The firmware sends the bytes from the host in batches of up to 32
+  scans. After a rejected byte, the firmware sends one scan with HV at 0,
+  and then sends again from the rejected byte.
+- With no bytes to send, the firmware polls with HV at 0. The time between
+  polls starts at 50 µs and goes up to 1 ms.
+- When the host does not read the replies, the firmware stops the scans.
+  The bytes then wait in the FPGA.
+- After 1 s with no bytes, the firmware does the IDCODE check again. The
+  check finds a loss of power, and the firmware reports the loss on the
+  console port.
+
+openFPGALoader and the debug port use the same JTAG pins. The first
+DirtyJTAG command gives the pins to openFPGALoader. The debug port then
+keeps its bytes. After 500 ms with no DirtyJTAG command, the debug port
+waits for DONE, does the IDCODE check and loads ER1 again.
+
+## Console port
+
+The console port connects the CDC port on interfaces 1 and 2 to the console
+UART in the FPGA. The baud rate of the UART is the baud rate that the
+terminal program sets. The
+console port has no flow control. When the Z80 side loses its power, the
+firmware writes a message on the console port. The firmware writes a
+second message when the power comes back.
+
+## Not done yet
+
+- The ROM and RAM loader. The firmware holds `/CORE_RESET` high.
+- A board test of each function, with openFPGALoader, a terminal program
+  and the bridge.
+- The GPIO numbers from the schematic.

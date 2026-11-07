@@ -10,7 +10,8 @@ STATUS: SIMULATION ONLY.
 - The gateware for items 2 to 7 is in `gateware/dbg/` and in the top
   level. It passes its test benches, and the bridge operates with it in a
   cosim (Tests, item 1). No board test is done yet.
-- The RP2354A firmware (item 1) does not exist yet.
+- The RP2354A firmware (item 1) is in `firmware/` ([firmware.md](firmware.md)).
+  It compiles, and a host test examines it on a model of the TAP.
 - The FPGA-memory path of item 5 waits for memory modes 1 and 2.
 
 ## The path
@@ -88,6 +89,10 @@ firmware:
 
 The bridge then sees a plain byte stream, as on a serial line, and needs
 no change.
+
+`firmware/src/er1.c` does these rules, and `firmware/src/djtag.c` does the
+JTAG adapter for openFPGALoader. [firmware.md](firmware.md) gives the
+build and the host test.
 
 ### 2. ECP5 JTAGG instead of BSCANE2
 

@@ -50,6 +50,7 @@ The project has a plan and no hardware yet.
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
 - [docs/debugger.md](docs/debugger.md) - GDB and udb80 through the USB-C port
+- [docs/firmware.md](docs/firmware.md) - the RP2354A firmware: build, host test, USB functions
 - [docs/cost.md](docs/cost.md) - estimated cost of the parts, the PCB and the assembly
 - [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay, placement study
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad

@@ -21,6 +21,16 @@ The two licenses are not compatible with each other. Thus no file may
 combine material from both groups. The board design and the gateware are
 separate works, and the module only connects the two.
 
+## Material from other projects in firmware/
+
+- `firmware/pico_sdk_import.cmake` is a file of the pico-sdk with no
+  change. The file keeps its license, BSD-3-Clause, and its notice.
+- The layout of the MS OS 2.0 descriptors in
+  `firmware/src/usb_descriptors.c` follows the TinyUSB example
+  `webusb_serial` (MIT). The MIT license is compatible with GPL-3.0.
+- The firmware links with the pico-sdk (BSD-3-Clause) and TinyUSB (MIT).
+  The UF2 file thus contains code under those licenses too.
+
 ## Parts that the licenses do not cover
 
 The CERN-OHL-S-2.0 excludes "Available Components" (section 1.7). These
