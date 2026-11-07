@@ -82,6 +82,46 @@ Notes on this split:
   this rule in the ECP5 sysIO usage guide before the schematic.
 - Banks 6 and 7 together have 44 I/O, which is too few for DDR3L.
 
+## Pin assignment
+
+`gateware/top/make_lpf.py` holds the pin assignment and writes
+`gateware/top/z80r_mg285.lpf`. With `--check`, the script compares each
+ball with the Lattice pinout file. The script checks these items:
+
+- the bank
+- the PCLK function of the clock inputs
+- the true ball of each differential pair
+- the DQS group of each byte lane
+- the configuration function of the flash balls
+
+The assignment passes the check for the 12F and the 85F.
+
+The FPGA turns 90° on the board (270° in KiCad):
+
+- Row A faces the DDR3L and the translators (+x).
+- Column 1 faces socket pins 1 to 20 (low y). Column 18 faces pins 21 to
+  40 (high y).
+- The configuration balls, JTAG and bank 8 face the isolators and the
+  flash (−x).
+
+| Bank | Side of the package | Signals |
+|---|---|---|
+| 2 | row A, low y | D0–D7, /MREQ, /IORQ, /RD, /WR, A8–A15 (U11, U12, U13) |
+| 7 | row A, high y | A0–A7, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ (U10, U14, U15) |
+| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the six translator controls, the 25 MHz clock on A9 (PCLKT1_0) |
+| 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
+| 3 | low y | DDR3L byte lane 0 in the DQS group of F2, byte lane 1 in the DQS group of K2, RESET# |
+| 6 | high y | DDR3L address, bank address, command, CKE, ODT and CK (G18/H17) |
+
+The assignment uses 100 signal balls. 14 balls stay free for later
+changes. No signal is deeper than the fourth ring of balls. The fourth
+ring has 10 signals. [routing_study.md](routing_study.md) uses these
+numbers.
+
+Inside a byte lane, the layout can swap DQ bits. The layout can also swap
+the byte lanes. The layout cannot swap address bits freely, because the
+mode register writes use the address bits.
+
 ## OrangeCrab, for comparison
 
 The OrangeCrab r0.2.1 puts an LFE5U-25F-8MG285C and one MT41K64M16TW

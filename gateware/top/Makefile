@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The top level on the real balls (z80r_mg285.lpf).
+#
+#   mingw32-make lpf          -> write z80r_mg285.lpf from make_lpf.py
+#   mingw32-make report       -> place and route on the LFE5U-12F and -85F
+#
+# Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
+# read MSYS paths (/c/...), so every path here is relative.
+
+SHELL   := /bin/sh
+# python3 where it exists (macOS has no python), else python (Windows).
+PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
+Z80FPGA ?= ../../../z80fpga
+Z80FPGA_MIN := 0.1.0
+CORE    := $(Z80FPGA)/rtl/core
+BUS     := ../bus
+SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv z80r_top.sv
+PACKAGE := CSFBGA285
+SPEED   := 6
+SEEDS   ?= 1 2 3
+LPF     := z80r_mg285.lpf
+
+all: report
+
+check-z80fpga:
+	@$(PYTHON) -I ../check_z80fpga.py "$(Z80FPGA)" "$(Z80FPGA_MIN)"
+
+z80_ucode.mem: $(CORE)/z80_ucode.mem | check-z80fpga
+	cp $< $@
+z80_dispatch.mem: $(CORE)/z80_dispatch.mem | check-z80fpga
+	cp $< $@
+MEMS := z80_ucode.mem z80_dispatch.mem
+
+lpf: $(LPF)
+$(LPF): make_lpf.py
+	$(PYTHON) -I make_lpf.py
+
+build/top.json: $(SRC) $(MEMS)
+	mkdir -p build
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); synth_ecp5 -top z80r_top -json $@" -l build/yosys.log
+
+report: report-12k report-85k
+
+# The LPF has the balls of later functions (DDR3L, UART), which the top
+# level does not have yet; nextpnr warns about them.
+report-%: build/top.json $(LPF)
+	@for s in $(SEEDS); do \
+	  nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) \
+	    --json build/top.json --lpf $(LPF) \
+	    --seed $$s --timing-allow-fail \
+	    --report build/report-$*-$$s.json \
+	    -l build/nextpnr-$*-$$s.log >/dev/null 2>&1; \
+	  echo "== $* seed $$s"; \
+	  grep -E "Max frequency for clock|TRELLIS_COMB|TRELLIS_IO|ERROR" build/nextpnr-$*-$$s.log | tail -6; \
+	done
+
+# The delay of each group of pins on the real balls (z80r_time.sv): one
+# yosys and nextpnr run per group, seed 1, on the 12F and the 85F.  The
+# result is in build/timing.txt.
+GROUPS := 0 1 2 3 4 5 6
+build/time-%.json: $(SRC) z80r_time.sv $(MEMS)
+	mkdir -p build
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC) z80r_time.sv; chparam -set GROUP $* z80r_time; synth_ecp5 -top z80r_time -json $@" -l build/yosys-time-$*.log
+
+timing: $(foreach g,$(GROUPS),build/time-$(g).json) $(LPF)
+	@rm -f build/timing.txt; for g in $(GROUPS); do for dev in 12k 85k; do \
+	  nextpnr-ecp5 --$$dev --package $(PACKAGE) --speed $(SPEED) \
+	    --json build/time-$$g.json --lpf $(LPF) --seed 1 --timing-allow-fail \
+	    -l build/nextpnr-time-$$g-$$dev.log >/dev/null 2>&1; \
+	  echo "== group $$g $$dev" >> build/timing.txt; \
+	  awk '/Routing complete/ {r = 1} r && /Max (delay|frequency)/' build/nextpnr-time-$$g-$$dev.log \
+	    | grep -v clk25 | sed 's/\$$glbnet\$$clk\$$TRELLIS_IO_IN/clk/g; s/^Info: //; s/^Warning: //' \
+	    >> build/timing.txt; \
+	done; done; cat build/timing.txt
+
+clean:
+	rm -rf build $(MEMS)
+
+.PHONY: all lpf report timing clean check-z80fpga

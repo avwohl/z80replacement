@@ -104,7 +104,10 @@ The setup time that the module needs at the socket pin is thus about 6 ns
 to 15 ns. The Z84C00 asks the system for 25 ns at 10 MHz (#25) and 12 ns at
 20 MHz. Thus the module meets the 10 MHz limits, and 20 MHz is marginal.
 
-Calculate these values again when the LPF file has the pin locations. Then measure the values on the phase 2 adapter board.
+[routing_study.md](routing_study.md) gives the values on the real balls of
+the pin assignment. The opcode fetch does not meet #15 there: the module
+needs about 26 ns of data setup at the socket pin, and the Z84C00 gives
+25 ns at 10 MHz. Measure the values on the phase 2 adapter board too.
 
 ## The probe build
 

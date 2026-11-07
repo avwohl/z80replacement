@@ -116,7 +116,11 @@ module z80r_pins (
                (((c_bus_cyc == C_MR)  && (c_bus_t == 4'd3)) ||
                 ((c_bus_cyc == C_IOR) && (c_bus_t == 4'd4)));
   always_ff @(negedge clk) if (cap) d_f <= p_d_in;
-  assign c_din = ((c_bus_cyc == C_MR) || (c_bus_cyc == C_IOR)) ? d_f : p_d_in;
+  // The core takes the live bus only in a fetch and an acknowledge.  In all
+  // other cycles it gets the held byte, so that no path goes from the data
+  // pins through the core back to the data pins during a write.
+  assign c_din = ((c_bus_cyc == C_M1) || (c_bus_cyc == C_NMIA) ||
+                  (c_bus_cyc == C_INTA)) ? p_d_in : d_f;
 
   // ------------------------------------------------------------------ outputs
   logic [3:0] t;

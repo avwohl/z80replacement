@@ -66,7 +66,7 @@ Status, 6 November 2026:
 |---|---|
 | 1, gateware | The four changes to the z80fpga core are done. The pin stage and its test bench are done: no failures at 4 MHz and 10 MHz with random /WAIT, /BUSREQ, /INT and /NMI. 6435 LUT4, highest bus clock 17.3 MHz to 18.5 MHz. See [pin_stage.md](pin_stage.md). |
 | 2, timing table | Done for the estimates in [bus_timing.md](bus_timing.md). Calculate again after the LPF pin locations exist. |
-| 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The PCBWay online-form prices for the HDI board are in [cost.md](cost.md). The price after the PCBWay file review and the routing study are open. |
+| 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The routing study has started: pin assignment, route lengths, timing on the real balls. See [routing_study.md](routing_study.md). Open: the routed escape of the FPGA and the DDR3L, and the PCBWay answer about the via and track rules. |
 | 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |
 
 ### Phase 2: bus interface on a large board

@@ -145,7 +145,9 @@ Quote from the PCBWay online form (Standard PCB, material "HDI
 | 100 | $596.69 | $5.97 |
 
 The form says that the price is for a 1+N+1 HDI structure, and that the
-final price comes after PCBWay reviews the files. A board with more than
+final price comes after PCBWay reviews the files. The routing study shows
+that a standard 6-layer board with small through vias can be sufficient
+([routing_study.md](routing_study.md)). Get a price for that board too. A board with more than
 one level of microvias costs more. Order 10 boards in place of 5: they
 cost only $5.68 more.
 

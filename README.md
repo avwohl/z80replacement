@@ -44,7 +44,8 @@ The project has a plan and no hardware yet.
 - [docs/bus_interface.md](docs/bus_interface.md) - pins, level translators, high-impedance states, bus timing
 - [docs/bus_timing.md](docs/bus_timing.md) - Z84C00 AC timing against the module delays, and the changes to the z80fpga core
 - [docs/pin_stage.md](docs/pin_stage.md) - the pin stage that makes the Z80 bus edges, and its test bench
-- [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check and the bank split
+- [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check, the bank split and the pin assignment
+- [docs/routing_study.md](docs/routing_study.md) - PCB technology, route lengths and timing on the real balls
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails

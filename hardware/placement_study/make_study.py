@@ -164,17 +164,26 @@ def socket_pins():
     return fp
 
 
+# The 39 empty positions of the 18 x 18 grid of the csfBGA285 (from the
+# Lattice pinout files; the same on the 12F to the 85F).
+CSFBGA285_EMPTY = set("""A1 A5 A14 A18 B5 B14 C5 C14 D5 D14 E1 E2 E3 E4 E15 E16 E17
+    E18 P1 P2 P3 P4 P15 P16 P17 P18 R4 R5 R6 R7 R8 R9 R11 R12 R13 R14 R15 V1
+    V18""".split())
+
+
 def csfbga285():
-    """Lattice csfBGA285: 10 x 10 mm, 17 x 17 grid at 0.5 mm, 285 balls.
-    The four depopulated positions do not matter for a placement study, so
-    all 289 positions get a pad."""
+    """Lattice csfBGA285: 10 x 10 mm, 18 x 18 grid at 0.5 mm, 285 balls,
+    0.23 mm round pads as on the OrangeCrab.  Row A is at the top (-y) and
+    column 1 at the left (-x), as in the Lattice drawing."""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetFPID(pcbnew.LIB_ID("study", "Lattice_csfBGA-285_10x10mm_P0.5mm"))
-    rows = "ABCDEFGHJKLMNPRTU"
+    rows = "ABCDEFGHJKLMNPRTUV"
     for i, r in enumerate(rows):
-        for c in range(17):
-            smd_pad(fp, f"{r}{c + 1}", (c - 8) * 0.5, (i - 8) * 0.5, 0.25, 0.25,
-                    pcbnew.PAD_SHAPE_CIRCLE)
+        for c in range(18):
+            name = f"{r}{c + 1}"
+            if name not in CSFBGA285_EMPTY:
+                smd_pad(fp, name, (c - 8.5) * 0.5, (i - 8.5) * 0.5, 0.23, 0.23,
+                        pcbnew.PAD_SHAPE_CIRCLE)
     rect_courtyard(fp, 11.0, 11.0)
     return fp
 
@@ -229,6 +238,9 @@ def l2016():
     return lib("Inductor_SMD", "L_Murata_DFE201610P")
 
 
+U1_ROT = 270
+
+
 PARTS = [
     # --- the 40 socket pins: rows along x, pin 1 at the USB-C end
     ("P1",  socket_pins(), BW / 2, CY, 0, False, "40 socket pins"),
@@ -249,7 +261,9 @@ PARTS = [
     ("U4",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY + 2.95, 0, False, "Si8642"),
 
     # --- top side, Z80 domain
-    ("U1",  csfbga285(), 29.1, CY, 0, False, "LFE5U-85F csfBGA285"),
+    # row A faces the DDR3L and the translators (+x), column 1 faces socket
+    # pins 1 to 20 (low y); gateware/top/make_lpf.py uses this orientation
+    ("U1",  csfbga285(), 29.1, CY, U1_ROT, False, "LFE5U-85F csfBGA285"),
     ("U5",  lib("Package_BGA", "FBGA-96_8x14mm_Layout9x16_P0.8mm"), 42.85, CY, 90, False, "DDR3L 2Gb x16"),
     ("R1",  lib("Resistor_SMD", "R_0402_1005Metric"), 51.4, CY - 1.2, 90, False, "VREF 1k"),
     ("R2",  lib("Resistor_SMD", "R_0402_1005Metric"), 51.4, CY + 1.2, 90, False, "VREF 1k"),
@@ -258,11 +272,15 @@ PARTS = [
     ("U2",  lib("Package_DFN_QFN", "QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm"),
             12.6, CY, 0, True, "RP2354A"),
 
+    # --- bottom side: the CLK buffer next to socket pin 6 (x 14.8), so that
+    # the 5 V CLK trace is short; its 3.3 V output goes to ball B10
+    ("U16", lib("Package_TO_SOT_SMD", "SOT-353_SC-70-5"), 19.5, 3.75, 90, True, "74LVC1G17 CLK"),
+
     # --- bottom side, Z80 domain, beside the isolators
-    ("U17", lib("Package_SON", "WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm"), 22.0, CY - 3.6, 0, True, "QSPI flash 128Mb"),
-    ("X1",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 23.1, CY + 0.6, 0, True, "25 MHz"),
-    ("U18", lib("Package_TO_SOT_SMD", "SOT-563"), 22.3, CY + 4.4, 0, True, "buck 3V3"),
-    ("L1",  l2016(), 24.7, CY + 4.9, 90, True, "L 3V3"),
+    ("U17", lib("Package_SON", "WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm"), 22.0, CY + 3.6, 0, True, "QSPI flash 128Mb"),
+    ("X1",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 23.1, CY - 0.6, 0, True, "25 MHz"),
+    ("U18", lib("Package_TO_SOT_SMD", "SOT-563"), 22.3, CY - 4.4, 0, True, "buck 3V3"),
+    ("L1",  l2016(), 24.7, CY - 4.9, 90, True, "L 3V3"),
 
     # --- bottom side, Z80 domain, between the FPGA decoupling and the
     # translators: the FPGA core and DDR3L supplies, close to their loads
@@ -272,13 +290,14 @@ PARTS = [
     ("L3",  l2016(), 33.9, CY + 3.9, 90, True, "L 1V35"),
 
     # --- bottom side, Z80 domain, under the DDR3L: the six translators
-    ("U10", dhvqfn24(), 37.6, CY - 3.2, 0, True, "74LVC4245A A0-7"),
-    ("U11", dhvqfn24(), 37.6, CY + 3.2, 0, True, "74LVC4245A A8-15"),
+    # low y, next to socket pins 1 to 20: A8-A15, D0-D7, the strobes
+    ("U11", dhvqfn24(), 37.6, CY - 3.2, 0, True, "74LVC4245A A8-15"),
     ("U12", dhvqfn24(), 42.0, CY - 3.2, 0, True, "74LVC4245A D0-7"),
-    ("U13", dhvqfn24(), 42.0, CY + 3.2, 0, True, "74LVC4245A ctrl"),
-    ("U14", dhvqfn24(), 46.4, CY - 3.2, 0, True, "74LVC4245A status"),
-    ("U15", dhvqfn24(), 46.4, CY + 3.2, 0, True, "74LVC4245A inputs"),
-    ("U16", lib("Package_TO_SOT_SMD", "SOT-353_SC-70-5"), 50.4, CY, 90, True, "74LVC1G17 CLK"),
+    ("U13", dhvqfn24(), 46.4, CY - 3.2, 0, True, "74LVC4245A ctrl"),
+    # high y, next to socket pins 21 to 40: A0-A7, the inputs, the status
+    ("U10", dhvqfn24(), 37.6, CY + 3.2, 0, True, "74LVC4245A A0-7"),
+    ("U15", dhvqfn24(), 42.0, CY + 3.2, 0, True, "74LVC4245A inputs"),
+    ("U14", dhvqfn24(), 46.4, CY + 3.2, 0, True, "74LVC4245A status"),
     ("U21", lib("Package_SON", "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"), 50.4, CY - 4.0, 0, True, "LDO 2V5"),
 
     # --- bottom side, the option to power the Z80 system from USB (R9).
@@ -286,7 +305,7 @@ PARTS = [
     # and its output is the Z80 +5V.  The TPS259470A RPW package is 2 x 2 mm,
     # 10 pins at 0.5 mm; this footprint has the same body and pitch.  The two
     # solder jumpers sit at the USB-C end, between the shell tabs of J1.
-    ("U22", lib("Package_DFN_QFN", "Texas_RUN0010A_WQFN-10_2x2mm_P0.5mm"), 19.2, CY + 1.3, 0, True, "eFuse TPS259470A"),
+    ("U22", lib("Package_DFN_QFN", "Texas_RUN0010A_WQFN-10_2x2mm_P0.5mm"), 19.2, CY - 1.3, 0, True, "eFuse TPS259470A"),
     ("JP1", lib("Jumper", "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"), 3.0, CY - 1.75, 0, True, "VBUS to +5V"),
     ("JP2", lib("Jumper", "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"), 3.0, CY + 1.75, 0, True, "GND to GND"),
 ]

@@ -125,8 +125,11 @@ kicad-cli pcb drc --severity-all -o drc.rpt placement_study.kicad_pcb
 ```
 
 The study is not a layout. It has no nets and no tracks. KiCad has no
-footprint for the csfBGA285 or the DHVQFN24, so the script makes
-approximate footprints with the correct body size and pitch.
+footprint for the csfBGA285 or the DHVQFN24, so the script makes them. The
+csfBGA285 footprint has the real 18 × 18 ball grid with its 39 empty
+positions. The FPGA turns so that row A faces the DDR3L and the
+translators, as the pin assignment needs ([fpga_pinout.md](fpga_pinout.md)).
+The DHVQFN24 footprint has the correct body size and pitch.
 
 ### Result
 
@@ -170,13 +173,17 @@ for them.
 
 ## PCB technology
 
-The csfBGA285 has a 0.5 mm ball pitch. Standard PCB vias are too large to
-go between 0.5 mm balls. The board needs one of these:
+The csfBGA285 has a 0.5 mm ball pitch. There are three methods to
+connect the inner balls:
 
+- small through vias between the balls: 0.15 mm drill, 0.28 mm pad,
+  0.089 mm (3.5 mil) track and space. The OrangeCrab uses this method on
+  6 layers with no microvias. See [routing_study.md](routing_study.md).
 - laser microvias (HDI)
 - vias in pads, filled and plated over (VIPPO)
 
-PCBWay offers both. HDI costs more than a standard board.
+The first method is the first choice, if PCBWay can make it on a standard
+6-layer board. HDI costs more than a standard board.
 [cost.md](cost.md) has the PCBWay online-form prices for 5 to 100 boards.
 PCBWay gives the final price after it reviews the files.
 
