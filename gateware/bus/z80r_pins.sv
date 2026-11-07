@@ -12,6 +12,13 @@
 // The core must be built with LATE_READ, BUSREQ and REAL_ACK (z80fpga 0.2.0 or
 // later, which has the din_late input).
 //
+// The x_ ports are for the debug unit (docs/debugger.md); a build without one
+// ties them to 0.  While x_idle is high the unit holds the core, and the bus is
+// idle: every strobe inactive, the data bus not driven, the address driven.
+// While x_cyc_on is high the debug memory port runs a memory read or write on
+// the bus: its T-state (x_t) and address take the place of the core's, so the
+// edges are those of the core's own cycles.
+//
 // How each output is made:
 //
 //   - An output that changes only on rising edges (/M1, /RFSH, the address,
@@ -65,7 +72,17 @@ module z80r_pins (
     input  logic  [3:0] c_bus_t,
     input  logic  [2:0] c_bus_cyc,
     input  logic        c_bus_float,
-    input  logic        c_bus_resume
+    input  logic        c_bus_resume,
+
+    // ---------------------------------------------- the debug unit
+    input  logic        x_idle,       // the unit holds the core: an idle bus
+    input  logic        x_cyc_on,     // a cycle of the debug memory port
+    input  logic        x_we,         // 1: memory write, 0: memory read
+    input  logic  [3:0] x_t,          // 1 T1, 2 T2 (repeated for /WAIT), 3 T3
+    input  logic [15:0] x_a,
+    input  logic  [7:0] x_dout,
+    output logic  [7:0] x_rdata,      // the byte of a read, from the T3 fall
+    output logic        x_wait_n      // /WAIT as the last falling edge saw it
 );
 
   localparam logic [2:0] C_INT  = 3'd0, C_M1  = 3'd1, C_MR   = 3'd2, C_MW = 3'd3,
@@ -112,11 +129,19 @@ module z80r_pins (
   // core takes it at the end of T3, or later if a bus hold starts on that
   // edge (the register does not load while the bus is floated, or during
   // /RESET).
+  // The T-state and the cycle on the bus: the core's, an idle bus while the
+  // debug unit holds the core, or a cycle of the debug memory port.
+  logic [3:0] t;
+  logic [2:0] cy;
+  assign t  = x_cyc_on ? x_t : c_bus_t;
+  assign cy = x_cyc_on ? (x_we ? C_MW : C_MR)
+            : x_idle   ? C_INT : c_bus_cyc;
+
   logic       cap;
   logic [7:0] d_f = 8'h00;
   assign cap = c_rst_n && !c_bus_float &&
-               (((c_bus_cyc == C_MR)  && (c_bus_t == 4'd3)) ||
-                ((c_bus_cyc == C_IOR) && (c_bus_t == 4'd4)));
+               (((cy == C_MR)  && (t == 4'd3)) ||
+                ((cy == C_IOR) && (t == 4'd4)));
   always_ff @(negedge clk) if (cap) d_f <= p_d_in;
   // The core reads the live bus on din only for a fetch and an acknowledge,
   // and the held byte on din_late for a memory read and an I/O read.  The
@@ -125,13 +150,11 @@ module z80r_pins (
   // is short, and no path goes from the data pins back to the data pins.
   assign c_din      = p_d_in;
   assign c_din_late = d_f;
+  assign x_rdata    = d_f;
+  assign x_wait_n   = wait_f;
 
   // ------------------------------------------------------------------ outputs
-  logic [3:0] t;
-  logic [2:0] cy;
   logic       run, fetch, io, wcyc;
-  assign t     = c_bus_t;
-  assign cy    = c_bus_cyc;
   assign run   = c_rst_n && !c_bus_float;
   assign fetch = (cy == C_M1) || (cy == C_NMIA);       // the NMI response is a fetch
   assign io    = (cy == C_IOR) || (cy == C_IOW);
@@ -173,8 +196,8 @@ module z80r_pins (
     f_resume <= c_rst_n && c_bus_float && c_bus_resume;
   end
 
-  assign p_a       = c_a;
-  assign p_d_out   = c_dout;
+  assign p_a       = x_cyc_on ? x_a : c_a;
+  assign p_d_out   = x_cyc_on ? x_dout : c_dout;
   assign p_d_drive = f_wd && r_wd;
 
   assign p_m1_n    = !r_m1;

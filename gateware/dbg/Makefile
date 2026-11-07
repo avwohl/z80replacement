@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The debug path of the module (docs/debugger.md) and its test bench.
+#
+#   mingw32-make test         -> tb_dbg at 10 MHz with a 6 MHz TCK, and at
+#                                4 MHz with a 12.5 MHz TCK
+#
+# Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
+# read MSYS paths (/c/...), so every path here is relative.
+
+SHELL   := /bin/sh
+# python3 where it exists (macOS has no python), else python (Windows).
+PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
+Z80FPGA ?= ../../../z80fpga
+Z80FPGA_MIN := 0.2.0
+CORE    := $(Z80FPGA)/rtl/core
+SOC     := $(Z80FPGA)/rtl/soc
+BUS     := ../bus
+SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv \
+           $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
+           $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv z80r_er1.sv z80r_dbg_mem.sv
+IVERILOG ?= iverilog
+VVP     ?= vvp
+
+all: test
+
+check-z80fpga:
+	@$(PYTHON) -I ../check_z80fpga.py "$(Z80FPGA)" "$(Z80FPGA_MIN)"
+
+z80_ucode.mem: $(CORE)/z80_ucode.mem | check-z80fpga
+	cp $< $@
+z80_dispatch.mem: $(CORE)/z80_dispatch.mem | check-z80fpga
+	cp $< $@
+MEMS := z80_ucode.mem z80_dispatch.mem
+
+build/dbg_prog.hex: dbg_prog.z80
+	mkdir -p build
+	$(PYTHON) -I $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+
+build/tb_dbg.vvp: tb_dbg.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -o $@ tb_dbg.sv $(SRC)
+build/tb_dbg_4m.vvp: tb_dbg.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_dbg.HALF=125 -Ptb_dbg.TCKH=40.0 -o $@ tb_dbg.sv $(SRC)
+
+BENCHES := build/tb_dbg.vvp build/tb_dbg_4m.vvp
+$(BENCHES): | check-z80fpga $(MEMS)
+
+# Each bench prints PASS or FAIL as its last line.  The target fails if a
+# bench does not print PASS.
+test: $(BENCHES) $(MEMS) build/dbg_prog.hex
+	@fail=0; for b in $(BENCHES); do \
+	  $(VVP) -n $$b > $$b.log 2>&1; \
+	  grep -v "^VCD" $$b.log | tail -25; \
+	  grep -q "^PASS" $$b.log || { echo "** $$b did not pass"; fail=1; }; \
+	done; exit $$fail
+
+clean:
+	rm -rf build $(MEMS)
+
+.PHONY: all test clean check-z80fpga

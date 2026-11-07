@@ -4,8 +4,25 @@
 // The z80fpga core and the pin stage: a Z80 at the FPGA side of the level
 // translators, with no memory of its own yet.  The core runs on the bus CLK,
 // one T-state per rising edge, with no PLL (docs/bus_interface.md).
+//
+// DEBUG = 1 adds z80fpga's debug unit on the ECP5 user register ER1
+// (docs/debugger.md): the jt_ ports are the outputs of the JTAGG primitive.
+// The unit runs on the bus CLK and takes the power-up reset of the FPGA, not
+// the bus /RESET, so its breakpoints stay through a reset of the Z80 system.
+//
+// A stop on the bus.  The unit stops the core in T1 of an opcode fetch, after
+// the bus has seen that T1.  On the edge that would end T1, `idle` rises: the
+// pin stage makes the bus idle, and the fetch is abandoned, as a fetch that
+// ends early.  On a resume, the edge that clears `idle` holds the core for one
+// more edge, so the bus sees a whole T1 again before the core goes on to T2.
+// The unit sees that edge as a clock enable that is low (`clk_en` of the unit
+// is !idle), so its `skip` flag stays set until the core really moves.
 
-module z80r_bus (
+module z80r_bus #(
+    parameter bit DEBUG = 1'b0,
+    parameter int DBG_TIMEOUT_CLKS = 20_000,   // 10 ms at 2 MHz, 1 ms at 20 MHz
+    parameter int DBG_BP_N = 4
+) (
     input  logic        clk,
     input  logic        reset_n,
     input  logic        wait_n,
@@ -25,7 +42,16 @@ module z80r_bus (
     output logic        halt_n,
     output logic        busak_n,
     output logic        aoe_n,
-    output logic        coe_n
+    output logic        coe_n,
+    // the debug unit (DEBUG = 1): the outputs of JTAGG, and the stop state
+    input  logic        jt_tck,
+    input  logic        jt_tdi,
+    input  logic        jt_ce1,
+    input  logic        jt_shift,
+    input  logic        jt_update,
+    input  logic        jt_rstn,
+    output logic        jt_tdo1,
+    output logic        dbg_stopped
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
@@ -35,15 +61,27 @@ module z80r_bus (
   logic  [3:0] c_t;
   logic  [2:0] c_cyc;
 
+  // the debug hooks of the core, and the debug signals of the pin stage
+  logic        core_en, idle;
+  logic        d_at_boundary, d_wr_en, d_reg_hi, d_wr_hi;
+  logic [15:0] d_pc;
+  logic  [7:0] d_reg_rdata, d_wr_data;
+  logic  [4:0] d_reg_sel, d_wr_sel;
+  logic        x_cyc_on, x_we, x_wait_n;
+  logic  [3:0] x_t;
+  logic [15:0] x_a;
+  logic  [7:0] x_dout, x_rdata;
+
   z80_core #(
       .STROBE_1T (1'b0),
       .LATE_READ (1'b1),
       .BUSREQ    (1'b1),
-      .REAL_ACK  (1'b1)
+      .REAL_ACK  (1'b1),
+      .DEBUG_UNIT (DEBUG)
   ) u_core (
       .clk     (clk),
       .rst_n   (c_rst_n),
-      .clk_en  (1'b1),
+      .clk_en  (core_en),
       .a       (c_a),
       .din     (c_din),
       .din_late (c_din_late),
@@ -67,15 +105,15 @@ module z80r_bus (
       .bus_last   (),
       .bus_float  (c_float),
       .bus_resume (c_resume),
-      .dbg_at_boundary (),
-      .dbg_pc          (),
-      .dbg_reg_sel     (5'd0),
-      .dbg_reg_hi      (1'b0),
-      .dbg_reg_rdata   (),
-      .dbg_wr_en       (1'b0),
-      .dbg_wr_sel      (5'd0),
-      .dbg_wr_hi       (1'b0),
-      .dbg_wr_data     (8'd0)
+      .dbg_at_boundary (d_at_boundary),
+      .dbg_pc          (d_pc),
+      .dbg_reg_sel     (d_reg_sel),
+      .dbg_reg_hi      (d_reg_hi),
+      .dbg_reg_rdata   (d_reg_rdata),
+      .dbg_wr_en       (d_wr_en),
+      .dbg_wr_sel      (d_wr_sel),
+      .dbg_wr_hi       (d_wr_hi),
+      .dbg_wr_data     (d_wr_data)
   );
 
   z80r_pins u_pins (
@@ -112,7 +150,104 @@ module z80r_bus (
       .c_bus_t      (c_t),
       .c_bus_cyc    (c_cyc),
       .c_bus_float  (c_float),
-      .c_bus_resume (c_resume)
+      .c_bus_resume (c_resume),
+      .x_idle       (idle),
+      .x_cyc_on     (x_cyc_on),
+      .x_we         (x_we),
+      .x_t          (x_t),
+      .x_a          (x_a),
+      .x_dout       (x_dout),
+      .x_rdata      (x_rdata),
+      .x_wait_n     (x_wait_n)
   );
+
+  generate
+    if (DEBUG) begin : g_dbg
+      // power-up reset of the unit: 15 clocks after the configuration
+      logic [3:0] por = 4'd0;
+      logic       u_rst_n;
+      always_ff @(posedge clk) if (!(&por)) por <= por + 4'd1;
+      assign u_rst_n = &por;
+
+      // the bank of the Z80 system: a copy of the RomWBW SBC bank register,
+      // from the core's I/O writes to port 78h or 7Ch (docs/debugger.md, item 6)
+      logic [7:0] cur_bank = 8'h00;
+      always_ff @(posedge clk)
+        if (!c_rst_n) cur_bank <= 8'h00;
+        else if (c_cyc == 3'd5 && c_t == 4'd4 && !idle &&
+                 (c_a[7:0] == 8'h78 || c_a[7:0] == 8'h7C))
+          cur_bank <= c_dout;
+
+      logic tck, sel, capture, shift, update, tdi, treset, tdo;
+      z80r_er1 u_er1 (
+          .jtck (jt_tck), .jtdi (jt_tdi), .jce1 (jt_ce1), .jshift (jt_shift),
+          .jupdate (jt_update), .jrstn (jt_rstn), .jtdo1 (jt_tdo1),
+          .tck (tck), .sel (sel), .capture (capture), .shift (shift),
+          .update (update), .tdi (tdi), .reset (treset), .tdo (tdo)
+      );
+
+      logic        u_core_en, ovr_en_nc;
+      logic  [7:0] ovr_bank_nc;
+      logic        m_req, m_we, m_ack;
+      logic [15:0] m_addr;
+      logic  [7:0] m_wdata, m_rdata;
+      logic        tx_nc;
+
+      dbg_unit #(
+          .CLK_HZ (20_000_000), .BP_N (DBG_BP_N), .HALT_ON_RESET (1'b0),
+          .COMMON_BANK (8'h8F), .TIMEOUT_CLKS (DBG_TIMEOUT_CLKS),
+          .JTAG_LINK (1'b1)
+      ) u_dbg (
+          .clk (clk), .rst_n (u_rst_n), .rx (1'b1), .tx (tx_nc),
+          .jt_tck (tck), .jt_sel (sel), .jt_capture (capture),
+          .jt_shift (shift), .jt_update (update), .jt_tdi (tdi),
+          .jt_reset (treset), .jt_tdo (tdo),
+          .clk_en (!idle), .core_clk_en (u_core_en),
+          .at_boundary (d_at_boundary), .core_pc (d_pc),
+          .reg_sel (d_reg_sel), .reg_hi (d_reg_hi), .reg_rdata (d_reg_rdata),
+          .reg_wr_en (d_wr_en), .reg_wr_sel (d_wr_sel), .reg_wr_hi (d_wr_hi),
+          .reg_wr_data (d_wr_data),
+          .cur_bank (cur_bank), .ovr_en (ovr_en_nc), .ovr_bank (ovr_bank_nc),
+          .mem_req (m_req), .mem_we (m_we), .mem_addr (m_addr),
+          .mem_wdata (m_wdata), .mem_rdata (m_rdata), .mem_ack (m_ack),
+          .stopped (dbg_stopped)
+      );
+
+      // The stop on the bus (see the header).  While the core runs, idle
+      // rises on the first edge that the unit gates.  While idle, it falls on
+      // the first edge after the unit lets the core go; that edge is gated
+      // too, because clk_en of the unit is !idle.
+      logic idle_r = 1'b0;
+      always_ff @(posedge clk)
+        if (!idle_r) idle_r <= !u_core_en;
+        else         idle_r <= dbg_stopped;
+      assign idle    = idle_r;
+      assign core_en = u_core_en;
+
+      z80r_dbg_mem u_mem (
+          .clk (clk), .rst_n (u_rst_n), .idle (idle && dbg_stopped),
+          .mem_req (m_req), .mem_we (m_we), .mem_addr (m_addr),
+          .mem_wdata (m_wdata), .mem_rdata (m_rdata), .mem_ack (m_ack),
+          .x_cyc_on (x_cyc_on), .x_we (x_we), .x_t (x_t), .x_a (x_a),
+          .x_dout (x_dout), .x_rdata (x_rdata), .x_wait_n (x_wait_n)
+      );
+    end else begin : g_nodbg
+      assign core_en     = 1'b1;
+      assign idle        = 1'b0;
+      assign jt_tdo1     = 1'b0;
+      assign dbg_stopped = 1'b0;
+      assign d_reg_sel   = 5'd0;
+      assign d_reg_hi    = 1'b0;
+      assign d_wr_en     = 1'b0;
+      assign d_wr_sel    = 5'd0;
+      assign d_wr_hi     = 1'b0;
+      assign d_wr_data   = 8'd0;
+      assign x_cyc_on    = 1'b0;
+      assign x_we        = 1'b0;
+      assign x_t         = 4'd1;
+      assign x_a         = 16'h0000;
+      assign x_dout      = 8'h00;
+    end
+  endgenerate
 
 endmodule

@@ -1,0 +1,35 @@
+; The program of tb_dbg.sv.  The bench stops it, steps it, sets a breakpoint
+; on sub, reads and writes memory over the bus, and lets it run to the end.
+; The results at 8000h must be the same as without the debugger.
+
+COUNT    equ 08000h              ; 2 bytes: the number of passes
+SUM      equ 08002h              ; 2 bytes: the sum of the passes
+DONE     equ 08004h              ; 55h at the end
+PASSES   equ 200
+
+         org 0000h
+         jp start
+
+         org 0100h
+start:   ld sp,0F000h
+         ld a,8Eh                ; bank select, as RomWBW does for CP/M
+         out (78h),a
+         ld hl,0
+         ld (COUNT),hl
+         ld (SUM),hl
+         ld b,PASSES
+loop:    call sub
+         djnz loop
+         ld a,55h
+         ld (DONE),a
+         halt
+
+; one pass: COUNT += 1, SUM += COUNT
+sub:     ld hl,(COUNT)
+         inc hl
+         ld (COUNT),hl
+         ex de,hl
+         ld hl,(SUM)
+         add hl,de
+         ld (SUM),hl
+         ret

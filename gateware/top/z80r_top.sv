@@ -56,7 +56,7 @@ module z80r_top (
       .halt_n  (halt_n),
       .busak_n (busak_n),
       .aoe_n   (aoe_n),
-      .coe_n   (coe_n)
+      .coe_n   (coe_n), .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0), .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (), .dbg_stopped ()
   );
 
   // U12 drives the bus when DDIR is 1, and then the FPGA drives the B port.

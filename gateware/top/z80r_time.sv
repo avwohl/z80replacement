@@ -60,7 +60,7 @@ module z80r_time #(parameter int GROUP = 0) (
       .a (t_a), .d_out (t_dout), .d_drive (t_drive),
       .mreq_n (t_mreq), .iorq_n (t_iorq), .rd_n (t_rd), .wr_n (t_wr),
       .m1_n (t_m1), .rfsh_n (t_rfsh), .halt_n (t_halt), .busak_n (t_busak),
-      .aoe_n (t_aoe), .coe_n (t_coe)
+      .aoe_n (t_aoe), .coe_n (t_coe), .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0), .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (), .dbg_stopped ()
   );
 
   // outputs: direct, or through a clk25 register

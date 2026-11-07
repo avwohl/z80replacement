@@ -82,7 +82,7 @@ module tb_pins #(
       .nmi_n (nmi_n), .busrq_n (busrq_n), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
       .wr_n (wr_n), .m1_n (m1_n), .rfsh_n (rfsh_n), .halt_n (halt_n),
-      .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n)
+      .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n), .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0), .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (), .dbg_stopped ()
   );
 
   logic [7:0] mem0 [0:65535];          // gold
