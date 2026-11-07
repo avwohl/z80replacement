@@ -1,5 +1,8 @@
 # z80replacement
 
+**WARNING: NOBODY HAS BUILT THIS MODULE YET. WAIT UNTIL THE PROJECT HAS
+MADE AND TESTED A FEW SAMPLE MODULES BEFORE YOU BUILD ONE.**
+
 An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
 socket. The module has the length and width of a DIP-40 Z80. It contains
 a Lattice ECP5 FPGA, 5 V bus transceivers, optional 256 MB DDR3L RAM and an

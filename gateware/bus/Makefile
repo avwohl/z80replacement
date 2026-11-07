@@ -90,8 +90,8 @@ lint: $(MEMS)
 	    -Wno-PINCONNECTEMPTY -Wno-PROCASSINIT \
 	    $(SRC)
 
-# Place and route with no pin locations (the LPF does not exist yet), as the
-# probe does.  FREQ is the bus clock in MHz.
+# Place and route with no pin locations (the LPF does not exist yet).  FREQ
+# is the bus clock in MHz.
 build/bus.json: $(SRC) $(MEMS)
 	mkdir -p build
 	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); synth_ecp5 -top z80r_bus -json $@" -l build/yosys.log

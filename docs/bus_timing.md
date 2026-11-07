@@ -108,9 +108,9 @@ Calculate these values again when the LPF file has the pin locations. Then measu
 
 ## The probe build
 
-`gateware/probe/` holds a probe design. The design is the z80fpga core
-clocked directly from the bus CLK, with falling-edge registers for the
-strobes and for the data and /WAIT inputs. The core has `LATE_READ` and
+The first timing build was a probe design. The design was the z80fpga
+core clocked directly from the bus CLK, with falling-edge registers for the
+strobes and for the data and /WAIT inputs. The core had `LATE_READ` and
 `BUSREQ` on (see the next section). nextpnr-ecp5 placed and routed the design
 on the LFE5U-12F and the LFE5U-85F, csfBGA285, speed grade 6, with three
 seeds each.
@@ -133,6 +133,11 @@ Before the core changes, the same path took 25.35 ns and the highest bus
 clock was 18.5 MHz to 19.8 MHz. The path is now longer because the end of an
 M-cycle with /BUSREQ low stops the clock enable of the whole core. The core
 changes added about 300 LUT4.
+
+The pin stage in `gateware/bus/` replaces the probe design. The repository
+no longer has the probe design (`git log -- gateware/probe` shows it). For
+the current numbers, run `mingw32-make report` in `gateware/bus/`. See
+[pin_stage.md](pin_stage.md).
 
 ## Changes to the z80fpga core
 
