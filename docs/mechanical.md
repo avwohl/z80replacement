@@ -70,6 +70,11 @@ accepts the 0.60 mm end of the header. (The 0.80 mm hole in the header
 data sheet is for the 0.50 mm end.) The space between the
 pin courtyards is 13.5 mm wide.
 
+A DIP Z80 has a U-shaped notch at the pin 1 end, between pins 1 and 40.
+The module has a U on the top silkscreen at the same end. The USB-C
+receptacle fills the position of a small notch, so the U goes around the
+receptacle.
+
 ## Area budget
 
 These are first estimates, with space around each part for routing.

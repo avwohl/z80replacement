@@ -62,6 +62,40 @@ def note_line(x, label):
     board.Add(t)
 
 
+def pin1_notch():
+    """A U on the top silkscreen at the pin 1 end, centred between pins 1
+    and 40, like the notch in the end of a DIP Z80.  The USB-C receptacle
+    fills the place of a small notch, so the U goes around the receptacle:
+    the arms run between the pin pads and the shell tabs (y 1.8 to 3.85),
+    and the base runs between the receptacle pads (x 7.96) and U6 (x 9.2)."""
+    w = 0.15                      # line width
+    x0, xb = 0.15, 8.55           # open end at the board edge, base
+    half, r = 5.67, 1.6           # half width of the U, corner radius
+    V = lambda x, y: pcbnew.VECTOR2I(MM(x), MM(y))
+    def seg(a, b):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(V(*a))
+        s.SetEnd(V(*b))
+        s.SetLayer(pcbnew.F_SilkS)
+        s.SetWidth(MM(w))
+        board.Add(s)
+    def arc(a, m, b):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_ARC)
+        s.SetArcGeometry(V(*a), V(*m), V(*b))
+        s.SetLayer(pcbnew.F_SilkS)
+        s.SetWidth(MM(w))
+        board.Add(s)
+    k = r * (1 - 0.5 ** 0.5)      # 45 degree point of a corner
+    for sgn in (-1, 1):
+        ya = CY + sgn * half      # the arm
+        yc = ya - sgn * r         # centre line of the corner
+        seg((x0, ya), (xb - r, ya))
+        arc((xb - r, ya), (xb - k, ya - sgn * k), (xb, yc))
+    seg((xb, CY - half + r), (xb, CY + half - r))
+
+
 def lib(libname, name):
     fp = pcbnew.FootprintLoad(os.path.join(KICAD_FP, libname + ".pretty"), name)
     if fp is None:
@@ -264,6 +298,7 @@ UNPLACED = [
 board.GetDesignSettings().m_CopperEdgeClearance = MM(0.3)   # PCBWay minimum
 outline()
 note_line(19.7, "isolation boundary (USB | Z80)")
+pin1_notch()
 for ref, fp, x, y, rot, bot, val in PARTS:
     place(fp, ref, x, y, rot, bot, val)
 
