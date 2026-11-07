@@ -19,16 +19,55 @@ does not extend past the socket.
 
 ## Socket pins
 
-The module needs 40 male pins that fit a DIP socket. Turned (machined)
-pins from Mill-Max or Preci-Dip fit both leaf sockets and turned-pin
-sockets. These pins are through-hole parts. PCBWay solders through-hole
-parts during assembly, so R13 stays true.
+The module needs 40 male pins that fit a DIP socket. These pins are
+through-hole parts. PCBWay solders through-hole parts during assembly, so
+R13 stays true.
+
+The first choice is two 20-pin round-pin headers, chxunda
+XDZ254C-1-20-Z-3.0-G1 (LCSC C19184352). The data sheet gives these
+dimensions:
+
+| Item | Value |
+|---|---|
+| Plastic body | 3.0 mm high |
+| Pin, end A | 0.50 mm diameter, 4.13 mm below the body |
+| Pin, end B | 0.60 mm diameter, 4.10 mm above the body |
+| Total length | 11.96 mm |
+| Material | Brass, gold over nickel (the data sheet does not give the gold thickness) |
+
+A DIP socket accepts round pins from 0.38 mm to 0.56 mm in diameter. Thus
+only end A fits a DIP socket. Install the header with the plastic body
+below the board:
+
+- End A points down and goes into the host socket. The 4.13 mm pin is
+  longer than the 3 mm that a DIP lead goes into a socket.
+- The plastic body is the spacer. The body holds the board 3.0 mm above
+  the host socket. The bottom parts need 1.5 mm.
+- End B goes up through the board. Solder end B on the top side. About
+  3.1 mm of the pin is above the board. These pin ends are the test points
+  for the bus: a logic analyzer grabber or a female jumper wire connects
+  to them.
+
+The data sheet shows the usual installation: end A in the board and the
+body on the top side. This module uses the header the other way: end B
+in the board and the body on the bottom side. Thus the assembly drawing
+for PCBWay must show the body below the board and end A down.
+
+CAUTION: DO NOT PUT END B (0.60 MM) INTO A SOCKET. THE PIN IS TOO THICK
+AND CAN DAMAGE A TURNED-PIN SOCKET.
+
+If the chxunda header fails the socket test, use turned pins from Mill-Max
+(350-10-120-00-006000) or Preci-Dip. They cost about 30 times more. A
+machined SIP socket strip with its tail through the board is not
+satisfactory. [cost.md](cost.md) gives the reasons.
 
 CAUTION: A HOST BOARD WITH A SOLDERED Z80 AND NO SOCKET CANNOT TAKE THE
 MODULE. Remove the Z80 and install a socket first.
 
 The pin holes take the two long edges of the board, on all layers. The
-placement study uses a 0.9 mm hole and a 1.5 mm pad. The space between the
+placement study uses a 0.9 mm hole and a 1.5 mm pad. The 0.9 mm hole
+accepts the 0.60 mm end of the header. (The 0.80 mm hole in the header
+data sheet is for the 0.50 mm end.) The space between the
 pin courtyards is 13.5 mm wide.
 
 ## Area budget
@@ -107,7 +146,8 @@ for them.
   final.
 - **Height under the board.** The tallest bottom parts are the 0805
   inductors, about 1.0 mm to 1.2 mm. The pin shoulder must hold the board
-  at least 1.5 mm above the socket.
+  at least 1.5 mm above the socket. The body of the chxunda header holds
+  the board 3.0 mm above the socket.
 - **Isolation.** The USB side is the end of the board with the USB-C
   connector, from x = 0 mm to x = 19.7 mm. The socket pins in that area
   belong to the Z80 side and are about 1 mm from the USB-side copper. This

@@ -13,20 +13,21 @@ again before an order.
 
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
-| Parts | $143 | $139 | $74 | $73 |
+| Parts | $115 | $110 | $45 | $44 |
 | PCB, 6-layer HDI | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $264** | **about $162** | **about $195** | **about $96** |
-| **Total for the order** | **about $1,320** | **about $8,100** | **about $970** | **about $4,800** |
+| **Total per board** | **about $235** | **about $133** | **about $166** | **about $67** |
+| **Total for the order** | **about $1,175** | **about $6,650** | **about $830** | **about $3,350** |
 
 The largest costs:
 
 1. The FPGA: $69.63 for the LFE5U-85F, $23.02 for the LFE5U-12F.
-2. The 40 socket pins: $29.72 for two Mill-Max headers. A cheaper pin can
-   save most of that (see the notes on the parts).
-3. For 5 boards, the PCB: $488.77 for all 5. The setup cost, not the board
+2. For 5 boards, the PCB: $488.77 for all 5. The setup cost, not the board
    area, sets that price. 50 boards cost only $539.90.
-4. For the full version, the DDR3L: $22.36.
+3. For the full version, the DDR3L: $22.36.
+
+The 40 socket pins cost less than $1 a board. Two Mill-Max headers cost
+$29.72 (see the notes on the parts).
 
 The order totals do not include shipping. PCBWay gave $26.55 for DHL to the
 USA for 5 bare PCBs.
@@ -57,9 +58,9 @@ a price break. Where it shows no break, both columns have the same price.
 | J1 | GCT USB4105-GF-A, USB-C | 1 | $0.73 | $0.44 | Digi-Key, Rutronik |
 | L1–L3 | Murata DFE201610E-2R2M, 2.2 µH | 3 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
-| P1 | Mill-Max 350-10-120-00-006000, 20-pin turned-pin header | 2 | $14.86 | $14.86 | Digi-Key |
+| P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
 | C, R, LED | About 55 capacitors, 30 resistors, 2 LEDs | | | | LCSC, about $0.65 a board |
-| | **Total per board** | | **$143.28** | **$139.29** | |
+| | **Total per board** | | **$114.52** | **$110.31** | |
 
 Notes on the parts:
 
@@ -71,9 +72,18 @@ Notes on the parts:
   package. Compare the pinout and the default output state with
   [usb_power.md](usb_power.md) before the schematic. LCSC had a small stock
   of the ISO7742DBQR at about $2.01.
-- **Socket pins.** The Mill-Max header costs $14.86 at Digi-Key. Get
-  quotations for turned-pin headers from Preci-Dip and from Asian makers
-  at LCSC, and check that the pin fits a DIP socket.
+- **Socket pins.** The chxunda header has a 0.50 mm pin on one end and a
+  0.60 mm pin on the other end. Only the 0.50 mm end fits a DIP socket.
+  [mechanical.md](mechanical.md) tells how to install the header. The
+  Mill-Max 350-10-120-00-006000 turned-pin header costs $14.86 at
+  Digi-Key ($29.72 a board). Use the Mill-Max header if the chxunda header
+  fails the socket test.
+- **Socket strips (SIP).** A machined SIP socket strip with a tail through
+  the board is not a good socket pin. The Mill-Max 310 tail (3.18 mm) and
+  311 tail (4.32 mm) are too short for the board, the gap under the board
+  and the socket depth. The low-profile 315 tail is 0.76 mm, which is too
+  thick for a DIP socket. A SIP strip also has no body under the board to
+  hold the board above the socket. The 311 strip costs about $19.
 - **Flash.** The W25Q128JVPIQ is a 6 mm × 5 mm WSON-8. The placement study
   has a 4 mm × 4 mm package. Use a 4 × 4 part, or change the footprint.
 - **Crystal.** No 12 MHz crystal in the 2.0 × 1.6 mm package was found.
@@ -89,12 +99,12 @@ buck converter and the DDR3L capacitors.
 
 | Change from the full version | 5 boards | 50 boards |
 |---|---|---|
-| Full version | $143.28 | $139.29 |
+| Full version | $114.52 | $110.31 |
 | Remove LFE5U-85F | −$69.63 | −$66.44 |
 | Remove DDR3L | −$22.36 | −$22.36 |
 | Remove one buck converter | −$0.24 | −$0.24 |
 | Add LFE5U-12F-6MG285C (Digi-Key, 153 in stock) | +$23.02 | +$23.02 |
-| **Total per board, lite version** | **$74.07** | **$73.27** |
+| **Total per board, lite version** | **$45.31** | **$44.29** |
 
 ## PCB
 
@@ -166,6 +176,9 @@ send it to PCBWay in its sealed moisture barrier bag.
 - [Digi-Key, ISO7742DBQR](https://www.digikey.com/en/products/detail/texas-instruments/ISO7742DBQR/7794739)
 - [Digi-Key, search SI8641BA-B-IU](https://www.digikey.com/en/products/result?keywords=Si8641BA-B-IU)
 - [Digi-Key, search 350-10-120-00-006000](https://www.digikey.com/en/products/result?keywords=350-10-120-00-006000)
+- [LCSC, XDZ254C-1-20-Z-3.0-G1](https://www.lcsc.com/product-detail/C19184352.html) and [its data sheet](https://www.lcsc.com/datasheet/C19184352.pdf)
+- [Mill-Max 310, 311 and 315 SIP socket strips](https://static.chipdip.ru/lib/938/DOC011938017.pdf)
+- [Digi-Key, 311-93-120-41-001000](https://digikey.cn/en/products/detail/mill-max-manufacturing-corp/311-93-120-41-001000/474368)
 - [Digi-Key, SIT8008BI-72-33E-25.000000](https://www.digikey.com/en/products/detail/sitime/SIT8008BI-72-33E-25-000000/10769862)
 - [Digi-Key, TLV62569DRLR](https://www.digikey.com/en/products/detail/texas-instruments/TLV62569DRLR/7805188)
 - [Digi-Key, TPS259470ARPWR](https://www.digikey.de/en/products/detail/texas-instruments/TPS259470ARPWR/14123984)
