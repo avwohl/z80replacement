@@ -12,8 +12,9 @@ SHELL   := /bin/sh
 # python3 where it exists (macOS has no python), else python (Windows).
 PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 Z80FPGA ?= ../../../z80fpga
-# The lowest z80fpga version that has LATE_READ, BUSREQ and REAL_ACK.
-Z80FPGA_MIN := 0.1.0
+# The lowest z80fpga version that has LATE_READ, BUSREQ, REAL_ACK and the
+# din_late input.
+Z80FPGA_MIN := 0.2.0
 CORE    := $(Z80FPGA)/rtl/core
 CORE_SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv
 SRC     := $(CORE_SRC) z80r_pins.sv z80r_bus.sv

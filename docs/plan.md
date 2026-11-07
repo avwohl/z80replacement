@@ -96,7 +96,8 @@ Result: the module design runs RomWBW and CP/M on a real RC2014.
    from [licensing.md](licensing.md) in each sheet.
 2. Do the layout with the layer stack from phase 1. Put the source
    location and the license name on the silkscreen.
-3. Write the RP2354A firmware: the JTAG adapter and the USB serial port.
+3. Write the RP2354A firmware: the JTAG adapter, the console port and the
+   debug port for GDB ([debugger.md](debugger.md)).
 4. Order 5 full boards, assembled, from PCBWay.
 
 ### Phase 4: bring-up
@@ -114,7 +115,8 @@ fails.
 7. Increase the bus clock in steps to 10 MHz, then to 20 MHz.
 8. Test the memory modes 1 and 2.
 9. Test the USB power option (JP1, JP2).
-10. Measure the current at 5 V. Write the result in
+10. Debug a CP/M program with GDB and udb80 through the USB-C port.
+11. Measure the current at 5 V. Write the result in
     [usb_power.md](usb_power.md).
 
 ### Phase 5: lite version and revision B

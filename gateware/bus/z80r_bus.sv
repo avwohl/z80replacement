@@ -29,7 +29,7 @@ module z80r_bus (
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
-  logic  [7:0] c_din, c_dout;
+  logic  [7:0] c_din, c_din_late, c_dout;
   logic [15:0] c_a;
   logic        c_halt_n, c_float, c_resume;
   logic  [3:0] c_t;
@@ -46,6 +46,7 @@ module z80r_bus (
       .clk_en  (1'b1),
       .a       (c_a),
       .din     (c_din),
+      .din_late (c_din_late),
       .dout    (c_dout),
       // The core's own strobes change on whole T-states; the pin stage makes
       // the pins from the status ports instead.
@@ -100,6 +101,7 @@ module z80r_bus (
       .p_coe_n      (coe_n),
       .c_rst_n      (c_rst_n),
       .c_din        (c_din),
+      .c_din_late   (c_din_late),
       .c_wait_n     (c_wait_n),
       .c_int_n      (c_int_n),
       .c_nmi_n      (c_nmi_n),

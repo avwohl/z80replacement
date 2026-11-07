@@ -107,7 +107,7 @@ module tb_pins #(
 
   z80_core gold (
       .clk (clk), .rst_n (g_rst_n), .clk_en (1'b1),
-      .a (g_a), .din (g_din), .dout (g_dout),
+      .a (g_a), .din (g_din), .din_late (g_din), .dout (g_dout),
       .mreq_n (g_mreq_n), .iorq_n (g_iorq_n), .rd_n (g_rd_n), .wr_n (g_wr_n),
       .m1_n (g_m1_n), .rfsh_n (), .halt_n (g_halt_n), .busak_n (),
       .wait_n (1'b1), .int_n (1'b1), .nmi_n (1'b1), .busrq_n (1'b1),
@@ -398,8 +398,10 @@ module tb_pins #(
       if (^b_d === 1'bx) fail("write data is not valid");
     end else if (!(run && wcyc)) wd_seen = 1'b0;
 
-    // the byte the core takes on the next rising edge
-    if (half && st_rst && dut.u_core.latch_now && ^dut.c_din === 1'bx)
+    // the byte the core takes on the next rising edge: din_late in a late
+    // read (memory read, I/O read), din in a fetch and an acknowledge
+    if (half && st_rst && dut.u_core.latch_now &&
+        ^(dut.u_core.late_cyc ? dut.c_din_late : dut.c_din) === 1'bx)
       fail($sformatf("the core takes an undefined byte: address %04h, memory %02h, bus %02h",
                      b_a, mem1[b_a], b_d));
     if (run && wcyc && p == 0) wd_seen = 1'b0;

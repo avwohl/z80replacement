@@ -20,7 +20,7 @@ stage follows. [bus_interface.md](bus_interface.md) has the translators.
 | `gateware/bus/Makefile` | The test, the lint and the place-and-route builds |
 
 The core comes from the z80fpga repository, next to this repository. The
-pin stage needs z80fpga 0.1.0 or a later version. The Makefile reads the
+pin stage needs z80fpga 0.2.0 or a later version. The Makefile reads the
 file `VERSION` of z80fpga and stops if the version is lower. The core is
 built with `LATE_READ`, `BUSREQ` and `REAL_ACK` set to 1. The
 z80fpga file `docs/bus_pins.md` describes the three parameters and the
@@ -67,8 +67,8 @@ interrupt acknowledge has two (TW1 and TW2), so its T3 is the 5th T-state.
 | Input | The real part samples it | The pin stage |
 |---|---|---|
 | /WAIT | At the T2 fall and at the fall in each wait state | Samples /WAIT at each falling edge. The core reads the value at the next rising edge. |
-| Data, opcode fetch and vector | At the rising edge that starts T3 | Gives the live data bus to the core. |
-| Data, memory read and I/O read | At the falling edge in T3 | Captures the data bus at that edge and holds the byte until the core takes it. |
+| Data, opcode fetch and vector | At the rising edge that starts T3 | Gives the live data bus to the core on `din`. |
+| Data, memory read and I/O read | At the falling edge in T3 | Captures the data bus at that edge and holds the byte on `din_late` until the core takes it. Thus the live bus goes only to the opcode register and the dispatch ROM of the core, and the fetch path from the data pins is short ([routing_study.md](routing_study.md)). |
 | /INT, /NMI | At the rising edge of the last T-state of an instruction | One register on the rising edge, because the core reads them at the end of that T-state. |
 | /BUSREQ | At the rising edge of the last T-state of each M-cycle | Goes to the core directly. The core samples it. |
 | /RESET | At each rising edge | Three registers. The first rising edge that sees /RESET low clears all three, so the core stops and the outputs float on that edge. The first T1 starts on the second rising edge after the edge that sees /RESET high. |

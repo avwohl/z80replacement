@@ -89,6 +89,10 @@ the debug port. Thus:
 - The loader uses the memory write commands of the debug unit, or a second
   register on ER2.
 
+GDB and udb80 use the debug port through the GDB bridge of z80fpga.
+[debugger.md](debugger.md) gives the path, the rules for the firmware and
+the parts that the module must add.
+
 The firmware must share the JTAG pins between interface 0 and the debug
 port. While openFPGALoader uses interface 0, the firmware stops the ER1
 scans and keeps the bytes of the debug port. After openFPGALoader loads a

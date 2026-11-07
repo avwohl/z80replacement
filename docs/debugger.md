@@ -1,0 +1,206 @@
+# Debugger over USB-C
+
+This file tells how GDB and udb80 debug the Z80 program in the module
+through the USB-C port. The module uses the debug unit and the GDB bridge
+of z80fpga. The same debugger tools work with the emulators of the Z80
+tool family (cpmemu, romwbw_emu, ioscpm, z80cpmw, cpmdroid).
+
+STATUS: DESIGN ONLY. No part of this path is built yet. The items in
+"What the module must add" are necessary before GDB can operate.
+
+## The path
+
+```
+GDB or udb80 --TCP--> z80dbg_bridge.py --USB--> RP2354A --JTAG--> ECP5
+                      (GDB remote protocol)   (debug port)  (ER1)   debug unit
+```
+
+1. GDB (18.1, the z80 target) or udb80 (um80 0.4.2 or later) connects to
+   the bridge `tools/z80dbg_bridge.py` of z80fpga, on a TCP port.
+2. The bridge speaks the GDB remote serial protocol (RSP) to GDB, and the
+   byte protocol of the debug unit to the module.
+3. The bridge opens the debug port of the module (a USB serial port, see
+   [usb_power.md](usb_power.md)) with `--serial`.
+4. The RP2354A firmware moves each byte through the 10-bit link register
+   of the debug unit, on the JTAG user register ER1 of the ECP5.
+5. The debug unit in the FPGA stops, steps and reads the core.
+
+The console port, the debug port and the JTAG adapter for openFPGALoader
+are three functions of one USB device. The console stays with the Z80
+program while GDB operates.
+
+## Commands on the host
+
+```
+python3 tools/z80dbg_bridge.py --serial /dev/ttyACM1 --listen 1234
+gdb
+(gdb) set architecture z80
+(gdb) target remote :1234
+```
+
+On Windows the debug port is a COM port, for example `--serial COM7`. On
+macOS it is a `/dev/cu.usbmodem` device. The bridge needs `pyserial`.
+
+The bridge gives the same packets and `monitor` commands as the emulator
+stubs: `monitor bank`, `monitor break-bank`, `monitor wait-program` and
+`monitor status`. z80fpga `docs/debug_unit.md` describes them. For a CP/M
+program, use `monitor wait-program` (GDB) or `udb80 --wait-program`, as on
+the emulators.
+
+## What already exists
+
+| Part | Where | Status |
+|---|---|---|
+| Debug unit: stop at an instruction boundary, step, 4 hardware breakpoints with a bank, registers, memory | z80fpga `rtl/soc/dbg_unit.sv` | Tested in simulation and on the Nexys A7 |
+| JTAG link: the 10-bit register, the reject rules, the clock crossing | z80fpga `rtl/soc/dbg_jtag_link.sv` | Tested; TCK can be faster or slower than the unit clock |
+| GDB bridge: RSP, `Z0`/`Z1` breakpoints, `swbreak`, `wait-program`, `--listen-addr` | z80fpga `tools/z80dbg_bridge.py` | Tested with GDB 18.1 and udb80 0.4.2 |
+| Register hooks of the core | z80fpga `rtl/core/z80_core.sv`, `DEBUG_UNIT` | Exist |
+
+The breakpoints are hardware breakpoints. The unit never writes a
+breakpoint byte into memory, so a breakpoint works in the ROM of the Z80
+system too.
+
+## What the module must add
+
+### 1. RP2354A firmware: the debug port
+
+The firmware moves bytes between the debug port and the link register on
+ER1. The rules of the link register are in z80fpga `docs/debug_unit.md`,
+"JTAG link". `JtagLink` in `z80dbg_bridge.py` is the model for the
+firmware:
+
+- Each scan is CAPTURE-DR, 10 SHIFT-DR cycles and UPDATE-DR, then one
+  Run-Test/Idle cycle.
+- A byte from the host goes in bits 7 to 0 with HV (bit 8) at 1. If the
+  FPGA rejects the byte (RJ, bit 9), send one scan with HV at 0, and then
+  send again from the first rejected byte.
+- A byte from the FPGA is new when FV (bit 8) is 1. Poll with HV at 0
+  scans when the host has nothing to send.
+- Send all the bytes of a command in one burst. The unit drops a command
+  that stops for longer than its timeout (item 4).
+- While openFPGALoader uses the JTAG function, stop the ER1 scans and keep
+  the bytes. After a new configuration, wait for DONE and start again.
+
+The bridge then sees a plain byte stream, as on a serial line, and needs
+no change.
+
+### 2. ECP5 JTAGG instead of BSCANE2
+
+The link of z80fpga uses the Xilinx `BSCANE2`. The ECP5 has the `JTAGG`
+primitive, with the user instructions ER1 (0x32) and ER2 (0x38). A small
+wrapper makes the signals of the link from the `JTAGG` outputs:
+
+| Link input | From `JTAGG` |
+|---|---|
+| `jt_tck` | `JTCK` |
+| `jt_tdi` | `JTDI` |
+| `jt_sel` | `JCE1` held from CAPTURE-DR to UPDATE-DR (ER1 is the instruction) |
+| `jt_capture` | `JCE1` and not `JSHIFT` |
+| `jt_shift` | `JCE1` and `JSHIFT` |
+| `jt_update` | `JUPDATE`, while ER1 is the instruction |
+| `jt_reset` | not `JRSTN` |
+| `jt_tdo` | to `JTDO1` |
+
+Before you write the wrapper, read the ECP5 sysCONFIG guide for the exact
+timing of `JCE1` and `JUPDATE`. Test the wrapper in a cosim with
+a model of the TAP, as z80fpga tests `BSCANE2`.
+
+### 3. The bus while the core is stopped
+
+The unit stops the core in the first T-state of an opcode fetch (T1). On
+the Nexys board, the core then simply waits. On a real bus, a core that
+waits in T1 holds /M1, /MREQ and /RD low with no end. The pin stage must
+do these items while the unit holds the core:
+
+- Make the bus idle: /M1, /MREQ, /IORQ, /RD, /WR and /RFSH high, and the
+  data bus not driven. The address can stay.
+- On a resume, give the bus a complete T1 again before the core moves on:
+  hold the core for one more rising edge, and make /M1 and the strobes as
+  in a normal T1.
+- Decide about DRAM refresh. A Z80 system with DRAM needs a refresh cycle
+  in each instruction. Systems with static RAM (the RC2014) do not. The
+  pin stage can run refresh cycles while the core is stopped, as a real
+  Z80 does in HALT.
+- Decide about /BUSREQ. While the core is stopped, it cannot give the bus
+  to a DMA device. The pin stage can give the bus with /BUSACK while the
+  core is stopped.
+
+### 4. The clock of the unit
+
+The core runs on the bus CLK ([bus_interface.md](bus_interface.md)). The
+unit uses the clock enable of the core, so the unit also runs on the bus
+CLK. Two results:
+
+- If the Z80 system stops its clock, the debugger cannot talk to the unit.
+  The core does not run then either.
+- The unit drops a command after `TIMEOUT_CLKS` clocks without a byte. The
+  bridge waits 12 ms before it sends again after an error. Set
+  `TIMEOUT_CLKS` for the lowest bus clock that the module must debug: for
+  example 20,000 clocks gives 10 ms at 2 MHz and 1 ms at 20 MHz. The
+  firmware sends each command in one burst (item 1), so 1 ms is enough.
+
+### 5. Memory access at a stop
+
+The unit reads and writes memory while the core is stopped. GDB needs this
+for the stack (backtrace), for variables, and for `wait-program`, which
+reads the bytes at 0100H. On the Nexys board the unit uses the memory port
+of the SoC. On the module, the memory is on the Z80 bus (memory mode 0), or
+in the FPGA (memory modes 1 and 2, [memory.md](memory.md)).
+
+The module needs a memory port for the unit with two paths:
+
+- **The Z80 bus.** While the core is stopped, the port makes a real
+  memory read or memory write cycle on the bus. The cycle has the timing
+  of the Z84C00 and obeys /WAIT. The pin stage makes the edges, as for the
+  core.
+- **The memory of the FPGA.** In memory modes 1 and 2, the port reads and
+  writes the block RAM or the DDR3L, as the core does.
+
+In mode 1, the address selects the path, as for the core.
+
+### 6. The bank of the Z80 system
+
+The bridge and the unit use the bank of the program for `break-bank`,
+`wait-program` (bank 8EH for the CP/M program of RomWBW) and `monitor
+bank`. On the Nexys board, the MMU of the SoC holds the bank. On the
+module, the bank register is on the memory board of the Z80 system (memory
+modes 0 and 1), or in the FPGA (mode 2).
+
+- In modes 0 and 1, the memory board has the bank scheme. The unit knows
+  the RomWBW SBC scheme: 32 KB banks, with the bank select at ports 78h
+  and 7Ch. For a board with this scheme, the module watches the I/O writes
+  to the two ports, and keeps a copy of the bank. The copy goes to `cur_bank` of
+  the unit. Other schemes, for example the 16 KB pages of the RC2014 512K
+  ROM 512K RAM module, need a different bank copy, and the bridge needs
+  their bank numbers.
+- `monitor bank XX` (the `K` command) shows another bank. In modes 0 and
+  1, the module must write the bank port on the bus, do the memory cycles,
+  and then write the old bank back. Until the module does this, `K` works
+  in mode 2 only.
+
+### 7. Interrupts
+
+The z80fpga unit does not stop at an interrupt acknowledge, because the
+SoC does not connect the interrupt pins. The module connects /INT and
+/NMI. Test these cases before the release:
+
+- a step over an instruction when /INT is low
+- an NMI edge while the core is stopped
+- a breakpoint in an interrupt handler
+
+## Tests
+
+1. A cosim of the module with the debug unit: the pin stage, the core, the
+   unit, a model of `JTAGG` and the bus model of `tb_pins.sv`. The bridge
+   connects to the cosim, as z80fpga does with `--vvp-jtag`.
+2. GDB and udb80 against the cosim: `monitor wait-program`, `break`,
+   `step`, `bt`, as in z80fpga `docs/debug_unit.md`, "What is measured".
+3. On the first board: the same steps through the USB-C port, with the
+   module in an RC2014.
+
+## Cost
+
+z80fpga measured the unit at 410 LUTs and 353 flip-flops on the Artix-7,
+and the JTAG link at 43 LUTs and 50 flip-flops. The unit uses no block
+RAM. The LFE5U-12F has room for it: the pin stage uses about 6,400 of
+12,000 LUT4 ([pin_stage.md](pin_stage.md)).

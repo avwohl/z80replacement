@@ -9,7 +9,8 @@
 // enables of the translators.  docs/pin_stage.md describes it; the edge table
 // it follows is in docs/bus_timing.md.
 //
-// The core must be built with LATE_READ, BUSREQ and REAL_ACK.
+// The core must be built with LATE_READ, BUSREQ and REAL_ACK (z80fpga 0.2.0 or
+// later, which has the din_late input).
 //
 // How each output is made:
 //
@@ -52,7 +53,8 @@ module z80r_pins (
 
     // ---------------------------------------------- the core
     output logic        c_rst_n,
-    output logic  [7:0] c_din,
+    output logic  [7:0] c_din,        // the live bus: fetch and acknowledge
+    output logic  [7:0] c_din_late,   // the held byte: memory and I/O read
     output logic        c_wait_n,
     output logic        c_int_n,
     output logic        c_nmi_n,
@@ -116,11 +118,13 @@ module z80r_pins (
                (((c_bus_cyc == C_MR)  && (c_bus_t == 4'd3)) ||
                 ((c_bus_cyc == C_IOR) && (c_bus_t == 4'd4)));
   always_ff @(negedge clk) if (cap) d_f <= p_d_in;
-  // The core takes the live bus only in a fetch and an acknowledge.  In all
-  // other cycles it gets the held byte, so that no path goes from the data
-  // pins through the core back to the data pins during a write.
-  assign c_din = ((c_bus_cyc == C_M1) || (c_bus_cyc == C_NMIA) ||
-                  (c_bus_cyc == C_INTA)) ? p_d_in : d_f;
+  // The core reads the live bus on din only for a fetch and an acknowledge,
+  // and the held byte on din_late for a memory read and an I/O read.  The
+  // live bus thus goes only to the opcode register and the dispatch ROM of
+  // the core, not into its action logic: the fetch path from the data pins
+  // is short, and no path goes from the data pins back to the data pins.
+  assign c_din      = p_d_in;
+  assign c_din_late = d_f;
 
   // ------------------------------------------------------------------ outputs
   logic [3:0] t;

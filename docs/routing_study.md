@@ -120,52 +120,45 @@ The chain totals use the method of [bus_timing.md](bus_timing.md):
 
 | Pins | Edge | FPGA, 12F to 85F | Chain total | Z84C00 limit at 10 MHz | at 20 MHz |
 |---|---|---|---|---|---|
-| Address | rise | 11.6 ns to 15.0 ns | about 34 ns | 65 ns (#6) | 57 ns |
-| /MREQ, /RD, /WR | fall | 8.0 ns to 8.2 ns | about 27 ns | 55 ns (#8) | 40 ns |
-| /MREQ, /IORQ, /RD, /WR | rise | 14.8 ns to 18.0 ns | about 37 ns | not in the table | |
-| /M1, /RFSH, /HALT, /BUSACK | rise | 11.4 ns to 12.6 ns | about 31 ns | 65 ns (#19) | 45 ns |
-| Data out | fall | 15.9 ns to 16.7 ns | about 35 ns | 110 ns (#53) | 75 ns |
-| Translator controls | rise | 10.4 ns to 14.6 ns | about 33 ns | | |
-| /WAIT, /INT, /NMI, /BUSREQ, /RESET | | 1.7 ns to 3.7 ns | setup about 1 ns | 20 ns (#17) | 7.5 ns |
-| Data in, memory and I/O read | fall | 4.0 ns to 4.3 ns | setup about 2 ns | 25 ns (#25) | 12 ns |
-| **Data in, opcode fetch** | **rise** | **26.9 ns to 28.1 ns** | **setup about 26 ns** | **25 ns (#15)** | **12 ns** |
+| Address | rise | 11.0 ns to 11.4 ns | about 30 ns | 65 ns (#6) | 57 ns |
+| /MREQ, /RD, /WR | fall | 7.8 ns to 8.7 ns | about 27 ns | 55 ns (#8) | 40 ns |
+| /MREQ, /IORQ, /RD, /WR | rise | 13.6 ns to 14.1 ns | about 33 ns | not in the table | |
+| /M1, /RFSH, /HALT, /BUSACK | rise | 8.4 ns to 11.8 ns | about 31 ns | 65 ns (#19) | 45 ns |
+| Data out | fall | 15.9 ns to 17.4 ns | about 36 ns | 110 ns (#53) | 75 ns |
+| Translator controls | rise | 8.3 ns to 12.4 ns | about 31 ns | | |
+| /WAIT, /INT, /NMI, /BUSREQ, /RESET | | 2.1 ns to 3.5 ns | setup about 1 ns | 20 ns (#17) | 7.5 ns |
+| Data in, memory and I/O read | fall | 3.2 ns to 4.7 ns | setup about 2 ns | 25 ns (#25) | 12 ns |
+| Data in, opcode fetch | rise | 6.7 ns to 8.1 ns | setup about 6 ns | 25 ns (#15) | 12 ns |
 
-The highest bus clock is 17.2 MHz to 20.8 MHz, depending on the build.
-The path that limits the bus clock is the /WAIT path inside the FPGA, as
-in [pin_stage.md](pin_stage.md).
+All pin groups meet the 10 MHz limits and the 20 MHz limits. The highest
+bus clock is 17.5 MHz to 20.1 MHz, depending on the build. The path that
+limits the bus clock is the /WAIT path inside the FPGA, as in
+[pin_stage.md](pin_stage.md).
 
-### The opcode fetch fails
+### The opcode fetch, before z80fpga 0.2.0
 
-CAUTION: THE OPCODE FETCH DOES NOT MEET THE 10 MHZ LIMIT.
+The first measurement gave 27 ns to 28 ns for the opcode fetch. The module
+then needed the opcode about 26 ns before the T3 rise, and the Z84C00 gives
+the memory only 25 ns at 10 MHz (#15).
 
-In an opcode fetch, the byte from the data pins goes directly into the
-decode logic of the core. The core loads many registers from the byte on
-the T3 rise. The path is 27 ns to 28 ns long.
+The cause was the one data input of the core. With `LATE_READ`, the action
+logic of the core reads the byte of a memory read directly from `din`. The
+pin stage gave the core the held byte in those cycles, but the static
+timing does not know the cycle type. The timing thus saw a path from the
+data pins through the action logic of the core.
 
-Thus the module needs the opcode at the socket pin about 26 ns before the
-T3 rise. The Z84C00 gives the memory 25 ns at 10 MHz (#15), so the margin
-is less than zero. At 20 MHz the limit is 12 ns.
-
-A memory read does not have this problem: the pin stage holds the byte in
-a register on the T3 fall, and the core takes the byte at the next rise.
-
-A fix needs a change to the z80fpga core. The core takes the opcode from
-a register that the T3 rise loads, and decodes the opcode one T-state
-later, in T4. T3 and T4 of an opcode fetch are the refresh, so the bus
-does not need the opcode earlier. The core must still end each
-instruction on the correct T-state.
-
-Make this change before the schematic, and repeat this measurement.
+z80fpga 0.2.0 adds the input `din_late` for the byte of a late read. The
+live bus on `din` now goes only to the opcode register and the dispatch
+ROM, and the fetch path is 6.7 ns to 8.1 ns. The bus timing and the
+results of the bench do not change.
 
 ## Next steps
 
-1. Change the z80fpga core so that the opcode fetch meets the limit (see
-   above). Measure again with `mingw32-make timing`.
-2. Put nets on the placement study: the bus, the DDR3L, the translator
+1. Put nets on the placement study: the bus, the DDR3L, the translator
    controls and the power. Then KiCad shows the ratsnest.
-3. Move the address translators closer to their socket pins, if the
+2. Move the address translators closer to their socket pins, if the
    bottom side has room. Otherwise route the 5 V address lines on an inner
    layer along the board edges.
-4. Route the escape of the FPGA with the OrangeCrab method, and the DDR3L
+3. Route the escape of the FPGA with the OrangeCrab method, and the DDR3L
    byte lanes. These are the most difficult routes.
-5. Get the PCBWay answer about the 3.5 mil and 0.15 mm via rules.
+4. Get the PCBWay answer about the 3.5 mil and 0.15 mm via rules.
