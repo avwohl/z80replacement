@@ -5,6 +5,8 @@
 #                                4 MHz with a 12.5 MHz TCK
 #   mingw32-make test-bridge  -> GDB remote protocol through z80fpga's bridge
 #                                (--vvp-jtag) against tb_dbg_cosim
+#   mingw32-make test-udb80   -> a udb80 session through the bridge, against
+#                                tb_dbg_cosim
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
 # read MSYS paths (/c/...), so every path here is relative.
@@ -61,6 +63,10 @@ cosim: build/tb_dbg_cosim.vvp build/dbg_prog.hex $(MEMS)
 test-bridge: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_bridge.py
 
+# udb80 through the bridge, against the cosim (needs um80 0.4.2 or later)
+test-udb80: cosim
+	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_udb80.py
+
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/dbg_prog.hex
@@ -73,4 +79,4 @@ test: $(BENCHES) $(MEMS) build/dbg_prog.hex
 clean:
 	rm -rf build $(MEMS)
 
-.PHONY: all test clean check-z80fpga cosim test-bridge
+.PHONY: all test clean check-z80fpga cosim test-bridge test-udb80

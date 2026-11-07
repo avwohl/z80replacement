@@ -240,6 +240,13 @@ Before the release, do the same cases on the first board (Tests, item 3).
    a stop with Ctrl-C.
 2. GDB and udb80 against the cosim: `monitor wait-program`, `break`,
    `step`, `bt`, as in z80fpga `docs/debug_unit.md`, "What is measured".
+   `mingw32-make test-udb80` in `gateware/dbg` does a udb80 session in
+   batch mode. um80 and ul80 build the program again with debug
+   information. Then udb80 sets a breakpoint on a label, steps, makes a
+   backtrace through the stack, and reads the results. GDB with the z80
+   target is not tested yet, because the GDB 18.1 of the Windows test
+   computer has no z80 target. `test_bridge.py` sends the same packets
+   as GDB.
 3. On the first board: the same steps through the USB-C port, with the
    module in an RC2014.
 
