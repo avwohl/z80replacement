@@ -13,11 +13,11 @@ again before an order.
 
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
-| Parts | $115 | $110 | $45 | $44 |
+| Parts | $115 | $111 | $46 | $45 |
 | PCB, 6-layer HDI | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $235** | **about $133** | **about $166** | **about $67** |
-| **Total for the order** | **about $1,175** | **about $6,650** | **about $830** | **about $3,350** |
+| **Total per board** | **about $236** | **about $134** | **about $167** | **about $68** |
+| **Total for the order** | **about $1,180** | **about $6,700** | **about $835** | **about $3,400** |
 
 The largest costs:
 
@@ -54,13 +54,13 @@ a price break. Where it shows no break, both columns have the same price.
 | U21 | TI TLV75525PDRVR, 2.5 V LDO | 1 | $0.15 | $0.15 | LCSC |
 | X1 | SiTime SiT8008BI-72-33E-25.000000, 25 MHz | 1 | $2.30 | $1.81 | Digi-Key, 15,714 at the factory |
 | U22 | TI TPS259470ARPWR, eFuse for the USB power option | 1 | $1.48 | $1.48 | Digi-Key |
-| Y1 | 12 MHz crystal, 2.0 × 1.6 mm | 1 | $0.50 | $0.50 | assumed, no part found |
+| X2 | SiTime SiT8008BI-72-33E-12.000000, 12 MHz oscillator, 2.0 × 1.6 mm | 1 | $1.26 | $1.26 | LCSC, price for AI grade, no stock |
 | J1 | GCT USB4105-GF-A, USB-C | 1 | $0.73 | $0.44 | Digi-Key, Rutronik |
 | L1–L3 | Murata DFE201610E-2R2M, 2.2 µH | 3 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
 | C, R, LED | About 55 capacitors, 30 resistors, 2 LEDs | | | | LCSC, about $0.65 a board |
-| | **Total per board** | | **$114.52** | **$110.31** | |
+| | **Total per board** | | **$115.28** | **$111.07** | |
 
 Notes on the parts:
 
@@ -86,8 +86,22 @@ Notes on the parts:
   hold the board above the socket. The 311 strip costs about $19.
 - **Flash.** The W25Q128JVPIQ is a 6 mm × 5 mm WSON-8. The placement study
   has a 4 mm × 4 mm package. Use a 4 × 4 part, or change the footprint.
-- **Crystal.** No 12 MHz crystal in the 2.0 × 1.6 mm package was found.
-  Abracon ABM8W (3.2 × 2.5 mm) costs about $0.63, but needs more area.
+- **12 MHz clock for the RP2354A.** The RP2354A uses an oscillator (X2),
+  not a crystal. Raspberry Pi tested only one crystal, the Abracon
+  ABM8-272-T3: 3.2 × 2.5 mm, ESR 50 Ω maximum, 10 pF load. A different
+  crystal needs tests over temperature ("Hardware design with RP2350",
+  section 4). A 12 MHz crystal in the 2.0 × 1.6 mm package has a high ESR:
+  the RFX-21-12.0M50IY18 (LCSC C5868864) has 300 Ω and an 18 pF load, and
+  LCSC has no stock. The same guide permits a CMOS clock at the IOVDD
+  voltage (3.3 V) on the XIN pin. X2 is in the same family as X1. X2 does
+  not need the two 15 pF load capacitors and the 1 kΩ series resistor of
+  the crystal circuit. X2 needs one 100 nF capacitor. Before the
+  schematic, find in the RP2350 data sheet how to connect XOUT when an
+  oscillator drives XIN. Other parts:
+  - YXC OT201612MJBA4SL (LCSC C669076), 12 MHz, 1.8 V to 3.3 V, 2.0 ×
+    1.6 mm: $0.37, but the lead time is 77 to 79 business days.
+  - Abracon ABM8-272-T3, if a 3.2 × 2.5 mm part fits: the crystal that
+    Raspberry Pi tested.
 - **The FPGA lead time.** Digi-Key has 150 LFE5U-85F and 153 LFE5U-12F in
   stock. After that stock, the factory lead time is 40 weeks. Buy the
   FPGAs early. The LFE5U-25F had no stock (168 expected in January 2027).
@@ -99,12 +113,12 @@ buck converter and the DDR3L capacitors.
 
 | Change from the full version | 5 boards | 50 boards |
 |---|---|---|
-| Full version | $114.52 | $110.31 |
+| Full version | $115.28 | $111.07 |
 | Remove LFE5U-85F | −$69.63 | −$66.44 |
 | Remove DDR3L | −$22.36 | −$22.36 |
 | Remove one buck converter | −$0.24 | −$0.24 |
 | Add LFE5U-12F-6MG285C (Digi-Key, 153 in stock) | +$23.02 | +$23.02 |
-| **Total per board, lite version** | **$45.31** | **$44.29** |
+| **Total per board, lite version** | **$46.07** | **$45.05** |
 
 ## PCB
 
@@ -182,6 +196,9 @@ send it to PCBWay in its sealed moisture barrier bag.
 - [Digi-Key, SIT8008BI-72-33E-25.000000](https://www.digikey.com/en/products/detail/sitime/SIT8008BI-72-33E-25-000000/10769862)
 - [Digi-Key, TLV62569DRLR](https://www.digikey.com/en/products/detail/texas-instruments/TLV62569DRLR/7805188)
 - [Digi-Key, TPS259470ARPWR](https://www.digikey.de/en/products/detail/texas-instruments/TPS259470ARPWR/14123984)
+- [Raspberry Pi, Hardware design with RP2350](https://pip-assets.raspberrypi.com/categories/1214-rp2350/documents/RP-008280-DS-2-hardware-design-with-rp2350.pdf)
+- [LCSC, search SiT8008 12 MHz](https://www.lcsc.com/search?q=SiT8008%2012)
+- [LCSC, search 12 MHz 2016 oscillators](https://www.lcsc.com/search?q=12MHz%202016%20oscillator%203.3V)
 - [LCSC, W25Q128JV](https://www.lcsc.com/product-detail/C2803379.html)
 - [LCSC, ISO7742DBQR](https://lcsc.com/product-detail/Digital-Isolators_Texas-Instruments-ISO7742DBQR_C2868557.html)
 - [LCSC, TLV75533PDBVR](https://www.lcsc.com/product-image/C404027.html)

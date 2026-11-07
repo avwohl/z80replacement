@@ -199,7 +199,7 @@ PARTS = [
             4.0, CY, 270, False, "USB-C"),
     ("U6",  lib("Package_TO_SOT_SMD", "SOT-23-5"), 11.0, CY - 4.4, 0, False, "LDO 3V3 (USB)"),
     ("D1",  lib("Package_TO_SOT_SMD", "SOT-23-6"), 11.0, CY + 4.4, 0, False, "USB ESD"),
-    ("Y1",  lib("Crystal", "Crystal_SMD_2016-4Pin_2.0x1.6mm"), 11.0, CY, 0, False, "12 MHz"),
+    ("X2",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 11.0, CY, 0, False, "12 MHz"),
     ("L4",  lib("Inductor_SMD", "L_0805_2012Metric"), 14.6, CY, 90, False, "L RP2354A core"),
     ("R3",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY - 3.6, 90, False, "5.1k CC1"),
     ("R4",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY + 3.6, 90, False, "5.1k CC2"),

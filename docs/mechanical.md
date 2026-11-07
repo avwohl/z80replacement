@@ -82,7 +82,7 @@ These are first estimates, with space around each part for routing.
 | Translators U1–U6 | DHVQFN24, 3.5 × 5.5, six parts | 150 |
 | CLK buffer U7 | SOT-363 or smaller | 5 |
 | USB-C receptacle | about 9 × 7.5 | 68 |
-| RP2354A and crystal | QFN-60, 7 × 7 | 60 |
+| RP2354A and 12 MHz oscillator | QFN-60, 7 × 7 | 60 |
 | Isolators | 2 × SSOP-16 | 60 |
 | Regulators and inductors | 4 rails and VREF on the Z80 side, 1 on the USB side | 95 |
 | Oscillator, LEDs, jumpers | | 20 |
@@ -126,7 +126,7 @@ All parts fit, on two sides, with no courtyard overlap (KiCad 10.0.7 DRC,
 
 | Side | Parts | Courtyard area |
 |---|---|---|
-| Top | USB-C, USB LDO, ESD diodes, 12 MHz crystal, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
+| Top | USB-C, USB LDO, ESD diodes, 12 MHz oscillator, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
 | Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors | 300 mm² of 709 mm² |
 
 The area is the strip between the pin courtyards, over the full length.

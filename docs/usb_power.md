@@ -21,7 +21,7 @@ system, and a ground loop cannot occur.
 | CC resistors | 5.1 kΩ on CC1 and CC2 | The module is a USB sink. |
 | ESD protection | 2-line USB ESD diode array | On D+ and D−. |
 | Regulator | 3.3 V LDO from VBUS | Supplies only the USB side, less than 50 mA. |
-| USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz crystal. |
+| USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz clock: a 12 MHz oscillator drives XIN ([cost.md](cost.md)). |
 | Isolator | Two 4-channel digital isolators, for example TI ISO7741 (3 forward, 1 reverse) and ISO7742 (2 forward, 2 reverse) | Confirm the package size and data rate. |
 
 The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause).
