@@ -1,0 +1,44 @@
+create this private repo as avwohl/z80replacement
+It will eventually be public, so do the docs as you would
+for a public repo.
+Set a GPL3 copyright
+Set the github comment that shows to the right of the project 
+on the web and the icons/tags.
+
+Zilog recently announced it would stop making z80 chips.
+This has caused a angst in the the z80 retro community
+for sites such as https://rc2014.co.uk/
+that make z80 kits.
+
+Create a plan to make a replacement module for z80 chips.
+It should be the same x and y dimensions as a z80 chip.
+It can be thicker.
+Due to all the open source z80 interest the entire
+toolchain should be open source.  This current project
+needs vivado.  
+
+The z80 signal lines are 5volt ttl?. Modern fpgas
+are lower voltage it will need level translators.
+Some of the signals are tri state
+
+Due to the small size I think all the parts should
+be surface mount
+
+It would be nice if the module had a usb c connector
+to load the fpga , roms , ram etc.
+
+The usb c should be electricaly isolated form the z80 power system , as the default.  Although as an option powering the z80 from usb would be useful.
+
+Have 256mb of some sort of ram (static or dynamic).
+
+The z80 bus timeing needs to work with existing hardware for external (to the module) transfers.
+
+I think it should use kicad for the schematics.  Although if there is anouther better open soruce cad let me know.
+
+I was thinking of usinc pcbway.com to make the boards and assemble them. I am not setup to work with surface mount components.
+
+Whatever fpga chip is used it should have a reasonable lifetime so we arent
+forced to switch soon.
+
+If the fpga chip is expensive it might be good to plan a lite version with little or no ram and the smallest fpga that can fit.  And a full version with the largest fpga in the family, full ram etc
+
