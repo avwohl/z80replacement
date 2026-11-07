@@ -29,7 +29,7 @@ The module uses the standard Z80 DIP-40 pinout.
 | 29 | GND | power | — |
 | 30–40 | A0–A10 | output | yes |
 
-Totals: 24 outputs that go to high impedance, 4 outputs that the module
+Totals: 20 outputs that go to high impedance, 4 outputs that the module
 always drives, 8 bidirectional data lines and 6 inputs.
 
 ## Logic levels
@@ -74,7 +74,7 @@ sheet SCAS375K (May 2026):
 | Control inputs (DIR, /OE) | referenced to VCCA, TTL level, so a 3.3 V FPGA output drives them |
 | Packages | TI: TSSOP-24 (7.8 mm × 6.4 mm), SSOP-24, SOIC-24. Nexperia: DHVQFN24 (SOT815-1, 3.5 mm × 5.5 mm) |
 
-Two manufacturers make the part, which helps R14. The Nexperia DHVQFN24
+Two manufacturers make the part, so the part has a second source. The Nexperia DHVQFN24
 package is the preferred package because of the board area.
 
 ## Translator groups
@@ -85,13 +85,13 @@ together.
 
 | Part | Signals | DIR | /OE |
 |---|---|---|---|
-| U1 | A0–A7 | FPGA pin ADIR (normally toward the bus) | FPGA pin /AOE |
-| U2 | A8–A15 | ADIR | /AOE |
-| U3 | D0–D7 | FPGA pin DDIR, changes per bus cycle | FPGA pin /DOE |
-| U4 | /MREQ, /IORQ, /RD, /WR, 4 spare | fixed toward the bus | FPGA pin /COE |
-| U5 | /M1, /RFSH, /HALT, /BUSACK, 4 spare | fixed toward the bus | FPGA pin /SOE |
-| U6 | /RESET, /WAIT, /INT, /NMI, /BUSREQ, 3 spare | fixed toward the FPGA | enabled |
-| U7 | CLK | Schmitt-trigger buffer with a 5 V-tolerant input at 3.3 V, for example 74LVC1G17 | — |
+| U10 | A0–A7 | FPGA pin ADIR (normally toward the bus) | FPGA pin /AOE |
+| U11 | A8–A15 | ADIR | /AOE |
+| U12 | D0–D7 | FPGA pin DDIR, changes per bus cycle | FPGA pin /DOE |
+| U13 | /MREQ, /IORQ, /RD, /WR, 4 spare | fixed toward the bus | FPGA pin /COE |
+| U14 | /M1, /RFSH, /HALT, /BUSACK, 4 spare | fixed toward the bus | FPGA pin /SOE |
+| U15 | /RESET, /WAIT, /INT, /NMI, /BUSREQ, 3 spare | fixed toward the FPGA | enabled |
+| U16 | CLK | Schmitt-trigger buffer with a 5 V-tolerant input at 3.3 V, for example 74LVC1G17 | — |
 
 ADIR lets the FPGA read the address bus while another device has
 control of the bus. A real Z80 cannot do this. The function is for a later bus monitor
@@ -102,7 +102,7 @@ clock edges, and extra clock edges corrupt the CPU state.
 
 Spare inputs connect to GND or VCC, as the data sheet requires.
 
-A later step can replace U1 and U2 with one SN74LVC164245 (two 8-bit
+A later step can replace U10 and U11 with one SN74LVC164245 (two 8-bit
 halves, each with its own DIR and /OE) if the board area makes this
 necessary. Check the thresholds of that part first.
 
@@ -111,9 +111,9 @@ necessary. Check the thresholds of that part first.
 The ECP5 needs some time to load its configuration from flash. Until the
 configuration is done, the module must look like a Z80 in reset:
 
-- A 10 kΩ pull-up to 3.3 V on each /OE pin keeps U1 to U5 in high
+- A 10 kΩ pull-up to 3.3 V on each /OE pin keeps U10 to U14 in high
   impedance while the FPGA pins float.
-- A 10 kΩ pull-up to 5 V holds each output of U4 and U5 inactive while
+- A 10 kΩ pull-up to 5 V holds each output of U13 and U14 inactive while
   the translators are in high impedance.
 - The FPGA holds the CPU core in reset until the configuration is done and
   the bus /RESET is high.
@@ -127,7 +127,7 @@ the same result while the FPGA has no configuration.
 
 ### Clock
 
-The external CLK is the clock of the bus logic. CLK goes through U7 to a
+The external CLK is the clock of the bus logic. CLK goes through U16 to a
 primary clock input of the ECP5. The CPU core advances one T-state on each
 rising edge of CLK. A pin stage, clocked on both edges of CLK, sets each
 output on the correct half T-state.
@@ -137,7 +137,7 @@ This method has these properties:
 - No PLL is on the CLK path. CLK can stop, run slowly or step one cycle at
   a time, as with a static CMOS Z80. Single-step clock circuits operate.
 - The timing of each output follows CLK, not an internal oscillator. The
-  delay from the CLK pin to an output pin has three parts: U7, the FPGA
+  delay from the CLK pin to an output pin has three parts: U16, the FPGA
   clock network and output, and the translator.
 - The DDR3L controller uses a separate oscillator, because DRAM refresh
   must continue when CLK stops.
@@ -153,7 +153,7 @@ with the parameter numbers. Use that version for the RTL.
 |---|---|
 | M1 (opcode fetch) | Address and /M1 at T1 rising. /MREQ and /RD low at T1 falling. Data read at T3 rising. Refresh address, /RFSH low at T3 rising. /MREQ low at T3 falling, high at T4 falling. |
 | Memory read | /MREQ and /RD low at T1 falling. Data read at T3 falling. |
-| Memory write | /MREQ low at T1 falling. Data out during T1. /WR low at T2 falling, high at T3 falling. |
+| Memory write | /MREQ low at T1 falling. Data out from T1 falling. /WR low at T2 falling, high at T3 falling. |
 | I/O read and write | /IORQ and /RD or /WR low at T2 rising. One automatic wait state (TW). Data read at T3 falling. |
 | Interrupt acknowledge | /M1 with /IORQ in place of /MREQ, two automatic wait states, vector read from the data bus. |
 | /WAIT | Read at T2 falling and at each TW falling. |
@@ -182,16 +182,15 @@ T-state. See [clock_speeds.md](clock_speeds.md).
 - The core has a full T-state for each path. z80fpga routes the core at
   27.9 MHz to 29.5 MHz on an LFE5U-25F, so a full 50 ns T-state has margin.
 - Each signal goes through one translator, 6.7 ns maximum, plus the FPGA
-  input or output delay. CLK goes through U7 before it reaches the FPGA.
+  input or output delay. CLK goes through U16 before it reaches the FPGA.
 
-Make a table that compares each Z84C00 AC parameter (address delay, strobe
-delays, data setup and hold) with the module delay at 4, 6, 8, 10 and
-20 MHz. Use the speed grade of the selected FPGA. Do this before the PCB
-layout. Put the table in `docs/bus_timing.md`.
+[bus_timing.md](bus_timing.md) compares each Z84C00 AC parameter (address
+delay, strobe delays, data setup and hold) with the module delay. Calculate
+the table again when the LPF file has the pin locations.
 
 ### Data bus direction
 
-U3 drives the bus only during a write cycle and during the time that a
+U12 drives the bus only during a write cycle and during the time that a
 real Z80 drives data. The FPGA turns /DOE off before it changes DDIR, so
 that the translator and another driver never drive the bus at the same
 time. The output enable time (10 ns maximum) is part of the timing table.

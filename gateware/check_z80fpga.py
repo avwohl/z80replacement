@@ -7,11 +7,16 @@ z80fpga keeps the version of its last release in the file VERSION.  Any
 version at or above the lowest one passes; nothing here names a commit.
 """
 import os
+import re
 import sys
 
 
 def parse(v):
-    return tuple(int(x) for x in v.strip().split("."))
+    # The leading numbers only: "0.2.0-dev" and "0.2.0rc1" compare as 0.2.0.
+    m = re.match(r"\d+(\.\d+)*", v.strip())
+    if not m:
+        raise ValueError(v)
+    return tuple(int(x) for x in m.group(0).split("."))
 
 
 def main():

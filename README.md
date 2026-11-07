@@ -2,8 +2,9 @@
 
 An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
 socket. The module has the length and width of a DIP-40 Z80. It contains
-a Lattice ECP5 FPGA, 5 V bus transceivers, optional 256 MB DDR3L RAM, and an
-isolated USB-C port that loads the FPGA, ROM images and RAM.
+a Lattice ECP5 FPGA, 5 V bus transceivers, optional 256 MB DDR3L RAM and an
+isolated USB-C port. The USB-C port loads the FPGA, the ROM images and the
+RAM.
 
 Zilog stopped the Z84C00 (the standalone Z80) in 2024. Kits such as the
 [RC2014](https://rc2014.co.uk/) need a CPU that stays available. This

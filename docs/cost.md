@@ -69,9 +69,12 @@ Notes on the parts:
   IS43TR16128DL-107MBLI (744 in stock, same price) is also correct.
 - **Isolators.** Digi-Key has no TI ISO7741DBQR or ISO7742DBQR in stock
   (back order only). The Skyworks Si8641 and Si8642 have the same 16-pin
-  package. Compare the pinout and the default output state with
-  [usb_power.md](usb_power.md) before the schematic. LCSC had a small stock
-  of the ISO7742DBQR at about $2.01.
+  package. Pins 1 to 8 are side 1 and pins 9 to 16 are side 2, as on the
+  TI parts. Read the Si864x pin table before the schematic: do not think
+  that the parts are pin-compatible. The "B" in Si8641BA sets a low output
+  when the input side has no power. [usb_power.md](usb_power.md) tells how
+  the firmware operates with this default state. LCSC had a small stock of
+  the ISO7742DBQR at about $2.01.
 - **Socket pins.** The chxunda header has a 0.50 mm pin on one end and a
   0.60 mm pin on the other end. Only the 0.50 mm end fits a DIP socket.
   [mechanical.md](mechanical.md) tells how to install the header. The
@@ -97,9 +100,10 @@ Notes on the parts:
   LCSC has no stock. The same guide permits a CMOS clock at the IOVDD
   voltage (3.3 V) on the XIN pin. X2 is in the same family as X1. X2 does
   not need the two 15 pF load capacitors and the 1 kΩ series resistor of
-  the crystal circuit. X2 needs one 100 nF capacitor. Before the
-  schematic, find in the RP2350 data sheet how to connect XOUT when an
-  oscillator drives XIN. Other parts:
+  the crystal circuit. X2 needs one 100 nF capacitor. Do not connect
+  XOUT. The RP2350 data sheet says that XIN is a CMOS clock input "with
+  XOUT disconnected" (chapter 1, XIN and XOUT). XIN accepts 1 MHz to
+  50 MHz (table "Oscillator pin characteristics"). Other parts:
   - YXC OT201612MJBA4SL (LCSC C669076), 12 MHz, 1.8 V to 3.3 V, 2.0 ×
     1.6 mm: $0.37, but the lead time is 77 to 79 business days.
   - Abracon ABM8-272-T3, if a 3.2 × 2.5 mm part fits: the crystal that

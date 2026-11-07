@@ -81,10 +81,10 @@ signal. "min" is a time that the system must give the Z84C00.
 
 An output of the module goes through this chain:
 
-1. CLK at the socket pin to the CLK buffer U7 (74LVC1G17): about 5 ns.
+1. CLK at the socket pin to the CLK buffer U16 (74LVC1G17): about 5 ns.
    Read the data sheet for the exact value.
-2. FPGA clock input and global clock network: about 4 ns. This is an
-   estimate. nextpnr does not report this delay in the probe build.
+2. FPGA clock input and global clock network: about 4 ns. The 4 ns value
+   is an estimate. nextpnr does not report this delay in the probe build.
 3. FPGA clock-to-output: from the probe build (see below).
 4. FPGA output buffer: about 3 ns, estimate.
 5. SN74LVC4245A, B to A: 6.7 ns maximum at 50 pF.
@@ -97,7 +97,7 @@ the worst places, and the clock-to-output values are pessimistic.
 | CLK rise to address valid | 13.7 ns to 15.4 ns | about 34 ns | 65 ns (#6) | 57 ns |
 | CLK fall to /MREQ, /RD, /WR (falling-edge register) | 7.4 ns to 9.2 ns | about 28 ns | 55 ns (#8) | 40 ns |
 
-An input goes through the translator (6.3 ns maximum, A to B) and the FPGA
+An input goes through the translator (6.7 ns maximum) and the FPGA
 input path (2.4 ns to 8.3 ns in the probe build). The clock path delays the
 sampling edge by about 9 ns, which compensates for part of the input delay.
 The setup time that the module needs at the socket pin is thus about 6 ns
@@ -117,7 +117,7 @@ seeds each.
 
 | Item | LFE5U-12F | LFE5U-85F |
 |---|---|---|
-| LUT4 (TRELLIS_COMB) | 6272 (25% of the 12F) | 6272 (7%) |
+| LUT4 (TRELLIS_COMB) | 6272 (52% of the 12F) | 6272 (7%) |
 | Flip-flops | 363 | 363 |
 | Block RAM (DP16KD) | 1 | 1 |
 | Highest bus clock | 17.6 MHz to 18.0 MHz | 17.4 MHz to 18.5 MHz |
@@ -178,8 +178,10 @@ The core connected /BUSACK directly to /BUSREQ and did not stop. With the
 parameter `BUSREQ`, the core reads /BUSREQ at the rising edge of the last
 T-state of each M-cycle. If /BUSREQ is low, the core stops at the end of the
 M-cycle, lowers /BUSACK and sets the output `bus_float`. The pin stage uses
-`bus_float` to disable the translators U1 to U4. The output `bus_resume`
-shows the last T-state of the hold. Thus the pin stage can raise /BUSACK at
+`bus_float` to disable the translators U10 to U13. The output `bus_resume`
+shows the last T-state of the hold.
+
+Thus the pin stage can raise /BUSACK at
 the falling edge, as the Z84C00 does (#41). The core continues when /BUSREQ
 is high again.
 

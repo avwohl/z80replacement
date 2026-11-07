@@ -14,7 +14,8 @@
 # nextpnr check the rising-to-falling paths against half of that period.
 
 SHELL   := /bin/sh
-PYTHON  ?= python
+# python3 where it exists (macOS has no python), else python (Windows).
+PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 Z80FPGA ?= ../../../z80fpga
 # The lowest z80fpga version that has LATE_READ and BUSREQ.
 Z80FPGA_MIN := 0.1.0

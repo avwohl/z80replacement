@@ -5,7 +5,7 @@ FPGA IDE.
 
 | Task | Tool | License |
 |---|---|---|
-| Schematic and PCB | KiCad 9 | GPL-3.0 |
+| Schematic and PCB | KiCad 10 | GPL-3.0 |
 | 3D check of the module in a socket | KiCad 3D viewer, FreeCAD | GPL-3.0, LGPL-2.0 |
 | HDL simulation | Icarus Verilog, Verilator | GPL-2.0, LGPL-3.0 or Artistic-2.0 |
 | Synthesis | yosys | ISC |
@@ -57,5 +57,6 @@ The repository will contain:
 | `tools/` | Host tools, for example the ROM image loader |
 | `docs/` | These documents |
 
-The z80fpga core comes in as a git submodule at a fixed commit, or as a
-copy. See question 7 in [open_questions.md](open_questions.md).
+The z80fpga core is a separate checkout next to this repository. Each
+build reads the z80fpga version and stops if the version is older than the
+build needs. See question 7 in [open_questions.md](open_questions.md).

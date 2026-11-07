@@ -85,11 +85,12 @@ Notes on this split:
 ## OrangeCrab, for comparison
 
 The OrangeCrab r0.2.1 puts an LFE5U-25F-8MG285C and one MT41K64M16TW
-(1 Gbit DDR3L) on one board. Its DDR3L uses banks 2, 6 and 7 at 1.35 V, and
-banks 0, 1, 3 and 8 at 3.3 V. That split leaves only 48 balls at 3.3 V,
-which is too few for this design. The OrangeCrab feeds each VREF ball from
-a 1 kΩ / 1 kΩ divider from 1.35 V. It has no VTT regulator and no series
-termination, except 51 Ω on CK to a capacitor and 240 Ω for ZQ. It ties the
+(1 Gbit DDR3L) on one board. Its DDR3L uses banks 2, 6 and 7 at 1.35 V.
+Banks 0, 1, 3 and 8 operate at 3.3 V. That split leaves only 48 balls at
+3.3 V, which is too few for this design. The OrangeCrab feeds each VREF
+ball from a 1 kΩ / 1 kΩ divider from 1.35 V. The OrangeCrab has no VTT
+regulator. The only termination is 51 Ω on CK to a capacitor, and 240 Ω
+for ZQ. It ties the
 unused balls of the DDR3L banks to 1.35 V or GND.
 
 ## Items still open

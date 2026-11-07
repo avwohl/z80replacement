@@ -71,19 +71,19 @@ interrupt acknowledge has two (TW1 and TW2), so its T3 is the 5th T-state.
 | Data, memory read and I/O read | At the falling edge in T3 | Captures the data bus at that edge and holds the byte until the core takes it. |
 | /INT, /NMI | At the rising edge of the last T-state of an instruction | One register on the rising edge, because the core reads them at the end of that T-state. |
 | /BUSREQ | At the rising edge of the last T-state of each M-cycle | Goes to the core directly. The core samples it. |
-| /RESET | At each rising edge | Three registers. The first T1 starts on the second rising edge after the edge that sees /RESET high. |
+| /RESET | At each rising edge | Three registers. The first rising edge that sees /RESET low clears all three, so the core stops and the outputs float on that edge. The first T1 starts on the second rising edge after the edge that sees /RESET high. |
 
 ## Translator control
 
 | Signal | Value |
 |---|---|
-| /AOE (U1, U2, address) | Low (enabled) while the core runs. High during /RESET and during a bus hold. |
-| /COE (U4, /MREQ, /IORQ, /RD, /WR) | The same as /AOE. Pull-ups on the bus side hold the strobes high while U4 is disabled. |
-| DDIR (U3, data) | 1 (toward the bus) only while the module drives write data. Otherwise U3 points toward the FPGA, and the FPGA can read the bus. |
+| /AOE (U10, U11, address) | Low (enabled) while the core runs. High during /RESET and during a bus hold. |
+| /COE (U13, /MREQ, /IORQ, /RD, /WR) | The same as /AOE. Pull-ups on the bus side hold the strobes high while U13 is disabled. |
+| DDIR (U12, data) | 1 (toward the bus) only while the module drives write data. Otherwise U12 points toward the FPGA, and the FPGA can read the bus. |
 
 The address and the strobes go to high impedance on the rising edge that
 lowers /BUSACK. They come back on the rising edge after /BUSACK goes high.
-`z80r_bus` does not have /DOE (U3) or /SOE (U5). The top level of the module
+`z80r_bus` does not have /DOE (U12) or /SOE (U14). The top level of the module
 holds both low after the configuration.
 
 ## The test bench
@@ -162,7 +162,7 @@ exist yet, so nextpnr put the I/O pins where it wanted to.
 
 | Item | LFE5U-12F | LFE5U-85F |
 |---|---|---|
-| LUT4 (TRELLIS_COMB) | 6435 (26% of the 12F) | 6435 (8%) |
+| LUT4 (TRELLIS_COMB) | 6435 (54% of the 12F) | 6435 (8%) |
 | Flip-flops | 360 | 360 |
 | Block RAM (DP16KD) | 1 | 1 |
 | I/O pins | 49 | 49 |

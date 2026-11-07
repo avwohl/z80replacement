@@ -27,7 +27,7 @@
 // they are 1 T1, 2 T2, 3 TW (repeated by /WAIT), 4 T3.
 
 module z80r_pins (
-    input  logic        clk,          // bus CLK, through the Schmitt buffer U7
+    input  logic        clk,          // bus CLK, through the Schmitt buffer U16
 
     // ---------------------------------------------- FPGA side of the translators
     input  logic        p_reset_n,
@@ -35,10 +35,10 @@ module z80r_pins (
     input  logic        p_int_n,
     input  logic        p_nmi_n,
     input  logic        p_busrq_n,
-    input  logic  [7:0] p_d_in,       // data bus, from U3
+    input  logic  [7:0] p_d_in,       // data bus, from U12
     output logic [15:0] p_a,
-    output logic  [7:0] p_d_out,      // data bus, to U3
-    output logic        p_d_drive,    // DDIR of U3: 1 = drive the bus
+    output logic  [7:0] p_d_out,      // data bus, to U12
+    output logic        p_d_drive,    // DDIR of U12: 1 = drive the bus
     output logic        p_mreq_n,
     output logic        p_iorq_n,
     output logic        p_rd_n,
@@ -47,8 +47,8 @@ module z80r_pins (
     output logic        p_rfsh_n,
     output logic        p_halt_n,
     output logic        p_busak_n,
-    output logic        p_aoe_n,      // /OE of U1 and U2 (address)
-    output logic        p_coe_n,      // /OE of U4 (/MREQ, /IORQ, /RD, /WR)
+    output logic        p_aoe_n,      // /OE of U10 and U11 (address)
+    output logic        p_coe_n,      // /OE of U13 (/MREQ, /IORQ, /RD, /WR)
 
     // ---------------------------------------------- the core
     output logic        c_rst_n,
@@ -73,9 +73,13 @@ module z80r_pins (
   // /RESET comes from the bus, so it goes through registers before the core
   // sees it.  The real part uses two T-states after /RESET goes high before
   // its first T1; with three registers the core's first T1 starts on the
-  // second rising edge after the edge that sees /RESET high.
+  // second rising edge after the edge that sees /RESET high.  A low /RESET
+  // clears all three registers on the first edge that sees it, so the core
+  // stops and the outputs float one edge after /RESET goes low, not three.
   logic [2:0] rst_s = 3'b000;
-  always_ff @(posedge clk) rst_s <= {rst_s[1:0], p_reset_n};
+  always_ff @(posedge clk)
+    if (!p_reset_n) rst_s <= 3'b000;
+    else            rst_s <= {rst_s[1:0], 1'b1};
   assign c_rst_n = rst_s[2];
 
   // ------------------------------------------------------------------ inputs

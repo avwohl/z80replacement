@@ -22,7 +22,7 @@ system, and a ground loop cannot occur.
 | ESD protection | 2-line USB ESD diode array | On D+ and D−. |
 | Regulator | 3.3 V LDO from VBUS | Supplies only the USB side, less than 50 mA. |
 | USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz clock: a 12 MHz oscillator drives XIN ([cost.md](cost.md)). |
-| Isolator | Two 4-channel digital isolators, for example TI ISO7741 (3 forward, 1 reverse) and ISO7742 (2 forward, 2 reverse) | Confirm the package size and data rate. |
+| Isolator | Two 4-channel digital isolators in QSOP-16: Skyworks Si8641BA-B-IU (3 forward, 1 reverse) and Si8642BA-B-IU (2 forward, 2 reverse). TI ISO7741 and ISO7742 are alternatives. | 150 Mbit/s, 13 ns maximum delay at 3.3 V. Read the Si864x pin table before the schematic. |
 
 The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause).
 
@@ -115,12 +115,12 @@ user that the Z80 side has no power.
 
 | Signal | Direction | Isolator | Use |
 |---|---|---|---|
-| TCK, TMS, TDI | USB side to FPGA | ISO7741, forward channels | ECP5 JTAG, for openFPGALoader and for the debug port |
-| TDO | FPGA to USB side | ISO7741, reverse channel | ECP5 JTAG |
-| UART TX | USB side to FPGA | ISO7742, forward channel | Console input |
-| /CORE_RESET | USB side to FPGA | ISO7742, forward channel | Holds the CPU core in reset during a load. Does not drive the bus /RESET. |
-| UART RX | FPGA to USB side | ISO7742, reverse channel | Console output |
-| DONE | FPGA to USB side | ISO7742, reverse channel | Tells the firmware that the FPGA has a configuration. |
+| TCK, TMS, TDI | USB side to FPGA | Si8641, forward channels | ECP5 JTAG, for openFPGALoader and for the debug port |
+| TDO | FPGA to USB side | Si8641, reverse channel | ECP5 JTAG |
+| UART TX | USB side to FPGA | Si8642, forward channel | Console input |
+| /CORE_RESET | USB side to FPGA | Si8642, forward channel | Holds the CPU core in reset during a load. Does not drive the bus /RESET. |
+| UART RX | FPGA to USB side | Si8642, reverse channel | Console output |
+| DONE | FPGA to USB side | Si8642, reverse channel | Tells the firmware that the FPGA has a configuration. |
 
 The eight signals use all eight channels of the two isolators. A separate
 loader UART would need two more channels. The debug port on ER1 makes
@@ -135,14 +135,21 @@ the FPGA does not answer.
 
 #### When the Z80 side has no power
 
-An ISO7741 or ISO7742 output goes high when the input side of its channel
-has no power. The F versions set the output low. With the standard
-versions, DONE and TDO are high when the Z80 side is off. Thus DONE alone
-does not show that the FPGA has a configuration.
+When the input side of a channel has no power, the isolator output goes
+to a default state. The part number sets the default state:
+
+- Si8641BA and Si8642BA (the parts in [cost.md](cost.md)): low.
+- Si864xEA, and the standard TI ISO7741 and ISO7742: high.
+- TI ISO7741F and ISO7742F: low.
+
+With the Si8641BA and Si8642BA, DONE and TDO are low when the Z80 side is
+off. A low DONE is also the state of an FPGA with no configuration. Thus
+DONE alone does not show that the Z80 side has power.
 
 The firmware first reads the IDCODE of the ECP5. If all bits of the IDCODE
-are 1, the Z80 side has no power. Confirm this behavior in the isolator
-data sheet.
+are 0, or all bits are 1, the Z80 side has no power. A valid IDCODE is
+never all 0 or all 1: bit 0 of an IDCODE is always 1. Thus this test
+operates with either default state.
 
 #### JTAG clock
 
@@ -151,6 +158,9 @@ and TDO comes back. The FPGA changes TDO on the falling edge of TCK. The
 firmware samples TDO on the next rising edge, half a TCK period later. Half
 a period must be longer than two isolator propagation delays plus the TDO
 delay of the ECP5. If that sum is 50 ns, TCK must stay below 10 MHz.
+
+The Si8641 and Si8642 have a delay of 13 ns maximum at 3.3 V, so two delays
+are 26 ns maximum.
 
 Calculate the sum from the data sheets before you set the TCK of the
 firmware.
@@ -174,7 +184,7 @@ on the first board and put the values in this file.
 
 ### Alternatives that the design does not use
 
-- **Two USB-C connectors.** The module is 15 mm wide, and one USB-C
+- **Two USB-C connectors.** The module is 17.34 mm wide, and one USB-C
   receptacle is approximately 9 mm × 7.5 mm. A second connector needs the
   other short end of the module and a second isolation path. The user also
   needs two cables.
@@ -197,7 +207,7 @@ on the first board and put the values in this file.
 | 0.675 V | VREF divider or DDR termination regulator (full version) | DDR3L VREF. Decide if the short traces need VTT termination. |
 | 2.5 V | LDO from 3.3 V | ECP5 VCCAUX |
 | 1.1 V | Buck converter from 5 V | ECP5 core (VCC) |
-| Oscillator | 25 MHz or 50 MHz, 2.0 mm × 1.6 mm | DDR3L controller and housekeeping logic |
+| Oscillator | 25 MHz (X1), 2.0 mm × 1.6 mm | DDR3L controller and housekeeping logic |
 
 Before the schematic, read the Lattice ECP5 hardware checklist for the
 power-up order, the decoupling and the VCCAUX requirements.

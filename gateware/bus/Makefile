@@ -8,7 +8,8 @@
 # read MSYS paths (/c/...), so every path here is relative.
 
 SHELL   := /bin/sh
-PYTHON  ?= python
+# python3 where it exists (macOS has no python), else python (Windows).
+PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 Z80FPGA ?= ../../../z80fpga
 # The lowest z80fpga version that has LATE_READ, BUSREQ and REAL_ACK.
 Z80FPGA_MIN := 0.1.0
@@ -60,8 +61,14 @@ build/tb_pins_irq_4m.vvp: tb_pins.sv $(SRC)
 BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
+# Each bench prints PASS or FAIL as its last line.  The target fails if a
+# bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex
-	@for b in $(BENCHES); do $(VVP) -n $$b | grep -v "^VCD" | tail -30; done
+	@fail=0; for b in $(BENCHES); do \
+	  $(VVP) -n $$b > $$b.log 2>&1; \
+	  grep -v "^VCD" $$b.log | tail -30; \
+	  grep -q "^PASS" $$b.log || { echo "** $$b did not pass"; fail=1; }; \
+	done; exit $$fail
 
 # The core's unused outputs are left open on purpose (PINCONNECTEMPTY), and
 # the registers of the pin stage have power-up values that the ECP5 loads with

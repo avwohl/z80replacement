@@ -24,9 +24,9 @@ module probe_top (
     input  logic        clk,          // Z80 bus CLK, through the Schmitt buffer
     input  logic        reset_n,      // bus /RESET
     output logic [15:0] a,
-    input  logic  [7:0] d_in,         // data bus, translator U3 toward the FPGA
-    output logic  [7:0] d_out,        // data bus, translator U3 toward the bus
-    output logic        d_dir,        // 1: U3 drives the bus
+    input  logic  [7:0] d_in,         // data bus, translator U12 toward the FPGA
+    output logic  [7:0] d_out,        // data bus, translator U12 toward the bus
+    output logic        d_dir,        // 1: U12 drives the bus
     output logic        mreq_n,
     output logic        iorq_n,
     output logic        rd_n,

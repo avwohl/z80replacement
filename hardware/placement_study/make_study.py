@@ -239,8 +239,8 @@ PARTS = [
     ("R4",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY + 3.6, 90, False, "5.1k CC2"),
 
     # --- top side, the isolators straddle the boundary
-    ("U3",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY - 2.95, 0, False, "ISO7741"),
-    ("U4",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY + 2.95, 0, False, "ISO7742"),
+    ("U3",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY - 2.95, 0, False, "Si8641"),
+    ("U4",  lib("Package_SO", "SSOP-16_3.9x4.9mm_P0.635mm"), 19.7, CY + 2.95, 0, False, "Si8642"),
 
     # --- top side, Z80 domain
     ("U1",  csfbga285(), 29.1, CY, 0, False, "LFE5U-85F csfBGA285"),

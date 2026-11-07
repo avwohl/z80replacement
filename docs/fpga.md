@@ -61,7 +61,7 @@ fit between the two rows of socket pins. The 85F is also not available in
 caBGA256.
 
 The 0.5 mm pitch needs HDI PCB technology: laser microvias, or vias in
-pads that are filled and plated over. PCBWay offers this technology. See
+pads with fill and plating over the fill (VIPPO). PCBWay offers this technology. See
 [mechanical.md](mechanical.md).
 
 ## Lite and full versions
@@ -69,11 +69,17 @@ pads that are filled and plated over. PCBWay offers this technology. See
 | | Lite | Full |
 |---|---|---|
 | FPGA | LFE5U-12F-6MG285C | LFE5U-85F-6MG285C |
-| LUT4 | about 12,000 | about 84,000 |
+| LUT4 | about 12,000 (see the note below the table) | about 84,000 |
 | Block RAM | 32 EBR, 576 Kbit (72 KB) | 208 EBR, 3744 Kbit (468 KB) |
 | RAM | not fitted | 2 Gbit DDR3L (256 MB) |
 | Internal memory | up to 64 KB in block RAM | 256 MB DDR3L, and up to about 440 KB in block RAM |
-| Price of the FPGA | not checked yet | LCSC listed US$41.54 for one part (seen November 2026) |
+| Price of the FPGA | US$23.02 (Digi-Key) | US$69.63 (Digi-Key). LCSC listed US$41.54 for one part. |
+
+The LFE5U-12F uses the same die as the LFE5U-25F. nextpnr thus permits
+about 24,000 LUT4 on the 12F, but Lattice specifies only 12,000. The
+percentages for the 12F in [pin_stage.md](pin_stage.md) and
+[bus_timing.md](bus_timing.md) use 12,000. The [cost.md](cost.md) prices
+are from November 2026.
 
 A real Z80 has no internal memory. Thus the lite version is a complete Z80
 replacement when the system has its own ROM and RAM, as every RC2014 has.
@@ -87,7 +93,7 @@ part with 32 KB of ROM and 64 KB of RAM in block RAM.
 1. Compare the csfBGA285 pinout files of the 12F and the 85F from Lattice.
    Use only balls that have the same function on all densities.
 2. Count the pins of each bank in this package. The DDR3L banks operate at
-   1.35 V, and the other banks that the design uses operate at 3.3 V. The
+   1.35 V. The other banks that the design uses operate at 3.3 V. The
    OrangeCrab board uses DDR3L on an LFE5U-25F in this package.
 3. Get current prices and stock for the 12F, 25F and 85F from two
    distributors and from the PCBWay parts service.
