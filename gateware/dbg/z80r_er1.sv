@@ -4,8 +4,8 @@
 // The ECP5 user register ER1 as the TAP ports of z80fpga's dbg_jtag_link,
 // which were made for the Xilinx BSCANE2 (docs/debugger.md, item 2).
 //
-// The inputs are the outputs of the ECP5 JTAGG primitive (z80r_jtagg.sv in a
-// build; a TAP model in a test bench):
+// The inputs are the outputs of the ECP5 JTAGG primitive (in z80r_top.sv; a
+// TAP model in a test bench):
 //
 //   jce1     high in Capture-DR and Shift-DR while ER1 (0x32) is the instruction
 //   jshift   high in Shift-DR

@@ -5,8 +5,13 @@ through the USB-C port. The module uses the debug unit and the GDB bridge
 of z80fpga. The same debugger tools work with the emulators of the Z80
 tool family (cpmemu, romwbw_emu, ioscpm, z80cpmw, cpmdroid).
 
-STATUS: DESIGN ONLY. No part of this path is built yet. The items in
-"What the module must add" are necessary before GDB can operate.
+STATUS: SIMULATION ONLY.
+
+- The gateware for items 2 to 7 is in `gateware/dbg/` and in the top
+  level. It passes its test benches, and the bridge operates with it in a
+  cosim (Tests, item 1). No board test is done yet.
+- The RP2354A firmware (item 1) does not exist yet.
+- The FPGA-memory path of item 5 waits for memory modes 1 and 2.
 
 ## The path
 
@@ -167,6 +172,10 @@ The module needs a memory port for the unit with two paths:
 
 In mode 1, the address selects the path, as for the core.
 
+`gateware/dbg/z80r_dbg_mem.sv` has the Z80-bus path. The gateware does not
+have memory modes 1 and 2 yet, so the path to the memory of the FPGA does
+not exist yet. Add it together with those modes.
+
 ### 6. The bank of the Z80 system
 
 The bridge and the unit use the bank of the program for `break-bank`,
@@ -238,5 +247,27 @@ Before the release, do the same cases on the first board (Tests, item 3).
 
 z80fpga measured the unit at 410 LUTs and 353 flip-flops on the Artix-7,
 and the JTAG link at 43 LUTs and 50 flip-flops. The unit uses no block
-RAM. The LFE5U-12F has room for it: the pin stage uses about 6,400 of
-12,000 LUT4 ([pin_stage.md](pin_stage.md)).
+RAM.
+
+`gateware/top` builds the module with `DEBUG = 1` (the default of
+`z80r_top`). nextpnr gives these values for seeds 1 to 3:
+
+| Item | LFE5U-12F | LFE5U-85F |
+|---|---|---|
+| LUT4 (TRELLIS_COMB) | 7052 (58% of the 12F) | 7052 |
+| Flip-flops | 844 | 844 |
+| JTAGG | 1 of 1 | 1 of 1 |
+| Highest bus clock | 16.7 MHz to 17.5 MHz | 16.9 MHz to 17.6 MHz |
+| Highest TCK | more than 300 MHz | more than 300 MHz |
+
+The path that limits the bus clock is the /WAIT path of
+[bus_timing.md](bus_timing.md). The path starts at /WAIT on the falling
+edge and must fit in half a T-state. The debug unit adds the multiplexer of
+its register writes to this path, so the path takes about 30 ns. At 10 MHz,
+half a T-state is 50 ns, so the margin is about 1.67. Without the debug
+unit (`DEBUG = 0`), the highest bus clock is 17.4 MHz to 18.5 MHz.
+
+`make timing` in `gateware/top` measures the pin groups with `DEBUG = 0`.
+The debug memory port adds one multiplexer to the address outputs and the
+data outputs. Measure the pin groups with `DEBUG = 1` before the first
+board.

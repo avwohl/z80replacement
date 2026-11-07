@@ -11,10 +11,14 @@ SHELL   := /bin/sh
 # python3 where it exists (macOS has no python), else python (Windows).
 PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 Z80FPGA ?= ../../../z80fpga
-Z80FPGA_MIN := 0.2.0
+Z80FPGA_MIN := 0.2.1
 CORE    := $(Z80FPGA)/rtl/core
+SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
-SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv z80r_top.sv
+DBG     := ../dbg
+SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv \
+           $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
+           $(DBG)/z80r_er1.sv $(DBG)/z80r_dbg_mem.sv z80r_top.sv
 PACKAGE := CSFBGA285
 SPEED   := 6
 SEEDS   ?= 1 2 3

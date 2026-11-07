@@ -3,11 +3,17 @@
 //
 // The top level of the module, as far as it exists: the core and the pin
 // stage (z80r_bus) on the balls of z80r_mg285.lpf.  The FPGA side of the data
-// translator U12 is one bidirectional pin per bit.  The DDR3L controller,
-// the console UART and the debug link come later; their balls are in the LPF
-// already, so nextpnr reports them as unmatched constraints.
+// translator U12 is one bidirectional pin per bit.  The DDR3L controller and
+// the console UART come later; their balls are in the LPF already, so nextpnr
+// reports them as unmatched constraints.
+//
+// DEBUG = 1 adds the debug unit (docs/debugger.md) on the user register ER1
+// of the JTAGG primitive.  The TAP pins of the ECP5 are dedicated balls, so
+// TCK, TMS, TDI and TDO of JTAGG are not connected here: the tools route them.
 
-module z80r_top (
+module z80r_top #(
+    parameter bit DEBUG = 1'b1
+) (
     input  logic        clk,          // bus CLK, through U16
     input  logic        reset_n,
     input  logic        wait_n,
@@ -36,7 +42,22 @@ module z80r_top (
   logic [7:0] d_out;
   logic       d_drive;
 
-  z80r_bus u_bus (
+  // the outputs of JTAGG, and TDO of ER1
+  logic jt_tck, jt_tdi, jt_ce1, jt_shift, jt_update, jt_rstn, jt_tdo1;
+  generate
+    if (DEBUG) begin : g_jtagg
+      JTAGG #(.ER1 ("ENABLED"), .ER2 ("ENABLED")) u_jtagg (
+          .JTCK (jt_tck), .JTDI (jt_tdi), .JCE1 (jt_ce1), .JCE2 (),
+          .JSHIFT (jt_shift), .JUPDATE (jt_update), .JRSTN (jt_rstn),
+          .JRTI1 (), .JRTI2 (), .JTDO1 (jt_tdo1), .JTDO2 (1'b0)
+      );
+    end else begin : g_nojtagg
+      assign jt_tck = 1'b0;  assign jt_tdi = 1'b0;  assign jt_ce1 = 1'b0;
+      assign jt_shift = 1'b0;  assign jt_update = 1'b0;  assign jt_rstn = 1'b1;
+    end
+  endgenerate
+
+  z80r_bus #(.DEBUG (DEBUG)) u_bus (
       .clk     (clk),
       .reset_n (reset_n),
       .wait_n  (wait_n),
@@ -56,7 +77,10 @@ module z80r_top (
       .halt_n  (halt_n),
       .busak_n (busak_n),
       .aoe_n   (aoe_n),
-      .coe_n   (coe_n), .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0), .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (), .dbg_stopped ()
+      .coe_n   (coe_n),
+      .jt_tck  (jt_tck), .jt_tdi (jt_tdi), .jt_ce1 (jt_ce1), .jt_shift (jt_shift),
+      .jt_update (jt_update), .jt_rstn (jt_rstn), .jt_tdo1 (jt_tdo1),
+      .dbg_stopped ()
   );
 
   // U12 drives the bus when DDIR is 1, and then the FPGA drives the B port.
