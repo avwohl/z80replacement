@@ -135,6 +135,34 @@ bus clock is 17.5 MHz to 20.1 MHz, depending on the build. The path that
 limits the bus clock is the /WAIT path inside the FPGA, as in
 [pin_stage.md](pin_stage.md).
 
+### With the debug unit
+
+The table above is for `DEBUG = 0`. The bitstream has the debug unit
+([debugger.md](debugger.md)), and `mingw32-make timing` now measures that
+build (`TDEBUG=1`, the default). `TDEBUG=0` measures the build without the
+unit. The same method gives:
+
+| Pins | Edge | FPGA, 12F to 85F | Chain total | Z84C00 limit at 10 MHz | at 20 MHz |
+|---|---|---|---|---|---|
+| Address | rise | 11.9 ns to 13.1 ns | about 32 ns | 65 ns (#6) | 57 ns |
+| /MREQ, /RD, /WR | fall | 8.1 ns to 8.6 ns | about 27 ns | 55 ns (#8) | 40 ns |
+| /MREQ, /IORQ, /RD, /WR | rise | 15.7 ns to 16.3 ns | about 35 ns | not in the table | |
+| /M1, /RFSH, /HALT, /BUSACK | rise | 9.4 ns to 11.1 ns | about 30 ns | 65 ns (#19) | 45 ns |
+| Data out | fall | 23.3 ns to 23.9 ns | about 43 ns | 110 ns (#53) | 75 ns |
+| Translator controls | rise | 10.3 ns to 11.3 ns | about 30 ns | | |
+| /WAIT, /INT, /NMI, /BUSREQ, /RESET | fall | 1.8 ns to 2.7 ns | setup about 0 ns | 20 ns (#17) | 7.5 ns |
+| /BUSREQ and the other inputs | rise | 7.8 ns to 8.4 ns | setup about 6 ns | | |
+| Data in, memory and I/O read | fall | 3.8 ns to 4.5 ns | setup about 2 ns | 25 ns (#25) | 12 ns |
+| Data in, opcode fetch | rise | 6.2 ns to 7.1 ns | setup about 5 ns | 25 ns (#15) | 12 ns |
+
+All pin groups still meet the 10 MHz limits and the 20 MHz limits. The
+data out path from the falling edge is 6 ns to 7 ns longer. The cause is
+the multiplexer of the memory port of the unit, in front of the data
+outputs.
+The input path to the rising edge is about 5 ns longer, because /BUSREQ
+also goes to the bus hold at a stop. The highest bus clock of the whole
+build is in [debugger.md](debugger.md), "Cost".
+
 ### The opcode fetch, before z80fpga 0.2.0
 
 The first measurement gave 27 ns to 28 ns for the opcode fetch. The module

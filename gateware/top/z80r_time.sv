@@ -12,7 +12,9 @@
 //         3: d (output) 4: aoe_n coe_n ddir           5: wait_n int_n nmi_n busrq_n reset_n
 //         6: d (input)
 
-module z80r_time #(parameter int GROUP = 0) (
+// DEBUG is that of z80r_top: 1 adds the debug unit on JTAGG ER1, as in the
+// bitstream.
+module z80r_time #(parameter int GROUP = 0, parameter bit DEBUG = 1'b1) (
     input  logic        clk,
     input  logic        clk25,
     input  logic        reset_n,
@@ -54,13 +56,27 @@ module z80r_time #(parameter int GROUP = 0) (
   logic        t_drive, t_mreq, t_iorq, t_rd, t_wr, t_m1, t_rfsh, t_halt, t_busak;
   logic        t_aoe, t_coe;
 
-  z80r_bus u_bus (
+  logic jt_tck, jt_tdi, jt_ce1, jt_shift, jt_update, jt_rstn, jt_tdo1;
+  generate
+    if (DEBUG) begin : g_jtagg
+      JTAGG #(.ER1 ("ENABLED"), .ER2 ("ENABLED")) u_jtagg (
+          .JTCK (jt_tck), .JTDI (jt_tdi), .JCE1 (jt_ce1), .JCE2 (),
+          .JSHIFT (jt_shift), .JUPDATE (jt_update), .JRSTN (jt_rstn),
+          .JRTI1 (), .JRTI2 (), .JTDO1 (jt_tdo1), .JTDO2 (1'b0)
+      );
+    end else begin : g_nojtagg
+      assign jt_tck = 1'b0;  assign jt_tdi = 1'b0;  assign jt_ce1 = 1'b0;
+      assign jt_shift = 1'b0;  assign jt_update = 1'b0;  assign jt_rstn = 1'b1;
+    end
+  endgenerate
+  z80r_bus #(.DEBUG (DEBUG)) u_bus (
       .clk (clk), .reset_n (ci[4]), .wait_n (ci[3]), .int_n (ci[2]),
       .nmi_n (ci[1]), .busrq_n (ci[0]), .d_in (di),
       .a (t_a), .d_out (t_dout), .d_drive (t_drive),
       .mreq_n (t_mreq), .iorq_n (t_iorq), .rd_n (t_rd), .wr_n (t_wr),
       .m1_n (t_m1), .rfsh_n (t_rfsh), .halt_n (t_halt), .busak_n (t_busak),
-      .aoe_n (t_aoe), .coe_n (t_coe), .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0), .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (), .dbg_stopped ()
+      .aoe_n (t_aoe), .coe_n (t_coe), .jt_tck (jt_tck), .jt_tdi (jt_tdi), .jt_ce1 (jt_ce1), .jt_shift (jt_shift),
+      .jt_update (jt_update), .jt_rstn (jt_rstn), .jt_tdo1 (jt_tdo1), .dbg_stopped ()
   );
 
   // outputs: direct, or through a clk25 register

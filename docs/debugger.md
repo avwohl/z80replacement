@@ -267,7 +267,6 @@ its register writes to this path, so the path takes about 30 ns. At 10 MHz,
 half a T-state is 50 ns, so the margin is about 1.67. Without the debug
 unit (`DEBUG = 0`), the highest bus clock is 17.4 MHz to 18.5 MHz.
 
-`make timing` in `gateware/top` measures the pin groups with `DEBUG = 0`.
-The debug memory port adds one multiplexer to the address outputs and the
-data outputs. Measure the pin groups with `DEBUG = 1` before the first
-board.
+`make timing` in `gateware/top` measures the pin groups with `DEBUG = 1`.
+All pin groups meet the Z84C00 limits at 10 MHz and at 20 MHz
+([routing_study.md](routing_study.md), "With the debug unit").

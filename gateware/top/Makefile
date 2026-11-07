@@ -60,11 +60,13 @@ report-%: build/top.json $(LPF)
 
 # The delay of each group of pins on the real balls (z80r_time.sv): one
 # yosys and nextpnr run per group, seed 1, on the 12F and the 85F.  The
-# result is in build/timing.txt.
+# result is in build/timing.txt.  TDEBUG is DEBUG of z80r_top (1, the
+# default of the bitstream); TDEBUG=0 measures the build without the unit.
 GROUPS := 0 1 2 3 4 5 6
+TDEBUG ?= 1
 build/time-%.json: $(SRC) z80r_time.sv $(MEMS)
 	mkdir -p build
-	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC) z80r_time.sv; chparam -set GROUP $* z80r_time; synth_ecp5 -top z80r_time -json $@" -l build/yosys-time-$*.log
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC) z80r_time.sv; chparam -set GROUP $* -set DEBUG $(TDEBUG) z80r_time; synth_ecp5 -top z80r_time -json $@" -l build/yosys-time-$*.log
 
 timing: $(foreach g,$(GROUPS),build/time-$(g).json) $(LPF)
 	@rm -f build/timing.txt; for g in $(GROUPS); do for dev in 12k 85k; do \
