@@ -85,7 +85,9 @@ Notes on the parts:
   thick for a DIP socket. A SIP strip also has no body under the board to
   hold the board above the socket. The 311 strip costs about $19.
 - **Flash.** The W25Q128JVPIQ is a 6 mm × 5 mm WSON-8. The placement study
-  has a 4 mm × 4 mm package. Use a 4 × 4 part, or change the footprint.
+  uses this footprint. A 4 mm × 4 mm flash has a maximum of 64 Mbit. The
+  Winbond W25Q64JVXGIM (LCSC C6604688) costs $7.23. 64 Mbit holds the
+  bitstream and the ROM images, but costs more than the 128 Mbit part.
 - **12 MHz clock for the RP2354A.** The RP2354A uses an oscillator (X2),
   not a crystal. Raspberry Pi tested only one crystal, the Abracon
   ABM8-272-T3: 3.2 × 2.5 mm, ESR 50 Ω maximum, 10 pF load. A different

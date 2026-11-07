@@ -219,7 +219,7 @@ PARTS = [
             12.6, CY, 0, True, "RP2354A"),
 
     # --- bottom side, Z80 domain, beside the isolators
-    ("U17", lib("Package_DFN_QFN", "DFN-8-1EP_4x4mm_P0.8mm_EP2.3x3.24mm"), 22.7, CY - 3.6, 0, True, "QSPI flash 128Mb"),
+    ("U17", lib("Package_SON", "WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm"), 22.0, CY - 3.6, 0, True, "QSPI flash 128Mb"),
     ("X1",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 23.1, CY + 0.6, 0, True, "25 MHz"),
     ("U18", lib("Package_TO_SOT_SMD", "SOT-563"), 22.3, CY + 4.4, 0, True, "buck 3V3"),
     ("L1",  lib("Inductor_SMD", "L_0805_2012Metric"), 24.4, CY + 4.4, 90, True, "L 3V3"),

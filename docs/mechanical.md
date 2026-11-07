@@ -78,7 +78,7 @@ These are first estimates, with space around each part for routing.
 |---|---|---|
 | ECP5 | csfBGA285, 10 × 10 | 144 |
 | DDR3L | 96-ball FBGA, about 8 × 14 | 140 |
-| QSPI flash | 8-pin leadless | 30 |
+| QSPI flash | WSON-8, 6 × 5 | 40 |
 | Translators U1–U6 | DHVQFN24, 3.5 × 5.5, six parts | 150 |
 | CLK buffer U7 | SOT-363 or smaller | 5 |
 | USB-C receptacle | about 9 × 7.5 | 68 |
@@ -86,7 +86,7 @@ These are first estimates, with space around each part for routing.
 | Isolators | 2 × SSOP-16 | 60 |
 | Regulators and inductors | 4 rails and VREF on the Z80 side, 1 on the USB side | 95 |
 | Oscillator, LEDs, jumpers | | 20 |
-| Total, without decoupling capacitors | | about 770 |
+| Total, without decoupling capacitors | | about 780 |
 
 These first estimates showed that one side is not enough. The placement
 study below gives the measured result.
@@ -122,12 +122,12 @@ approximate footprints with the correct body size and pitch.
 ### Result
 
 All parts fit, on two sides, with no courtyard overlap (KiCad 10.0.7 DRC,
-6 November 2026).
+7 November 2026).
 
 | Side | Parts | Courtyard area |
 |---|---|---|
 | Top | USB-C, USB LDO, ESD diodes, 12 MHz oscillator, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
-| Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors | 300 mm² of 709 mm² |
+| Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors | 314 mm² of 709 mm² |
 
 The area is the strip between the pin courtyards, over the full length.
 The top side is almost full along the length: USB-C, isolators, ECP5 and
