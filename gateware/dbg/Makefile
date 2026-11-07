@@ -13,7 +13,7 @@ SHELL   := /bin/sh
 # python3 where it exists (macOS has no python), else python (Windows).
 PYTHON  ?= $(shell python3 -c "" >/dev/null 2>&1 && echo python3 || echo python)
 Z80FPGA ?= ../../../z80fpga
-Z80FPGA_MIN := 0.2.0
+Z80FPGA_MIN := 0.2.1
 CORE    := $(Z80FPGA)/rtl/core
 SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus

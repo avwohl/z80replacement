@@ -174,9 +174,18 @@ modes 0 and 1), or in the FPGA (mode 2).
   ROM 512K RAM module, need a different bank copy, and the bridge needs
   their bank numbers.
 - `monitor bank XX` (the `K` command) shows another bank. In modes 0 and
-  1, the module must write the bank port on the bus, do the memory cycles,
-  and then write the old bank back. Until the module does this, `K` works
-  in mode 2 only.
+  1, the debug memory port (`gateware/dbg/z80r_dbg_mem.sv`) does each
+  access to the low 32 KB in five bus cycles. First it writes the bank to
+  port 78h and to port 7Ch, as the bank select of RomWBW does. Then it
+  does the memory cycle. Then it writes the old values back to 78h and
+  7Ch. The module keeps a copy of each port, from the I/O writes of the
+  core. An access to the high 32 KB has no I/O writes.
+- For a Z80 system with a different bank scheme, set `DBG_BUS_BANK` of
+  `z80r_bus` to 0. Then `K` has no effect on the bus, because I/O writes
+  to 78h and 7Ch can change a different register on such a system.
+- `K` needs z80fpga 0.2.1 or a later version. A write with `P` on the
+  bus takes more time than one JTAG scan. Before 0.2.1, the JTAG link
+  dropped a byte that came during the write.
 
 ### 7. Interrupts
 

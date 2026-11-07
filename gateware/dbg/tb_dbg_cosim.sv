@@ -20,7 +20,8 @@
 // bridge's VvpJtagTransport.CLOCK_HZ assumes; TCK is about 6 MHz.
 //
 // The bench holds /INT and /NMI high.  The bus model has 64 KB of RAM, with
-// dbg_prog.z80 at 0000H.
+// dbg_prog.z80 at 0000H, and a bank latch on port 78h: bank 85h shows a
+// second 32 KB (`alt`, 85H at every byte) in the low half, for `monitor bank`.
 //
 // The bridge starts vvp in the z80fpga folder, so the build gives the folder
 // of this bench as DBG_DIR (an absolute path), and every file name below
@@ -76,17 +77,26 @@ module tb_dbg_cosim #(
   defparam dut.u_core.DISP_MEM  = {`DBG_DIR, "/z80_dispatch.mem"};
 
   // ------------------------------------------------------------ the bus model
+  logic [7:0] latch78 = 8'h00;
+  logic [7:0] alt [0:32767];
+  function automatic logic alt_sel(input logic [15:0] at);
+    return latch78 == 8'h85 && !at[15];
+  endfunction
+
   always_comb begin
     resp_en = 1'b0;
     resp    = 8'h00;
-    if (!b_rd_n && !b_mreq_n)      begin resp_en = 1'b1; resp = mem[b_a]; end
+    if (!b_rd_n && !b_mreq_n)      begin resp_en = 1'b1; resp = alt_sel(b_a) ? alt[b_a[14:0]] : mem[b_a]; end
     else if (!b_rd_n && !b_iorq_n) begin resp_en = 1'b1; resp = 8'hA5;    end
     else if (!m1_n && !b_iorq_n)   begin resp_en = 1'b1; resp = 8'hFF;    end
   end
 
-  logic [15:0] la;  logic [7:0] ld;  logic lm = 1'b0;
-  always @(posedge clk) if (!b_wr_n) begin la = b_a; ld = b_d; lm = !b_mreq_n; end
-  always @(posedge b_wr_n) if (reset_n && lm) mem[la] = ld;
+  logic [15:0] la;  logic [7:0] ld;  logic lm = 1'b0, li = 1'b0;
+  always @(posedge clk) if (!b_wr_n) begin la = b_a; ld = b_d; lm = !b_mreq_n; li = !b_iorq_n; end
+  always @(posedge b_wr_n) if (reset_n) begin
+    if (lm) begin if (alt_sel(la)) alt[la[14:0]] = ld; else mem[la] = ld; end
+    else if (li && la[7:0] == 8'h78) latch78 = ld;
+  end
 
   always @(posedge clk) begin #10; wait_n = ($random(seed) & 3) != 0; end
 
@@ -136,6 +146,7 @@ module tb_dbg_cosim #(
 
   initial begin
     for (int i = 0; i < 65536; i++) mem[i] = 8'h00;
+    for (int i = 0; i < 32768; i++) alt[i] = 8'h85;
     $readmemh({`DBG_DIR, "/build/dbg_prog.hex"}, mem, 0, 32767);
     fd = 32'h8000_0000;                 // standard input (also on Windows vvp)
     repeat (5) @(posedge clk);

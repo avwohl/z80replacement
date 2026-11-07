@@ -15,9 +15,9 @@
 // The x_ ports are for the debug unit (docs/debugger.md); a build without one
 // ties them to 0.  While x_idle is high the unit holds the core, and the bus is
 // idle: every strobe inactive, the data bus not driven, the address driven.
-// While x_cyc_on is high the debug memory port runs a memory read or write on
-// the bus: its T-state (x_t) and address take the place of the core's, so the
-// edges are those of the core's own cycles.
+// While x_cyc_on is high the debug memory port runs a memory read or write, or
+// an I/O write (x_io), on the bus: its T-state (x_t) and address take the
+// place of the core's, so the edges are those of the core's own cycles.
 //
 // How each output is made:
 //
@@ -78,7 +78,9 @@ module z80r_pins (
     input  logic        x_idle,       // the unit holds the core: an idle bus
     input  logic        x_cyc_on,     // a cycle of the debug memory port
     input  logic        x_we,         // 1: memory write, 0: memory read
-    input  logic  [3:0] x_t,          // 1 T1, 2 T2 (repeated for /WAIT), 3 T3
+    input  logic        x_io,         // 1: an I/O write (x_t as for C_IOW)
+    input  logic  [3:0] x_t,          // memory: 1 T1, 2 T2 (repeated for /WAIT),
+                                      // 3 T3.  I/O: 1 T1, 2 T2, 3 TW, 4 T3
     input  logic [15:0] x_a,
     input  logic  [7:0] x_dout,
     output logic  [7:0] x_rdata,      // the byte of a read, from the T3 fall
@@ -134,7 +136,7 @@ module z80r_pins (
   logic [3:0] t;
   logic [2:0] cy;
   assign t  = x_cyc_on ? x_t : c_bus_t;
-  assign cy = x_cyc_on ? (x_we ? C_MW : C_MR)
+  assign cy = x_cyc_on ? (x_io ? C_IOW : x_we ? C_MW : C_MR)
             : x_idle   ? C_INT : c_bus_cyc;
 
   logic       cap;

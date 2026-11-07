@@ -21,7 +21,11 @@
 module z80r_bus #(
     parameter bit DEBUG = 1'b0,
     parameter int DBG_TIMEOUT_CLKS = 20_000,   // 10 ms at 2 MHz, 1 ms at 20 MHz
-    parameter int DBG_BP_N = 4
+    parameter int DBG_BP_N = 4,
+    // 1: `monitor bank XX` works on the bus, through I/O writes to the RomWBW
+    // SBC bank ports 78h and 7Ch (z80r_dbg_mem.sv).  0 for a Z80 system with
+    // another bank scheme: the view then has no effect on the bus.
+    parameter bit DBG_BUS_BANK = 1'b1
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -67,7 +71,7 @@ module z80r_bus #(
   logic [15:0] d_pc;
   logic  [7:0] d_reg_rdata, d_wr_data;
   logic  [4:0] d_reg_sel, d_wr_sel;
-  logic        x_cyc_on, x_we, x_wait_n;
+  logic        x_cyc_on, x_we, x_io, x_wait_n;
   logic  [3:0] x_t;
   logic [15:0] x_a;
   logic  [7:0] x_dout, x_rdata;
@@ -154,6 +158,7 @@ module z80r_bus #(
       .x_idle       (idle),
       .x_cyc_on     (x_cyc_on),
       .x_we         (x_we),
+      .x_io         (x_io),
       .x_t          (x_t),
       .x_a          (x_a),
       .x_dout       (x_dout),
@@ -169,14 +174,21 @@ module z80r_bus #(
       always_ff @(posedge clk) if (!(&por)) por <= por + 4'd1;
       assign u_rst_n = &por;
 
-      // the bank of the Z80 system: a copy of the RomWBW SBC bank register,
-      // from the core's I/O writes to port 78h or 7Ch (docs/debugger.md, item 6)
-      logic [7:0] cur_bank = 8'h00;
+      // the bank of the Z80 system: copies of the RomWBW SBC bank ports 78h
+      // and 7Ch, from the core's I/O writes (docs/debugger.md, item 6).  The
+      // unit's cur_bank is the last write to either, as in z80fpga's MMU; the
+      // memory port restores both after a `monitor bank` access.
+      logic [7:0] cur_bank = 8'h00, bank78 = 8'h00, bank7c = 8'h00;
+      logic       c_iow;
+      assign c_iow = c_cyc == 3'd5 && c_t == 4'd4 && !idle;
       always_ff @(posedge clk)
-        if (!c_rst_n) cur_bank <= 8'h00;
-        else if (c_cyc == 3'd5 && c_t == 4'd4 && !idle &&
-                 (c_a[7:0] == 8'h78 || c_a[7:0] == 8'h7C))
-          cur_bank <= c_dout;
+        if (!c_rst_n) begin
+          cur_bank <= 8'h00;  bank78 <= 8'h00;  bank7c <= 8'h00;
+        end else if (c_iow && c_a[7:0] == 8'h78) begin
+          cur_bank <= c_dout;  bank78 <= c_dout;
+        end else if (c_iow && c_a[7:0] == 8'h7C) begin
+          cur_bank <= c_dout;  bank7c <= c_dout;
+        end
 
       logic tck, sel, capture, shift, update, tdi, treset, tdo;
       z80r_er1 u_er1 (
@@ -186,8 +198,8 @@ module z80r_bus #(
           .update (update), .tdi (tdi), .reset (treset), .tdo (tdo)
       );
 
-      logic        u_core_en, ovr_en_nc;
-      logic  [7:0] ovr_bank_nc;
+      logic        u_core_en, ovr_en;
+      logic  [7:0] ovr_bank;
       logic        m_req, m_we, m_ack;
       logic [15:0] m_addr;
       logic  [7:0] m_wdata, m_rdata;
@@ -207,7 +219,7 @@ module z80r_bus #(
           .reg_sel (d_reg_sel), .reg_hi (d_reg_hi), .reg_rdata (d_reg_rdata),
           .reg_wr_en (d_wr_en), .reg_wr_sel (d_wr_sel), .reg_wr_hi (d_wr_hi),
           .reg_wr_data (d_wr_data),
-          .cur_bank (cur_bank), .ovr_en (ovr_en_nc), .ovr_bank (ovr_bank_nc),
+          .cur_bank (cur_bank), .ovr_en (ovr_en), .ovr_bank (ovr_bank),
           .mem_req (m_req), .mem_we (m_we), .mem_addr (m_addr),
           .mem_wdata (m_wdata), .mem_rdata (m_rdata), .mem_ack (m_ack),
           .stopped (dbg_stopped)
@@ -224,11 +236,12 @@ module z80r_bus #(
       assign idle    = idle_r;
       assign core_en = u_core_en;
 
-      z80r_dbg_mem u_mem (
+      z80r_dbg_mem #(.BUS_BANK (DBG_BUS_BANK)) u_mem (
           .clk (clk), .rst_n (u_rst_n), .idle (idle && dbg_stopped),
           .mem_req (m_req), .mem_we (m_we), .mem_addr (m_addr),
           .mem_wdata (m_wdata), .mem_rdata (m_rdata), .mem_ack (m_ack),
-          .x_cyc_on (x_cyc_on), .x_we (x_we), .x_t (x_t), .x_a (x_a),
+          .ovr_en (ovr_en), .ovr_bank (ovr_bank), .bank78 (bank78), .bank7c (bank7c),
+          .x_cyc_on (x_cyc_on), .x_we (x_we), .x_io (x_io), .x_t (x_t), .x_a (x_a),
           .x_dout (x_dout), .x_rdata (x_rdata), .x_wait_n (x_wait_n)
       );
     end else begin : g_nodbg
@@ -244,6 +257,7 @@ module z80r_bus #(
       assign d_wr_data   = 8'd0;
       assign x_cyc_on    = 1'b0;
       assign x_we        = 1'b0;
+      assign x_io        = 1'b0;
       assign x_t         = 4'd1;
       assign x_a         = 16'h0000;
       assign x_dout      = 8'h00;

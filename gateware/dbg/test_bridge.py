@@ -158,6 +158,16 @@ def main():
     status = c.mon("status")
     check("monitor status: the bank copy of port 78h", "cpu-bank=8e" in status.lower(), True)
 
+    # ---- monitor bank: the view of bank 85H, through I/O writes on the bus
+    check("monitor bank 85", c.mon("bank 85").startswith("memory view: bank 85"), True)
+    check("m1000 in bank 85", c.ask("m1000,4"), "85858585")
+    check("M1000 in bank 85", c.ask("M1000,2:1122"), "OK")
+    check("m1000 again", c.ask("m1000,3"), "112285")
+    check("m9000 is the high 32 KB in any view", c.ask("m9000,3"), "a1b2c3")
+    c.mon("bank cur")
+    check("m1000 in the bank of the program", c.ask("m1000,3"), "000000")
+    check("the bank copy after the view", "cpu-bank=8e" in c.mon("status").lower(), True)
+
     # ---- register write through P, then back
     g = c.ask("g")
     de = reg(g, "de")

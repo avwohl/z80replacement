@@ -12,6 +12,8 @@
 //   1. stops it with H, and checks that the bus is idle while it is stopped
 //   2. reads PC and the bank (register 15, from the program's OUT to 78h)
 //   3. reads memory with M and writes memory with P, through bus cycles
+//  3b. reads and writes another bank with K (`monitor bank XX`): the memory
+//      port writes the bank to ports 78h and 7Ch, and then the old values
 //   4. stops it at a breakpoint on sub, and steps one instruction with T
 //   5. lets it run to the end, and checks the results in memory
 //
@@ -89,10 +91,21 @@ module tb_dbg #(
   // ------------------------------------------------------------ the bus model
   // memory and ports answer at once; a write takes its address and data from
   // the last rising edge before /WR goes high
+  // The bank latch of port 78h.  Bank 85h shows `alt` in the low 32 KB; every
+  // other bank shows `mem`, so the program runs in any bank it selects.
+  logic [7:0] latch78 = 8'h00, latch7c = 8'h00;
+  logic [7:0] alt [0:32767];
+  function automatic logic alt_sel(input logic [15:0] at);
+    return latch78 == 8'h85 && !at[15];
+  endfunction
+
+  // the I/O writes, {high address byte, port, data}
+  logic [23:0] plog [$];
+
   always_comb begin
     resp_en = 1'b0;
     resp    = 8'h00;
-    if (!b_rd_n && !b_mreq_n)      begin resp_en = 1'b1; resp = mem[b_a]; end
+    if (!b_rd_n && !b_mreq_n)      begin resp_en = 1'b1; resp = alt_sel(b_a) ? alt[b_a[14:0]] : mem[b_a]; end
     else if (!b_rd_n && !b_iorq_n) begin resp_en = 1'b1; resp = 8'hA5;    end
     else if (!m1_n && !b_iorq_n)   begin resp_en = 1'b1; resp = 8'hFF;    end
   end
@@ -102,8 +115,14 @@ module tb_dbg #(
   integer n_mrd = 0, n_mwr = 0;
   always @(posedge clk) if (!b_wr_n) begin la = b_a; ld = b_d; lm = !b_mreq_n; li = !b_iorq_n; end
   always @(posedge b_wr_n) if (reset_n) begin
-    if (lm) begin mem[la] = ld; n_mwr = n_mwr + 1; end
-    else if (!li) fail("/WR without /MREQ or /IORQ");
+    if (lm) begin
+      if (alt_sel(la)) alt[la[14:0]] = ld; else mem[la] = ld;
+      n_mwr = n_mwr + 1;
+    end else if (li) begin
+      plog.push_back({la, ld});
+      if (la[7:0] == 8'h78) latch78 = ld;
+      if (la[7:0] == 8'h7C) latch7c = ld;
+    end else fail("/WR without /MREQ or /IORQ");
   end
   always @(negedge b_rd_n) #1 if (!b_mreq_n && m1_n) n_mrd = n_mrd + 1;
 
@@ -194,6 +213,9 @@ module tb_dbg #(
   endtask
   task automatic cmd2(input logic [7:0] c0, c1, input int nrep);
     cb[0] = c0; cb[1] = c1; cmd(2, nrep);
+  endtask
+  task automatic cmd3(input logic [7:0] c0, c1, c2, input int nrep);
+    cb[0] = c0; cb[1] = c1; cb[2] = c2; cmd(3, nrep);
   endtask
   task automatic cmd4(input logic [7:0] c0, c1, c2, c3, input int nrep);
     cb[0] = c0; cb[1] = c1; cb[2] = c2; cb[3] = c3; cmd(4, nrep);
@@ -322,6 +344,45 @@ module tb_dbg #(
     if (n_mwr - mwr0 != 3) fail($sformatf("P made %0d memory writes, not 3", n_mwr - mwr0));
     cmd4("M", 8'h00, 8'h90, 8'h03, 4);
     if ({rep[1], rep[2], rep[3]} !== 24'hA1B2C3) fail("M did not read back the bytes of P");
+
+    // 3b. the bank view on the bus
+    for (int i = 0; i < 32768; i++) alt[i] = 8'h00;
+    {alt[16'h1000], alt[16'h1001], alt[16'h1002], alt[16'h1003]} = 32'h5AA5C33C;
+    {mem[16'h1000], mem[16'h1001], mem[16'h1002], mem[16'h1003]} = 32'h01020304;
+    if (latch78 !== 8'h8E) fail($sformatf("bank latch %02h before K, not 8E", latch78));
+    cmd3("K", 8'h01, 8'h85, 1);
+    status(st);
+    if (!st[4]) fail($sformatf("K: status %02h without the override bit", st));
+    plog.delete();
+    cmd4("M", 8'h00, 8'h10, 8'h04, 5);
+    if ({rep[1], rep[2], rep[3], rep[4]} !== 32'h5AA5C33C)
+      fail($sformatf("K M: %02h %02h %02h %02h, not the bytes of bank 85",
+                     rep[1], rep[2], rep[3], rep[4]));
+    if (plog.size() != 16)
+      fail($sformatf("K M: %0d I/O writes, not 4 for each of 4 bytes", plog.size()));
+    else for (int i = 0; i < 16; i += 4)
+      if (plog[i] !== 24'h857885 || plog[i + 1] !== 24'h857C85 ||
+          plog[i + 2] !== 24'h8E788E || plog[i + 3] !== 24'h007C00)
+        fail($sformatf("K M: I/O writes %06h %06h %06h %06h", plog[i], plog[i + 1],
+                       plog[i + 2], plog[i + 3]));
+    if (latch78 !== 8'h8E || latch7c !== 8'h00)
+      fail($sformatf("K M: bank latches %02h %02h after, not 8E 00", latch78, latch7c));
+    cmd6("P", 8'h04, 8'h10, 8'h02, 8'h11, 8'h22, 1);
+    if ({alt[16'h1004], alt[16'h1005]} !== 16'h1122) fail("K P: bank 85 not written");
+    if ({mem[16'h1004], mem[16'h1005]} !== 16'h0000) fail("K P: wrote the bank of the program");
+    plog.delete();
+    cmd4("M", 8'h00, 8'h90, 8'h01, 2);
+    if (rep[1] !== 8'hA1) fail($sformatf("K M 9000: %02h, not A1", rep[1]));
+    if (plog.size() != 0) fail("K M 9000: I/O writes for the high 32 KB");
+    cmd3("K", 8'h00, 8'h00, 1);
+    status(st);
+    if (st[4]) fail("K off: the override bit is still set");
+    cmd4("M", 8'h00, 8'h10, 8'h04, 5);
+    if ({rep[1], rep[2], rep[3], rep[4]} !== 32'h01020304)
+      fail("K off: M does not read the bank of the program");
+    if (plog.size() != 0) fail("K off: I/O writes");
+    read_reg(8'd15, v);
+    if (v[7:0] !== 8'h8E) fail($sformatf("K: the bank copy is %02h, not 8E", v[7:0]));
 
     // 4. a breakpoint on sub, then one step
     cmd6("B", 8'd0, SUB[7:0], SUB[15:8], 8'h00, 8'h01, 1);
