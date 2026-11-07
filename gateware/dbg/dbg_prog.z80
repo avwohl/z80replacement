@@ -1,14 +1,32 @@
 ; The program of tb_dbg.sv.  The bench stops it, steps it, sets a breakpoint
 ; on sub, reads and writes memory over the bus, and lets it run to the end.
 ; The results at 8000h must be the same as without the debugger.
+;
+; Then the program goes to phase 2 (docs/debugger.md, item 7): IM 1 with
+; interrupts on, and a loop that counts in WORK.  The bench raises /INT and
+; /NMI; the handlers count in ICOUNT and NCOUNT.
 
 COUNT    equ 08000h              ; 2 bytes: the number of passes
 SUM      equ 08002h              ; 2 bytes: the sum of the passes
-DONE     equ 08004h              ; 55h at the end
+DONE     equ 08004h              ; 55h at the end of phase 1
+ICOUNT   equ 08006h              ; 2 bytes: the number of INT handler runs
+NCOUNT   equ 08008h              ; 2 bytes: the number of NMI handler runs
+WORK     equ 0800Ah              ; 2 bytes: the passes of the phase 2 loop
 PASSES   equ 200
 
          org 0000h
          jp start
+
+         org 0038h               ; IM 1
+         jp isr
+
+         org 0066h               ; NMI
+         push hl
+         ld hl,(NCOUNT)
+         inc hl
+         ld (NCOUNT),hl
+         pop hl
+         retn
 
          org 0100h
 start:   ld sp,0F000h
@@ -17,12 +35,15 @@ start:   ld sp,0F000h
          ld hl,0
          ld (COUNT),hl
          ld (SUM),hl
+         ld (ICOUNT),hl
+         ld (NCOUNT),hl
+         ld (WORK),hl
          ld b,PASSES
 loop:    call sub
          djnz loop
          ld a,55h
          ld (DONE),a
-         halt
+         jp phase2
 
 ; one pass: COUNT += 1, SUM += COUNT
 sub:     ld hl,(COUNT)
@@ -33,3 +54,22 @@ sub:     ld hl,(COUNT)
          add hl,de
          ld (SUM),hl
          ret
+
+         org 0180h
+phase2:  im 1
+         ei
+loop2:   ld hl,(WORK)            ; 2A nn nn
+         inc hl                  ; 23
+         ld (WORK),hl            ; 22 nn nn
+         jr loop2                ; 18 dd
+
+         org 0200h
+isr:     push af
+         push hl
+         ld hl,(ICOUNT)
+         inc hl
+         ld (ICOUNT),hl
+         pop hl
+         pop af
+         ei
+         reti

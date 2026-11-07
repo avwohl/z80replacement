@@ -180,13 +180,26 @@ modes 0 and 1), or in the FPGA (mode 2).
 
 ### 7. Interrupts
 
-The z80fpga unit does not stop at an interrupt acknowledge, because the
-SoC does not connect the interrupt pins. The module connects /INT and
-/NMI. Test these cases before the release:
+The module connects /INT and /NMI to the core. The unit does not stop at
+an interrupt acknowledge, because the acknowledge is part of the
+instruction before it. Thus a step that ends where the core accepts an
+interrupt stops at the first instruction of the handler. The return
+address is on the stack. In GDB, `stepi` can thus go into a handler.
 
-- a step over an instruction when /INT is low
-- an NMI edge while the core is stopped
-- a breakpoint in an interrupt handler
+If an NMI edge comes while the core is stopped, the core keeps the NMI
+request. The core does not move, and the bus stays idle. The next step or run starts the NMI
+response.
+
+`gateware/dbg/tb_dbg.sv` tests these cases (steps 6 to 8 of the bench):
+
+- a step over an instruction when /INT is low: the step stops at 0038H
+  (IM 1), with the return address on the stack
+- an NMI edge while the core is stopped: the next step stops at 0066H,
+  with IFF1 0 and IFF2 1
+- a breakpoint in an interrupt handler, then a step in the handler while
+  /INT is low: IFF1 is 0, so the step does not accept the interrupt
+
+Before the release, do the same cases on the first board (Tests, item 3).
 
 ## Tests
 

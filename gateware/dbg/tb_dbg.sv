@@ -17,6 +17,19 @@
 //
 // A wrong T1 after a resume, or a cycle that a stop cuts, gives wrong results
 // in step 5.
+//
+// Then the program runs its phase 2 (IM 1, interrupts on), and the bench does
+// the interrupt cases of docs/debugger.md, item 7:
+//
+//   6. a step over an instruction while /INT is low
+//   7. an NMI edge while the core is stopped, then a step
+//   8. a breakpoint in the INT handler, and a step there while /INT is low
+//      again (IFF1 is 0, so the step must not take the interrupt)
+//
+// The unit does not stop at an interrupt acknowledge: the acknowledge belongs
+// to the instruction before it.  So a step that ends where the core takes an
+// interrupt stops at the first instruction of the handler, with the return
+// address on the stack.
 
 `timescale 1ns/100ps
 
@@ -25,8 +38,12 @@ module tb_dbg #(
     parameter real TCKH = 83.0         // half a TCK period in ns: about 6 MHz
 );
 
-  localparam logic [15:0] SUB = 16'h011D, COUNT = 16'h8000, SUM = 16'h8002,
-                          DONE = 16'h8004;
+  // addresses from the listing of dbg_prog.z80
+  localparam logic [15:0] SUB = 16'h0128, COUNT = 16'h8000, SUM = 16'h8002,
+                          DONE = 16'h8004, ICOUNT = 16'h8006,
+                          NCOUNT = 16'h8008, WORK = 16'h800A,
+                          LOOP2 = 16'h0183, LOOP2_END = 16'h018C,
+                          ISR = 16'h0200;
 
   logic clk = 1'b0;
   always #(HALF) clk = ~clk;
@@ -39,7 +56,7 @@ module tb_dbg #(
   endtask
 
   // --------------------------------------------------------------- the module
-  logic reset_n = 1'b0, wait_n = 1'b1;
+  logic reset_n = 1'b0, wait_n = 1'b1, int_n = 1'b1, nmi_n = 1'b1;
   wire [15:0] a;
   wire  [7:0] d_out;
   wire        d_drive, mreq_n, iorq_n, rd_n, wr_n, m1_n, rfsh_n, halt_n, busak_n;
@@ -59,8 +76,8 @@ module tb_dbg #(
   wire        b_wr_n   = coe_n ? 1'b1 : wr_n;
 
   z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (2000)) dut (
-      .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (1'b1),
-      .nmi_n (1'b1), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
+      .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (int_n),
+      .nmi_n (nmi_n), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
       .wr_n (wr_n), .m1_n (m1_n), .rfsh_n (rfsh_n), .halt_n (halt_n),
       .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n),
@@ -89,6 +106,11 @@ module tb_dbg #(
     else if (!li) fail("/WR without /MREQ or /IORQ");
   end
   always @(negedge b_rd_n) #1 if (!b_mreq_n && m1_n) n_mrd = n_mrd + 1;
+
+  // /INT: the bench pulls it low, and the acknowledge (/M1 and /IORQ) lets it
+  // go, as the interrupt logic of a peripheral does
+  integer n_ack = 0;
+  always @(negedge b_iorq_n) if (!m1_n) begin n_ack = n_ack + 1; int_n = 1'b1; end
 
   // /WAIT: random, so that the cycles of the debug memory port get wait states
   always @(posedge clk) begin #10; wait_n = ($random(seed) & 3) != 0; end
@@ -207,10 +229,60 @@ module tb_dbg #(
     v = {rep[2], rep[1]};
   endtask
 
+  // two bytes of memory, read by the unit through bus cycles
+  task automatic read_word(input logic [15:0] at, output logic [15:0] v);
+    cmd4("M", at[7:0], at[15:8], 8'd2, 3);
+    v = {rep[2], rep[1]};
+  endtask
+
+  function automatic logic [15:0] word(input logic [15:0] at);
+    return {mem[at + 16'd1], mem[at]};
+  endfunction
+
+  // the address after the instruction at pc, in loop2 of dbg_prog.z80
+  function automatic logic [15:0] next_pc(input logic [15:0] pc);
+    case (mem[pc])
+      8'h2A, 8'h22: return pc + 16'd3;
+      8'h23:        return pc + 16'd1;
+      8'h18:        return pc + 16'd2 + {{8{mem[pc + 16'd1][7]}}, mem[pc + 16'd1]};
+      default:      return 16'hFFFF;
+    endcase
+  endfunction
+
+  task automatic idle_for(input int n);
+    @(posedge clk);  check_idle = 1'b1;
+    repeat (n) @(posedge clk);
+    check_idle = 1'b0;
+  endtask
+
+  // a stop in loop2, with its PC and SP.  A halt can come while a handler
+  // finishes; then the core runs on and the bench halts it again.
+  task automatic stop_in_loop2(input string what, output logic [15:0] pc,
+                               output logic [15:0] sp);
+    for (int i = 0; i < 20; i++) begin
+      cmd1("H", 1);
+      wait_stopped(8'h08, what);
+      read_reg(8'd11, pc);
+      if (pc >= LOOP2 && pc < LOOP2_END) break;
+      cmd1("C", 1);
+      repeat (100) @(posedge clk);
+    end
+    read_reg(8'd10, sp);
+    if (pc < LOOP2 || pc >= LOOP2_END)
+      fail($sformatf("%s: stop at %04h, not in loop2", what, pc));
+  endtask
+
+  task automatic wait_mem(input logic [15:0] at, input logic [15:0] want,
+                          input string what);
+    for (int i = 0; i < 20000 && word(at) !== want; i++) @(posedge clk);
+    if (word(at) !== want)
+      fail($sformatf("%s: %04h at %04h, not %04h", what, word(at), at, want));
+  endtask
+
   // ----------------------------------------------------------------- the test
-  logic [15:0] v;
+  logic [15:0] v, pc0, sp0, w;
   logic  [7:0] st;
-  integer mrd0, mwr0;
+  integer mrd0, mwr0, ack0;
 
   initial begin
     for (int i = 0; i < 65536; i++) mem[i] = 8'h00;
@@ -280,8 +352,109 @@ module tb_dbg #(
     if ({mem[SUM + 1], mem[SUM]} !== 16'd20100)
       fail($sformatf("SUM %04h, not 4E84", {mem[SUM + 1], mem[SUM]}));
 
-    $display("tb_dbg at %0d MHz, TCK %0.1f MHz: %0d rejected bytes, %0d failures",
-             500 / HALF, 500.0 / TCKH, rejects, fails);
+    // phase 2 is running when WORK counts
+    for (int i = 0; i < 20000 && word(WORK) < 16'd3; i++) @(posedge clk);
+    if (word(WORK) < 16'd3) fail("phase 2 did not start");
+
+    // 6. a step over an instruction while /INT is low
+    stop_in_loop2("INT step: halt", pc0, sp0);
+    read_reg(8'd14, v);
+    if (v[0] !== 1'b1) fail($sformatf("INT step: IFF1 is 0 (reg 14 %04h)", v));
+    ack0  = n_ack;
+    int_n = 1'b0;
+    idle_for(40);                         // a low /INT does not move a stopped core
+    if (n_ack != ack0) fail("INT step: an acknowledge while stopped");
+    cmd1("T", 1);
+    wait_stopped(8'h04, "INT step");
+    read_reg(8'd11, v);
+    if (v !== 16'h0038) fail($sformatf("INT step: stop at %04h, not 0038", v));
+    if (n_ack - ack0 != 1)
+      fail($sformatf("INT step: %0d acknowledges, not 1", n_ack - ack0));
+    if (int_n !== 1'b1) fail("INT step: /INT still low");
+    read_reg(8'd10, v);
+    if (v !== sp0 - 16'd2) fail($sformatf("INT step: SP %04h, not %04h", v, sp0 - 16'd2));
+    read_word(v, w);
+    if (w !== next_pc(pc0))
+      fail($sformatf("INT step: return address %04h, not %04h (step from %04h)",
+                     w, next_pc(pc0), pc0));
+    read_reg(8'd14, v);
+    if (v[1:0] !== 2'b00) fail($sformatf("INT step: IFF2 IFF1 %b, not 00", v[1:0]));
+    idle_for(20);
+    cmd1("C", 1);
+    wait_mem(ICOUNT, 16'd1, "INT step: ICOUNT");
+
+    // 7. an NMI edge while the core is stopped, then a step
+    stop_in_loop2("NMI: halt", pc0, sp0);
+    @(posedge clk);  check_idle = 1'b1;
+    repeat (5) @(posedge clk);
+    nmi_n = 1'b0;
+    repeat (3) @(posedge clk);
+    nmi_n = 1'b1;
+    repeat (20) @(posedge clk);
+    check_idle = 1'b0;
+    status(st);
+    if (!st[0]) fail("NMI: the edge started the core");
+    if (word(NCOUNT) !== 16'd0) fail("NMI: the handler ran while stopped");
+    cmd1("T", 1);
+    wait_stopped(8'h04, "NMI step");
+    read_reg(8'd11, v);
+    if (v !== 16'h0066) fail($sformatf("NMI step: stop at %04h, not 0066", v));
+    read_reg(8'd10, v);
+    if (v !== sp0 - 16'd2) fail($sformatf("NMI step: SP %04h, not %04h", v, sp0 - 16'd2));
+    read_word(v, w);
+    if (w !== next_pc(pc0))
+      fail($sformatf("NMI step: return address %04h, not %04h (step from %04h)",
+                     w, next_pc(pc0), pc0));
+    read_reg(8'd14, v);
+    if (v[1:0] !== 2'b10) fail($sformatf("NMI step: IFF2 IFF1 %b, not 10", v[1:0]));
+    cmd1("C", 1);
+    wait_mem(NCOUNT, 16'd1, "NMI: NCOUNT");
+    repeat (2000) @(posedge clk);
+    if (word(NCOUNT) !== 16'd1) fail($sformatf("NMI: NCOUNT %04h, not 1", word(NCOUNT)));
+
+    // 8. a breakpoint in the INT handler
+    cmd6("B", 8'd0, ISR[7:0], ISR[15:8], 8'h00, 8'h01, 1);
+    ack0  = n_ack;
+    int_n = 1'b0;
+    wait_stopped(8'h02, "INT breakpoint");
+    read_reg(8'd11, v);
+    if (v !== ISR) fail($sformatf("INT breakpoint: stop at %04h, not %04h", v, ISR));
+    if (n_ack - ack0 != 1)
+      fail($sformatf("INT breakpoint: %0d acknowledges, not 1", n_ack - ack0));
+    read_reg(8'd14, v);
+    if (v[0] !== 1'b0) fail("INT breakpoint: IFF1 is 1 in the handler");
+    read_reg(8'd10, sp0);
+    read_word(sp0, w);
+    if (w < LOOP2 || w >= LOOP2_END)
+      fail($sformatf("INT breakpoint: return address %04h, not in loop2", w));
+    idle_for(20);
+    // /INT low again: with IFF1 0 the step must not take it
+    ack0  = n_ack;
+    int_n = 1'b0;
+    cmd1("T", 1);
+    wait_stopped(8'h04, "handler step");
+    read_reg(8'd11, v);
+    if (v !== ISR + 16'd1) fail($sformatf("handler step: stop at %04h, not %04h", v, ISR + 16'd1));
+    if (n_ack != ack0) fail("handler step: an acknowledge with IFF1 0");
+    // without the breakpoint the handler ends (EI, RETI) and the core takes the
+    // /INT that is still low: the handler runs once more
+    cmd6("B", 8'd0, ISR[7:0], ISR[15:8], 8'h00, 8'h00, 1);
+    cmd1("C", 1);
+    wait_mem(ICOUNT, 16'd3, "INT breakpoint: ICOUNT");
+    if (n_ack - ack0 != 1)
+      fail($sformatf("INT breakpoint: %0d acknowledges after the step, not 1", n_ack - ack0));
+
+    // the program still runs, and no interrupt comes from nowhere
+    w = word(WORK);
+    repeat (2000) @(posedge clk);
+    if (word(WORK) == w) fail("phase 2 stopped counting");
+    if (word(ICOUNT) !== 16'd3 || word(NCOUNT) !== 16'd1)
+      fail($sformatf("at the end: ICOUNT %04h NCOUNT %04h, not 3 and 1",
+                     word(ICOUNT), word(NCOUNT)));
+    if (n_ack != 3) fail($sformatf("%0d acknowledges in all, not 3", n_ack));
+
+    $display("tb_dbg at %0d MHz, TCK %0.1f MHz: %0d rejected bytes, %0d acknowledges, %0d failures",
+             500 / HALF, 500.0 / TCKH, rejects, n_ack, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL");
     $finish;
   end
