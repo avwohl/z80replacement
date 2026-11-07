@@ -14,7 +14,10 @@
 # nextpnr check the rising-to-falling paths against half of that period.
 
 SHELL   := /bin/sh
+PYTHON  ?= python
 Z80FPGA ?= ../../../z80fpga
+# The lowest z80fpga version that has LATE_READ and BUSREQ.
+Z80FPGA_MIN := 0.1.0
 CORE    := $(Z80FPGA)/rtl/core
 PACKAGE := CSFBGA285
 SPEED   := 6
@@ -25,9 +28,12 @@ SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv probe_top.sv
 
 all: report-12k report-85k
 
-z80_ucode.mem: $(CORE)/z80_ucode.mem
+check-z80fpga:
+	@$(PYTHON) -I ../check_z80fpga.py "$(Z80FPGA)" "$(Z80FPGA_MIN)"
+
+z80_ucode.mem: $(CORE)/z80_ucode.mem | check-z80fpga
 	cp $< $@
-z80_dispatch.mem: $(CORE)/z80_dispatch.mem
+z80_dispatch.mem: $(CORE)/z80_dispatch.mem | check-z80fpga
 	cp $< $@
 
 build/probe.json: $(SRC) z80_ucode.mem z80_dispatch.mem
@@ -50,4 +56,4 @@ report-%: build/probe.json
 clean:
 	rm -rf build z80_ucode.mem z80_dispatch.mem
 
-.PHONY: all clean
+.PHONY: all clean check-z80fpga

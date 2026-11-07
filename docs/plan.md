@@ -64,7 +64,7 @@ Status, 6 November 2026:
 
 | Task | Status |
 |---|---|
-| 1, gateware | Probe build done: 6272 LUT4, highest bus clock 17.4 MHz to 18.5 MHz. The three changes to the z80fpga core are done. The pin stage RTL and its test bench are next. See [bus_timing.md](bus_timing.md). |
+| 1, gateware | The four changes to the z80fpga core are done. The pin stage and its test bench are done: no failures at 4 MHz and 10 MHz with random /WAIT, /BUSREQ, /INT and /NMI. 6435 LUT4, highest bus clock 17.3 MHz to 18.5 MHz. See [pin_stage.md](pin_stage.md). |
 | 2, timing table | Done for the estimates in [bus_timing.md](bus_timing.md). Calculate again after the LPF pin locations exist. |
 | 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The HDI quotation from PCBWay and the routing study are open. |
 | 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |

@@ -38,6 +38,7 @@ The project has a plan and no hardware yet.
 - [docs/fpga.md](docs/fpga.md) - the FPGA family, and the lite and full versions
 - [docs/bus_interface.md](docs/bus_interface.md) - pins, level translators, high-impedance states, bus timing
 - [docs/bus_timing.md](docs/bus_timing.md) - Z84C00 AC timing against the module delays, and the changes to the z80fpga core
+- [docs/pin_stage.md](docs/pin_stage.md) - the pin stage that makes the Z80 bus edges, and its test bench
 - [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check and the bank split
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module

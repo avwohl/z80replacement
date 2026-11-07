@@ -137,8 +137,8 @@ changes added about 300 LUT4.
 ## Changes to the z80fpga core
 
 The z80fpga core passes the SingleStepTests suite with the bus model of
-that suite. A real bus needs three more functions. z80fpga has them since
-commit 6740962.
+that suite. A real bus needs four more functions. z80fpga 0.1.0 and later
+versions have all four.
 Each function is a new parameter or a new output that is off or unused by
 default, so existing z80fpga boards build the same logic. The z80fpga file
 `docs/bus_pins.md` describes them for the pin stage.
@@ -183,6 +183,20 @@ shows the last T-state of the hold. Thus the pin stage can raise /BUSACK at
 the falling edge, as the Z84C00 does (#41). The core continues when /BUSREQ
 is high again.
 
+### 4. Interrupt acknowledge and NMI response
+
+The core took the vector of an interrupt acknowledge at the end of the 3rd
+T-state. The Z84C00 takes the vector at the T3 rise, at the end of the 4th
+T-state (TW2). With the pin stage, /IORQ is low from the TW1 fall, so the
+old core gave the device only half a T-state. The core also did not refresh
+in the acknowledge and in the NMI response. Its NMI response had no /MREQ,
+no /RD and no wait states.
+
+With the parameter `REAL_ACK`, the core takes the vector at the end of TW2
+and samples /WAIT in TW2. The NMI response is an opcode fetch. Both cycles
+put the refresh address on the bus in T3 and T4, assert /RFSH and
+increment R.
+
 ### Tests of the changes
 
 - `make test-full` in z80fpga stays at 0 failures with the default
@@ -195,8 +209,11 @@ is high again.
   /BUSREQ high, and one with random bus requests and wait states. On every
   T-state, the bench checks the /BUSACK timing and the strobes. At the end,
   the bench compares the bus cycles, the memory and the registers.
-- The z80fpga Nexys A7 RomWBW build was built again in Vivado, as the
-  z80fpga CLAUDE.md file requires after any change to `rtl/`.
+- `sim/tb_irq.sv` runs again on a core with `REAL_ACK`. That bench puts the
+  vector on the bus only in TW2, and checks R.
+- The z80fpga Nexys A7 RomWBW build was built again in Vivado after each
+  change, as the z80fpga CLAUDE.md file requires after any change to
+  `rtl/`.
 
 ### Differences that remain
 
@@ -204,12 +221,10 @@ is high again.
   some instructions (for example `INC BC`), the core makes a separate
   M-cycle of the internal T-states. Thus the grant can come a few T-states
   earlier than on a Z84C00.
-- In the interrupt acknowledge and the NMI response, the core does not
-  refresh: no refresh address, no /RFSH, and no increment of R. A Z84C00
-  does all three. A host with DRAM thus loses one
-  refresh cycle at each interrupt.
+- The core changes /HALT at the end of T4. The Z84C00 changes /HALT at the
+  T4 fall, half a T-state earlier.
 
-### The pin stage test bench
+### The pin stage
 
-Make a test bench in this repository for the pin stage. The test bench
-compares each pin with the edge table above.
+[pin_stage.md](pin_stage.md) describes the pin stage and its test bench.
+The test bench compares each pin with the edge table above.

@@ -163,10 +163,13 @@ with the parameter numbers. Use that version for the RTL.
 
 The z80fpga core already produces the cycle lengths, the refresh address,
 WAIT stretching and the interrupt acknowledge. Its strobes change on whole
-T-states. The new pin stage adds the half T-state edges. Phase 1 found
-three changes that the core needed for a real bus: status outputs, a later
-data latch for memory and I/O reads, and /BUSREQ. z80fpga now has all three.
-See [bus_timing.md](bus_timing.md).
+T-states. The pin stage adds the half T-state edges
+([pin_stage.md](pin_stage.md)).
+
+Phase 1 found four changes that the core
+needed for a real bus: status outputs, a later data latch for memory and I/O
+reads, /BUSREQ, and the interrupt acknowledge of the real part. z80fpga now
+has all four. See [bus_timing.md](bus_timing.md).
 
 ### Timing budget
 

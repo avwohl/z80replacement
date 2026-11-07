@@ -1,0 +1,95 @@
+; The interrupt program of tb_pins.sv.  The bench raises /INT and /NMI at
+; random times while the program runs the same work as z80fpga's
+; sim/busrq_prog.z80.  The work keeps all registers except AF, and the two
+; handlers save AF, so the results at 9000h to 92FFh must be the same as on a
+; core that never takes an interrupt.
+;
+; IM 2 with I = 7Eh.  The bench fills the vector table 7E00h to 7EFFh with
+; 5Bh, except the entry for vector 40h, which points to isr.  A wrong vector
+; byte thus jumps to bad at 5B5Bh, which marks 9201h and stops.
+
+INTCNT   equ 09300h
+NMICNT   equ 09301h
+DST      equ 09000h
+
+         org 0000h
+         jp start
+
+         org 0066h
+nmi:     push af
+         ld a,(NMICNT)
+         inc a
+         ld (NMICNT),a
+         pop af
+         retn
+
+         org 0100h
+start:   ld sp,0F000h
+         ld a,7Eh
+         ld i,a
+         im 2
+         xor a
+         ld (INTCNT),a
+         ld (NMICNT),a
+         ei
+         ld c,40                 ; 40 passes of the work
+pass:    push bc
+         ld hl,src
+         ld de,DST
+         ld bc,16
+         ldir
+         ld b,12
+loop:    push bc
+         call sub
+         pop bc
+         ex (sp),hl
+         ex (sp),hl
+         in a,(12h)
+         out (34h),a
+         ld hl,DST
+         inc (hl)
+         ld ix,DST
+         inc (ix+3)
+         set 1,(ix+4)
+         rlc (ix+5)
+         ld a,(ix+6)
+         add a,(hl)
+         ld (DST+100h),a
+         ld hl,(DST+2)
+         ld (DST+102h),hl
+         ld c,56h
+         in e,(c)
+         out (c),e
+         djnz loop
+         pop bc
+         dec c
+         jr nz,pass
+         di
+         ld a,55h
+         ld (DST+200h),a
+done:    halt
+         jr done
+
+sub:     ld a,(de)
+         cpl
+         ld (de),a
+         inc de
+         ret
+
+src:     db 01h,02h,03h,04h,05h,06h,07h,08h
+         db 11h,22h,33h,44h,55h,66h,77h,88h
+
+         org 0300h
+isr:     push af
+         ld a,(INTCNT)
+         inc a
+         ld (INTCNT),a
+         pop af
+         ei
+         reti
+
+         org 5B5Bh
+bad:     ld a,0AAh
+         ld (DST+201h),a
+         halt
+         jr bad
