@@ -43,6 +43,7 @@ The project has a plan and no hardware yet.
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
+- [docs/cost.md](docs/cost.md) - estimated cost of the parts, the PCB and the assembly
 - [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay, placement study
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
