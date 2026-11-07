@@ -30,11 +30,19 @@
 // INT_TEST = 0 runs z80fpga's sim/busrq_prog.z80 with random /WAIT and
 // /BUSREQ.  INT_TEST = 1 runs irq_prog.z80 with random /INT and /NMI too, in
 // IM 2; it compares the results of the work and counts the acknowledges.
+//
+// RESET_TEST = 1 also pulls /RESET low four times in the run, at a random
+// point in a T-state, for 3 to 6 clocks.  Each edge that sees /RESET low
+// must stop the core and float the outputs, and the core must start again
+// on the third edge that sees /RESET high.  The fourth reset also resets
+// `gold` and loads the memory again, so the comparison with `gold` covers
+// the run after a reset in the middle of a bus cycle.
 
 `timescale 1ns/100ps
 
 module tb_pins #(
     parameter bit INT_TEST = 1'b0,
+    parameter bit RESET_TEST = 1'b0,
     parameter int HALF     = 50          // half a T-state in ns: 10 MHz
 );
 
@@ -164,9 +172,15 @@ module tb_pins #(
               (c == C_INTA && t == 4'd4);
   endfunction
 
+  integer rst_hi = 0;               // edges in a row that saw /RESET high
+
   always @(posedge clk) begin
     t_rise = $realtime;
+    if (!reset_n) rst_hi = 0; else if (rst_hi < 10) rst_hi = rst_hi + 1;
     #1;
+    if (dut.c_rst_n !== (rst_hi >= 3))
+      fail($sformatf("the core %0s after %0d edges with /RESET high",
+                     dut.c_rst_n ? "runs" : "is in reset", rst_hi));
     p_t = st_t; p_c = st_c;
     p_wts = st_rst && !st_fl && wait_ts(st_c, st_t);
     st_t  = dut.c_t;
@@ -385,7 +399,7 @@ module tb_pins #(
     end else if (!(run && wcyc)) wd_seen = 1'b0;
 
     // the byte the core takes on the next rising edge
-    if (half && dut.u_core.latch_now && ^dut.c_din === 1'bx)
+    if (half && st_rst && dut.u_core.latch_now && ^dut.c_din === 1'bx)
       fail($sformatf("the core takes an undefined byte: address %04h, memory %02h, bus %02h",
                      b_a, mem1[b_a], b_d));
     if (run && wcyc && p == 0) wd_seen = 1'b0;
@@ -425,18 +439,19 @@ module tb_pins #(
   // ======================================================================
   // run, then compare
   // ======================================================================
-  integer i, n, bad_mem, lo, hi;
-  initial begin
+  integer i, n, bad_mem, lo, hi, k;
+
+  task automatic load_mem();
     // The programs read some bytes they never write (above the stack, and
     // past the end of the copied block), so all memory starts with a pattern.
-    for (i = 0; i < 65536; i = i + 1) begin
+    for (int i = 0; i < 65536; i = i + 1) begin
       mem0[i] = i[7:0] ^ i[15:8] ^ 8'hA5;
       mem1[i] = i[7:0] ^ i[15:8] ^ 8'hA5;
     end
     if (INT_TEST) begin
       $readmemh("build/irq_prog.hex", mem0, 0, 32767);
       $readmemh("build/irq_prog.hex", mem1, 0, 32767);
-      for (i = 16'h7E00; i < 16'h7F00; i = i + 1) begin
+      for (int i = 16'h7E00; i < 16'h7F00; i = i + 1) begin
         mem0[i] = 8'h5B; mem1[i] = 8'h5B;
       end
       mem0[16'h7E40] = 8'h00; mem0[16'h7E41] = 8'h03;   // isr at 0300h
@@ -445,6 +460,10 @@ module tb_pins #(
       $readmemh("build/busrq_prog.hex", mem0, 0, 32767);
       $readmemh("build/busrq_prog.hex", mem1, 0, 32767);
     end
+  endtask
+
+  initial begin
+    load_mem();
     nlog[0] = 0; nlog[1] = 0;
     repeat (5) @(posedge clk);
     #20;
@@ -452,6 +471,33 @@ module tb_pins #(
     // gold starts on the rising edge on which the module's core leaves reset
     wait (dut.c_rst_n);
     g_rst_n = 1'b1;
+
+    // Resets in the middle of the run.  Only the last one restarts gold and
+    // the comparison; the ones before it test the restart of the module.
+    if (RESET_TEST) begin
+      for (k = 0; k < 4; k = k + 1) begin
+        repeat (100 + rnd(400)) @(posedge clk);
+        #(1 + rnd(2 * HALF - 2));
+        reset_n = 1'b0;
+        if (k == 3) g_rst_n = 1'b0;
+        // The core takes an NMI if /NMI is low when /RESET goes high, before
+        // the program clears its NMI count.  Thus release /INT and /NMI
+        // during a reset and for the start of the program.
+        irq_on = 1'b0; int_n = 1'b1; nmi_n = 1'b1; nmi_left = 0;
+        repeat (3 + rnd(4)) @(posedge clk);
+        #(1 + rnd(2 * HALF - 2));
+        if (k == 3) begin
+          load_mem();
+          nlog[0] = 0; nlog[1] = 0;
+          n_inta = 0; n_nmi = 0;
+        end
+        reset_n = 1'b1;
+        wait (dut.c_rst_n);
+        if (k == 3) g_rst_n = 1'b1;
+        repeat (200) @(posedge clk);
+        irq_on = INT_TEST;
+      end
+    end
 
     fork
       begin
@@ -507,8 +553,8 @@ module tb_pins #(
     if (mem1[16'h9200] !== 8'h55) fail("the program did not reach its end");
     if (holds < 50) fail("too few bus holds to mean anything");
 
-    $display("tb_pins INT_TEST=%0d at %0d MHz: %0d bus cycles, %0d T-states, %0d wait states, %0d T-states held, %0d acknowledges, %0d NMI, %0d failures",
-             INT_TEST, 500 / HALF, nlog[1], tstates, waits, holds, n_inta, n_nmi, fails);
+    $display("tb_pins INT_TEST=%0d RESET_TEST=%0d at %0d MHz: %0d bus cycles, %0d T-states, %0d wait states, %0d T-states held, %0d acknowledges, %0d NMI, %0d failures",
+             INT_TEST, RESET_TEST, 500 / HALF, nlog[1], tstates, waits, holds, n_inta, n_nmi, fails);
     if (fails == 0) $display("PASS"); else $display("FAIL");
     $finish;
   end

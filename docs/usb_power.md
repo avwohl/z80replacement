@@ -222,7 +222,8 @@ supply can need a larger supply.
 
 ## Option: power the Z80 system from USB (R9)
 
-Two solder jumpers make this option:
+Two solder jumpers make this option. The jumpers are on the bottom side,
+at the USB-C end ([mechanical.md](mechanical.md)):
 
 | Jumper | Default | When closed |
 |---|---|---|

@@ -32,8 +32,8 @@ dimensions:
 | Plastic body | 3.0 mm high |
 | Pin, end A | 0.50 mm diameter, 4.13 mm below the body |
 | Pin, end B | 0.60 mm diameter, 4.10 mm above the body |
-| Total length | 11.96 mm |
-| Material | Brass, gold over nickel (the data sheet does not give the gold thickness) |
+| Total length | 11.96 mm. The sum of the three items above is 11.23 mm. Measure a sample header. |
+| Material | Brass, gold over nickel. The suffix G1 is 1 µin (0.025 µm) of gold. |
 
 A DIP socket accepts round pins from 0.38 mm to 0.56 mm in diameter. Thus
 only end A fits a DIP socket. Install the header with the plastic body
@@ -55,6 +55,10 @@ for PCBWay must show the body below the board and end A down.
 
 CAUTION: DO NOT PUT END B (0.60 MM) INTO A SOCKET. THE PIN IS TOO THICK
 AND CAN DAMAGE A TURNED-PIN SOCKET.
+
+The G1 gold is thin for a pin that goes in and out of a socket many times.
+The ordering code of the header also has G4 (10 µin of gold). Ask LCSC or
+chxunda for XDZ254C-1-20-Z-3.0-G4 before a large order.
 
 If the chxunda header fails the socket test, use turned pins from Mill-Max
 (350-10-120-00-006000) or Preci-Dip. They cost 30 to 40 times more. A
@@ -132,12 +136,17 @@ All parts fit, on two sides, with no courtyard overlap (KiCad 10.0.7 DRC,
 | Side | Parts | Courtyard area |
 |---|---|---|
 | Top | USB-C, USB LDO, ESD diodes, 12 MHz oscillator, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
-| Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors | 314 mm² of 709 mm² |
+| Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors, eFuse U22, solder jumpers JP1 and JP2 | 339 mm² of 709 mm² |
 
 The area is the strip between the pin courtyards, over the full length.
 The top side is almost full along the length: USB-C, isolators, ECP5 and
 DDR3L take 51 mm of the 52.4 mm. Thus the RP2354A and four of the five
 regulators are on the bottom side.
+
+The eFuse U22 for the USB power option (R9) is on the bottom side, in the
+gap at the isolation boundary. The solder jumpers JP1 and JP2 are on the
+bottom side at the USB-C end, between the shell tabs of the receptacle.
+Thus set the jumpers before you put the module in the socket.
 
 Not placed yet: about 12 regulator capacitors and about 10 RP2354A
 decoupling capacitors, about 36 mm² in total. The bottom side has room
@@ -149,8 +158,8 @@ for them.
   40 pins connect to translators that are on the bottom side. A routing
   study on the real layer stack is necessary before the schematic is
   final.
-- **Height under the board.** The tallest bottom parts are the 0805
-  inductors, about 1.0 mm to 1.2 mm. The pin shoulder must hold the board
+- **Height under the board.** The tallest bottom parts are the
+  2.0 mm × 1.6 mm inductors and the translators, about 1.0 mm. The pin shoulder must hold the board
   at least 1.5 mm above the socket. The body of the chxunda header holds
   the board 3.0 mm above the socket.
 - **Isolation.** The USB side is the end of the board with the USB-C

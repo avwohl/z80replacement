@@ -108,10 +108,11 @@ module z80r_pins (
   // rising edge that starts T3, from the live bus.  A memory read and an I/O
   // read are taken on the falling edge in T3; the byte is held here until the
   // core takes it at the end of T3, or later if a bus hold starts on that
-  // edge (the register does not load while the bus is floated).
+  // edge (the register does not load while the bus is floated, or during
+  // /RESET).
   logic       cap;
   logic [7:0] d_f = 8'h00;
-  assign cap = !c_bus_float &&
+  assign cap = c_rst_n && !c_bus_float &&
                (((c_bus_cyc == C_MR)  && (c_bus_t == 4'd3)) ||
                 ((c_bus_cyc == C_IOR) && (c_bus_t == 4'd4)));
   always_ff @(negedge clk) if (cap) d_f <= p_d_in;

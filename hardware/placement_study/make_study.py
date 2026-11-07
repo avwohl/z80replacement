@@ -223,6 +223,12 @@ def place(fp, ref, x, y, rot=0, bottom=False, value=""):
 
 # Each entry: ref, footprint, x, y, rotation, bottom, value.  x runs along the
 # module from the USB-C end, y across it.  Positions are courtyard centres.
+# The inductors are 2.0 x 1.6 mm parts (Murata DFE201610E, Abracon
+# AOTA-B201610): this footprint has the same size.
+def l2016():
+    return lib("Inductor_SMD", "L_Murata_DFE201610P")
+
+
 PARTS = [
     # --- the 40 socket pins: rows along x, pin 1 at the USB-C end
     ("P1",  socket_pins(), BW / 2, CY, 0, False, "40 socket pins"),
@@ -234,7 +240,7 @@ PARTS = [
     ("U6",  lib("Package_TO_SOT_SMD", "SOT-23-5"), 11.0, CY - 4.4, 0, False, "LDO 3V3 (USB)"),
     ("D1",  lib("Package_TO_SOT_SMD", "SOT-23-6"), 11.0, CY + 4.4, 0, False, "USB ESD"),
     ("X2",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 11.0, CY, 0, False, "12 MHz"),
-    ("L4",  lib("Inductor_SMD", "L_0805_2012Metric"), 14.6, CY, 90, False, "L RP2354A core"),
+    ("L4",  l2016(), 14.6, CY, 90, False, "L RP2354A core"),
     ("R3",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY - 3.6, 90, False, "5.1k CC1"),
     ("R4",  lib("Resistor_SMD", "R_0402_1005Metric"), 14.6, CY + 3.6, 90, False, "5.1k CC2"),
 
@@ -256,14 +262,14 @@ PARTS = [
     ("U17", lib("Package_SON", "WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm"), 22.0, CY - 3.6, 0, True, "QSPI flash 128Mb"),
     ("X1",  lib("Oscillator", "Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"), 23.1, CY + 0.6, 0, True, "25 MHz"),
     ("U18", lib("Package_TO_SOT_SMD", "SOT-563"), 22.3, CY + 4.4, 0, True, "buck 3V3"),
-    ("L1",  lib("Inductor_SMD", "L_0805_2012Metric"), 24.4, CY + 4.4, 90, True, "L 3V3"),
+    ("L1",  l2016(), 24.7, CY + 4.9, 90, True, "L 3V3"),
 
     # --- bottom side, Z80 domain, between the FPGA decoupling and the
     # translators: the FPGA core and DDR3L supplies, close to their loads
     ("U19", lib("Package_TO_SOT_SMD", "SOT-563"), 33.9, CY - 5.0, 0, True, "buck 1V1"),
-    ("L2",  lib("Inductor_SMD", "L_0805_2012Metric"), 33.9, CY - 2.1, 90, True, "L 1V1"),
+    ("L2",  l2016(), 33.9, CY - 2.1, 90, True, "L 1V1"),
     ("U20", lib("Package_TO_SOT_SMD", "SOT-563"), 33.9, CY + 1.0, 0, True, "buck 1V35"),
-    ("L3",  lib("Inductor_SMD", "L_0805_2012Metric"), 33.9, CY + 3.9, 90, True, "L 1V35"),
+    ("L3",  l2016(), 33.9, CY + 3.9, 90, True, "L 1V35"),
 
     # --- bottom side, Z80 domain, under the DDR3L: the six translators
     ("U10", dhvqfn24(), 37.6, CY - 3.2, 0, True, "74LVC4245A A0-7"),
@@ -273,7 +279,16 @@ PARTS = [
     ("U14", dhvqfn24(), 46.4, CY - 3.2, 0, True, "74LVC4245A status"),
     ("U15", dhvqfn24(), 46.4, CY + 3.2, 0, True, "74LVC4245A inputs"),
     ("U16", lib("Package_TO_SOT_SMD", "SOT-353_SC-70-5"), 50.4, CY, 90, True, "74LVC1G17 CLK"),
-    ("U21", lib("Package_TO_SOT_SMD", "SOT-563"), 50.4, CY - 4.0, 0, True, "LDO 2V5"),
+    ("U21", lib("Package_SON", "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"), 50.4, CY - 4.0, 0, True, "LDO 2V5"),
+
+    # --- bottom side, the option to power the Z80 system from USB (R9).
+    # The eFuse sits in the gap at the isolation boundary; its input is VBUS
+    # and its output is the Z80 +5V.  The TPS259470A RPW package is 2 x 2 mm,
+    # 10 pins at 0.5 mm; this footprint has the same body and pitch.  The two
+    # solder jumpers sit at the USB-C end, between the shell tabs of J1.
+    ("U22", lib("Package_DFN_QFN", "Texas_RUN0010A_WQFN-10_2x2mm_P0.5mm"), 19.2, CY + 1.3, 0, True, "eFuse TPS259470A"),
+    ("JP1", lib("Jumper", "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"), 3.0, CY - 1.75, 0, True, "VBUS to +5V"),
+    ("JP2", lib("Jumper", "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"), 3.0, CY + 1.75, 0, True, "GND to GND"),
 ]
 
 # Decoupling: a grid of 0201 capacitors under the FPGA (bottom), the usual

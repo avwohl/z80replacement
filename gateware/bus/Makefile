@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The pin stage and its test bench (docs/pin_stage.md).
 #
-#   mingw32-make test         -> both bench runs at 10 MHz and at 4 MHz
+#   mingw32-make test         -> both bench runs at 10 MHz and at 4 MHz, and
+#                                with resets in the middle of the run
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
@@ -58,7 +59,16 @@ build/tb_pins_irq_4m.vvp: tb_pins.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_pins.INT_TEST=1 -Ptb_pins.HALF=125 -o $@ tb_pins.sv $(SRC)
 
-BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp
+# The same two programs with resets in the middle of the run, at 10 MHz.
+build/tb_pins_rst.vvp: tb_pins.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_pins.RESET_TEST=1 -o $@ tb_pins.sv $(SRC)
+build/tb_pins_irq_rst.vvp: tb_pins.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_pins.INT_TEST=1 -Ptb_pins.RESET_TEST=1 -o $@ tb_pins.sv $(SRC)
+
+BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp \
+           build/tb_pins_rst.vvp build/tb_pins_irq_rst.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a

@@ -125,14 +125,29 @@ The bench has two programs:
   compares the number of acknowledges and NMI responses on the bus with the
   counts of the handlers.
 
-Each program runs at 10 MHz and at 4 MHz. The interrupt run at 10 MHz is
+Each program runs at 10 MHz and at 4 MHz. Each program also runs at
+10 MHz with four resets in the middle of the run (`RESET_TEST`):
+
+- The bench pulls /RESET low at a random point in a T-state, for 3 to 6
+  clocks.
+- On each edge that sees /RESET low, the core must stop and the outputs
+  must float. The core must start again on the third edge that sees
+  /RESET high.
+- The fourth reset also resets `gold` and loads the memory again. Thus the
+  comparison with `gold` covers the run after a reset in the middle of a
+  bus cycle.
+- The bench releases /INT and /NMI during a reset. The core takes an NMI if
+  /NMI is low when /RESET goes high, before the program clears its count of
+  NMI responses.
+
+The interrupt run at 10 MHz is
 an example of the results: 357,329 T-states, 26,963 wait states, 30,379
 T-states in a bus hold, 1217 acknowledges and 106 NMI responses, with no
 failures.
 
 ### Tests of the bench
 
-Seven wrong versions of the pin stage fail the bench:
+Eight wrong versions of the pin stage fail the bench:
 
 - the live data bus for a memory read, in place of the byte from the T3 fall
 - /WAIT from the pin, not from the falling-edge register
@@ -141,13 +156,14 @@ Seven wrong versions of the pin stage fail the bench:
 - write data on the bus from the T1 rise
 - /IORQ of the acknowledge that starts at the T2 fall
 - a core without `REAL_ACK`
+- a reset that stops the core three edges after /RESET goes low
 
 ### Run the tests
 
 ```
 source ../z80fpga/tools/ossenv.sh
 cd gateware/bus
-mingw32-make test         # four runs, about 2 minutes
+mingw32-make test         # six runs, about 3 minutes
 mingw32-make lint
 mingw32-make report       # place and route on the LFE5U-12F and LFE5U-85F
 ```
