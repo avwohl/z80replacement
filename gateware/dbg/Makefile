@@ -3,6 +3,8 @@
 #
 #   mingw32-make test         -> tb_dbg at 10 MHz with a 6 MHz TCK, and at
 #                                4 MHz with a 12.5 MHz TCK
+#   mingw32-make test-bridge  -> GDB remote protocol through z80fpga's bridge
+#                                (--vvp-jtag) against tb_dbg_cosim
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
 # read MSYS paths (/c/...), so every path here is relative.
@@ -44,7 +46,20 @@ build/tb_dbg_4m.vvp: tb_dbg.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_dbg.HALF=125 -Ptb_dbg.TCKH=40.0 -o $@ tb_dbg.sv $(SRC)
 
 BENCHES := build/tb_dbg.vvp build/tb_dbg_4m.vvp
-$(BENCHES): | check-z80fpga $(MEMS)
+$(BENCHES) build/tb_dbg_cosim.vvp: | check-z80fpga $(MEMS)
+
+# The cosim server for z80fpga's bridge (--vvp-jtag).  The bridge starts vvp
+# in the z80fpga folder, so the bench gets this folder as an absolute path:
+# the Windows form (C:/...) under MSYS, because vvp is a native program.
+HERE := $(shell pwd -W 2>/dev/null || pwd)
+build/tb_dbg_cosim.vvp: tb_dbg_cosim.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -o $@ tb_dbg_cosim.sv $(SRC)
+
+# GDB remote protocol through the bridge, against the cosim
+cosim: build/tb_dbg_cosim.vvp build/dbg_prog.hex $(MEMS)
+test-bridge: cosim
+	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_bridge.py
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
@@ -58,4 +73,4 @@ test: $(BENCHES) $(MEMS) build/dbg_prog.hex
 clean:
 	rm -rf build $(MEMS)
 
-.PHONY: all test clean check-z80fpga
+.PHONY: all test clean check-z80fpga cosim test-bridge

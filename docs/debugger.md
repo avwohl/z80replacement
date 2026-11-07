@@ -206,6 +206,11 @@ Before the release, do the same cases on the first board (Tests, item 3).
 1. A cosim of the module with the debug unit: the pin stage, the core, the
    unit, a model of `JTAGG` and the bus model of `tb_pins.sv`. The bridge
    connects to the cosim, as z80fpga does with `--vvp-jtag`.
+   `gateware/dbg/tb_dbg_cosim.sv` is this cosim. `mingw32-make test-bridge`
+   in `gateware/dbg` starts the bridge on the cosim. Then
+   `test_bridge.py` sends the packets of GDB and examines the replies.
+   The test covers registers, memory, breakpoints, a step, the bank, and
+   a stop with Ctrl-C.
 2. GDB and udb80 against the cosim: `monitor wait-program`, `break`,
    `step`, `bt`, as in z80fpga `docs/debug_unit.md`, "What is measured".
 3. On the first board: the same steps through the USB-C port, with the
