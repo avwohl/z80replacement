@@ -17,6 +17,16 @@
 // more edge, so the bus sees a whole T1 again before the core goes on to T2.
 // The unit sees that edge as a clock enable that is low (`clk_en` of the unit
 // is !idle), so its `skip` flag stays set until the core really moves.
+//
+// At a stop (docs/debugger.md, item 3):
+//   - DBG_REFRESH = 1: the memory port runs refresh cycles, one each 4
+//     T-states, for a Z80 system with DRAM (z80r_dbg_mem.sv).
+//   - DBG_BUSRQ = 1: a low /BUSREQ gets the bus, with /BUSACK, as from a
+//     running core: the bus floats on the rising edge that lowers /BUSACK.
+//     When /BUSREQ goes high, the next T-state is the last of the hold,
+//     /BUSACK goes high at its fall, and the bus comes back on the next rise.
+// A resume waits for the end of a refresh and of a hold: idle stays high, so
+// the core and the unit stay frozen until then.
 
 module z80r_bus #(
     parameter bit DEBUG = 1'b0,
@@ -25,7 +35,11 @@ module z80r_bus #(
     // 1: `monitor bank XX` works on the bus, through I/O writes to the RomWBW
     // SBC bank ports 78h and 7Ch (z80r_dbg_mem.sv).  0 for a Z80 system with
     // another bank scheme: the view then has no effect on the bus.
-    parameter bit DBG_BUS_BANK = 1'b1
+    parameter bit DBG_BUS_BANK = 1'b1,
+    // 1: refresh cycles while the unit holds the core (DRAM in the system)
+    parameter bit DBG_REFRESH = 1'b1,
+    // 1: a bus hold (/BUSREQ, /BUSACK) while the unit holds the core
+    parameter bit DBG_BUSRQ = 1'b1
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -71,7 +85,8 @@ module z80r_bus #(
   logic [15:0] d_pc;
   logic  [7:0] d_reg_rdata, d_wr_data;
   logic  [4:0] d_reg_sel, d_wr_sel;
-  logic        x_cyc_on, x_we, x_io, x_wait_n;
+  logic        x_cyc_on, x_we, x_io, x_rfsh, x_wait_n;
+  logic        h_float, h_resume;          // a bus hold at a stop
   logic  [3:0] x_t;
   logic [15:0] x_a;
   logic  [7:0] x_dout, x_rdata;
@@ -153,12 +168,13 @@ module z80r_bus #(
       .c_halt_n     (c_halt_n),
       .c_bus_t      (c_t),
       .c_bus_cyc    (c_cyc),
-      .c_bus_float  (c_float),
-      .c_bus_resume (c_resume),
+      .c_bus_float  (c_float || h_float),
+      .c_bus_resume (c_resume || h_resume),
       .x_idle       (idle),
       .x_cyc_on     (x_cyc_on),
       .x_we         (x_we),
       .x_io         (x_io),
+      .x_rfsh       (x_rfsh),
       .x_t          (x_t),
       .x_a          (x_a),
       .x_dout       (x_dout),
@@ -230,18 +246,39 @@ module z80r_bus #(
       // the first edge after the unit lets the core go; that edge is gated
       // too, because clk_en of the unit is !idle.
       logic idle_r = 1'b0;
+      logic rf_busy;
       always_ff @(posedge clk)
         if (!idle_r) idle_r <= !u_core_en;
-        else         idle_r <= dbg_stopped;
+        else         idle_r <= dbg_stopped || rf_busy || h_float;
       assign idle    = idle_r;
       assign core_en = u_core_en;
 
-      z80r_dbg_mem #(.BUS_BANK (DBG_BUS_BANK)) u_mem (
-          .clk (clk), .rst_n (u_rst_n), .idle (idle && dbg_stopped),
+      // The bus hold at a stop.  It starts at a T-state with no cycle of the
+      // memory port and no refresh.  While /BUSREQ is low, the port starts
+      // nothing, so the two never start on the same edge.
+      logic hf = 1'b0, hr = 1'b0;
+      always_ff @(posedge clk)
+        if (!c_rst_n) begin
+          hf <= 1'b0;  hr <= 1'b0;
+        end else if (!hf) begin
+          if (DBG_BUSRQ && idle && dbg_stopped && !c_busrq_n && !x_cyc_on && !rf_busy)
+            hf <= 1'b1;
+        end else if (hr) begin
+          hf <= 1'b0;  hr <= 1'b0;               // the bus comes back
+        end else if (c_busrq_n) begin
+          hr <= 1'b1;                            // the last T-state of the hold
+        end
+      assign h_float  = hf;
+      assign h_resume = hr;
+
+      z80r_dbg_mem #(.BUS_BANK (DBG_BUS_BANK), .REFRESH (DBG_REFRESH)) u_mem (
+          .clk (clk), .rst_n (u_rst_n),
+          .idle (idle && dbg_stopped && !hf && (c_busrq_n || !DBG_BUSRQ)),
           .mem_req (m_req), .mem_we (m_we), .mem_addr (m_addr),
           .mem_wdata (m_wdata), .mem_rdata (m_rdata), .mem_ack (m_ack),
           .ovr_en (ovr_en), .ovr_bank (ovr_bank), .bank78 (bank78), .bank7c (bank7c),
-          .x_cyc_on (x_cyc_on), .x_we (x_we), .x_io (x_io), .x_t (x_t), .x_a (x_a),
+          .x_cyc_on (x_cyc_on), .x_we (x_we), .x_io (x_io), .x_rfsh (x_rfsh),
+          .rf_busy (rf_busy), .x_t (x_t), .x_a (x_a),
           .x_dout (x_dout), .x_rdata (x_rdata), .x_wait_n (x_wait_n)
       );
     end else begin : g_nodbg
@@ -258,6 +295,9 @@ module z80r_bus #(
       assign x_cyc_on    = 1'b0;
       assign x_we        = 1'b0;
       assign x_io        = 1'b0;
+      assign x_rfsh      = 1'b0;
+      assign h_float     = 1'b0;
+      assign h_resume    = 1'b0;
       assign x_t         = 4'd1;
       assign x_a         = 16'h0000;
       assign x_dout      = 8'h00;

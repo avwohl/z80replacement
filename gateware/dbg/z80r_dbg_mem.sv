@@ -31,11 +31,25 @@
 // The port does the switch and the restore for each byte, so the core never
 // runs with the bank of the view.  With BUS_BANK = 0, ovr_en has no effect.
 //
+// Refresh at a stop (REFRESH = 1, docs/debugger.md item 3).  While `idle` is
+// high and no access waits, the port runs refresh cycles back to back, one
+// each 4 T-states, as a real Z80 does in HALT, but with no /M1 and no read:
+//
+//   T1, T2  no strobe
+//   T3      /RFSH from the T3 rise; /MREQ from the T3 fall
+//   T4      /MREQ ends at the T4 fall, /RFSH at the end of T4
+//
+// The address is {00H, 0, row}, and row counts 0 to 127.  The R register of
+// the core does not change.  rf_busy is high from T1 to T4 of a refresh, so
+// the bus (z80r_bus) waits for the end of the refresh before a resume or a
+// bus hold.  An access waits for the end of the refresh too.
+//
 // A cycle starts only while the unit holds the core and the bus is idle
 // (`idle`), so a cycle of the core is never cut.  The clock is the bus CLK.
 
 module z80r_dbg_mem #(
-    parameter bit BUS_BANK = 1'b1
+    parameter bit BUS_BANK = 1'b1,
+    parameter bit REFRESH  = 1'b1
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -56,6 +70,8 @@ module z80r_dbg_mem #(
     output logic        x_cyc_on,
     output logic        x_we,
     output logic        x_io,
+    output logic        x_rfsh,       // a refresh cycle: x_t 1 to 4, no x_cyc_on
+    output logic        rf_busy,
     output logic  [3:0] x_t,
     output logic [15:0] x_a,
     output logic  [7:0] x_dout,
@@ -70,6 +86,8 @@ module z80r_dbg_mem #(
   logic        m_we;
   logic [15:0] m_addr;
   logic  [7:0] m_wdata, m_bank, o78, o7c;
+  logic  [6:0] row;
+  assign rf_busy = x_rfsh;
 
   // the cycle of a step: {io, address, data}
   task automatic load(input logic [2:0] s);
@@ -86,13 +104,19 @@ module z80r_dbg_mem #(
   always_ff @(posedge clk) begin
     if (!rst_n) begin
       x_cyc_on <= 1'b0;  x_we <= 1'b0;  x_io <= 1'b0;  x_t <= 4'd1;
+      x_rfsh <= 1'b0;  row <= 7'd0;
       x_a <= 16'h0000;  x_dout <= 8'h00;
       mem_ack <= 1'b0;  mem_rdata <= 8'h00;
       step <= 3'd2;  sw <= 1'b0;  m_we <= 1'b0;  m_addr <= 16'h0000;
       m_wdata <= 8'h00;  m_bank <= 8'h00;  o78 <= 8'h00;  o7c <= 8'h00;
     end else begin
       mem_ack <= 1'b0;
-      if (!x_cyc_on) begin
+      if (!x_cyc_on && x_rfsh && x_t != 4'd4) begin
+        x_t <= x_t + 4'd1;                       // a refresh: T1 to T4
+      end else if (!x_cyc_on) begin
+        // nothing runs, or T4 of a refresh ends here
+        x_rfsh <= 1'b0;
+        x_t    <= 4'd1;
         if (mem_req && idle && !mem_ack) begin
           logic s;
           s = BUS_BANK && ovr_en && !mem_addr[15] &&
@@ -115,6 +139,10 @@ module z80r_dbg_mem #(
             x_io <= 1'b0;  x_we <= mem_we;
             x_a  <= mem_addr;  x_dout <= mem_wdata;
           end
+        end else if (REFRESH && idle) begin
+          x_rfsh <= 1'b1;
+          x_a    <= {9'h000, row};
+          row    <= row + 7'd1;
         end
       end else begin
         if (!x_io) begin

@@ -9,11 +9,14 @@
 //
 // The bench runs dbg_prog.z80 and, while it runs:
 //
-//   1. stops it with H, and checks that the bus is idle while it is stopped
+//   1. stops it with H, and checks that the bus is idle while it is stopped,
+//      except for refresh cycles (/RFSH and /MREQ, rows counting up)
 //   2. reads PC and the bank (register 15, from the program's OUT to 78h)
 //   3. reads memory with M and writes memory with P, through bus cycles
 //  3b. reads and writes another bank with K (`monitor bank XX`): the memory
 //      port writes the bank to ports 78h and 7Ch, and then the old values
+//  3c. a bus hold at a stop: /BUSACK, a floating bus, no refresh, and a
+//      resume that waits for the end of the hold
 //   4. stops it at a breakpoint on sub, and steps one instruction with T
 //   5. lets it run to the end, and checks the results in memory
 //
@@ -58,7 +61,7 @@ module tb_dbg #(
   endtask
 
   // --------------------------------------------------------------- the module
-  logic reset_n = 1'b0, wait_n = 1'b1, int_n = 1'b1, nmi_n = 1'b1;
+  logic reset_n = 1'b0, wait_n = 1'b1, int_n = 1'b1, nmi_n = 1'b1, busrq_n = 1'b1;
   wire [15:0] a;
   wire  [7:0] d_out;
   wire        d_drive, mreq_n, iorq_n, rd_n, wr_n, m1_n, rfsh_n, halt_n, busak_n;
@@ -79,7 +82,7 @@ module tb_dbg #(
 
   z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (2000)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (int_n),
-      .nmi_n (nmi_n), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
+      .nmi_n (nmi_n), .busrq_n (busrq_n), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
       .wr_n (wr_n), .m1_n (m1_n), .rfsh_n (rfsh_n), .halt_n (halt_n),
       .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n),
@@ -135,10 +138,26 @@ module tb_dbg #(
   always @(posedge clk) begin #10; wait_n = ($random(seed) & 3) != 0; end
 
   // While the unit has the core stopped, outside its own memory cycles, the
-  // bus must be idle.
+  // bus must be idle, except for refresh cycles.  A refresh is /MREQ with
+  // /RFSH, no /M1 and no /RD, and the rows count up by one.
   logic check_idle = 1'b0;
+  integer n_rf = 0, n_rf_all = 0, n_m1 = 0;
+  logic [6:0] last_row;
+  logic       have_row = 1'b0;
+  always @(posedge check_idle) begin n_rf = 0; have_row = 1'b0; end
+  always @(negedge mreq_n) if (rfsh_n == 1'b0) n_rf_all = n_rf_all + 1;
+  always @(negedge m1_n) n_m1 = n_m1 + 1;
+  always @(negedge b_mreq_n) #1 if (check_idle) begin
+    if (rfsh_n || !m1_n || !b_rd_n)
+      fail($sformatf("at a stop: /MREQ with /RFSH %b /M1 %b /RD %b", rfsh_n, m1_n, b_rd_n));
+    if (have_row && b_a[6:0] !== last_row + 7'd1)
+      fail($sformatf("refresh row %02h after %02h", b_a[6:0], last_row));
+    last_row = b_a[6:0];
+    have_row = 1'b1;
+    n_rf = n_rf + 1;
+  end
   always @(negedge clk) #2 if (check_idle)
-    if (!m1_n || !b_mreq_n || !b_iorq_n || !b_rd_n || !b_wr_n || d_drive)
+    if (!m1_n || (!b_mreq_n && rfsh_n) || !b_iorq_n || !b_rd_n || !b_wr_n || d_drive)
       fail($sformatf("bus not idle at a stop: /M1 %b /MREQ %b /IORQ %b /RD %b /WR %b drive %b",
                      m1_n, b_mreq_n, b_iorq_n, b_rd_n, b_wr_n, d_drive));
 
@@ -323,6 +342,7 @@ module tb_dbg #(
     @(posedge clk);  check_idle = 1'b1;
     repeat (40) @(posedge clk);
     check_idle = 1'b0;
+    if (n_rf < 8) fail($sformatf("%0d refresh cycles in 40 T-states at a stop, not 8 or more", n_rf));
 
     // 2. registers
     read_reg(8'd11, v);
@@ -383,6 +403,29 @@ module tb_dbg #(
     if (plog.size() != 0) fail("K off: I/O writes");
     read_reg(8'd15, v);
     if (v[7:0] !== 8'h8E) fail($sformatf("K: the bank copy is %02h, not 8E", v[7:0]));
+
+    // 3c. a bus hold at a stop
+    busrq_n = 1'b0;
+    for (int i = 0; i < 20 && busak_n; i++) @(posedge clk);
+    if (busak_n) fail("hold: no /BUSACK at a stop");
+    @(negedge clk);  #2;
+    if (!aoe_n || !coe_n) fail("hold: the bus is driven while /BUSACK is low");
+    mrd0 = n_rf_all;
+    repeat (40) @(posedge clk);
+    if (n_rf_all != mrd0) fail("hold: refresh cycles during the hold");
+    // a resume during the hold waits for the end of the hold
+    cmd1("C", 1);
+    mwr0 = n_m1;
+    repeat (50) @(posedge clk);
+    if (n_m1 != mwr0) fail("hold: the core ran during the hold");
+    if (busak_n || !aoe_n) fail("hold: the hold ended while /BUSREQ was low");
+    busrq_n = 1'b1;
+    for (int i = 0; i < 10 && !busak_n; i++) @(posedge clk);
+    if (!busak_n) fail("hold: /BUSACK still low after /BUSREQ went high");
+    repeat (50) @(posedge clk);
+    if (n_m1 == mwr0) fail("hold: the core did not run after the hold");
+    cmd1("H", 1);
+    wait_stopped(8'h08, "halt after the hold");
 
     // 4. a breakpoint on sub, then one step
     cmd6("B", 8'd0, SUB[7:0], SUB[15:8], 8'h00, 8'h01, 1);

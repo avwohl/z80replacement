@@ -108,22 +108,31 @@ a model of the TAP, as z80fpga tests `BSCANE2`.
 ### 3. The bus while the core is stopped
 
 The unit stops the core in the first T-state of an opcode fetch (T1). On
-the Nexys board, the core then simply waits. On a real bus, a core that
-waits in T1 holds /M1, /MREQ and /RD low with no end. The pin stage must
-do these items while the unit holds the core:
+the Nexys board, the core then waits. On a real bus, a core that
+waits in T1 holds /M1, /MREQ and /RD low with no end. `gateware/bus/z80r_bus.sv`
+and `gateware/dbg/z80r_dbg_mem.sv` do these items while the unit holds the
+core:
 
-- Make the bus idle: /M1, /MREQ, /IORQ, /RD, /WR and /RFSH high, and the
-  data bus not driven. The address can stay.
-- On a resume, give the bus a complete T1 again before the core moves on:
-  hold the core for one more rising edge, and make /M1 and the strobes as
-  in a normal T1.
-- Decide about DRAM refresh. A Z80 system with DRAM needs a refresh cycle
-  in each instruction. Systems with static RAM (the RC2014) do not. The
-  pin stage can run refresh cycles while the core is stopped, as a real
-  Z80 does in HALT.
-- Decide about /BUSREQ. While the core is stopped, it cannot give the bus
-  to a DMA device. The pin stage can give the bus with /BUSACK while the
-  core is stopped.
+- The bus is idle: /M1, /MREQ, /IORQ, /RD, /WR and /RFSH are high, and the
+  data bus is not driven. The address stays.
+- On a resume, the bus gets a complete T1 again before the core moves on.
+  The module holds the core for one more rising edge, and makes /M1 and
+  the strobes as in a normal T1.
+- Refresh (`DBG_REFRESH`, 1 by default). A Z80 system with DRAM needs a
+  refresh cycle in each instruction. While the core is stopped, the
+  memory port runs one refresh cycle each 4 T-states, as a real Z80 does
+  in HALT. A refresh cycle has /RFSH and /MREQ as in T3 and T4 of an
+  opcode fetch, but no /M1 and no /RD. The reason: some Z80 peripherals
+  reset on /M1 without /IORQ or /RD. The row in A6 to A0 counts 0 to 127.
+  The R register of the core does not change at a stop.
+- Bus hold (`DBG_BUSRQ`, 1 by default). While the core is stopped, a low
+  /BUSREQ gets the bus with /BUSACK, with the edges of the hold of a
+  running core. The bus floats, and no refresh occurs. A memory command of
+  the debugger waits for the end of the hold.
+- A resume waits for the end of a refresh cycle and of a hold.
+
+`tb_dbg.sv` tests the refresh cycles at a stop (step 1) and a hold at a
+stop with a resume during the hold (step 3c).
 
 ### 4. The clock of the unit
 

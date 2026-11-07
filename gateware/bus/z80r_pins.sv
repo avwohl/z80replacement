@@ -15,6 +15,8 @@
 // The x_ ports are for the debug unit (docs/debugger.md); a build without one
 // ties them to 0.  While x_idle is high the unit holds the core, and the bus is
 // idle: every strobe inactive, the data bus not driven, the address driven.
+// While x_rfsh is high (and the bus is idle) it runs a refresh cycle: /RFSH
+// and /MREQ as in T3 and T4 of an opcode fetch, with no /M1 and no /RD.
 // While x_cyc_on is high the debug memory port runs a memory read or write, or
 // an I/O write (x_io), on the bus: its T-state (x_t) and address take the
 // place of the core's, so the edges are those of the core's own cycles.
@@ -79,6 +81,7 @@ module z80r_pins (
     input  logic        x_cyc_on,     // a cycle of the debug memory port
     input  logic        x_we,         // 1: memory write, 0: memory read
     input  logic        x_io,         // 1: an I/O write (x_t as for C_IOW)
+    input  logic        x_rfsh,       // a refresh cycle at a stop, x_t 1 to 4
     input  logic  [3:0] x_t,          // memory: 1 T1, 2 T2 (repeated for /WAIT),
                                       // 3 T3.  I/O: 1 T1, 2 T2, 3 TW, 4 T3
     input  logic [15:0] x_a,
@@ -135,7 +138,7 @@ module z80r_pins (
   // debug unit holds the core, or a cycle of the debug memory port.
   logic [3:0] t;
   logic [2:0] cy;
-  assign t  = x_cyc_on ? x_t : c_bus_t;
+  assign t  = (x_cyc_on || x_rfsh) ? x_t : c_bus_t;
   assign cy = x_cyc_on ? (x_io ? C_IOW : x_we ? C_MW : C_MR)
             : x_idle   ? C_INT : c_bus_cyc;
 
@@ -167,7 +170,8 @@ module z80r_pins (
   assign r_m1   = run && ((fetch && (t <= 4'd2)) ||
                           ((cy == C_INTA) && (t <= 4'd4)));            // T1 rise to T3 rise
   assign r_rfsh = run && ((fetch && ((t == 4'd3) || (t == 4'd4))) ||
-                          ((cy == C_INTA) && ((t == 4'd5) || (t == 4'd6))));
+                          ((cy == C_INTA) && ((t == 4'd5) || (t == 4'd6))) ||
+                          (x_rfsh && ((t == 4'd3) || (t == 4'd4))));
   assign r_io   = run && io && (t >= 4'd2);                            // from T2 rise
   assign r_ia   = run && (cy == C_INTA) && (t <= 4'd4);                // to T3 rise
   assign r_wd   = run && (((cy == C_MW)  && (t <= 4'd3)) ||
@@ -180,7 +184,8 @@ module z80r_pins (
     // fetch /MREQ and /RD: T1 fall on (the rising part ends them at T3 rise)
     f_fetch  <= run && fetch && (t <= 4'd2);
     // refresh /MREQ: T3 fall to T4 fall (T3 is the 5th T-state of an acknowledge)
-    f_rfm    <= run && ((fetch && (t == 4'd3)) || ((cy == C_INTA) && (t == 4'd5)));
+    f_rfm    <= run && ((fetch && (t == 4'd3)) || ((cy == C_INTA) && (t == 4'd5)) ||
+                        (x_rfsh && (t == 4'd3)));
     // memory read /MREQ and /RD, memory write /MREQ: T1 fall to T3 fall
     f_mrd    <= run && (cy == C_MR) && (t <= 4'd2);
     f_mwr    <= run && (cy == C_MW) && (t <= 4'd2);
@@ -198,7 +203,7 @@ module z80r_pins (
     f_resume <= c_rst_n && c_bus_float && c_bus_resume;
   end
 
-  assign p_a       = x_cyc_on ? x_a : c_a;
+  assign p_a       = (x_cyc_on || x_rfsh) ? x_a : c_a;
   assign p_d_out   = x_cyc_on ? x_dout : c_dout;
   assign p_d_drive = f_wd && r_wd;
 
