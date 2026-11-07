@@ -24,24 +24,107 @@ system, and a ground loop cannot occur.
 | USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz crystal. |
 | Isolator | Two 4-channel digital isolators, for example TI ISO7741 (3 forward, 1 reverse) and ISO7742 (2 forward, 2 reverse) | Confirm the package size and data rate. |
 
-The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause). The
-firmware gives the host computer these USB functions:
+The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause).
 
-- a JTAG adapter that openFPGALoader can use, for example the DirtyJTAG
-  protocol (pico-dirtyJtag already does this on the RP2040)
-- a USB serial port that connects to a UART in the FPGA, for the console
-  and for the ROM image loader
+### One connector, one composite USB device
+
+The module has one USB-C connector. The RP2354A is one USB device with
+three functions. USB calls such a device a composite device. The host
+computer sees a JTAG adapter and two USB serial ports on the same cable.
+
+The Nexys A7 board does the same with an FTDI FT2232H: channel A is the
+JTAG adapter, and channel B is the USB serial port for the console. The
+z80fpga debug unit uses channel A, so the console and the debugger operate
+at the same time. A chip with only one channel cannot do this. The Icepi
+Zero board has an FT231X. On Windows, the FT231X operates as the
+programmer or as the serial port, not as both at the same time.
+
+| USB interface | Class | Function | Host program |
+|---|---|---|---|
+| 0 | Vendor-specific, DirtyJTAG protocol | JTAG adapter for the ECP5 | openFPGALoader |
+| 1 and 2 | CDC ACM, with an interface association descriptor | Console port: the console UART in the FPGA | A terminal program |
+| 3 and 4 | CDC ACM, with an interface association descriptor | Debug port: the z80fpga debug unit, and the ROM and RAM loader | `z80dbg_bridge.py` in serial mode, and the loader tool |
+
+The JTAG function must be interface 0, with the OUT endpoint 0x01 and the
+IN endpoint 0x82. The DirtyJTAG driver of openFPGALoader (`dirtyJtag.cpp`)
+claims interface 0 and uses these two endpoints. pico-dirtyJtag already
+does the DirtyJTAG protocol on the RP2040, and the firmware can start from
+pico-dirtyJtag.
+
+openFPGALoader also has a CMSIS-DAP driver. The CMSIS-DAP v2 driver finds
+the bulk interface by itself, on any interface number. Use CMSIS-DAP only
+if the firmware gets JTAG support for CMSIS-DAP. The DirtyJTAG protocol is
+the first choice.
+
+#### USB IDs and drivers
+
+- The firmware starts with the DirtyJTAG IDs, VID 0x1209 and PID 0xC0CA.
+  openFPGALoader then finds the module without options. Before the first
+  release, request a PID for the module from pid.codes. With that PID,
+  openFPGALoader needs the options `--vid` and `--pid`, or a cable entry in
+  openFPGALoader.
+- Windows, macOS and Linux have a built-in driver for CDC ACM.
+- The firmware has Microsoft OS 2.0 descriptors with the compatible ID
+  WINUSB for interface 0. Windows then attaches the WinUSB driver to the
+  JTAG function, and openFPGALoader can open the JTAG function through
+  libusb. Zadig is not necessary.
+- Linux needs a udev rule that gives users access to the device.
+
+#### The debug port
+
+On the Nexys A7, the debug unit uses the Xilinx user register USER3
+(`BSCANE2`). The ECP5 also has user registers: the `JTAGG` primitive gives
+the instructions ER1 and ER2. The FPGA design puts the 10-bit link
+register of `dbg_jtag_link.sv` on ER1, with the same byte protocol. Refer
+to `docs/debug_unit.md` in z80fpga. Only the primitive changes.
+
+The firmware does the JTAG scans. The firmware reads bytes from the debug
+port, shifts each byte into ER1, and sends the bytes from the FPGA back to
+the debug port. Thus:
+
+- The host programs see a serial port. `z80dbg_bridge.py` already has a
+  serial mode, so the host does not need a JTAG driver for the debug unit.
+- The debug unit and the loader do not need isolator channels. They use
+  the four JTAG channels.
+- The loader uses the memory write commands of the debug unit, or a second
+  register on ER2.
+
+The firmware must share the JTAG pins between interface 0 and the debug
+port. While openFPGALoader uses interface 0, the firmware stops the ER1
+scans and keeps the bytes of the debug port. After openFPGALoader loads a
+new configuration, the firmware waits for DONE and then starts the scans
+again.
+
+#### The console
+
+The console UART is in the FPGA. The Z80 reads and writes the UART through
+I/O ports, for example as a 68B50 ACIA at the RC2014 address. The serial
+data crosses the isolator to the RP2354A, and the computer shows the data
+on the console port. Thus the module has a console when the module
+operates alone, with no serial board in the Z80 system.
+
+- The I/O address of the UART is a setting of the FPGA design.
+- A setting turns the UART off. Use this setting when the Z80 system has a
+  serial board at the same address.
+
+The RP2354A gets its power from the USB cable. Thus the two serial ports
+are available when the Z80 system is off. The firmware can then tell the
+user that the Z80 side has no power.
 
 ### Signals through the isolator
 
-| Signal | Direction | Use |
-|---|---|---|
-| TCK, TMS, TDI | USB side to FPGA | ECP5 JTAG |
-| TDO | FPGA to USB side | ECP5 JTAG |
-| UART TX | USB side to FPGA | Loader commands, console input |
-| UART RX | FPGA to USB side | Loader replies, console output |
-| /CORE_RESET | USB side to FPGA | Holds the CPU core in reset during a load. Does not drive the bus /RESET. |
-| DONE | FPGA to USB side | Tells the firmware that the FPGA has a configuration. |
+| Signal | Direction | Isolator | Use |
+|---|---|---|---|
+| TCK, TMS, TDI | USB side to FPGA | ISO7741, forward channels | ECP5 JTAG, for openFPGALoader and for the debug port |
+| TDO | FPGA to USB side | ISO7741, reverse channel | ECP5 JTAG |
+| UART TX | USB side to FPGA | ISO7742, forward channel | Console input |
+| /CORE_RESET | USB side to FPGA | ISO7742, forward channel | Holds the CPU core in reset during a load. Does not drive the bus /RESET. |
+| UART RX | FPGA to USB side | ISO7742, reverse channel | Console output |
+| DONE | FPGA to USB side | ISO7742, reverse channel | Tells the firmware that the FPGA has a configuration. |
+
+The eight signals use all eight channels of the two isolators. A separate
+loader UART would need two more channels. The debug port on ER1 makes
+these channels unnecessary.
 
 openFPGALoader writes the ECP5 configuration flash through the ECP5 JTAG
 port. Thus the isolator needs only the four JTAG signals for FPGA updates.
@@ -49,6 +132,60 @@ port. Thus the isolator needs only the four JTAG signals for FPGA updates.
 The Z80 side must have power during a load, because the FPGA and the flash
 are on the Z80 side. If the Z80 system is off, the firmware reports that
 the FPGA does not answer.
+
+#### When the Z80 side has no power
+
+An ISO7741 or ISO7742 output goes high when the input side of its channel
+has no power. The F versions set the output low. With the standard
+versions, DONE and TDO are high when the Z80 side is off. Thus DONE alone
+does not show that the FPGA has a configuration.
+
+The firmware first reads the IDCODE of the ECP5. If all bits of the IDCODE
+are 1, the Z80 side has no power. Confirm this behavior in the isolator
+data sheet.
+
+#### JTAG clock
+
+The JTAG signals go through the isolator two times: TCK goes to the FPGA,
+and TDO comes back. The FPGA changes TDO on the falling edge of TCK. The
+firmware samples TDO on the next rising edge, half a TCK period later. Half
+a period must be longer than two isolator propagation delays plus the TDO
+delay of the ECP5. If that sum is 50 ns, TCK must stay below 10 MHz.
+
+Calculate the sum from the data sheets before you set the TCK of the
+firmware.
+
+### Load times
+
+USB full speed (12 Mbit/s) gives approximately 1 MB/s for bulk data. The
+debug port is slower, because each byte needs one 10-bit scan of ER1 and
+the TAP state changes. At TCK 10 MHz, the debug port gives approximately
+0.5 MB/s.
+
+| Data | Size | Time on the debug port |
+|---|---|---|
+| RomWBW ROM image | 512 KB | 1 to 2 s |
+| All DDR3L (full version) | 256 MB | 5 to 10 minutes |
+
+A load of all DDR3L is usually a one-time RAM disk image, so 10 minutes is
+acceptable. If a faster load is necessary, the loader can use a wider
+register on ER2, so that one scan moves 4 bytes or more. Measure the times
+on the first board and put the values in this file.
+
+### Alternatives that the design does not use
+
+- **Two USB-C connectors.** The module is 15 mm wide, and one USB-C
+  receptacle is approximately 9 mm × 7.5 mm. A second connector needs the
+  other short end of the module and a second isolation path. The user also
+  needs two cables.
+- **A USB hub chip with two USB devices.** A hub adds a hub chip, its
+  crystal and a second USB device chip. A composite device gives the same
+  functions with one chip.
+- **An FTDI FT2232H in place of the RP2354A.** The FT2232H is a fixed
+  function chip in a 9 mm × 9 mm package, and the FT2232H needs an EEPROM.
+  Its USB high speed (480 Mbit/s) does not make a load faster, because the
+  data still goes through the isolator on JTAG. The FT2232H also cannot
+  read the CC voltage for the power option (R9).
 
 ## Z80 side
 
