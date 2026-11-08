@@ -92,7 +92,9 @@ nets on the USB side of the isolators end with `_U`, for example
 
 Check these items against the data sheets before the layout:
 
-1. **CFG[2:0].** The value 010 for master SPI comes from memory. Check it
+1. **CFG[2:0].** The table of the ECP5-5G Versa board manual gives 010 for
+   master SPI (000 JTAG only, 001 slave SPI, 101 slave serial, 111 slave
+   parallel). The text of that table was hard to read, so check the value
    in the ECP5 sysCONFIG usage guide (FPGA-TN-02039).
 2. **ECP5 decoupling and supplies.** Check the capacitors, the power-up
    order and VCCAUX against the ECP5 hardware checklist (FPGA-TN-02038).
@@ -103,12 +105,17 @@ Check these items against the data sheets before the layout:
    the Nexperia data sheet and the SOT815-1 drawing. TI marks pin 23 as "NC,
    VCCB". The model puts pin 23 on 3.3 V.
 4. **TPS259470 footprint.** `z80r:TI_VQFN-HR-10_2x2mm_P0.5mm` does not
-   exist yet. Draw it from the TI drawing of the RPW package. KiCad has the
-   RPU package, which is a different package.
-5. **RP2354A support parts.** Check these parts against "Hardware design
-   with RP2350": the 33 Ω and 4.7 µF on VREG_AVDD, the 3.3 µH inductor of
-   the core regulator, the capacitors, RUN, and the 1 kΩ BOOTSEL resistor
-   on QSPI_SS.
+   exist yet. Draw it from the land pattern of TI drawing 4225183/A
+   (RPW0010A) in the TPS25947 data sheet (SLVSFC9C). KiCad has the RPU
+   package, which is a different package.
+5. **RP2354A support parts.** "Hardware design with RP2350" (8 November
+   2026) agrees with the model: 33 Ω and 4.7 µF on VREG_AVDD, 4.7 µF on
+   VREG_VIN and on the core supply, the Abracon AOTA-B201610S3R3 (3.3 µH),
+   27 Ω on USB D+ and D-, 100 nF at each IOVDD, and 1 kΩ from QSPI_SS to
+   the BOOTSEL contact. The guide has no pull-up on RUN. The 10 kΩ
+   pull-up of the model does no harm. The layout of the regulator must
+   copy the layout of the guide, with the inductor in the correct
+   direction.
 6. **Buck converters.** The inductors (2.2 µH), the capacitors (10 µF in,
    22 µF out), and a feed-forward capacitor across the upper feedback
    resistor. Check them against the TLV62569 data sheet.
