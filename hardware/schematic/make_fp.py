@@ -50,14 +50,14 @@ def smd(num, x, y, w, h, shape="rect"):
             ["layers", S.q("F.Cu"), S.q("F.Paste"), S.q("F.Mask")]]
 
 
-def footprint(name, descr, attr, items, w, h):
+def footprint(name, descr, attr, items, w, h, crtyd=None):
     fp = ["footprint", S.q(name), ["version", 20241229], ["generator", S.q("make_fp")],
           ["layer", S.q("F.Cu")], ["descr", S.q(descr)],
           text("Reference", "REF**", -h / 2 - 1, "F.SilkS"),
           text("Value", name, h / 2 + 1, "F.Fab"),
           ["attr", attr]]
     fp += items
-    fp.append(rect(w, h, "F.CrtYd"))
+    fp += crtyd if crtyd else [rect(w, h, "F.CrtYd")]
     fp.append(rect(w - 0.4, h - 0.4, "F.Fab", 0.1))
     return fp
 
@@ -99,9 +99,15 @@ def socket_pins():
         items.append(["pad", S.q(str(n)), "thru_hole", "rect" if n == 1 else "circle",
                       ["at", round(x, 4), round(y, 4)], ["size", 1.5, 1.5], ["drill", 0.9],
                       ["layers", S.q("*.Cu"), S.q("*.Mask")]])
+    # the courtyard covers the two pin rows only: the parts of the module go
+    # between the rows, on both sides
+    def row(y):
+        return ["fp_rect", ["start", -25.4, y - 0.9], ["end", 25.4, y + 0.9],
+                ["stroke", ["width", 0.05], ["type", "solid"]], ["fill", "no"],
+                ["layer", S.q("F.CrtYd")]]
     return footprint("Z80_DIP-40_SocketPins",
                      "40 turned pins for a DIP-40 socket, 2.54 mm pitch, rows 15.24 mm apart",
-                     "through_hole", items, 52.0, 17.0)
+                     "through_hole", items, 52.0, 17.0, crtyd=[row(-7.62), row(7.62)])
 
 
 def rpw10():
@@ -125,9 +131,27 @@ def rpw10():
                      "smd", items, 2.9, 2.9)
 
 
+def jumper2():
+    """A small open solder jumper: two 0.6 x 1.0 mm pads with a 0.3 mm gap,
+    to close with a solder bridge.  The KiCad SolderJumper-2_P1.3mm is
+    3.4 x 2.6 mm with its courtyard; this one is 2.0 x 1.5 mm."""
+    items = [smd("1", -0.45, 0, 0.6, 1.0), smd("2", 0.45, 0, 0.6, 1.0)]
+    return footprint("SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm",
+                     "Open solder jumper, 0.3 mm gap, close with a solder bridge",
+                     "smd", items, 2.0, 1.5)
+
+
+def testpad():
+    """A 0.8 mm round test pad, no paste: for a probe or a wire.  The KiCad
+    TestPoint_Pad_D1.0mm has a 2.1 mm courtyard; this one has 1.2 mm."""
+    pad = ["pad", S.q("1"), "smd", "circle", ["at", 0, 0], ["size", 0.8, 0.8],
+           ["layers", S.q("F.Cu"), S.q("F.Mask")]]
+    return footprint("TestPoint_Pad_D0.8mm", "Test pad, 0.8 mm, no paste", "smd", [pad], 1.2, 1.2)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10()):
+    for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10(), jumper2(), testpad()):
         with open(os.path.join(OUT, fp[1] + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as f:
             f.write(S.dump(fp) + "\n")
         print("%s/%s.kicad_mod" % (OUT, fp[1]))

@@ -265,8 +265,18 @@
 		(layers "*.Cu" "*.Mask")
 	)
 	(fp_rect
-		(start -26 -8.5)
-		(end 26 8.5)
+		(start -25.4 -8.52)
+		(end 25.4 -6.72)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_rect
+		(start -25.4 6.72)
+		(end 25.4 8.52)
 		(stroke
 			(width 0.05)
 			(type solid)

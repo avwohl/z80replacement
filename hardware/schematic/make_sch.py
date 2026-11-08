@@ -48,8 +48,8 @@ FP_C_HV = "Capacitor_SMD:C_0402_1005Metric"
 FP_C_BIG = "Capacitor_SMD:C_0603_1608Metric"
 FP_L = "Inductor_SMD:L_Murata_DFE201610P"   # 2016: the Murata DFE201610E and the Abracon AOTA-B201610
 FP_LED = "LED_SMD:LED_0402_1005Metric"
-FP_TP = "TestPoint:TestPoint_Pad_D1.0mm"
-FP_JP = "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
+FP_TP = "z80r:TestPoint_Pad_D0.8mm"
+FP_JP = "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
 
 
 def net(sig):

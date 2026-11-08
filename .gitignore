@@ -29,3 +29,5 @@ hardware/**/drc.json
 hardware/**/drc.rpt
 # The schematic checks (hardware/schematic/check_sch.py)
 hardware/schematic/build/
+# The PCB checks (hardware/pcb/check_pcb.py)
+hardware/pcb/build/

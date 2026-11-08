@@ -18595,7 +18595,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
 			(at 474.98 198.12 0)
 			(hide yes)
 			(effects

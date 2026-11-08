@@ -12325,7 +12325,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
 			(at 505.46 161.29 0)
 			(hide yes)
 			(effects
@@ -12410,7 +12410,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
 			(at 535.94 161.29 0)
 			(hide yes)
 			(effects
@@ -12495,7 +12495,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
 			(at 55.88 208.28 0)
 			(hide yes)
 			(effects
@@ -12580,7 +12580,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
 			(at 85.09 208.28 0)
 			(hide yes)
 			(effects
@@ -16572,7 +16572,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
+		(property "Footprint" "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
 			(at 317.5 256.54 0)
 			(hide yes)
 			(effects
@@ -16751,7 +16751,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
+		(property "Footprint" "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
 			(at 379.73 256.54 0)
 			(hide yes)
 			(effects

@@ -182,8 +182,9 @@ connect the inner balls:
 - laser microvias (HDI)
 - vias in pads, filled and plated over (VIPPO)
 
-The first method is the first choice, if PCBWay can make it on a standard
-6-layer board. HDI costs more than a standard board.
+The first method is not possible on this module: the through vias take
+the bottom side under the BGAs, where the parts are. The board is HDI
+1+4+1. See [pcb.md](pcb.md). HDI costs more than a standard board.
 [cost.md](cost.md) has the PCBWay online-form prices for 5 to 100 boards.
 PCBWay gives the final price after it reviews the files.
 

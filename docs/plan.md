@@ -70,6 +70,7 @@ Status, 8 November 2026:
 | 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The routing study has started: pin assignment, route lengths, timing on the real balls. See [routing_study.md](routing_study.md). Open: the routed escape of the FPGA and the DDR3L, and the PCBWay answer about the via and track rules. |
 | 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |
 | Schematic (phase 3, step 1) | A generated draft of the full version passes ERC and a netlist check against the pin assignment ([schematic.md](schematic.md)). The wiring of the translators found a wrong DIR polarity in the gateware, now fixed. Open: the items to check in schematic.md, the most important the Nexperia DHVQFN24 pin numbers. |
+| PCB (phase 3, step 2) | A generated board with all 186 parts placed on two sides; the DRC has no violation ([pcb.md](pcb.md)). The board must be HDI 1+4+1: through vias under the BGAs take the bottom area that the parts need. Open: the BGA fanout, the planes, the routing, and the files for PCBWay. |
 
 ### Phase 2: bus interface on a large board
 

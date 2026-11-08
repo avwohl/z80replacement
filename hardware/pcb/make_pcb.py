@@ -1,0 +1,390 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Copyright (C) 2026 Aaron Wohl
+"""Make the PCB of the full version from the schematic model.
+
+Run with KiCad's own Python, which has the pcbnew module:
+
+    "<KiCad>/bin/python.exe" make_pcb.py
+
+Inputs:
+  ../schematic/model.json   the net of each pin of each part (make_sch.py)
+  ../schematic/parts.json   the footprint, value, sheet and owner of each part
+
+PLACE gives the place of the large parts.  HINT gives a start point for some
+parts that the program places itself.  The other parts (capacitors,
+resistors, beads, LEDs, test pads) go near the pad of their owner IC that
+has their net, in the domain of their nets (USB or Z80, on each side of the
+isolation boundary), between the socket pin rows, with no courtyard
+overlap.
+
+Output: z80r.kicad_pcb, with the outline, 6 copper layers, the design
+rules, every footprint and the net of every pad.  The board has no tracks.
+"""
+import json
+import os
+import sys
+
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCH = os.path.join(os.path.dirname(HERE), "schematic")
+KICAD_FP = os.path.join(os.path.dirname(os.path.dirname(pcbnew.__file__)), "share", "kicad", "footprints")
+if not os.path.isdir(KICAD_FP):
+    KICAD_FP = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "KiCad", "10.0", "share",
+                            "kicad", "footprints")
+MM = pcbnew.FromMM
+TOMM = pcbnew.ToMM
+
+BW, BH = 52.4, 17.34
+CY = BH / 2
+ROW = 7.62                     # the socket pin rows at CY +/- ROW
+PIN_PAD = 1.5
+# The isolation boundary (x) on each side.  The USB domain is compact: J1
+# and the RP2354A on the top; the isolators on the bottom straddle the
+# boundary.
+BOUNDARY = {False: 17.3, True: 15.8}       # top, bottom
+GAP = 0.6                      # no part of one domain within GAP of the boundary
+EDGE = 0.3                     # copper to board edge (PCBWay)
+SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
+
+# The large parts: ref -> (x, y, rotation, bottom).  (x, y) is the courtyard
+# centre in mm, x from the USB-C end, y across the board (top view).
+PLACE = {
+    # top, USB domain: the receptacle front 0.5 mm past the board end (GCT
+    # drawing); the RP2354A beside it, rotated so that its USB pins face J1
+    "J1":  (4.0, CY, 270, False),
+    "U2":  (12.75, CY + 0.45, 90, False),   # 0.45 mm down: U22 above it
+    # top, Z80 domain
+    "U17": (20.65, 5.35, 90, False),        # QSPI flash
+    "X1":  (19.4, 10.5, 0, False),          # 25 MHz
+    "U16": (19.4, 13.6, 0, False),          # CLK buffer
+    "U1":  (29.1, CY, 270, False),          # ECP5, the routing study orientation
+    "U5":  (42.85, CY, 90, False),          # DDR3L
+    # bottom: the isolators straddle the boundary, side 1 (pins 1-8) toward
+    # the USB end
+    "U3":  (15.8, CY - 2.85, 180, True),
+    "U4":  (15.8, CY + 2.85, 180, True),
+    # bottom, under the DDR3L: the translators
+    "U11": (37.2, CY - 3.2, 0, True), "U12": (41.5, CY - 3.2, 0, True),
+    "U13": (45.8, CY - 3.2, 0, True), "U10": (37.2, CY + 3.2, 0, True),
+    "U15": (41.5, CY + 3.2, 0, True), "U14": (45.8, CY + 3.2, 0, True),
+}
+# Parts that the program places, with a start point: ref -> (x, y, bottom).
+# They are placed first, in this order.
+HINT = {
+    "U19": (21.6, 4.5, True), "U20": (21.6, 12.8, True),     # bucks 1V1, 1V35
+    "U18": (25.5, 4.0, True), "U21": (32.0, 13.0, True),     # buck 3V3, LDO 2V5
+    "D1":  (5.0, CY, True), "U6": (5.0, 4.0, True), "X2": (9.5, 13.5, True),
+    "L4":  (9.8, 4.5, True), "U22": (12.75, 3.45, False),
+    "JP1": (11.0, 14.6, True), "JP2": (8.0, 14.6, True),
+}
+
+# the nets of the USB domain (and every net that ends in _U)
+USB_NETS = {"VBUS", "GND_USB", "+3V3_USB", "+1V1_USB", "+5V_EFUSE", "CC1", "CC2",
+            "USB_DP", "USB_DM", "USB_DP_C", "USB_DM_C", "RUN", "SWCLK", "SWDIO", "QSPI_SS",
+            "BOOTSEL", "CLK12", "VREG_LX", "VREG_AVDD", "EFUSE_EN", "EFUSE_FLT_N",
+            "EFUSE_OVLO", "EFUSE_DVDT", "EFUSE_ILM"}
+GROUNDS = {"GND", "GND_USB"}
+
+
+def load_fp(ident):
+    lib, name = ident.split(":")
+    path = os.path.join(SCH, "z80r.pretty") if lib == "z80r" else os.path.join(KICAD_FP, lib + ".pretty")
+    fp = pcbnew.FootprintLoad(path, name)
+    if fp is None:
+        raise SystemExit("make_pcb: no footprint %s" % ident)
+    return fp
+
+
+def usb_side(nets):
+    return any(n in USB_NETS or n.endswith("_U") for n in nets)
+
+
+def bbox(fp, side_layer):
+    """The courtyard box of a footprint in mm, or the pad box if it has none."""
+    poly = fp.GetCourtyard(side_layer)
+    if poly.OutlineCount():
+        b = poly.BBox()
+    else:
+        b = fp.GetBoundingBox(False)
+    return (TOMM(b.GetLeft()), TOMM(b.GetTop()), TOMM(b.GetRight()), TOMM(b.GetBottom()))
+
+
+def silk(fp, bottom):
+    """The reference goes to the fabrication layer (the assembly drawing); a
+    passive part has no silkscreen.  The board is too dense for references
+    on the silkscreen, and PCBWay places the parts from the placement file.
+    The ICs, the connectors and the LEDs keep their outlines and pin 1
+    marks."""
+    fab = pcbnew.B_Fab if bottom else pcbnew.F_Fab
+    ref = fp.Reference()
+    ref.SetLayer(fab)
+    ref.SetTextSize(pcbnew.VECTOR2I(MM(0.4), MM(0.4)))
+    ref.SetTextThickness(MM(0.06))
+    ref.SetPosition(fp.GetPosition())
+    if fp.GetReference()[:2] in ("C", "R", "FB", "L", "TP", "JP") or fp.GetReference()[0] in "CRL":
+        for item in list(fp.GraphicalItems()):
+            if item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                fp.Remove(item)
+
+
+def overlap(a, b, gap=SPACE):
+    return not (a[2] + gap <= b[0] + 1e-6 or b[2] + gap <= a[0] + 1e-6 or
+                a[3] + gap <= b[1] + 1e-6 or b[3] + gap <= a[1] + 1e-6)
+
+
+# Custom design rules (z80r.kicad_dru).
+DRU = """(version 1)
+# GCT USB4105: the land pattern of GCT puts pads A1, A12, B1 and B12 0.194 mm
+# from the holes of the pegs (no plating).
+(rule "J1 pads to its pegs"
+  (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+  (constraint hole_clearance (min 0.19mm)))
+"""
+
+
+def write_project(path):
+    """z80r.kicad_pro: the design rules and the net classes live in the
+    project file, not in the board file.  The base is a project file of the
+    KiCad templates."""
+    tpl = os.path.join(os.path.dirname(KICAD_FP), "template", "Arduino_Nano", "Arduino_Nano.kicad_pro")
+    with open(tpl, encoding="utf-8") as f:
+        pro = json.load(f)
+    pro["meta"]["filename"] = os.path.basename(path)
+    pro.pop("sheets", None)
+    pro["boards"] = []
+    rules = pro["board"]["design_settings"]["rules"]
+    rules.update({
+        "allow_microvias": True, "allow_blind_buried_vias": True,
+        "min_clearance": 0.089, "min_track_width": 0.089, "min_connection": 0.089,
+        # the pin pads are EDGE from the edge; 0.01 mm for the rounding to nm
+        "min_copper_edge_clearance": EDGE - 0.01, "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_microvia_diameter": 0.22, "min_microvia_drill": 0.1,
+        "min_through_hole_diameter": 0.15, "min_via_diameter": 0.35, "min_via_annular_width": 0.075,
+        "min_silk_clearance": 0.0, "min_text_height": 0.6, "min_text_thickness": 0.1,
+    })
+    # silkscreen over a pad of the next part: the Gerber plot removes the
+    # silkscreen in the solder mask openings, so this causes no defect
+    pro["board"]["design_settings"]["rule_severities"]["silk_over_copper"] = "ignore"
+    ns = pro["net_settings"]
+    ns["classes"] = [dict(ns["classes"][0], name="Default", clearance=0.089, track_width=0.089,
+                          via_diameter=0.35, via_drill=0.15, microvia_diameter=0.22,
+                          microvia_drill=0.1, diff_pair_width=0.1, diff_pair_gap=0.12)]
+    ns.pop("netclass_assignments", None)
+    ns.pop("netclass_patterns", None)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(pro, f, indent=2)
+        f.write("\n")
+
+
+def design_rules(board):
+    """The 1+4+1 HDI rules of docs/pcb.md."""
+    board.SetCopperLayerCount(6)
+    ds = board.GetDesignSettings()
+    ds.m_CopperEdgeClearance = MM(EDGE)
+    ds.m_TrackMinWidth = MM(0.089)
+    ds.m_MinClearance = MM(0.089)
+    ds.m_ViasMinSize = MM(0.35)
+    ds.m_MinThroughDrill = MM(0.15)
+    ds.m_ViasMinAnnularWidth = MM(0.075)
+    ds.m_MicroViasAllowed = True
+    ds.m_MicroViasMinSize = MM(0.22)
+    ds.m_MicroViasMinDrill = MM(0.1)
+    ds.m_HoleClearance = MM(0.2)
+    ds.m_HoleToHoleMin = MM(0.25)
+    nc = ds.m_NetSettings.GetDefaultNetclass()
+    nc.SetTrackWidth(MM(0.089))
+    nc.SetClearance(MM(0.089))
+    nc.SetViaDiameter(MM(0.35))
+    nc.SetViaDrill(MM(0.15))
+    nc.SetuViaDiameter(MM(0.22))
+    nc.SetuViaDrill(MM(0.1))
+
+
+def main():
+    with open(os.path.join(SCH, "model.json")) as f:
+        model = json.load(f)
+    with open(os.path.join(SCH, "parts.json")) as f:
+        parts = json.load(f)
+    byref = {p["ref"]: p for p in parts}
+    missing = [r for r in list(PLACE) + list(HINT) if r not in byref]
+    if missing:
+        raise SystemExit("make_pcb: not in the schematic: %s" % missing)
+
+    board = pcbnew.BOARD()
+    design_rules(board)
+
+    r = pcbnew.PCB_SHAPE(board)
+    r.SetShape(pcbnew.SHAPE_T_RECT)
+    r.SetStart(pcbnew.VECTOR2I(MM(0), MM(0)))
+    r.SetEnd(pcbnew.VECTOR2I(MM(BW), MM(BH)))
+    r.SetLayer(pcbnew.Edge_Cuts)
+    r.SetWidth(MM(0.1))
+    board.Add(r)
+
+    netinfo = {}
+    for ref, pins in model.items():
+        for n in pins.values():
+            if n and n not in netinfo:
+                ni = pcbnew.NETINFO_ITEM(board, n)
+                board.Add(ni)
+                netinfo[n] = ni
+
+    def set_nets(fp, ref):
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            if num and num not in model[ref]:
+                raise SystemExit("make_pcb: %s pad %s is not in the model" % (ref, num))
+            n = model[ref].get(num)
+            if n:
+                pad.SetNet(netinfo[n])
+
+    placed = {"top": [], "bot": []}
+
+    def add(fp, ref, value, x, y, rot, bottom, centre=False):
+        """Put fp at (x, y): its origin, or with centre its courtyard centre."""
+        fp.SetReference(ref)
+        fp.SetValue(value)
+        board.Add(fp)
+        fp.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+        fp.SetOrientationDegrees(rot)
+        if bottom:
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        if centre:
+            b = bbox(fp, pcbnew.B_CrtYd if bottom else pcbnew.F_CrtYd)
+            fp.Move(pcbnew.VECTOR2I(MM(x - (b[0] + b[2]) / 2), MM(y - (b[1] + b[3]) / 2)))
+        set_nets(fp, ref)
+        silk(fp, bottom)
+        side = "bot" if bottom else "top"
+        # P1's courtyard is the whole board; its pads are outside the strip
+        # that the other parts use, so it is no obstacle
+        if ref == "P1":
+            return fp
+        placed[side].append(bbox(fp, pcbnew.B_CrtYd if bottom else pcbnew.F_CrtYd))
+        # a hole is an obstacle on the other side too: a plated pad with the
+        # copper clearance, a hole with no plating (a peg) with the hole
+        # clearance and the courtyard margin
+        other = "top" if bottom else "bot"
+        for pad in fp.Pads():
+            m = {pcbnew.PAD_ATTRIB_PTH: 0.2, pcbnew.PAD_ATTRIB_NPTH: 0.45}.get(pad.GetAttribute())
+            if m is not None:
+                b = pad.GetBoundingBox()
+                placed[other].append((TOMM(b.GetLeft()) - m, TOMM(b.GetTop()) - m,
+                                      TOMM(b.GetRight()) + m, TOMM(b.GetBottom()) + m))
+        return fp
+
+    # 1. the socket pins and the parts in PLACE
+    loose = []
+    for p in parts:
+        ref = p["ref"]
+        if ref == "P1":
+            # the origin of P1 is the centre of the pin pattern
+            add(load_fp(p["footprint"]), ref, p["value"], BW / 2, CY, 0, False)
+        elif ref in PLACE:
+            x, y, rot, bot = PLACE[ref]
+            add(load_fp(p["footprint"]), ref, p["value"], x, y, rot, bot, centre=True)
+        else:
+            loose.append(p)
+
+    # 2. the other parts, near their owner
+    fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    strip = (CY - ROW + PIN_PAD / 2 + 0.15, CY + ROW - PIN_PAD / 2 - 0.15)
+    turn = {}                  # (owner, net) -> the count of parts that aimed at it
+    hint_order = list(HINT)
+    # the parts with a hint first, then the larger parts (an 0201 fits into a
+    # gap that a larger part cannot use), the decoupling of the BGAs and the
+    # QFN first in each size
+    loose.sort(key=lambda p: (hint_order.index(p["ref"]) if p["ref"] in HINT else 99,
+                              "0201" in p["footprint"], "0402" in p["footprint"],
+                              0 if p["owner"] in ("U1", "U5", "U2") else 1))
+    def find(p, step):
+        """The best place (d, x, y, rot, bottom) for part p, or None."""
+        ref = p["ref"]
+        nets = [n for n in model[ref].values() if n]
+        usb = usb_side(nets)
+        owner = fps.get(p["owner"])
+        sig = [n for n in nets if n not in GROUNDS] or nets
+        target = None
+        if owner is not None:
+            pads = sorted((pd for pd in owner.Pads() if pd.GetNetname() in sig),
+                          key=lambda pd: (pd.GetNetname(), pd.GetNumber()))
+            if pads:
+                # successive parts on one net aim at different pads of it
+                k = (owner.GetReference(), pads[0].GetNetname())
+                n = turn.get(k, 0)
+                turn[k] = n + 1
+                c = pads[(n * 7) % len(pads)].GetPosition()
+            else:
+                c = owner.GetPosition()
+            target = (TOMM(c.x), TOMM(c.y))
+        # the decoupling of the FPGA goes under it, on the bottom
+        oside = owner.IsFlipped() if owner is not None else True
+        if p["owner"] == "U1":
+            oside = True
+        if ref in HINT:
+            target = HINT[ref][:2]
+            oside = HINT[ref][2]
+        if target is None:
+            target = (BW / 2, CY)
+        ty = min(max(target[1], strip[0]), strip[1])
+        best = None
+        for bottom in (oside, not oside):
+            side = "bot" if bottom else "top"
+            xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
+                        (BOUNDARY[bottom] + GAP, BW - EDGE))
+            tx = min(max(target[0], xlo), xhi)
+            for rot in (0, 90):
+                # the courtyard at the origin; on the bottom it is mirrored
+                # in x (a footprint off the board must not be flipped: pcbnew
+                # crashes)
+                probe = load_fp(p["footprint"])
+                probe.SetOrientationDegrees(rot)
+                b0 = bbox(probe, pcbnew.F_CrtYd)
+                if bottom:
+                    b0 = (-b0[2], b0[1], -b0[0], b0[3])
+                for k in range(0, int(55 / step)):
+                    found = None
+                    for i in range(-k, k + 1):
+                        for j in (-k, k) if abs(i) != k else range(-k, k + 1):
+                            x, y = tx + i * step, ty + j * step
+                            bb = (b0[0] + x, b0[1] + y, b0[2] + x, b0[3] + y)
+                            if bb[0] < xlo or bb[2] > xhi or bb[1] < strip[0] or bb[3] > strip[1]:
+                                continue
+                            if any(overlap(bb, o) for o in placed[side]):
+                                continue
+                            d = (x - tx) ** 2 + (y - ty) ** 2 + (0 if bottom == oside else 4.0)
+                            if found is None or d < found[0]:
+                                found = (d, x, y)
+                    if found:
+                        if best is None or found[0] < best[0]:
+                            best = (found[0], found[1], found[2], rot, bottom)
+                        break
+        return best
+
+    # a 0.25 mm search grid, then a 0.1 mm grid for the parts with no place
+    for step in (0.25, 0.1):
+        left = []
+        for p in loose if step == 0.25 else retry:
+            best = find(p, step)
+            if best is None:
+                left.append(p)
+                continue
+            _, x, y, rot, bottom = best
+            add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+        retry = left
+    unplaced = [p["ref"] for p in retry]
+
+    out = os.path.join(HERE, "z80r.kicad_pcb")
+    board.Save(out)
+    write_project(os.path.join(HERE, "z80r.kicad_pro"))
+    with open(os.path.join(HERE, "z80r.kicad_dru"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(DRU)
+    print("make_pcb: %d footprints, %d nets, %d parts placed by the program, %d with no place: %s"
+          % (len(board.GetFootprints()), len(netinfo), len(loose) - len(unplaced),
+             len(unplaced), " ".join(unplaced)))
+    return 1 if unplaced else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

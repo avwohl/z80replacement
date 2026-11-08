@@ -48,10 +48,15 @@ JTAG and configuration balls. No signal is deeper than the fourth ring:
 | 3 | 28 |
 | 4 | 10 |
 
-Thus the OrangeCrab method is sufficient for this module. The module then
-does not need HDI microvias. The board is a standard 6-layer board with
-small vias and fine tracks. Before the layout, ask PCBWay for these
-items:
+Thus the OrangeCrab method is sufficient for the escape of the balls.
+
+CAUTION: THE ORANGECRAB METHOD IS NOT POSSIBLE ON THIS MODULE. A through
+via also has a pad on the bottom side. This module has parts on the bottom
+side under the two BGAs, and the vias take that area. The board is an HDI
+1+4+1 board, as in the PCBWay quotation. See [pcb.md](pcb.md).
+
+The questions for PCBWay below were for a standard 6-layer board. Ask the
+same questions for the HDI board:
 
 - 3.5 mil track and space on a 6-layer board
 - 0.15 mm drill with a 0.28 mm pad (0.065 mm annular ring)

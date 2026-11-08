@@ -659,7 +659,7 @@
  {
   "ref": "TP1",
   "value": "PROGRAMN",
-  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "footprint": "z80r:TestPoint_Pad_D0.8mm",
   "sheet": "fpga",
   "lib_id": "Connector:TestPoint",
   "owner": "U1",
@@ -1469,7 +1469,7 @@
  {
   "ref": "TP2",
   "value": "RUN",
-  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "footprint": "z80r:TestPoint_Pad_D0.8mm",
   "sheet": "usb",
   "lib_id": "Connector:TestPoint",
   "owner": "U2",
@@ -1478,7 +1478,7 @@
  {
   "ref": "TP3",
   "value": "SWCLK",
-  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "footprint": "z80r:TestPoint_Pad_D0.8mm",
   "sheet": "usb",
   "lib_id": "Connector:TestPoint",
   "owner": "U2",
@@ -1487,7 +1487,7 @@
  {
   "ref": "TP4",
   "value": "SWDIO",
-  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "footprint": "z80r:TestPoint_Pad_D0.8mm",
   "sheet": "usb",
   "lib_id": "Connector:TestPoint",
   "owner": "U2",
@@ -1496,7 +1496,7 @@
  {
   "ref": "TP5",
   "value": "BOOTSEL",
-  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "footprint": "z80r:TestPoint_Pad_D0.8mm",
   "sheet": "usb",
   "lib_id": "Connector:TestPoint",
   "owner": "U2",
@@ -1658,7 +1658,7 @@
  {
   "ref": "JP1",
   "value": "JP1 +5V from USB",
-  "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "footprint": "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm",
   "sheet": "usb",
   "lib_id": "Jumper:SolderJumper_2_Open",
   "owner": "U22",
@@ -1667,7 +1667,7 @@
  {
   "ref": "JP2",
   "value": "JP2 GND to USB",
-  "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "footprint": "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm",
   "sheet": "usb",
   "lib_id": "Jumper:SolderJumper_2_Open",
   "owner": "U22",
