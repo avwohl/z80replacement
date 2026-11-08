@@ -47,6 +47,7 @@ The project has a plan and no hardware yet.
 - [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check, the bank split and the pin assignment
 - [docs/routing_study.md](docs/routing_study.md) - PCB technology, route lengths and timing on the real balls
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
+- [docs/ddr3.md](docs/ddr3.md) - the LiteDRAM DDR3L controller, its fit test and its open items
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
 - [docs/board_pins.md](docs/board_pins.md) - the RP2354A GPIOs, the isolator channels and the ECP5 balls, for the schematic

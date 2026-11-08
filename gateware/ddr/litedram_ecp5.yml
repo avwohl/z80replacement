@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The DDR3L controller of memory mode 2 (docs/memory.md, docs/ddr3.md):
+# LiteDRAM 2024.12, generated with litedram_gen (see the Makefile).
+#
+# One x16 DDR3L part of 2 Gbit (IS43TR16128DL, the same timing class as the
+# MT41K128M16), the ECP5 DDR PHY at a 1:2 rate, the 25 MHz oscillator in.
+# No CPU: the DRAM init and the read leveling come from outside the core,
+# through the wishbone control bus (wb_ctrl).
+{
+    "cpu":             "None",
+    "memtype":         "DDR3",
+    "sdram_module":    "MT41K128M16",
+    "sdram_module_nb": 2,
+    "sdram_rank_nb":   1,
+    "sdram_phy":       "ECP5DDRPHY",
+    "device":          "LFE5U-85F-6MG285C",
+    "input_clk_freq":  25e6,
+    "sys_clk_freq":    50e6,
+    "init_clk_freq":   25e6,
+    "user_ports": {
+        "z80": {
+            "type": "native",
+        },
+    },
+}

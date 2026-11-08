@@ -275,7 +275,7 @@ change only while the core is in reset.
 
 - A change of the settings while the module operates. The settings change
   only at power-up.
-- Mode 2.
+- Mode 2. [ddr3.md](ddr3.md) gives the state of the DDR3L controller.
 - A board test.
 
 ## Access time
