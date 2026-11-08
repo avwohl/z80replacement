@@ -380,27 +380,23 @@ bench.
 
 ### Size and speed
 
-Place and route of `z80r_top` with the debug unit, the ACIA, mode 2 and the
-DDR3L controller, on the 85F, seeds 1 and 2: 11043 LUT4, 2908 flip-flops,
-18 block RAMs, 1 PLL and 2 DQSBUFM. The highest bus clock is 17.1 MHz to
-19.1 MHz. The system clock of the controller reaches 52.4 MHz to 52.6 MHz
-against the necessary 50 MHz. The critical path of that clock is in
+The full design has the debug unit, the ACIA, mode 2, the boot copy and
+the DDR3L controller. Place and route on the 85F, seeds 1 to 3 (8 November
+2026): 11407 LUT4, 3286 flip-flops, 18 block RAMs, 1 PLL and 2 DQSBUFM.
+The highest bus clock is 17.6 MHz to 18.3 MHz.
+
+The system clock of the controller is 48 MHz (47.92 MHz from the PLL). The
+clock reaches 52.2 MHz, 52.7 MHz and 49.2 MHz on the three seeds. The
+critical path of that clock is in LiteDRAM. With a system clock of 50 MHz,
+one of three seeds did not meet the timing (49.8 MHz). Thus the design uses
+48 MHz: a DDR3L clock of 96 MHz in place of 100 MHz, with no change to
 LiteDRAM.
 
-With the boot copy (`BOOT` at 1), seeds 1 to 3: 11202 LUT4, 3142
-flip-flops and 18 block RAMs. The bus clock reaches 17.2 MHz to 17.6 MHz.
-The system clock of the controller reaches 49.8 MHz, 51.6 MHz and
-58.3 MHz: seed 1 does not meet 50 MHz.
-
-CAUTION: The system clock of the DRAM controller has almost no margin in
-the full design. Before the order, decide between a lower system clock
-(the DDR3L clock CK is two times the system clock) and a change to the
-critical path in LiteDRAM. Then examine the timing again.
+CAUTION: The smallest margin is 2.6 % (seed 3). Examine the timing again
+after each change to the design.
 
 ### Not done yet
 
-- A shorter miss. The synchronizers on the bus side take most of the time
-  of a miss at a low bus clock (see "Access time").
 - A bus master on /BUSREQ cannot reach the memory of mode 2.
 - A board test.
 
@@ -418,21 +414,27 @@ data read:
 | 20 MHz | about 75 ns |
 
 Mode 1 gives the data in time at all of these clocks. In mode 2, a read of
-the DRAM through LiteDRAM takes 12 to 14 system clocks (240 ns to 280 ns),
-plus the clock crossing in each direction. That is longer than a fetch, so
-mode 2 has a cache: a cache hit gives the data in time, and a miss inserts
-wait states. `tb_mem2.sv` measures the wait states of a miss (8 November
-2026):
+the DRAM through LiteDRAM takes 12 to 14 system clocks (250 ns to 290 ns at
+48 MHz), plus the clock crossing in each direction. That is longer than a
+fetch, so mode 2 has a cache: a cache hit gives the data in time, and a
+miss inserts wait states. Two parts make a miss shorter:
 
-| Bus clock | Wait states for each miss | Time |
-|---|---|---|
-| 4 MHz | 6.2 | 1.55 µs |
-| 10 MHz | 10.0 | 1.0 µs |
-| 20 MHz | 12.5 | 625 ns |
+- The reply of the DRAM side crosses into the bus clock with one register
+  on the falling edge and one on the rising edge.
+- On the edge of the fill, the line also goes into a bypass register, so
+  the read does not wait for one more read of the block RAM.
 
-At 4 MHz, the synchronizers on the bus side take most of the time. The
-speed of a real program depends on the hit rate of the cache. Measure the
-hit rate with RomWBW.
+`tb_mem2.sv` measures the wait states of a miss (8 November 2026):
+
+| Bus clock | Wait states for each miss | Time | Before the two parts |
+|---|---|---|---|
+| 4 MHz | 5.1 | 1.28 µs | 6.2 |
+| 10 MHz | 8.8 | 0.88 µs | 10.0 |
+| 20 MHz | 12.3 | 615 ns | 12.5 |
+
+At 20 MHz, the DRAM read takes most of the time. The speed of a real
+program depends on the hit rate of the cache. Measure the hit rate with
+RomWBW.
 
 ## Configuration flash
 

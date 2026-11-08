@@ -15,7 +15,7 @@
     "sdram_phy":       "ECP5DDRPHY",
     "device":          "LFE5U-85F-6MG285C",
     "input_clk_freq":  25e6,
-    "sys_clk_freq":    50e6,
+    "sys_clk_freq":    48e6,
     "init_clk_freq":   25e6,
     "user_ports": {
         # The init sequencer (z80r_dram_init.sv) uses the port for the read

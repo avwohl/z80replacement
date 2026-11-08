@@ -34,7 +34,7 @@ C:\temp\tools\litex-venv\Scripts\python -m pip install litex==2024.12 litedram==
 |---|---|
 | Memory | DDR3, 2 bytes (one x16 part), timing of the MT41K128M16 (the class of the IS43TR16128DL) |
 | PHY | `ECP5DDRPHY`, rate 1:2 |
-| Clocks | 25 MHz oscillator in. The PLL of the core makes the system clock (50 MHz) and twice the system clock for the PHY (100 MHz, the DDR3L clock CK). |
+| Clocks | 25 MHz oscillator in. The PLL of the core makes the system clock (48 MHz) and twice the system clock for the PHY (96 MHz, the DDR3L clock CK). The PLL gives 575 MHz / 6 = 95.8 MHz, within the 1% of `litedram_gen`. |
 | CPU | none. The control bus (`wb_ctrl`, Wishbone) is a port of the core. |
 | User port | `z80`, native: 128-bit words, a 24-bit word address (256 MB). The port does not wait for `init_done` (`block_until_ready` is `False`), because the init sequencer uses the port for the read leveling. |
 
@@ -70,8 +70,8 @@ copy for iverilog:
 
 `mingw32-make test` runs `tb_native.sv`. The bench sets `init_done`
 through the control bus, writes words and one byte through the native
-port, and reads them back. A read takes 12 to 14 system clocks (240 ns to
-280 ns) from the command to the data.
+port, and reads them back. A read takes 12 to 14 system clocks (250 ns to
+290 ns at 48 MHz) from the command to the data.
 
 ## The init sequencer
 
@@ -91,7 +91,7 @@ core (`csr.h` and `sdram_phy.h`):
 4. `init_done` to 1.
 
 The program of the hardware core has 34 steps, and the delays take
-241600 clocks (4.8 ms at 50 MHz).
+241600 clocks (5.0 ms at 48 MHz).
 
 The read leveling writes a test word through the native port. Then, for
 each byte lane, for each bitslip (0 to 3) and each read delay (0 to 7),
@@ -125,12 +125,12 @@ LFE5U-85F (8 November 2026, seeds 1 and 2):
 
 | Item | Result |
 |---|---|
-| LUT4 | 2296 |
-| Flip-flops | 1122 |
+| LUT4 | 2279 |
+| Flip-flops | 1121 |
 | Block RAM | 0 |
 | PLL | 1 of 4 |
 | DQSBUFM | 2 of 14 |
-| System clock | 71.8 MHz to 74.1 MHz (50 MHz is necessary) |
+| System clock | 69.7 MHz to 73.3 MHz (48 MHz is necessary) |
 
 nextpnr placed each DQ, DM and DQS ball of the LPF, and placed the two
 DQSBUFM in the DQS groups of F2 and K2. Thus the bank split and the DQS
@@ -143,19 +143,19 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
 - **The leveling on a board.** The bench tests the leveling only against
   a model of the PHY registers. Compare the result on the first board
   with the result of the LiteX BIOS (`sdram_leveling`) on the same board.
-- **The DDR3L clock.** CK is 100 MHz. The JEDEC limit for the DLL-on mode
+- **The DDR3L clock.** CK is 96 MHz. The JEDEC limit for the DLL-on mode
   of DDR3 is 300 MHz minimum. LiteDRAM on ECP5 boards (for example the
-  OrangeCrab) operates DDR3L at about 100 MHz, below this limit. A higher
-  system clock (75 MHz gives CK 150 MHz) is possible only if the timing
-  improves. Read the data sheet of the selected part, and test the board.
+  OrangeCrab, with a 48 MHz system clock) operates DDR3L at about 100 MHz,
+  below this limit. Read the data sheet of the selected part, and test the
+  board.
 - **The reset synchronizers.** The synchronous set of item 3 above needs a
   clock while the PLL locks. Check this on the board, or find a yosys and
   nextpnr version that accept the asynchronous set.
 - **Simulation of the PHY.** The simulation core has no ECP5 PHY. Thus no
   bench tests the read leveling or the init sequence of the real core.
-- **Timing margin.** In the full design with mode 2, the system clock
-  reaches 52.4 MHz to 52.6 MHz against 50 MHz. With the boot copy, it
-  reaches 49.8 MHz to 58.3 MHz on three seeds, and one seed fails. The
+- **Timing margin.** At 50 MHz, the full design with mode 2 and the boot
+  copy did not meet the timing on one of three seeds (49.8 MHz). The
   critical path is in LiteDRAM (the ZQ calibration timer and the
-  refresher). A lower system clock also lowers CK, which is already below
-  the JEDEC limit (see above).
+  refresher). Thus the system clock is 48 MHz. The full design then
+  reaches 49.2 MHz to 52.7 MHz on three seeds, a margin of 2.6 % or more
+  ([memory.md](memory.md), "Size and speed").

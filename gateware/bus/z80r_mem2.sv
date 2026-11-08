@@ -96,7 +96,6 @@ module z80r_mem2 #(
 
   logic [IW-1:0] idx, f_idx;
   logic        busy = 1'b0;             // a line request is out
-  logic        filled = 1'b0;           // the edge after a fill: the tag read is old
   logic [15:0] req_line = '0;           // the line of the request
   assign idx = pa[IW+3:4];
   logic [127:0] dq;
@@ -122,9 +121,22 @@ module z80r_mem2 #(
     if (fill_we) ctag[f_idx] <= {1'b1, req_line[15:IW]};
   end
 
-  logic fresh, inline;
-  assign fresh  = (pa_q == pa);         // dq and tq belong to this address
-  assign inline = fresh && tq[TW] && tq[TW-1:0] == pa[19:IW+4];
+  // The bypass: on the edge of a fill, the block RAM read still gives the old
+  // line, so for the clock after the fill the line comes from byp_d.  The
+  // wait of the miss then ends one clock sooner.  From the next edge on, the
+  // block RAM gives the new line.
+  logic         byp = 1'b0;
+  logic [127:0] byp_d;
+  logic [15:0]  byp_line;
+  always_ff @(posedge clk) begin
+    byp <= fill_we;
+    if (fill_we) begin byp_d <= fill_data; byp_line <= req_line; end
+  end
+
+  logic fresh, inline, byp_hit;
+  assign fresh   = (pa_q == pa);        // dq and tq belong to this address
+  assign byp_hit = byp && byp_line == pa[19:4];
+  assign inline  = (fresh && tq[TW] && tq[TW-1:0] == pa[19:IW+4]) || byp_hit;
 
   // ---------------------------------------------------------------- misses
   logic        push, wfull;
@@ -132,11 +144,16 @@ module z80r_mem2 #(
   logic        rom_w;                   // a core write to ROM: dropped
   assign rom_w = sel_rom && !x_cyc;
 
-  // the reply: the toggle into clk
-  logic [2:0] lt = '0;
-  always_ff @(posedge clk) lt <= {lt[1:0], line_t};
+  // The reply: the toggle into clk.  The first register takes it on the
+  // falling edge, the second on the rising edge: half a clock for each, which
+  // is 25 ns even at 20 MHz, and the fill is 1.5 clocks sooner than with two
+  // rising edges.
+  logic       lt_n = 1'b0;
+  logic [1:0] lt = '0;
+  always_ff @(negedge clk) lt_n <= line_t;
+  always_ff @(posedge clk) lt <= {lt[0], lt_n};
   logic got;
-  assign got = lt[2] != lt[1];
+  assign got = lt[1] != lt[0];
 
   // A read that misses asks for the line in T2 or a wait state (t is 2 in
   // both).  Not later: in T3 and T4 of an opcode fetch the pins carry the
@@ -147,7 +164,7 @@ module z80r_mem2 #(
   always_comb begin
     push  = 1'b0;
     entry = {1'b0, pa, 8'h00};
-    if (rcyc && t == 4'd2 && !inline && !busy && !filled && fresh) begin
+    if (rcyc && t == 4'd2 && !inline && !busy && fresh) begin
       push = 1'b1;  entry = {1'b0, pa[19:4], 4'h0, 8'h00};
     end else if (wr_end && !rom_w) begin
       push = 1'b1;  entry = {1'b1, pa, wdata};
@@ -157,7 +174,6 @@ module z80r_mem2 #(
   always_ff @(posedge clk) begin
     if (push && !wfull && !entry[28]) begin busy <= 1'b1; req_line <= pa[19:4]; end
     if (got) busy <= 1'b0;
-    filled <= got;
   end
   assign fill_we   = got;
   assign fill_data = line_data;          // steady: the DRAM side changed it before the toggle
@@ -175,6 +191,6 @@ module z80r_mem2 #(
   // is full (it pushes at the end of T3, and only this side pushes).
   assign wait_n = !((rcyc && t == 4'd2 && !inline) || (wcyc && t == 4'd2 && wfull));
   assign hit    = mcyc || (io && port_hit);
-  assign q      = (io && port_hit) ? port_q : dq[8*pa_q[3:0] +: 8];
+  assign q      = (io && port_hit) ? port_q : byp_hit ? byp_d[8*pa[3:0] +: 8] : dq[8*pa_q[3:0] +: 8];
 
 endmodule

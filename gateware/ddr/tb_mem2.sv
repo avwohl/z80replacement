@@ -36,7 +36,7 @@ module tb_mem2 #(
   logic clk = 1'b0;
   always #(HALF) clk = ~clk;
   logic sclk = 1'b0;
-  always #10 sclk = ~sclk;              // 50 MHz, the clock of the DRAM core
+  always #10.4 sclk = ~sclk;            // 48 MHz, the clock of the DRAM core
 
   integer seed = 32'h3E2D;
   integer fails = 0;
