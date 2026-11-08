@@ -69,6 +69,7 @@ Status, 8 November 2026:
 | 2, timing table | Done for the estimates in [bus_timing.md](bus_timing.md). Calculate again after the LPF pin locations exist. |
 | 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The routing study has started: pin assignment, route lengths, timing on the real balls. See [routing_study.md](routing_study.md). Open: the routed escape of the FPGA and the DDR3L, and the PCBWay answer about the via and track rules. |
 | 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |
+| Schematic (phase 3, step 1) | A generated draft of the full version passes ERC and a netlist check against the pin assignment ([schematic.md](schematic.md)). The wiring of the translators found a wrong DIR polarity in the gateware, now fixed. Open: the items to check in schematic.md, the most important the Nexperia DHVQFN24 pin numbers. |
 
 ### Phase 2: bus interface on a large board
 
