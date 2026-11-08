@@ -10,8 +10,10 @@ from the circuit model of the schematic, in the same way as the schematic
 |---|---|
 | Outline, layer count, design rules | Done |
 | Placement of all 186 parts | Done. The KiCad DRC has no violation. |
-| BGA fanout, planes, routing | Not started. See [Routing](#routing). |
-| Gerber, drill, BOM and placement files for PCBWay | Not started |
+| Planes | GND and GND_USB on In2.Cu, +3V3 and +3V3_USB on In3.Cu |
+| BGA fanout, routing | Not started. See [Routing](#routing). |
+| BOM and placement files for PCBWay | Done (`make_fab.py`) |
+| Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
 ## Files
 
@@ -19,6 +21,7 @@ from the circuit model of the schematic, in the same way as the schematic
 |---|---|
 | `hardware/pcb/make_pcb.py` | Makes `z80r.kicad_pcb`, `z80r.kicad_pro` and `z80r.kicad_dru` from `hardware/schematic/model.json` and `parts.json` |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
+| `hardware/pcb/make_fab.py` | Makes the PCBWay BOM, the placement file, and the Gerber and drill files in `hardware/pcb/fab/` |
 | `hardware/schematic/parts.json` | The footprint, value and owner IC of each part. `make_sch.py` writes it. |
 
 To make the board again and check it:
@@ -29,7 +32,28 @@ python hardware/pcb/check_pcb.py
 ```
 
 `make_pcb.py` needs the KiCad Python, because it uses the `pcbnew`
-module. `check_pcb.py` runs `kicad-cli` and needs only Python.
+module. `check_pcb.py` and `make_fab.py` run `kicad-cli` and need only
+Python.
+
+## Files for PCBWay
+
+`python hardware/pcb/make_fab.py` writes these files in `hardware/pcb/fab/`:
+
+- `z80r-bom.csv`: the BOM in the PCBWay format, one line for each part
+  type. The ICs, the oscillators, the connectors, the inductors and the
+  ferrite beads have a part number. For a resistor, a capacitor or an LED,
+  the line gives a specification, and PCBWay buys a part to it. The
+  capacitor voltage rating comes from the highest voltage of its two nets:
+  6.3 V up to 3.3 V, 10 V on 5 V, 25 V on VBUS.
+- `z80r-cpl.csv`: the placement file (Designator, Mid X, Mid Y, Layer,
+  Rotation) for the 178 SMD parts. The origin is the lower left corner of
+  the board.
+- `gerber/`: the Gerber files of the 6 copper layers, the masks, the paste
+  layers, the silkscreen and the outline, and the drill files with the
+  same origin.
+
+P1 is two 20-pin headers. The BOM tells PCBWay to put their plastic body
+on the bottom side. Solder jumpers and test pads are not parts.
 
 ## PCB technology: HDI 1+4+1
 
@@ -117,9 +141,11 @@ is off: the Gerber plot removes the silkscreen in the solder mask openings.
 The board has no tracks yet. These steps are necessary:
 
 1. The BGA fanout: a microvia in each inner ball pad of the FPGA and the
-   DDR3L. A script can do this.
-2. The planes on In2.Cu and In3.Cu, with the split at the isolation
-   boundary. A script can do this.
+   DDR3L. A ball on GND or a supply must also get to In2.Cu or In3.Cu.
+   That needs a microvia on a buried via (stacked) or next to one
+   (staggered). Ask PCBWay which of these HDI structures it makes, and
+   the price. The fanout script needs this answer.
+2. The islands of +1V1, +1V35, +2V5 and +5V on In3.Cu, from the routing.
 3. The routing of approximately 500 connections. KiCad has no autorouter.
    Freerouting can route a board that KiCad exports in the Specctra DSN
    format. Freerouting is not installed on the build computer yet.

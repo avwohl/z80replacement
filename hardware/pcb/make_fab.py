@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Copyright (C) 2026 Aaron Wohl
+"""Make the files for PCBWay from the board: BOM, placement (CPL), Gerber
+and drill files.
+
+    python make_fab.py [--no-gerber]
+
+Output in fab/ (not in git):
+  z80r-bom.csv      the PCBWay BOM: one line for each part type
+  z80r-cpl.csv      the PCBWay placement file: Designator, Mid X, Mid Y,
+                    Layer, Rotation
+  gerber/           the Gerber files of all layers and the drill files
+                    (with --no-gerber, not made)
+
+The ICs, the oscillators, the connectors and the inductors have their
+part numbers in the schematic.  For a resistor or a capacitor, the BOM
+gives the specification, and PCBWay buys a part to it: the capacitor
+voltage rating comes from the highest voltage of its two nets, the
+dielectric from the value.  Solder jumpers and test pads are not parts.
+"""
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCH = os.path.join(os.path.dirname(HERE), "schematic")
+FAB = os.path.join(HERE, "fab")
+KICAD_CLI = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "KiCad", "10.0",
+                         "bin", "kicad-cli.exe")
+if not os.path.exists(KICAD_CLI):
+    KICAD_CLI = "kicad-cli"
+BOARD = os.path.join(HERE, "z80r.kicad_pcb")
+
+# the voltage of each net that is not 3.3 V or less
+NET_V = {"+5V": 5.0, "VBUS": 5.5, "+5V_EFUSE": 5.5, "EFUSE_OVLO": 5.5}
+# parts with a part number that the value does not give
+MPN = {
+    "L1": ("Murata", "DFE201610E-2R2M=P2"), "L2": ("Murata", "DFE201610E-2R2M=P2"),
+    "L3": ("Murata", "DFE201610E-2R2M=P2"), "L4": ("Abracon", "AOTA-B201610S3R3-101-T"),
+    "FB1": ("Murata", "BLM18KG601SN1D"), "FB2": ("Murata", "BLM18KG601SN1D"),
+}
+# parts that PCBWay buys to a specification
+SPEC = {"D2": "LED, green, 0402, about 2 V at 1 mA", "D3": "LED, green, 0402, about 2 V at 1 mA"}
+MAKER = {"74LVC": "Nexperia", "LFE5U": "Lattice", "W25Q": "Winbond", "SiT8008": "SiTime",
+         "IS43TR": "ISSI", "TLV": "Texas Instruments", "TPS": "Texas Instruments",
+         "USB4105": "GCT", "USBLC6": "STMicroelectronics", "RP2354": "Raspberry Pi",
+         "Si864": "Skyworks"}
+NOT_PARTS = ("JP", "TP")
+
+
+def size(fp):
+    m = re.search(r"_(0201|0402|0603)_", fp)
+    return m.group(1) if m else ""
+
+
+def net_volts(nets):
+    v = 0.0
+    for n in nets:
+        if n in NET_V:
+            v = max(v, NET_V[n])
+        elif n.startswith("Z_"):
+            v = max(v, 5.0)          # the Z80 bus side
+        elif n not in ("GND", "GND_USB"):
+            v = max(v, 3.3)
+    return v
+
+
+def farads(value):
+    m = re.fullmatch(r"([\d.]+)\s*([pnu])F", value)
+    if not m:
+        raise SystemExit("make_fab: capacitor value %r" % value)
+    return float(m.group(1)) * {"p": 1e-12, "n": 1e-9, "u": 1e-6}[m.group(2)]
+
+
+def describe(part, nets):
+    """(maker, MPN, description) of one part."""
+    ref, value, fp = part["ref"], part["value"], part["footprint"]
+    if ref in MPN:
+        return MPN[ref] + ("%s %s" % (value, size(fp)),)
+    if ref in SPEC:
+        return ("", "", SPEC[ref])
+    if ref.startswith("C"):
+        f = farads(value)
+        v = net_volts(nets)
+        rating = "25V" if v > 5.0 else "10V" if v > 3.6 else "6.3V"
+        diel = "C0G" if f < 1e-9 else "X7R" if f <= 10e-9 else "X5R"
+        return ("", "", "Capacitor, ceramic, %s, %s, %s, %s" % (value, rating, diel, size(fp)))
+    if ref.startswith("R"):
+        tol = "1%"
+        val = value.replace(" 1%", "")
+        return ("", "", "Resistor, thick film, %s ohm, %s, %s" % (val, tol, size(fp)))
+    if ref == "P1":
+        return ("chxunda", "XDZ254C-1-20-Z-3.0-G1",
+                "Round-pin header, 20 pins, 2.54 mm; 2 for each board (P1 is the two rows). "
+                "The plastic body is on the BOTTOM side, end A down (docs/mechanical.md).")
+    maker = next((m for k, m in MAKER.items() if value.startswith(k)), "")
+    return (maker, value.replace("(", "").replace(")", ""), part["desc"])
+
+
+def bom(parts, model):
+    rows = {}
+    for p in parts:
+        if p["ref"].startswith(NOT_PARTS):
+            continue
+        nets = [n for n in model[p["ref"]].values() if n]
+        maker, mpn, desc = describe(p, nets)
+        key = (maker, mpn, desc, p["footprint"])
+        rows.setdefault(key, []).append(p["ref"])
+    out = os.path.join(FAB, "z80r-bom.csv")
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Item #", "Designator", "Qty", "Manufacturer", "Mfg Part #",
+                    "Description / Value", "Package/Footprint", "Type", "Your Instructions / Notes"])
+        key_ref = lambda r: (re.sub(r"\d+", "", r), int(re.sub(r"\D", "", r) or 0))
+        for i, (key, refs) in enumerate(sorted(rows.items(), key=lambda kv: key_ref(min(kv[1], key=key_ref))), 1):
+            maker, mpn, desc, fp = key
+            refs.sort(key=key_ref)
+            qty = 2 * len(refs) if refs == ["P1"] else len(refs)
+            w.writerow([i, ",".join(refs), qty, maker, mpn, desc, fp.split(":")[1],
+                        "THT" if refs == ["P1"] else "SMD", ""])
+    return out, len(rows)
+
+
+def cpl(parts):
+    """The placement of each SMD part from the board (kicad-cli pos)."""
+    tmp = os.path.join(FAB, "pos.csv")
+    subprocess.run([KICAD_CLI, "pcb", "export", "pos", "--format", "csv", "--units", "mm",
+                    "--side", "both", "--use-drill-file-origin", "-o", tmp, BOARD], check=True, stdout=subprocess.DEVNULL)
+    keep = {p["ref"] for p in parts if not p["ref"].startswith(NOT_PARTS) and p["ref"] != "P1"}
+    out = os.path.join(FAB, "z80r-cpl.csv")
+    n = 0
+    with open(tmp, newline="", encoding="utf-8") as f, \
+            open(out, "w", newline="", encoding="utf-8") as g:
+        w = csv.writer(g)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for row in csv.DictReader(f):
+            if row["Ref"] not in keep:
+                continue
+            w.writerow([row["Ref"], "%smm" % row["PosX"], "%smm" % row["PosY"],
+                        "Top" if row["Side"] == "top" else "Bottom", row["Rot"]])
+            n += 1
+    os.remove(tmp)
+    if n != len(keep):
+        raise SystemExit("make_fab: %d parts in the CPL, %d expected" % (n, len(keep)))
+    return out, n
+
+
+def gerber():
+    d = os.path.join(FAB, "gerber")
+    os.makedirs(d, exist_ok=True)
+    layers = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,"
+              "F.Mask,B.Mask,Edge.Cuts")
+    subprocess.run([KICAD_CLI, "pcb", "export", "gerbers", "--layers", layers,
+                    "--subtract-soldermask", "--use-drill-file-origin", "-o", d + os.sep, BOARD],
+                   check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([KICAD_CLI, "pcb", "export", "drill", "--format", "excellon",
+                    "--drill-origin", "plot",
+                    "--excellon-separate-th", "--generate-map", "--map-format", "pdf",
+                    "-o", d + os.sep, BOARD], check=True, stdout=subprocess.DEVNULL)
+    return d, len(os.listdir(d))
+
+
+def main():
+    with open(os.path.join(SCH, "model.json")) as f:
+        model = json.load(f)
+    with open(os.path.join(SCH, "parts.json")) as f:
+        parts = json.load(f)
+    os.makedirs(FAB, exist_ok=True)
+    out, n = bom(parts, model)
+    print("make_fab: %s, %d lines" % (out, n))
+    out, n = cpl(parts)
+    print("make_fab: %s, %d parts" % (out, n))
+    if "--no-gerber" not in sys.argv[1:]:
+        out, n = gerber()
+        print("make_fab: %s, %d files" % (out, n))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

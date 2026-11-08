@@ -202,6 +202,45 @@ def design_rules(board):
     nc.SetuViaDrill(MM(0.1))
 
 
+# The USB area of the planes: inside the socket pin rows, ISO from the pin
+# pads (they are Z80 nets), and up to the boundary between the RP2354A
+# (top) and the isolators (bottom).  The Z80 planes keep ISO from it.
+ISO = 0.5
+USB_X = 16.35
+
+
+def zone(board, netinfo, layer, net, pts, prio):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    z.SetNet(netinfo[net])
+    z.SetAssignedPriority(prio)
+    z.SetLocalClearance(MM(0.15))
+    z.SetMinThickness(MM(0.1))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+    o = z.Outline()
+    o.NewOutline()
+    for x, y in pts:
+        o.Append(MM(x), MM(y))
+    board.Add(z)
+    return z
+
+
+def planes(board, netinfo):
+    """In2.Cu: GND and GND_USB.  In3.Cu: +3V3 and +3V3_USB.  The other
+    rails (+1V1, +1V35, +2V5, +5V) get their copper with the routing."""
+    pin_in = CY - ROW + PIN_PAD / 2           # the inner edge of the pin pads
+    ylo, yhi = pin_in + ISO, BH - pin_in - ISO
+    usb = [(0, ylo), (USB_X, ylo), (USB_X, yhi), (0, yhi)]
+    e = ISO
+    z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
+           (USB_X + e, ylo - e), (0, ylo - e)]
+    for layer, gnd, usbnet in ((pcbnew.In2_Cu, "GND", "GND_USB"),
+                               (pcbnew.In3_Cu, "+3V3", "+3V3_USB")):
+        zone(board, netinfo, layer, usbnet, usb, 1)
+        zone(board, netinfo, layer, gnd, z80, 0)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+
+
 def main():
     with open(os.path.join(SCH, "model.json")) as f:
         model = json.load(f)
@@ -214,6 +253,9 @@ def main():
 
     board = pcbnew.BOARD()
     design_rules(board)
+    # the origin of the drill, Gerber and placement files: the lower left
+    # corner of the board (make_fab.py)
+    board.GetDesignSettings().SetAuxOrigin(pcbnew.VECTOR2I(0, MM(BH)))
 
     r = pcbnew.PCB_SHAPE(board)
     r.SetShape(pcbnew.SHAPE_T_RECT)
@@ -375,6 +417,7 @@ def main():
         retry = left
     unplaced = [p["ref"] for p in retry]
 
+    planes(board, netinfo)
     out = os.path.join(HERE, "z80r.kicad_pcb")
     board.Save(out)
     write_project(os.path.join(HERE, "z80r.kicad_pro"))
