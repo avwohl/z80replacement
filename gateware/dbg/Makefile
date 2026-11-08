@@ -7,6 +7,8 @@
 #                                (--vvp-jtag) against tb_dbg_cosim
 #   mingw32-make test-udb80   -> a udb80 session through the bridge, against
 #                                tb_dbg_cosim
+#   mingw32-make test-gdb     -> a GDB session (z80 target) through the bridge,
+#                                against tb_dbg_cosim
 #   mingw32-make test-load    -> the RAM loader (tools/z80r_load.py) against
 #                                tb_dbg_cosim
 #
@@ -69,6 +71,11 @@ test-bridge: cosim
 test-udb80: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_udb80.py
 
+# GDB through the bridge, against the cosim (a GDB with the z80 target, and
+# um80 0.4.2 or later for dbg2elf)
+test-gdb: cosim
+	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_gdb.py
+
 # The RAM loader against the cosim
 test-load: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_load.py
@@ -85,4 +92,4 @@ test: $(BENCHES) $(MEMS) build/dbg_prog.hex
 clean:
 	rm -rf build $(MEMS)
 
-.PHONY: all test clean check-z80fpga cosim test-bridge test-udb80 test-load
+.PHONY: all test clean check-z80fpga cosim test-bridge test-udb80 test-gdb test-load

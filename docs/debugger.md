@@ -248,10 +248,17 @@ Before the release, do the same cases on the first board (Tests, item 4).
    `mingw32-make test-udb80` in `gateware/dbg` does a udb80 session in
    batch mode. um80 and ul80 build the program again with debug
    information. Then udb80 sets a breakpoint on a label, steps, makes a
-   backtrace through the stack, and reads the results. GDB with the z80
-   target is not tested yet, because the GDB 18.1 of the Windows test
-   computer has no z80 target. `test_bridge.py` sends the same packets
-   as GDB.
+   backtrace through the stack, and reads the results.
+   `mingw32-make test-gdb` does the same session with GDB. `dbg2elf`
+   (um80 0.4.2) makes an ELF file from the debug information. GDB then
+   loads the unwinder `udb80_unwind.py` of um80. The test examines a
+   breakpoint on a label, `info registers`, `stepi`, a backtrace,
+   `monitor status`, a memory write, and the results of the program.
+   The GDB must have the z80 target. On Windows, use the `gdb-multiarch`
+   18.1 of MSYS2 (`C:\msys64\ucrt64\bin`). The `gdb` of WinLibs has no
+   z80 target. Set `Z80R_GDB` to use a different GDB. If no GDB has the
+   z80 target, the test reports `SKIP`. Set `Z80R_REQUIRE_GDB=1` to make
+   the test fail in that case.
 3. The RAM loader (`tools/z80r_load.py`) against the cosim:
    `mingw32-make test-load` in `gateware/dbg`. [loader.md](loader.md)
    gives the test.
