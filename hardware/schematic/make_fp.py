@@ -15,9 +15,11 @@ The geometry is the geometry of hardware/placement_study/make_study.py:
   Z80_DIP-40_SocketPins               40 plated holes, 2.54 mm pitch, rows
                                       15.24 mm apart, pin 1 at the USB-C end
 
+  TI_VQFN-HR-10_2x2mm_P0.5mm          the TPS259470 (TI RPW0010A, drawing
+                                      4225183/A)
+
 docs/schematic.md lists the footprints that a person must check against the
-manufacturer drawings before the layout, and the RPW package of the
-TPS259470 (TI_VQFN-HR-10_2x2mm_P0.5mm), which is not here yet.
+manufacturer drawings before the layout.
 """
 import os
 import sys
@@ -102,9 +104,30 @@ def socket_pins():
                      "through_hole", items, 52.0, 17.0)
 
 
+def rpw10():
+    """TI RPW0010A (VQFN-HR, 2 x 2 mm): the land pattern example of drawing
+    4225183/A in the TPS25947 data sheet (SLVSFC9C).  Pins 1 to 4 on the left
+    (top to bottom), 7 to 10 on the right (bottom to top), 5 (IN) and 6 (OUT)
+    in the middle.  The corner pads 1, 4, 7 and 10 are L-shaped: a pad and a
+    leg to the package edge, two rectangles with one number."""
+    items = []
+    for num, x, y in (("1", -0.9, -0.7), ("4", -0.9, 0.7), ("7", 0.9, 0.7), ("10", 0.9, -0.7)):
+        items.append(smd(num, x, y, 0.6, 0.3))
+        lx = -0.725 if x < 0 else 0.725
+        ly = -0.875 if y < 0 else 0.875
+        items.append(smd(num, lx, ly, 0.25, 0.65))
+    for num, x, y in (("2", -0.9, -0.225), ("3", -0.9, 0.225), ("8", 0.9, 0.225), ("9", 0.9, -0.225)):
+        items.append(smd(num, x, y, 0.6, 0.25))
+    items.append(smd("5", -0.25, 0, 0.3, 2.4))
+    items.append(smd("6", 0.25, 0, 0.3, 2.4))
+    return footprint("TI_VQFN-HR-10_2x2mm_P0.5mm",
+                     "TI RPW0010A VQFN-HR, 2 x 2 mm (TPS25947), land pattern of drawing 4225183/A",
+                     "smd", items, 2.9, 2.9)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for fp in (csfbga285(), dhvqfn24(), socket_pins()):
+    for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10()):
         with open(os.path.join(OUT, fp[1] + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as f:
             f.write(S.dump(fp) + "\n")
         print("%s/%s.kicad_mod" % (OUT, fp[1]))

@@ -15,7 +15,7 @@ below against the data sheets. No layout exists yet.
 | File | Function |
 |---|---|
 | `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, and the power symbols of the rails |
-| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins, with the geometry of the placement study |
+| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study), and of the TPS259470 (TI RPW0010A) |
 | `make_sch.py` | Writes the project, the root sheet and five sheets, and `model.json` |
 | `check_sch.py` | Runs ERC and compares the netlist with the model and with the other sources |
 | `ecp5_csfbga285.csv` | The 285 balls of the csfBGA285: function, bank, dual function, pair. Made from the Lattice pinout file. |
@@ -116,10 +116,11 @@ Check these items against the data sheets before the layout:
    (SCAS375) for the 24-pin packages. Check them, and the footprint, against
    the Nexperia data sheet and the SOT815-1 drawing. TI marks pin 23 as "NC,
    VCCB". The model puts pin 23 on 3.3 V.
-4. **TPS259470 footprint.** `z80r:TI_VQFN-HR-10_2x2mm_P0.5mm` does not
-   exist yet. Draw it from the land pattern of TI drawing 4225183/A
-   (RPW0010A) in the TPS25947 data sheet (SLVSFC9C). KiCad has the RPU
-   package, which is a different package.
+4. **TPS259470 footprint.** Done: `make_fp.py` draws
+   `z80r:TI_VQFN-HR-10_2x2mm_P0.5mm` from the land pattern example of TI
+   drawing 4225183/A (RPW0010A) in the TPS25947 data sheet (SLVSFC9C). The
+   corner pads 1, 4, 7 and 10 are L-shaped. Compare the footprint with the
+   drawing once more before the order.
 5. **RP2354A support parts.** "Hardware design with RP2350" (8 November
    2026) agrees with these parts of the model:
    - 33 Ω and 4.7 µF on VREG_AVDD
