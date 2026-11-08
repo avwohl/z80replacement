@@ -10,11 +10,11 @@ from the circuit model of the schematic, in the same way as the schematic
 |---|---|
 | Outline, layer count, design rules | Done |
 | Placement of all 186 parts | Done. The KiCad DRC has no violation. |
-| Planes | GND and GND_USB on L2 and L5. +3V3_USB on L4 (USB side), a +3V3 area on L4 under U1. |
+| Planes | GND and GND_USB on L2 and L5. +3V3_USB on L4 (USB side). |
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
-| Escape of U1 | Done: all 115 signal balls (`escape_u1.py`) |
+| Escape of U1 and U5 | Done: all 115 signal balls of U1 and all 51 of U5 (`escape_bga.py`) |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done: 240 connections. See [Routing](#routing). |
+| Signal routing | Not done: 239 connections. The router (`route_signals.py`) does not converge. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -24,9 +24,10 @@ from the circuit model of the schematic, in the same way as the schematic
 |---|---|
 | `hardware/pcb/make_pcb.py` | Makes `z80r.kicad_pcb`, `z80r.kicad_pro` and `z80r.kicad_dru` from `hardware/schematic/model.json` and `parts.json`, and adds the copper of the data files below |
 | `hardware/pcb/dump_board.py` | Writes the copper of a board to JSON (`build/base.json`) |
-| `hardware/pcb/escape_u1.py` | The escape of the U1 signal balls (an integer linear program, scipy). Writes `escape/u1.json`. |
+| `hardware/pcb/geom.py` | The board geometry that the scripts share: outline, isolation boundary, USB area |
+| `hardware/pcb/escape_bga.py` | The escape of the signal balls of a BGA (an integer linear program, scipy). Writes `escape/u1.json` and `escape/u5.json`. |
 | `hardware/pcb/power_route.py` | The hops of the supply pads and the rail tracks on L3 and L4 (a maze router on a 0.05 mm raster). Writes `power/power.json`. |
-| `hardware/pcb/route.py`, `prep_dsn.py`, `import_ses.py` | The signal routing with Freerouting. `route/z80r.ses` keeps the result. |
+| `hardware/pcb/route_signals.py`, `sigroute.c` | The signal router: a negotiated-congestion grid router in C, called from Python. Writes `signals/signals.json`. |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
 | `hardware/pcb/make_fab.py` | Makes the PCBWay BOM, the placement file, and the Gerber and drill files in `hardware/pcb/fab/` |
 | `hardware/schematic/parts.json` | The footprint, value and owner IC of each part. `make_sch.py` writes it. |
@@ -35,16 +36,20 @@ To make the board again and check it (in `hardware/pcb`):
 
 ```
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
-python escape_u1.py build/base.json escape/u1.json
-python power_route.py build/base.json escape/u1.json power/power.json
+python escape_bga.py U1 build/base.json escape/u1.json
+python escape_bga.py U5 build/base.json escape/u5.json
+python power_route.py build/base.json escape/u1.json,escape/u5.json power/power.json
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 python check_pcb.py
+python route_signals.py
+"%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 ```
 
 `make_pcb.py` needs the KiCad Python, because it uses the `pcbnew`
 module. The first run writes `build/base.json`: the board after the
-placement and the fixed fanout. `escape_u1.py` and `power_route.py` need
-the system Python with numpy, scipy and shapely.
+placement and the fixed fanout. `escape_bga.py`, `power_route.py` and
+`route_signals.py` need the system Python with numpy, scipy and shapely.
+`route_signals.py` also needs gcc: it compiles `sigroute.c`.
 
 The data files keep the hash of `build/base.json`. If the placement or the fanout changes,
 `make_pcb.py` does not use old data files and tells you to run the two
@@ -104,7 +109,7 @@ Layer stack (6 layers, 1.0 mm):
 | L1 | F.Cu | Parts. The escape of the BGA signals (approximately 105 of the 115 FPGA signals). |
 | L2 | In1.Cu | GND plane (GND and GND_USB). The escape of the other BGA signals. |
 | L3 | In2.Cu | The +1V1 area over the core of the FPGA. Supply and signal routing. |
-| L4 | In3.Cu | Signals (the escape of the level translators, the long Z80 bus runs) and rail tracks. +3V3_USB plane on the USB side, +3V3 area under U1. After the routing, a +3V3 zone fills the free area. |
+| L4 | In3.Cu | Signals (the level translators, the long Z80 bus runs, the signals under U1) and rail tracks. +3V3_USB plane on the USB side. After the routing, a +3V3 zone fills the free area. |
 | L5 | In4.Cu | GND plane (GND and GND_USB) |
 | L6 | B.Cu | Parts, signals |
 
@@ -137,15 +142,15 @@ balls. All 115 signal balls are in the outer four rings.
 
 Then the data files add this copper:
 
-- `escape_u1.py`: the escape of the 115 U1 signal balls to a border
-  0.5 mm outside the outer balls. 105 balls use L1 only. 10 balls use V1
-  in the pad, an L2 track and a V1 back to L1. The program is an exact
-  integer linear program on a 0.25 mm lattice: each track has 0.089 mm
-  clearance to each ball pad and to the fanout copper of L2.
+- `escape_bga.py`: the escape of the signal balls of U1 (115) and U5
+  (51) to a border outside the outer balls (U1: 0.75 mm, U5: 0.8 mm). Most
+  balls use L1 only. About 10 balls of U1 and 4 of U5 use V1 in the pad,
+  an L2 track and a V1 back to L1. The program is an exact integer linear
+  program on a lattice of half the ball pitch: each track has 0.089 mm
+  clearance to each ball pad and to the fanout copper of L2. The cost of
+  the distance from the exit to the other pads of the net selects the side.
 - `power_route.py`: a hop (V1, a stub on L2 or L5, V2) for each supply
-  pad of the other parts and for each signal pin of the six level
-  translators. The translators have 0.5 mm pins under the DDR3L, so their
-  signals go down to L4. Then a maze router on a 0.05 mm raster joins the
+  pad of the other parts. Then a maze router on a 0.05 mm raster joins the
   hops of each rail on L3 and L4, with V3 between the layers. The rail
   tracks are 0.15 mm to 0.3 mm, and 0.089 mm clearance applies only inside
   the BGA areas (0.1016 mm outside).
@@ -235,8 +240,21 @@ To get all parts on the board, these changes were necessary:
 - SW1, the BOOTSEL button (C&K KXT311LHS, 3.0 × 2.0 mm), must be on the
   top side (the `TOP_ONLY` set): only the top side is reachable with the
   module in the socket ([recovery.md](recovery.md)).
-- JP2 joins GND_USB and GND. The placement puts it across the gap between
-  the USB planes and the main planes, with one pad on each side.
+- JP2 joins GND_USB and GND. It sits across the low edge of the USB
+  area, left of socket pin 1, with one pad on each side.
+- The USB area ends 0.85 mm from the socket pin pads (`geom.py`): a 0.55 mm
+  Z80-side channel for the tracks to socket pins 1 to 6 and 35 to 40, and
+  a 0.3 mm gap (the gap of JP2). The RP2354A is 0.9 mm below the middle,
+  so that SW1 and U22 fit above it. U22 has a 0.1 mm courtyard margin.
+  EFUSE_FLT_N has no pull-up resistor: the firmware turns on the pull-up of
+  GPIO 13 ([board_pins.md](board_pins.md)).
+- The DDR3L pads are 0.40 mm (the IPC-7351 land for 0.45 mm balls at
+  0.8 mm pitch), not the 0.52 mm of the KiCad footprint. One track then
+  fits between two balls.
+- The DDR3L and the six translators are 1.5 mm east of the middle of the
+  free length: a wider gap between U1 and U5.
+- No small part is on the top side beside U1 or between U1 and U5: that
+  space is for the fan-out of the escape.
 
 The references are on the fabrication layers, not on the silkscreen. The
 board does not have the area for them. PCBWay places the parts from the
@@ -246,35 +264,37 @@ is off: the Gerber plot removes the silkscreen in the solder mask openings.
 
 ## Routing
 
-The board has the supply copper and the escape of U1. The 240 signal
-connections are not routed. The DRC (`check_pcb.py`) has no violation. Without `--routed` it does not count the open ends of the escape tracks.
+The board has the supply copper and the escape of U1 and U5. The 239
+signal connections are not routed. The DRC (`check_pcb.py`) has no
+violation. Without `--routed` it does not count the open ends of the
+escape tracks.
 
-`route.py` routes the signals with Freerouting 2.5.0 (the Java version
-with a Java 25 runtime, in `C:/temp/tools`). `prep_dsn.py` changes the
-Specctra file of KiCad before the routing:
+`route_signals.py` is the signal router. It makes grids of 0.05 mm cells
+with the exact distance from each cell to the copper of the board, and
+calls `sigroute.c` (through ctypes):
 
-- It makes all copper of the board fixed: the router does not move it.
-- L2 and L5 are power layers: the router does not route on them.
-- The router has only V4 and V3, and a via keepout over the two BGAs.
-- The supply nets are in the class `power`, which the router ignores.
+- Layers F.Cu, In2.Cu, In3.Cu and B.Cu. Layer changes: V4 (outside the
+  BGAs), V3 (L3-L4), and a "hop": V1, a stub on L2 (L5) and V2 at 0.35 mm,
+  between L1 and L3 (L6 and L4).
+- Rules: 0.089/0.089 mm in a BGA area (the ball field + 1.5 mm). Outside
+  it, 0.1/0.127 mm on the outer layers and 0.1/0.1 mm on the inner layers.
+  Each rule has a raster margin of 0.036 mm.
+- A net of the USB side stays in the USB area, a net of the Z80 side
+  stays out of it.
+- Negotiated congestion (PathFinder): each route "claims" the cells near
+  its tracks, vias and hops for the other nets. Each iteration routes all
+  nets again. A claimed cell then costs more, and a cell with conflicts in
+  the earlier iterations has a history cost.
 
-The command line options stop the Freerouting usage data, the
-graphical interface, the fanout stage and the neck-down of tracks at the
-pads. `import_ses.py` adds the new tracks and vias to the board. The KiCad
-import of a session file removes all tracks of the board, thus the
-script imports into a copy and adds the new items.
+Results (8 November 2026): each net has a route, but about 160 of the 189
+nets keep a conflict with another net after 40 to 60 iterations. A set of
+40 random nets converges in 3 iterations. A set of 80 does not. The
+conflicts are at the escape exits of U5, under U5 on L4 and B.Cu (the six
+translators with about 100 pins at 0.5 mm pitch), and north of U1.
 
-Results so far:
+The first test used Freerouting 2.5.0: 12 passes routed about 90 of the 240
+connections and did not converge.
 
-- With the planes on L2, L4 and L5, the router could not reach most pins
-  of the level translators. The fix is the L4 escape of the translators.
-- An export of a board with no `.kicad_pro` beside it gets the KiCad
-  default rule (0.2 mm). `make_pcb.py` writes the rules also beside
-  `build/unrouted.kicad_pcb`, and `prep_dsn.py` stops if the rule is not
-  0.089 mm.
-- 12 passes of Freerouting (about 30 minutes) routed about 90 of the 240
-  connections. The router does not converge on this board.
-
-The next step is a signal router of our own: the maze router of
-`power_route.py` with four layers (L1, L3, L4, L6), V3 and V4, and rip-up
-and reroute with a congestion cost.
+`route_signals.py` writes a result with no conflict to
+`signals/signals.json`, and `make_pcb.py` adds it to the board. A result
+with conflicts goes to `build/signals_conflicts.json`.

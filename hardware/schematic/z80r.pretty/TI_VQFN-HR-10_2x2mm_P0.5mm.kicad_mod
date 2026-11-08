@@ -4,7 +4,7 @@
 	(layer "F.Cu")
 	(descr "TI RPW0010A VQFN-HR, 2 x 2 mm (TPS25947), land pattern of drawing 4225183/A")
 	(property "Reference" "REF**"
-		(at 0 -2.45 0)
+		(at 0 -2.3 0)
 		(layer "F.SilkS")
 		(effects
 			(font
@@ -14,7 +14,7 @@
 		)
 	)
 	(property "Value" "TI_VQFN-HR-10_2x2mm_P0.5mm"
-		(at 0 2.45 0)
+		(at 0 2.3 0)
 		(layer "F.Fab")
 		(effects
 			(font
@@ -95,8 +95,8 @@
 		(layers "F.Cu" "F.Paste" "F.Mask")
 	)
 	(fp_rect
-		(start -1.45 -1.45)
-		(end 1.45 1.45)
+		(start -1.3 -1.3)
+		(end 1.3 1.3)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -105,8 +105,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_rect
-		(start -1.25 -1.25)
-		(end 1.25 1.25)
+		(start -1.1 -1.1)
+		(end 1.1 1.1)
 		(stroke
 			(width 0.1)
 			(type solid)

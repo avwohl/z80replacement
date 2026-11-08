@@ -3,7 +3,7 @@
 """The copper of the supply nets: the hops of the pads and the rail tracks
 on L3 (In2.Cu) and L4 (In3.Cu).
 
-    python power_route.py build/base.json escape/u1.json power/power.json
+    python power_route.py build/base.json escape/u1.json,escape/u5.json power/power.json
 
 Needs the system Python with numpy, scipy and shapely.  The input is the
 dump of the board after the placement and the fixed fanout, and the
@@ -36,22 +36,24 @@ import scipy.ndimage as ndi
 from shapely import contains_xy
 from shapely.geometry import LineString, Point, Polygon
 
+from geom import USB_YHI, USB_YLO
+
 RES = 0.05
 BW, BH = 52.4, 17.34
 NX, NY = int(BW / RES) + 1, int(BH / RES) + 1
-# "+3V3@U1": first only the +3V3 terminals over the +3V3 area under U1
-ORDER = ["+3V3@U1", "+3V3_USB", "+2V5", "+1V1", "+1V35", "DDR_VDD", "DDR_VDDQ", "+3V3", "+5V",
-         "VBUS", "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"]
+# The order of the rails.  The +3V3 balls of U1 come before the long +3V3
+# tree; "NET@U1" routes only the terminals over the area of the net.
+ORDER = ["+2V5", "+1V1", "+1V35", "+3V3", "+3V3_USB", "DDR_VDD", "DDR_VDDQ", "+5V", "VBUS",
+         "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"]
 # L4 is a signal layer (the escape of the translators, the long Z80 bus
-# runs), with two exceptions: +3V3_USB is a plane on the USB side, and +3V3
-# has an area under U1 (the +3V3 balls of U1 drop into it with a V3).  The
-# rest of +3V3 is a tree that joins that area.  After the routing, a +3V3
-# zone fills the free area of L4 (make_pcb.py).
+# runs, the signals under U1); +3V3_USB is a plane on the USB side.  +3V3 is
+# a tree.  After the routing, a +3V3 zone fills the free area of L4
+# (make_pcb.py).
 PLANE = {"+3V3_USB": "usb"}
-AREA = {"+1V1": 0, "+3V3": 1}    # the layer of the area of the rail
+AREA = {"+1V1": 0}               # the layer of the area of the rail
 # the level translators under U5 (0.5 mm pins, no space for an escape on
 # B.Cu): each signal pin gets a hop to L4, like a supply pad
-HOP_ALL = ("U10", "U11", "U12", "U13", "U14", "U15")
+HOP_ALL = ()     # the signal router makes the hops of the translators (bottom hops)
 WIDTH = {"+1V1": 0.25, "+1V35": 0.2, "+2V5": 0.15, "DDR_VDD": 0.15, "DDR_VDDQ": 0.15,
          "+5V": 0.2, "VBUS": 0.3, "+1V1_USB": 0.15, "+5V_EFUSE": 0.2, "VREG_AVDD": 0.15,
          "+3V3": 0.15, "+3V3_USB": 0.15}
@@ -135,6 +137,8 @@ def hops(d, esc, out):
                     if any(g.distance(land) < 0.2 for lay in (l_stub, l_pw)
                            for g, n in near(items[lay], x, y)):
                         continue
+                    if not (0.5 <= x <= BW - 0.5 and 0.5 <= y <= BH - 0.5):
+                        continue                # a rail must reach the hop
                     if any(math.hypot(hx - x, hy - y) < hs / 2 + 0.2 + R_UV for hx, hy, hs in holes):
                         continue
                     stub = LineString([(px, py), (x, y)]).buffer(STUB / 2)
@@ -213,8 +217,7 @@ class Router:
             if z["layer"] == "I2" and z["net"] == "+1V1":
                 self.core = contains_xy(Polygon(z["pts"]), XX, YY)
                 self.own[0][self.core] = nid["+1V1"]
-        pin_in = CY - ROW + PIN_PAD / 2
-        ylo, yhi = pin_in + ISO, BH - pin_in - ISO
+        ylo, yhi = USB_YLO, USB_YHI
         self.domain = {"usb": (XX <= USB_X) & (YY >= ylo) & (YY <= yhi),
                        "main": ~((XX <= USB_X + ISO) & (YY >= ylo - ISO) & (YY <= yhi + ISO))}
         self.edge = (XX < EDGE) | (XX > BW - EDGE) | (YY < EDGE) | (YY > BH - EDGE)
@@ -297,6 +300,8 @@ class Router:
                 nx, ny = x + dx, y + dy
                 if nx < 0 or ny < 0 or nx >= NX or ny >= NY:
                     continue
+                if self.edge_w[ny, nx]:
+                    continue
                 if blk[l][ny, nx]:
                     near_start = l == l0 and abs(nx - sx) * RES < 0.3 and abs(ny - sy) * RES < 0.3
                     if not (near_start or (tree is not None and tree[l][ny, nx])):
@@ -342,7 +347,9 @@ class Router:
         for l in (0, 1):
             foreign = (self.own[l] != 0) & (self.own[l] != n)
             dist = ndi.distance_transform_edt(~foreign) * RES
-            blk.append((dist < self.clr + w / 2 + 0.05) | self.edge)
+            m = EDGE + w / 2 + 0.03                    # copper to the board edge
+            self.edge_w = (XX < m) | (XX > BW - m) | (YY < m) | (YY > BH - m)
+            blk.append((dist < self.clr + w / 2 + 0.05) | self.edge_w)
             vok2.append(dist >= 0.34)
         vok = vok2[0] & vok2[1] & ~self.edge
         for vx, vy in self.hops:
@@ -423,8 +430,10 @@ class Router:
 def main(src, esc_file, dst):
     with open(src, encoding="utf-8") as f:
         d = json.load(f)
-    with open(esc_file, encoding="utf-8") as f:
-        esc = json.load(f)["escape"]
+    esc = []
+    for name in esc_file.split(","):            # escape/u1.json,escape/u5.json
+        with open(name, encoding="utf-8") as f:
+            esc += json.load(f)["escape"]
     with open(src, "rb") as f:
         out = {"base": hashlib.sha256(f.read()).hexdigest()[:16], "by": "power_route.py"}
     fail = hops(d, esc, out)

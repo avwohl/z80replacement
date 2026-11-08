@@ -108,6 +108,10 @@ The Si8642EA has the same pins, channels, speed and isolation rating
   connect to an operating Z80 system resets the CPU core. The isolator
   inputs of the Si8642EA have pull-ups of about 2 µA only, which is too
   weak against the pull-down of the pad.
+- **eFuse.** GPIO 12 drives EN of the eFuse U22 (EFUSE_EN), and GPIO 13
+  reads its open-drain fault output (EFUSE_FLT_N). The board has no
+  pull-up resistor on EFUSE_FLT_N: the firmware must turn on the pull-up
+  of GPIO 13.
 - **BOOTSEL.** The RP2354A starts its USB boot loader when QSPI_SS
   (pin 60) is low at reset. The firmware starts the boot loader on the
   DirtyJTAG `GOTOBOOTLOADER` command. For a board with bad firmware, the

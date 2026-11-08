@@ -29,7 +29,7 @@ import sys
 import pcbnew
 
 import dump_board
-import import_ses
+from geom import USB_YLO, USB_YHI
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCH = os.path.join(os.path.dirname(HERE), "schematic")
@@ -54,25 +54,31 @@ SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
 
 # The large parts: ref -> (x, y, rotation, bottom).  (x, y) is the courtyard
 # centre in mm, x from the USB-C end, y across the board (top view).
+U5_SHIFT = 1.5
 PLACE = {
     # top, USB domain: the receptacle front 0.5 mm past the board end (GCT
     # drawing); the RP2354A beside it, rotated so that its USB pins face J1
-    "J1":  (4.0, CY, 270, False),
-    "U2":  (12.75, CY + 0.45, 90, False),   # 0.45 mm down: U22 above it
+    "J1":  (3.9, CY, 270, False),
+    # JP2 joins GND_USB and GND: its pads are on the two sides of the low
+    # edge of the USB area, left of socket pin 1 (no channel track there)
+    "JP2": (1.0, USB_YLO, 90, True),
+    "U2":  (12.75, CY + 0.9, 90, False),   # down: SW1 and U22 above it
     # top, Z80 domain
     "U17": (20.65, 5.35, 90, False),        # QSPI flash
     "X1":  (19.4, 10.5, 0, False),          # 25 MHz
     "U16": (19.4, 13.6, 0, False),          # CLK buffer
     "U1":  (29.1, CY, 270, False),          # ECP5, the routing study orientation
-    "U5":  (42.85, CY, 90, False),          # DDR3L
+    # DDR3L: 1.5 mm east of the middle of the free length, for a wider
+    # routing gap between U1 and U5 (route_signals.py)
+    "U5":  (42.85 + U5_SHIFT, CY, 90, False),
     # bottom: the isolators straddle the boundary, side 1 (pins 1-8) toward
     # the USB end
     "U3":  (15.8, CY - 2.85, 180, True),
     "U4":  (15.8, CY + 2.85, 180, True),
     # bottom, under the DDR3L: the translators
-    "U11": (37.2, CY - 3.2, 0, True), "U12": (41.5, CY - 3.2, 0, True),
-    "U13": (45.8, CY - 3.2, 0, True), "U10": (37.2, CY + 3.2, 0, True),
-    "U15": (41.5, CY + 3.2, 0, True), "U14": (45.8, CY + 3.2, 0, True),
+    "U11": (37.2 + U5_SHIFT, CY - 3.2, 0, True), "U12": (41.5 + U5_SHIFT, CY - 3.2, 0, True),
+    "U13": (45.8 + U5_SHIFT, CY - 3.2, 0, True), "U10": (37.2 + U5_SHIFT, CY + 3.2, 0, True),
+    "U15": (41.5 + U5_SHIFT, CY + 3.2, 0, True), "U14": (45.8 + U5_SHIFT, CY + 3.2, 0, True),
 }
 # Parts that the program places, with a start point: ref -> (x, y, bottom).
 # They are placed first, in this order.
@@ -80,12 +86,12 @@ PLACE = {
 # the module in the socket
 TOP_ONLY = {"SW1"}
 HINT = {
-    "SW1": (6.0, 3.0, False),                                # BOOTSEL button
+    "SW1": (10.8, 4.2, False),                                # BOOTSEL button
     "U19": (21.6, 4.5, True), "U20": (21.6, 12.8, True),     # bucks 1V1, 1V35
     "U18": (25.5, 4.0, True), "U21": (32.0, 13.0, True),     # buck 3V3, LDO 2V5
     "D1":  (5.0, CY, True), "U6": (5.0, 4.0, True), "X2": (9.5, 13.5, True),
-    "L4":  (9.8, 4.5, True), "U22": (12.75, 3.45, False),
-    "JP1": (11.0, 14.6, True), "JP2": (16.6, 14.6, True),     # JP2: see find()
+    "L4":  (9.8, 4.5, True), "U22": (14.3, 4.2, False),
+    "JP1": (11.0, 14.6, True),
 }
 
 # the nets of the USB domain (and every net that ends in _U)
@@ -225,7 +231,7 @@ def design_rules(board):
 # pads (they are Z80 nets), and up to the boundary between the RP2354A
 # (top) and the isolators (bottom).  The Z80 planes keep ISO from it.
 ISO = 0.5
-U1_3V3_MARGIN = 0.6            # the +3V3 area of L4 under U1 (power_route.py U1_MARGIN)
+U5_LAND = 0.40                 # the DDR3L ball pads
 USB_X = 16.35
 
 
@@ -426,12 +432,10 @@ def planes(board, netinfo, core=(), other=()):
     """L2 (In1.Cu) and L5 (In4.Cu): GND and GND_USB.  L3 (In2.Cu): the
     +1V1 area over the core of the FPGA, around the L2-L3 hops of its +1V1
     balls (core); the rest of L3 is for the routing.  L4 (In3.Cu): the
-    +3V3_USB plane on the USB side and the +3V3 area under U1 (the +3V3
-    balls of U1 drop into it); the rest of L4 is for the routing, and a
-    +3V3 zone with a low priority fills the free area after the routing.
+    +3V3_USB plane on the USB side; the rest of L4 is for the routing, and
+    a +3V3 zone with a low priority fills the free area after the routing.
     The rails get their tracks from power_route.py."""
-    pin_in = CY - ROW + PIN_PAD / 2           # the inner edge of the pin pads
-    ylo, yhi = pin_in + ISO, BH - pin_in - ISO
+    ylo, yhi = USB_YLO, USB_YHI               # geom.py: the Z80-side channels at the edges
     usb = [(0, ylo), (USB_X, ylo), (USB_X, yhi), (0, yhi)]
     e = ISO
     z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
@@ -443,15 +447,10 @@ def planes(board, netinfo, core=(), other=()):
         zone(board, netinfo, layer, gnd, z80, 0)
     if core:
         zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
-    u1 = board.FindFootprintByReference("U1")
-    xs = [TOMM(p.GetPosition().x) for p in u1.Pads()]
-    ys = [TOMM(p.GetPosition().y) for p in u1.Pads()]
-    m = U1_3V3_MARGIN
-    zone(board, netinfo, pcbnew.In3_Cu, "+3V3", [(min(xs) - m, min(ys) - m), (max(xs) + m, min(ys) - m),
-                                                 (max(xs) + m, max(ys) + m), (min(xs) - m, max(ys) + m)], 2)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
+ESCAPE = ("U1", "U5")          # the BGAs with an escape from escape_bga.py
 LAYER = {"F": pcbnew.F_Cu, "I1": pcbnew.In1_Cu, "I2": pcbnew.In2_Cu, "I3": pcbnew.In3_Cu,
          "I4": pcbnew.In4_Cu, "B": pcbnew.B_Cu}
 
@@ -536,6 +535,22 @@ def add_power(board, d):
                 add_track(board, nets[n], it["a"], it["b"], LAYER[it["layer"]], w=it["w"])
                 nt += 1
     return len(d["hops"]), nt, nv
+
+
+def add_signals(board, d):
+    """The signal tracks and vias of route_signals.py."""
+    nets = board.GetNetsByName()
+    for tr in d["tracks"]:
+        add_track(board, nets[tr["net"]], tr["a"], tr["b"], LAYER[tr["layer"]], w=tr["w"])
+    for v in d["vias"]:
+        top, bot = LAYER[v["top"]], LAYER[v["bot"]]
+        # the router uses V3 between L3 and L4, and V4 for each other pair
+        through = (v["top"], v["bot"]) != ("I2", "I3")
+        if through:
+            top, bot = pcbnew.F_Cu, pcbnew.B_Cu
+        add_via(board, nets[v["net"]], v["x"], v["y"], top, bot,
+                kind=pcbnew.VIATYPE_THROUGH if through else pcbnew.VIATYPE_BURIED, size=BURIED)
+    return len(d["tracks"]), len(d["vias"])
 
 
 def main():
@@ -626,6 +641,22 @@ def main():
         else:
             loose.append(p)
 
+    # The DDR3L land: 0.40 mm pads, the IPC-7351 land for 0.45 mm balls at
+    # 0.8 mm pitch.  The KiCad footprint has 0.52 mm pads: the gap of 0.28 mm
+    # then holds a 0.089 mm track with only 6 um to spare.
+    for pad in board.FindFootprintByReference("U5").Pads():
+        pad.SetSize(pcbnew.VECTOR2I(MM(U5_LAND), MM(U5_LAND)))
+
+    # the space beside U1 on the top side is for the fan-out of its escape
+    # (route_signals.py): no small part there
+    u1 = board.FindFootprintByReference("U1")
+    bx = [TOMM(p.GetPosition().x) for p in u1.Pads()]
+    by = [TOMM(p.GetPosition().y) for p in u1.Pads()]
+    x0, x1, y0, y1 = min(bx) - 1.0, max(bx) + 1.0, min(by), max(by)
+    u5 = board.FindFootprintByReference("U5")
+    u5x0 = min(TOMM(p.GetPosition().x) for p in u5.Pads()) - 0.3
+    placed["top"] += [(x0, 0, x1, y0), (x0, y1, x1, BH), (max(bx), 0, u5x0, BH)]
+
     # 2. the other parts, near their owner
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     strip = (CY - ROW + PIN_PAD / 2 + 0.15, CY + ROW - PIN_PAD / 2 - 0.15)
@@ -666,18 +697,16 @@ def main():
             oside = HINT[ref][2]
         if target is None:
             target = (BW / 2, CY)
-        ty = min(max(target[1], strip[0]), strip[1])
+        # a part of the USB side stays in the USB area (geom.py)
+        ys = (max(strip[0], USB_YLO), min(strip[1], USB_YHI)) if usb else strip
+        ty = min(max(target[1], ys[0]), ys[1])
         best = None
         for bottom in ((False,) if ref in TOP_ONLY else (oside, not oside)):
             side = "bot" if bottom else "top"
             xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
                         (BOUNDARY[bottom] + GAP, BW - EDGE))
-            if ref == "JP2":
-                # JP2 joins GND_USB and GND: its pads are on the two sides
-                # of the gap between the USB and the main planes
-                xlo, xhi = USB_X + ISO / 2 - 1.1, USB_X + ISO / 2 + 1.1
             tx = min(max(target[0], xlo), xhi)
-            for rot in ((0,) if ref == "JP2" else (0, 90)):
+            for rot in (0, 90):
                 # the courtyard at the origin; on the bottom it is mirrored
                 # in x (a footprint off the board must not be flipped: pcbnew
                 # crashes)
@@ -692,7 +721,7 @@ def main():
                         for j in (-k, k) if abs(i) != k else range(-k, k + 1):
                             x, y = tx + i * step, ty + j * step
                             bb = (b0[0] + x, b0[1] + y, b0[2] + x, b0[3] + y)
-                            if bb[0] < xlo or bb[2] > xhi or bb[1] < strip[0] or bb[3] > strip[1]:
+                            if bb[0] < xlo or bb[2] > xhi or bb[1] < ys[0] or bb[3] > ys[1]:
                                 continue
                             if any(overlap(bb, o) for o in placed[side]):
                                 continue
@@ -710,6 +739,10 @@ def main():
         left = []
         for p in loose if step == 0.25 else retry:
             best = find(p, step)
+            if best is None and step == 0.25 and p["ref"] in HINT:
+                # a part with a hint gets the fine grid at once, before the
+                # small parts take the space
+                best = find(p, 0.1)
             if best is None:
                 left.append(p)
                 continue
@@ -729,11 +762,12 @@ def main():
         json.dump(dump_board.dump(board), f, indent=0, sort_keys=True)
     base = base_hash(base_json)
     stale = 0
-    esc = load_data(os.path.join(HERE, "escape", "u1.json"), base)
-    if esc:
-        print("make_pcb: escape of U1: %d tracks, %d V1" % add_escape(board, esc))
-    else:
-        stale += 1
+    for ref in ESCAPE:
+        esc = load_data(os.path.join(HERE, "escape", ref.lower() + ".json"), base)
+        if esc:
+            print("make_pcb: escape of %s: %d tracks, %d V1" % ((ref,) + add_escape(board, esc)))
+        else:
+            stale += 1
     pw = load_data(os.path.join(HERE, "power", "power.json"), base)
     if pw:
         print("make_pcb: supply copper: %d hops, %d tracks, %d V3" % add_power(board, pw))
@@ -744,21 +778,18 @@ def main():
     board.Save(out)
     # the board before the signal routing: route.py routes it
     board.Save(os.path.join(HERE, "build", "unrouted.kicad_pcb"))
-    # the signal tails of Freerouting (route.py), if they were routed on
-    # this board: route/z80r.json has the hash of the copper before routing
-    ses = os.path.join(HERE, "route", "z80r.ses")
-    if os.path.exists(ses) and not stale:
-        made_for = None
-        if os.path.exists(os.path.join(HERE, "route", "z80r.json")):
-            with open(os.path.join(HERE, "route", "z80r.json"), encoding="utf-8") as f:
-                made_for = json.load(f).get("copper")
-        if made_for == copper_hash():
-            board = pcbnew.LoadBoard(out)
-            print("make_pcb: route/z80r.ses: %d tracks, %d vias" % import_ses.merge(board, ses))
+    unrouted = os.path.join(HERE, "build", "unrouted.json")
+    with open(unrouted, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dump_board.dump(board), f, indent=0, sort_keys=True)
+    # the signal routing of route_signals.py, if it was made on this board
+    if not stale:
+        sig = load_data(os.path.join(HERE, "signals", "signals.json"), base_hash(unrouted))
+        if sig:
+            print("make_pcb: signals: %d tracks, %d vias, open nets: %s" % (
+                add_signals(board, sig) + (" ".join(sig["failed"]) or "none",)))
             pcbnew.ZONE_FILLER(board).Fill(board.Zones())
             board.Save(out)
         else:
-            print("make_pcb: route/z80r.ses is not from this board; run route.py again")
             stale += 1
     # the rules of the project also for build/unrouted.kicad_pcb: the
     # Specctra export of route.py takes the net class rules from them

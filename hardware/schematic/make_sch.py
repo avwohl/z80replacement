@@ -410,7 +410,8 @@ def build():
     m.r("usb", "100k", "EFUSE_OVLO", "GND_USB")
     m.r("usb", "2.21k", "EFUSE_ILM", "GND_USB")        # ILIM about 3.33 A k / RILM = 1.5 A
     m.c("usb", "10nF", "EFUSE_DVDT", "GND_USB")
-    m.r("usb", "10k", "+3V3_USB", "EFUSE_FLT_N")
+    # EFUSE_FLT_N (open drain) has no resistor: the firmware turns on the
+    # pull-up of GPIO 13 (docs/board_pins.md).  The USB end has no space.
     m.add("usb", "JP1", "Jumper", "SolderJumper_2_Open", "JP1 +5V from USB", FP_JP,
           {"1": "+5V_EFUSE", "2": "+5V"}, "Open: no USB power to the Z80 system")
     m.add("usb", "JP2", "Jumper", "SolderJumper_2_Open", "JP2 GND to USB", FP_JP,

@@ -128,7 +128,7 @@ def rpw10():
     items.append(smd("6", 0.25, 0, 0.3, 2.4))
     return footprint("TI_VQFN-HR-10_2x2mm_P0.5mm",
                      "TI RPW0010A VQFN-HR, 2 x 2 mm (TPS25947), land pattern of drawing 4225183/A",
-                     "smd", items, 2.9, 2.9)
+                     "smd", items, 2.6, 2.6)      # 0.1 mm around the pads (IPC least): the USB end is full
 
 
 def jumper2():

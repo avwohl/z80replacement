@@ -16629,32 +16629,32 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Small")
-		(at 283.21 259.08 0)
+		(lib_id "Jumper:SolderJumper_2_Open")
+		(at 288.29 256.54 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a711665c-de04-56e2-8219-1a2a287b2e6d")
-		(property "Reference" "R52"
-			(at 283.21 250.19 0)
+		(uuid "6734b170-1971-5494-9f3e-be00bc051192")
+		(property "Reference" "JP1"
+			(at 288.29 250.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "10k"
-			(at 283.21 252.73 0)
+		(property "Value" "JP1 +5V from USB"
+			(at 288.29 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
-			(at 283.21 259.08 0)
+		(property "Footprint" "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
+			(at 288.29 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16663,7 +16663,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 283.21 259.08 0)
+			(at 288.29 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16671,8 +16671,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 283.21 259.08 0)
+		(property "Description" "Open: no USB power to the Z80 system"
+			(at 288.29 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16681,23 +16681,23 @@
 			)
 		)
 		(pin "1"
-			(uuid "5c89c321-1e54-594a-bda8-03e5861b2b48")
+			(uuid "ce0df4a0-c922-519e-a534-d88aa88cdee7")
 		)
 		(pin "2"
-			(uuid "dfa223ec-640a-5e75-8193-19bb8e67955f")
+			(uuid "444efe48-f190-5b98-9159-8db208ae9e49")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "R52")
+					(reference "JP1")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+3V3_USB")
-		(at 283.21 256.54 0)
+		(lib_id "z80r:+5V_EFUSE")
+		(at 283.21 256.54 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -16713,7 +16713,7 @@
 				)
 			)
 		)
-		(property "Value" "+3V3_USB"
+		(property "Value" "+5V_EFUSE"
 			(at 283.21 256.54 0)
 			(effects
 				(font
@@ -16751,97 +16751,9 @@
 			)
 		)
 	)
-	(global_label "EFUSE_FLT_N"
-		(shape passive)
-		(at 283.21 261.62 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "b8a8afc6-ef58-5c35-b2ee-37ee318d4395")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 283.21 261.62 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
-		(lib_id "Jumper:SolderJumper_2_Open")
-		(at 317.5 256.54 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6734b170-1971-5494-9f3e-be00bc051192")
-		(property "Reference" "JP1"
-			(at 317.5 250.19 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "JP1 +5V from USB"
-			(at 317.5 252.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
-			(at 317.5 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 317.5 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Open: no USB power to the Z80 system"
-			(at 317.5 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ce0df4a0-c922-519e-a534-d88aa88cdee7")
-		)
-		(pin "2"
-			(uuid "444efe48-f190-5b98-9159-8db208ae9e49")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "JP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:+5V_EFUSE")
-		(at 312.42 256.54 270)
+		(lib_id "z80r:+5V")
+		(at 293.37 256.54 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -16849,7 +16761,7 @@
 		(dnp no)
 		(uuid "45256743-cf3d-5f7d-9ea5-94b8f55ffeed")
 		(property "Reference" "#PWR0352"
-			(at 312.42 256.54 0)
+			(at 293.37 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16857,8 +16769,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V_EFUSE"
-			(at 312.42 256.54 0)
+		(property "Value" "+5V"
+			(at 293.37 256.54 0)
 			(effects
 				(font
 					(size 1 1)
@@ -16866,7 +16778,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 312.42 256.54 0)
+			(at 293.37 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16875,7 +16787,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 312.42 256.54 0)
+			(at 293.37 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16896,64 +16808,8 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:+5V")
-		(at 322.58 256.54 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b4c3342c-47d1-5d1f-8fcd-7b54471a1c07")
-		(property "Reference" "#PWR0353"
-			(at 322.58 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 322.58 256.54 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 322.58 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 322.58 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "175cdc51-3676-556a-92f0-1bf39aef4f31")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0353")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Jumper:SolderJumper_2_Open")
-		(at 379.73 256.54 0)
+		(at 350.52 256.54 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -16961,7 +16817,7 @@
 		(dnp no)
 		(uuid "118083be-ca0c-5d4a-ae4b-b72522704c01")
 		(property "Reference" "JP2"
-			(at 379.73 250.19 0)
+			(at 350.52 250.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16969,7 +16825,7 @@
 			)
 		)
 		(property "Value" "JP2 GND to USB"
-			(at 379.73 252.73 0)
+			(at 350.52 252.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16977,7 +16833,7 @@
 			)
 		)
 		(property "Footprint" "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
-			(at 379.73 256.54 0)
+			(at 350.52 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16986,7 +16842,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 379.73 256.54 0)
+			(at 350.52 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -16995,7 +16851,7 @@
 			)
 		)
 		(property "Description" "Open: the USB cable is isolated"
-			(at 379.73 256.54 0)
+			(at 350.52 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -17020,15 +16876,15 @@
 	)
 	(symbol
 		(lib_id "z80r:GND_USB")
-		(at 374.65 256.54 90)
+		(at 345.44 256.54 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0930dc32-ae43-50ec-9663-079504f237ec")
-		(property "Reference" "#PWR0354"
-			(at 374.65 256.54 0)
+		(uuid "b4c3342c-47d1-5d1f-8fcd-7b54471a1c07")
+		(property "Reference" "#PWR0353"
+			(at 345.44 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -17037,7 +16893,7 @@
 			)
 		)
 		(property "Value" "GND_USB"
-			(at 374.65 256.54 0)
+			(at 345.44 256.54 0)
 			(effects
 				(font
 					(size 1 1)
@@ -17045,7 +16901,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 374.65 256.54 0)
+			(at 345.44 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -17054,7 +16910,63 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 256.54 0)
+			(at 345.44 256.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "175cdc51-3676-556a-92f0-1bf39aef4f31")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0353")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 355.6 256.54 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0930dc32-ae43-50ec-9663-079504f237ec")
+		(property "Reference" "#PWR0354"
+			(at 355.6 256.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 355.6 256.54 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 355.6 256.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 355.6 256.54 0)
 			(hide yes)
 			(effects
 				(font
@@ -17069,62 +16981,6 @@
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
 					(reference "#PWR0354")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 384.81 256.54 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b533951e-a429-569a-a589-49f3cc5fce8f")
-		(property "Reference" "#PWR0355"
-			(at 384.81 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 384.81 256.54 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 384.81 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 384.81 256.54 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d5d15c4b-e201-5e0f-9564-1a429b0717d9")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0355")
 					(unit 1)
 				)
 			)

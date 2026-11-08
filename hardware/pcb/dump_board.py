@@ -22,6 +22,8 @@ def dump(board):
     out = {"pads": [], "vias": [], "tracks": [], "zones": []}
     for fp in board.GetFootprints():
         for p in fp.Pads():
+            if not p.IsOnCopperLayer() and p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+                continue                # a paste or mask aperture (the 0201 footprints)
             bb = p.GetBoundingBox()
             pos = p.GetPosition()
             out["pads"].append(dict(

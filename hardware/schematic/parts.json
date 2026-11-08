@@ -1647,15 +1647,6 @@
   "desc": ""
  },
  {
-  "ref": "R52",
-  "value": "10k",
-  "footprint": "Resistor_SMD:R_0201_0603Metric",
-  "sheet": "usb",
-  "lib_id": "Device:R_Small",
-  "owner": "U22",
-  "desc": ""
- },
- {
   "ref": "JP1",
   "value": "JP1 +5V from USB",
   "footprint": "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm",
