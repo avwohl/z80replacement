@@ -3,7 +3,10 @@
 #
 #   mingw32-make core   -> build/litedram/gateware/litedram_core.v, from
 #                          litedram_ecp5.yml with litedram_gen
-#   mingw32-make test   -> tb_native.sv against the simulation core
+#   mingw32-make test   -> against the simulation core: tb_native.sv (the
+#                          native port), tb_dram_init.sv (the init sequencer)
+#                          and tb_mem2.sv (memory mode 2 with the Z80 core, at
+#                          10, 4 and 20 MHz, and with a 1 KB cache)
 #   mingw32-make fit    -> place and route of ddr_fit.sv (the core on the
 #                          DDR3L balls of z80r_mg285.lpf) on the LFE5U-85F
 #
@@ -13,6 +16,14 @@
 
 SHELL        := /bin/sh
 LITEDRAM_GEN ?= /c/temp/tools/litex-venv/Scripts/litedram_gen
+Z80FPGA      ?= ../../../z80fpga
+Z80FPGA_MIN  := 0.2.1
+CORE         := $(Z80FPGA)/rtl/core
+BUS          := ../bus
+# the Z80 side of memory mode 2, for tb_mem2
+Z80_SRC      := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(Z80FPGA)/rtl/soc/z80_mmu.sv \
+                $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv \
+                $(BUS)/z80r_afifo.sv $(BUS)/z80r_mem2.sv $(BUS)/z80r_bus.sv
 CORE_V       := build/litedram/gateware/litedram_core.v
 LPF          := ../top/z80r_mg285.lpf
 SEEDS        ?= 1 2
@@ -68,8 +79,36 @@ INIT_BENCHES := build/tb_dram_init_0.vvp build/tb_dram_init_1.vvp build/tb_dram_
 build/tb_dram_init_%.vvp: tb_dram_init.sv z80r_dram_init.sv $(SIM_SMALL)
 	$(IVERILOG) -g2012 -Ptb_dram_init.LEVEL=$* -o $@ tb_dram_init.sv z80r_dram_init.sv $(SIM_SMALL)
 
-BENCHES := build/tb_native.vvp $(INIT_BENCHES)
-test: $(BENCHES) build/init_sim.memh build/init_sim_lvl.memh
+# Memory mode 2: the Z80 core, the cache, the DRAM side and the simulation
+# core.  The init program has short delays (--delay-div): the DRAM model does
+# not check the init timing.
+check-z80fpga:
+	@$(PYTHON) -I ../check_z80fpga.py "$(Z80FPGA)" "$(Z80FPGA_MIN)"
+z80_ucode.mem: $(CORE)/z80_ucode.mem | check-z80fpga
+	cp $< $@
+z80_dispatch.mem: $(CORE)/z80_dispatch.mem | check-z80fpga
+	cp $< $@
+MEMS := z80_ucode.mem z80_dispatch.mem
+build/init_sim_fast.memh: $(SIM_SMALL) make_init.py
+	$(PYTHON) -I make_init.py $(GEN_SIM) -o $@ --delay-div 1000
+build/mem2_prog.hex: mem2_prog.z80
+	$(PYTHON) -I $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+MEM2_DEPS := tb_mem2.sv z80r_mem2_dram.sv z80r_dram_init.sv $(SIM_SMALL) $(Z80_SRC)
+MEM2_CMD   = $(IVERILOG) -g2012 -I $(CORE) $(1) -o $@ tb_mem2.sv z80r_mem2_dram.sv z80r_dram_init.sv $(SIM_SMALL) $(Z80_SRC)
+build/tb_mem2.vvp: $(MEM2_DEPS)
+	$(call MEM2_CMD,)
+build/tb_mem2_4m.vvp: $(MEM2_DEPS)
+	$(call MEM2_CMD,-Ptb_mem2.HALF=125)
+build/tb_mem2_20m.vvp: $(MEM2_DEPS)
+	$(call MEM2_CMD,-Ptb_mem2.HALF=25)
+build/tb_mem2_1k.vvp: $(MEM2_DEPS)
+	$(call MEM2_CMD,-Ptb_mem2.LINES=64)
+MEM2_BENCHES := build/tb_mem2.vvp build/tb_mem2_4m.vvp build/tb_mem2_20m.vvp build/tb_mem2_1k.vvp
+$(MEM2_BENCHES): | check-z80fpga $(MEMS)
+
+BENCHES := build/tb_native.vvp $(INIT_BENCHES) $(MEM2_BENCHES)
+test: $(BENCHES) build/init_sim.memh build/init_sim_lvl.memh build/init_sim_fast.memh \
+      build/mem2_prog.hex $(MEMS)
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | grep -E "^tb_|FAIL|PASS"; \
@@ -94,6 +133,6 @@ fit: build/ddr_fit.json $(LPF)
 	done
 
 clean:
-	rm -rf build
+	rm -rf build $(MEMS)
 
-.PHONY: all core sim-core test synth-init fit clean
+.PHONY: all core sim-core test synth-init fit clean check-z80fpga

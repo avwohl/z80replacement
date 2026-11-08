@@ -41,6 +41,13 @@
 // them with no synchronizer.  With no correct image, the module uses the
 // parameters.
 //
+// MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): every memory cycle goes to the
+// banked ROM and RAM in the DDR3L part, through a cache in block RAM, and the
+// bank ports 78h and 7Ch are internal.  The DRAM side (dclk and the m2_ ports)
+// is gateware/ddr/z80r_mem2_dram.sv, outside this module.  The core stays in
+// reset until m2_ready (the DRAM init is done).  MEM2 takes the place of the
+// overlay and of the boot copy.
+//
 // ACIA = 1 adds the console UART (z80r_acia.sv): a 68B50 at ports ACIA_BASE
 // and ACIA_BASE+1, whose cycles the bus does not see either, and a serial
 // link on clk25 to the RP2354A.  Its interrupt goes to the core with /INT.
@@ -70,7 +77,10 @@ module z80r_bus #(
     parameter logic [23:0] BOOT_OFS = 24'h400000,
     // the console ACIA (z80r_acia.sv)
     parameter bit          ACIA      = 1'b0,
-    parameter logic [7:0]  ACIA_BASE = 8'h80
+    parameter logic [7:0]  ACIA_BASE = 8'h80,
+    // memory mode 2 (z80r_mem2.sv)
+    parameter bit          MEM2       = 1'b0,
+    parameter int          MEM2_LINES = 2048
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -111,7 +121,16 @@ module z80r_bus #(
     output logic        fl_sck,
     output logic        fl_mosi,
     input  logic        fl_miso,
-    output logic        boot_ok       // the copy found an image (clk25 domain)
+    output logic        boot_ok,      // the copy found an image (clk25 domain)
+    // memory mode 2 (MEM2 = 1): the DRAM side, on dclk
+    input  logic        dclk,
+    input  logic        drst,
+    output logic [28:0] m2_req_data,
+    output logic        m2_req_valid,
+    input  logic        m2_req_pop,
+    input  logic [127:0] m2_line_data,
+    input  logic        m2_line_t,
+    input  logic        m2_ready      // the DRAM init is done (dclk domain)
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
@@ -150,8 +169,10 @@ module z80r_bus #(
   assign s_ro    = s_ok ? f_ro    : OVL_RO;
   assign s_flags = s_ok ? f_flags : {6'd0, ACIA, OVL_ECHO};
   assign s_base  = s_ok ? f_base  : ACIA_BASE;
-  assign o_hit = v_hit || u_hit;
-  assign o_q   = u_hit ? u_q : v_q;
+  logic        m_hit, m_wait_n, m2_go;       // memory mode 2
+  logic  [7:0] m_q;
+  assign o_hit = v_hit || u_hit || m_hit;
+  assign o_q   = u_hit ? u_q : m_hit ? m_q : v_q;
 
   z80_core #(
       .STROBE_1T (1'b0),
@@ -200,7 +221,7 @@ module z80r_bus #(
   // ECHO = 1 keeps the echo in the build, for a flash setting that turns it on
   z80r_pins #(.ECHO (1'b1)) u_pins (
       .clk          (clk),
-      .p_reset_n    (reset_n && boot_go),
+      .p_reset_n    (reset_n && boot_go && m2_go),
       .p_wait_n     (wait_n),
       .p_int_n      (int_n && u_irq_n),
       .p_nmi_n      (nmi_n),
@@ -248,11 +269,12 @@ module z80r_bus #(
       .b_run        (b_run),
       .o_hit        (o_hit),
       .o_q          (o_q),
-      .o_echo       (s_flags[0])
+      .o_echo       (s_flags[0]),
+      .o_wait_n     (m_wait_n)
   );
 
   generate
-    if (OVL_MAP != 16'h0000 || BOOT) begin : g_ovl
+    if ((OVL_MAP != 16'h0000 || BOOT) && !MEM2) begin : g_ovl
       z80r_ovl #(.KB (OVL_KB), .INIT (OVL_INIT), .BOOT (BOOT)) u_ovl (
           .clk (clk), .map (s_map), .ro (s_ro), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
@@ -263,7 +285,7 @@ module z80r_bus #(
       assign v_hit = 1'b0;
       assign v_q   = 8'h00;
     end
-    if (BOOT) begin : g_boot
+    if (BOOT && !MEM2) begin : g_boot
       logic done;
       logic [1:0] done_s = 2'b00;      // to the bus clock
       z80r_boot #(.OFS (BOOT_OFS), .BYTES (OVL_KB * 1024)) u_boot (
@@ -289,6 +311,26 @@ module z80r_bus #(
       assign b_we    = 1'b0;
       assign b_waddr = 16'h0000;
       assign b_wdata = 8'h00;
+    end
+    if (MEM2) begin : g_mem2
+      logic [2:0] rdy_s = 3'b000;               // m2_ready to the bus clock
+      always_ff @(posedge clk) rdy_s <= {rdy_s[1:0], m2_ready};
+      assign m2_go = rdy_s[2];
+      z80r_mem2 #(.LINES (MEM2_LINES)) u_mem2 (
+          .clk (clk), .rst_n (c_rst_n), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
+          .hit (m_hit), .q (m_q), .wait_n (m_wait_n),
+          .bank_ovr_en (1'b0), .bank_ovr (8'h00), .cur_bank (),
+          .dclk (dclk), .drst (drst), .req_data (m2_req_data), .req_valid (m2_req_valid),
+          .req_pop (m2_req_pop), .line_data (m2_line_data), .line_t (m2_line_t)
+      );
+    end else begin : g_no_mem2
+      assign m2_go        = 1'b1;
+      assign m_hit        = 1'b0;
+      assign m_q          = 8'h00;
+      assign m_wait_n     = 1'b1;
+      assign m2_req_data  = '0;
+      assign m2_req_valid = 1'b0;
     end
     if (ACIA) begin : g_acia
       z80r_acia u_acia (

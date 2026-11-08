@@ -107,7 +107,8 @@ module z80r_pins #(
     output logic        b_run,        // the pins drive the bus
     input  logic        o_hit,        // the cycle on the pins is internal
     input  logic  [7:0] o_q,          // the byte of an internal read
-    input  logic        o_echo        // the echo setting of the flash (with ECHO = 1)
+    input  logic        o_echo,       // the echo setting of the flash (with ECHO = 1)
+    input  logic        o_wait_n      // the internal /WAIT (memory mode 2); 1 otherwise
 );
 
   // The echo: ECHO = 0 takes it out of the build; o_echo is the setting of
@@ -134,9 +135,10 @@ module z80r_pins #(
   // ------------------------------------------------------------------ inputs
   // /WAIT: the real part samples it on the falling edge of T2 and of each
   // wait state.  The core reads wait_n only at the rising edge after such a
-  // T-state, so a sample on every falling edge is the same.
+  // T-state, so a sample on every falling edge is the same.  o_wait_n is the
+  // internal /WAIT of memory mode 2 (z80r_mem2.sv): a cache miss.
   logic wait_f = 1'b1;
-  always_ff @(negedge clk) wait_f <= p_wait_n;
+  always_ff @(negedge clk) wait_f <= p_wait_n && o_wait_n;
   assign c_wait_n = wait_f;
 
   // /INT and /NMI: the real part samples them on the rising edge that starts

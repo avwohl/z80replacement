@@ -5,7 +5,8 @@ RomWBW system in the DDR3L part. This file describes the controller:
 LiteDRAM, generated for the ECP5 DDR PHY.
 
 STATUS: SIMULATION AND FIT TEST ONLY. `litedram_gen` makes the controller, and the
-controller goes through place and route on the real DDR3L balls. Mode 2 does not use the controller yet.
+controller goes through place and route on the real DDR3L balls. Memory mode 2
+uses the controller ([memory.md](memory.md), "Mode 2 in the gateware").
 No board test is done yet.
 
 ## Tools
@@ -152,7 +153,6 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
   nextpnr version that accept the asynchronous set.
 - **Simulation of the PHY.** The simulation core has no ECP5 PHY. Thus no
   bench tests the read leveling or the init sequence of the real core.
-- **The bridge to the Z80.** Mode 2 needs these parts:
-  - the bank decode: 32 KB banks, ports 78H and 7CH
-  - the clock crossing to the 50 MHz system clock
-  - internal wait states for the core while a read waits for the DRAM
+- **Timing margin.** In the full design with mode 2, the system clock
+  reaches 52.4 MHz to 52.6 MHz against 50 MHz. The critical path is in
+  LiteDRAM (the ZQ calibration timer and the refresher).

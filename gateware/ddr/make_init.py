@@ -27,7 +27,9 @@ Each line of the output is one 64-bit step, in hex: op (4 bits), 12 bits of
         the six registers after it must be in the order of the ECP5 PHY
 
 --phy-base gives the LVL step another PHY address, for a bench whose core
-has no PHY registers (the simulation core).
+has no PHY registers (the simulation core).  --delay-div makes each delay
+shorter, for a bench only: the DRAM model of the simulation core does not
+check the init timing.
 """
 import argparse
 import os
@@ -89,7 +91,7 @@ def value(expr, defs):
     return total
 
 
-def program(csr, defs, lines, level, phy_base):
+def program(csr, defs, lines, level, phy_base, delay_div=1):
     def adr(name):
         if name not in csr:
             raise InitError("no CSR %s in csr.h" % name)
@@ -109,7 +111,7 @@ def program(csr, defs, lines, level, phy_base):
             continue
         m = re.fullmatch(r"cdelay\((\d+)\);", ln)
         if m:
-            steps.append((OP_DLY, 0, 4 * int(m.group(1))))
+            steps.append((OP_DLY, 0, max(1, 4 * int(m.group(1)) // delay_div)))
             continue
         raise InitError("init_sequence(): a line that the program cannot do: %r" % ln)
 
@@ -134,12 +136,14 @@ def main(argv=None):
     ap.add_argument("-o", "--output", required=True)
     ap.add_argument("--level", action="store_true", help="add the read leveling step")
     ap.add_argument("--phy-base", help="the byte address of the PHY registers for --level, in hex")
+    ap.add_argument("--delay-div", type=int, default=1,
+                    help="divide each delay, for a bench only (the DRAM model has no timing)")
     a = ap.parse_args(argv)
     try:
         csr = read_csr(os.path.join(a.generated, "csr.h"))
         defs, lines = read_phy(os.path.join(a.generated, "sdram_phy.h"))
         steps = program(csr, defs, lines, a.level,
-                        int(a.phy_base, 16) if a.phy_base else None)
+                        int(a.phy_base, 16) if a.phy_base else None, a.delay_div)
     except (InitError, OSError) as e:
         ap.error(str(e))
     with open(a.output, "w") as f:

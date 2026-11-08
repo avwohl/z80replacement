@@ -29,6 +29,12 @@
 // ACIA = 1 (the default) gives the console ACIA at ACIA_BASE (z80r_acia.sv),
 // with its link to the RP2354A on uart_rx and uart_tx at 115200 baud, on the
 // 25 MHz clock.  ACIA = 0 for a system with a serial board at that address.
+//
+// MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): the LiteDRAM core
+// (gateware/ddr, litedram_core.v, with its own PLL from clk25) on the ddr_
+// ports, and the DRAM side of mode 2 (z80r_mem2_dram.sv) on its system clock.
+// INIT_PROG is the program of the init sequencer (make_init.py).  With
+// MEM2 = 0 the DDR3L part stays in reset with CKE low.
 
 module z80r_top #(
     parameter bit DEBUG = 1'b1,
@@ -38,7 +44,10 @@ module z80r_top #(
     parameter bit          BOOT    = 1'b0,
     parameter logic [23:0] BOOT_OFS = 24'h400000,
     parameter bit          ACIA    = 1'b1,
-    parameter logic [7:0]  ACIA_BASE = 8'h80
+    parameter logic [7:0]  ACIA_BASE = 8'h80,
+    parameter bit          MEM2    = 1'b0,
+    parameter int          MEM2_LINES = 2048,
+    parameter              INIT_PROG = "../ddr/build/init_hw.memh"
 ) (
     input  logic        clk,          // bus CLK, through U16
     input  logic        reset_n,
@@ -68,7 +77,21 @@ module z80r_top #(
     output logic        uart_tx,      // console link, to the isolator
     input  logic        core_rst_n,   // /CORE_RESET, from the isolator
     inout  wire   [3:0] flash_d,      // the configuration flash, bank 8
-    output logic        flash_cs_n
+    output logic        flash_cs_n,
+    // the DDR3L part (memory mode 2), banks 3 and 6
+    output logic [13:0] ddr_a,
+    output logic  [2:0] ddr_ba,
+    output logic        ddr_ras_n,
+    output logic        ddr_cas_n,
+    output logic        ddr_we_n,
+    output logic        ddr_cs_n,
+    output logic        ddr_cke,
+    output logic        ddr_odt,
+    output logic        ddr_reset_n,
+    output logic        ddr_clk_p,
+    output logic  [1:0] ddr_dm,
+    inout  wire  [15:0] ddr_dq,
+    inout  wire   [1:0] ddr_dqs_p
 );
 
   logic [7:0] d_out;
@@ -91,9 +114,15 @@ module z80r_top #(
 
   logic fl_cs_n, fl_sck, fl_mosi;     // the boot copy (BOOT = 1)
 
+  // memory mode 2: the DRAM side, on the system clock of the LiteDRAM core
+  logic         dclk, drst, m2_req_valid, m2_req_pop, m2_line_t, m2_ready;
+  logic  [28:0] m2_req_data;
+  logic [127:0] m2_line_data;
+
   z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB),
              .BOOT (BOOT), .BOOT_OFS (BOOT_OFS),
-             .ACIA (ACIA), .ACIA_BASE (ACIA_BASE)) u_bus (
+             .ACIA (ACIA), .ACIA_BASE (ACIA_BASE),
+             .MEM2 (MEM2), .MEM2_LINES (MEM2_LINES)) u_bus (
       .clk     (clk),
       .reset_n (reset_n && core_rst_n),
       .wait_n  (wait_n),
@@ -119,8 +148,63 @@ module z80r_top #(
       .dbg_stopped (),
       .clk25 (clk25), .uart_rx (uart_rx), .uart_tx (uart_tx),
       .fl_cs_n (fl_cs_n), .fl_sck (fl_sck), .fl_mosi (fl_mosi), .fl_miso (flash_d[1]),
-      .boot_ok ()
+      .boot_ok (),
+      .dclk (dclk), .drst (drst), .m2_req_data (m2_req_data), .m2_req_valid (m2_req_valid),
+      .m2_req_pop (m2_req_pop), .m2_line_data (m2_line_data), .m2_line_t (m2_line_t),
+      .m2_ready (m2_ready)
   );
+
+  generate
+    if (MEM2) begin : g_dram
+      logic         wb_cyc, wb_stb, wb_we, wb_ack, wb_err;
+      logic  [29:0] wb_adr;
+      logic  [31:0] wb_dw, wb_dr;
+      logic         cvalid, cwe, cready, wvalid, wready, rvalid, init_done, init_error, locked;
+      logic  [23:0] caddr;
+      logic [127:0] wdat, rdat;
+      logic  [15:0] wwe;
+      litedram_core u_dram (
+          .clk (clk25), .rst (1'b0),
+          .ddram_a (ddr_a), .ddram_ba (ddr_ba), .ddram_cas_n (ddr_cas_n),
+          .ddram_cke (ddr_cke), .ddram_clk_n (1'b0), .ddram_clk_p (ddr_clk_p),
+          .ddram_cs_n (ddr_cs_n), .ddram_dm (ddr_dm), .ddram_dq (ddr_dq),
+          .ddram_dqs_n (2'b00), .ddram_dqs_p (ddr_dqs_p), .ddram_odt (ddr_odt),
+          .ddram_ras_n (ddr_ras_n), .ddram_reset_n (ddr_reset_n), .ddram_we_n (ddr_we_n),
+          .init_done (init_done), .init_error (init_error), .pll_locked (locked),
+          .user_clk (dclk), .user_rst (drst),
+          .user_port_z80_cmd_addr (caddr), .user_port_z80_cmd_ready (cready),
+          .user_port_z80_cmd_valid (cvalid), .user_port_z80_cmd_we (cwe),
+          .user_port_z80_rdata_data (rdat), .user_port_z80_rdata_ready (1'b1),
+          .user_port_z80_rdata_valid (rvalid),
+          .user_port_z80_wdata_data (wdat), .user_port_z80_wdata_ready (wready),
+          .user_port_z80_wdata_valid (wvalid), .user_port_z80_wdata_we (wwe),
+          .wb_ctrl_ack (wb_ack), .wb_ctrl_adr (wb_adr), .wb_ctrl_bte (2'b00),
+          .wb_ctrl_cti (3'b000), .wb_ctrl_cyc (wb_cyc), .wb_ctrl_dat_r (wb_dr),
+          .wb_ctrl_dat_w (wb_dw), .wb_ctrl_err (wb_err), .wb_ctrl_sel (4'hF),
+          .wb_ctrl_stb (wb_stb), .wb_ctrl_we (wb_we)
+      );
+      z80r_mem2_dram #(.PROG (INIT_PROG), .NSTEPS (64)) u_side (
+          .clk (dclk), .rst (drst),
+          .req_data (m2_req_data), .req_valid (m2_req_valid), .req_pop (m2_req_pop),
+          .line_data (m2_line_data), .line_t (m2_line_t), .ready (m2_ready), .error (),
+          .wb_cyc (wb_cyc), .wb_stb (wb_stb), .wb_we (wb_we), .wb_adr (wb_adr),
+          .wb_dat_w (wb_dw), .wb_ack (wb_ack), .wb_dat_r (wb_dr),
+          .cmd_valid (cvalid), .cmd_we (cwe), .cmd_addr (caddr), .cmd_ready (cready),
+          .wdata_valid (wvalid), .wdata (wdat), .wdata_we (wwe), .wdata_ready (wready),
+          .rdata_valid (rvalid), .rdata (rdat), .lvl_result ()
+      );
+    end else begin : g_nodram
+      assign dclk = 1'b0;  assign drst = 1'b1;
+      assign m2_req_pop = 1'b0;  assign m2_line_data = '0;
+      assign m2_line_t = 1'b0;  assign m2_ready = 1'b0;
+      // the DDR3L part in reset, CKE low
+      assign ddr_a = '0;  assign ddr_ba = '0;
+      assign ddr_ras_n = 1'b1;  assign ddr_cas_n = 1'b1;  assign ddr_we_n = 1'b1;
+      assign ddr_cs_n = 1'b1;  assign ddr_cke = 1'b0;  assign ddr_odt = 1'b0;
+      assign ddr_reset_n = 1'b0;  assign ddr_clk_p = 1'b0;  assign ddr_dm = '0;
+      assign ddr_dq = 16'hzzzz;  assign ddr_dqs_p = 2'bzz;
+    end
+  endgenerate
 
   // the configuration flash after the configuration
   generate

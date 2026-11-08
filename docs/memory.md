@@ -66,7 +66,7 @@ addition.
 
 STATUS: SIMULATION ONLY. `gateware/bus/z80r_ovl.sv` has the block RAM and
 the page decode. The pin stage (`z80r_pins.sv`) keeps the internal cycles
-off the bus. Mode 2 does not exist yet.
+off the bus. "Mode 2 in the gateware" below describes mode 2.
 
 ### Settings
 
@@ -275,7 +275,94 @@ change only while the core is in reset.
 
 - A change of the settings while the module operates. The settings change
   only at power-up.
-- Mode 2. [ddr3.md](ddr3.md) gives the state of the DDR3L controller.
+- A board test.
+
+## Mode 2 in the gateware
+
+STATUS: SIMULATION ONLY. `gateware/bus/z80r_mem2.sv` has the bank decode
+and the cache. `gateware/ddr/z80r_mem2_dram.sv` connects the cache to the
+DDR3L controller ([ddr3.md](ddr3.md)). No board test is done yet.
+
+### Settings
+
+| Parameter | Default | Function |
+|---|---|---|
+| `MEM2` | 0 | 1: mode 2. Mode 2 takes the place of the overlay and of the boot copy. |
+| `MEM2_LINES` | 2048 | The lines of the cache. A line is 16 bytes, so 2048 lines are 32 KB. |
+| `INIT_PROG` | `../ddr/build/init_hw.memh` | The program of the DRAM init sequencer (`z80r_top` only) |
+
+Mode 2 is only for the full version (the 85F), because the lite version has
+no DDR3L part.
+
+### Banks
+
+The bank scheme is the scheme of `z80_mmu.sv` in z80fpga:
+
+- 32 KB banks. Banks 00H to 0FH are ROM, and banks 80H to 8FH are RAM.
+- A write to port 78H or 7CH selects the bank of the low 32 KB. The high
+  32 KB is always bank 8FH.
+- After a reset, the low 32 KB is ROM bank 0.
+
+The DRAM holds the ROM at physical address 00000H to 7FFFFH and the RAM at
+80000H to FFFFFH. The CPU cannot write a ROM bank. The memory port of the
+debug unit can write a ROM bank, so the RAM loader ([loader.md](loader.md))
+can load a ROM image.
+
+### The bus in mode 2
+
+- No memory cycle goes to the bus. The bus sees /MREQ only for a refresh.
+- The I/O cycles of the bank ports 78H and 7CH do not go to the bus.
+- An opcode fetch has /M1 and /RD on the bus, and the opcode echo, as in
+  mode 1.
+- A cache miss inserts wait states. The bus sees the wait states, as for a
+  /WAIT from the bus.
+
+### The cache
+
+The cache is direct mapped, with lines of 16 bytes, in block RAM. A line is
+one 128-bit word of the DRAM controller. A read finds its line in T2. If the
+line is not in the cache, the read waits until the DRAM side gives the line.
+A write updates the line if the line is in the cache, and always goes to
+the DRAM (write-through). One FIFO carries the writes and the line requests
+to the DRAM side. Thus a read never passes an earlier write.
+
+The core stays in reset until the DRAM init is done.
+
+### Tests
+
+`mingw32-make test` in `gateware/ddr` runs `tb_mem2.sv`. The bench has the
+core, the cache, the DRAM side and the LiteDRAM simulation core. The bench
+runs at 10 MHz, 4 MHz and 20 MHz, and with a cache of 64 lines (1 KB). The program `mem2_prog.z80`
+runs from ROM bank 0 in the DRAM. The program reads and writes ROM, common
+RAM, ROM bank 1, and RAM banks 80H to 83H. The banks 82H and 83H use the
+same cache lines. The bench examines these items:
+
+1. The results of the program.
+2. No /MREQ on the bus except for a refresh, and no bank port on the bus.
+3. No /RD or /WR on the bus without /MREQ or /IORQ, except the /RD of an
+   opcode fetch.
+4. Each line request comes from T2 of a read, for the line on the pins.
+5. The core does not start before the DRAM init is done.
+
+Each of 8 deliberately broken versions of the mode 2 logic fails the
+bench.
+
+### Size and speed
+
+Place and route of `z80r_top` with the debug unit, the ACIA, mode 2 and the
+DDR3L controller, on the 85F, seeds 1 and 2: 11043 LUT4, 2908 flip-flops,
+18 block RAMs, 1 PLL and 2 DQSBUFM. The highest bus clock is 17.1 MHz to
+19.1 MHz. The system clock of the controller reaches 52.4 MHz to 52.6 MHz
+against the necessary 50 MHz. The critical path of that clock is in
+LiteDRAM.
+
+### Not done yet
+
+- The boot copy of a ROM image from the flash into the DRAM. Until then,
+  the RAM loader through the debug port must load the ROM.
+- A shorter miss. The synchronizers on the bus side take most of the time
+  of a miss at a low bus clock (see "Access time").
+- A bus master on /BUSREQ cannot reach the memory of mode 2.
 - A board test.
 
 ## Access time
@@ -291,12 +378,22 @@ data read:
 | 10 MHz | about 150 ns |
 | 20 MHz | about 75 ns |
 
-A random DDR3L access through LiteDRAM, plus the clock domain crossing,
-takes some tens of nanoseconds more than an SDR SDRAM access. Up to
-10 MHz, which is the required range (see [clock_speeds.md](clock_speeds.md)),
-the time is sufficient. At 20 MHz, the module puts the most used area in
-block RAM (the 85F has 468 KB), or inserts internal wait states as a
-setting. Measure the real latency in simulation in phase 1.
+Mode 1 gives the data in time at all of these clocks. In mode 2, a read of
+the DRAM through LiteDRAM takes 12 to 14 system clocks (240 ns to 280 ns),
+plus the clock crossing in each direction. That is longer than a fetch, so
+mode 2 has a cache: a cache hit gives the data in time, and a miss inserts
+wait states. `tb_mem2.sv` measures the wait states of a miss (8 November
+2026):
+
+| Bus clock | Wait states for each miss | Time |
+|---|---|---|
+| 4 MHz | 6.2 | 1.55 µs |
+| 10 MHz | 10.0 | 1.0 µs |
+| 20 MHz | 12.5 | 625 ns |
+
+At 4 MHz, the synchronizers on the bus side take most of the time. The
+speed of a real program depends on the hit rate of the cache. Measure the
+hit rate with RomWBW.
 
 ## Configuration flash
 

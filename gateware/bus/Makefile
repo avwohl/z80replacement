@@ -22,7 +22,8 @@ Z80FPGA ?= ../../../z80fpga
 Z80FPGA_MIN := 0.2.0
 CORE    := $(Z80FPGA)/rtl/core
 CORE_SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv
-SRC     := $(CORE_SRC) z80r_pins.sv z80r_ovl.sv z80r_boot.sv z80r_acia.sv z80r_bus.sv
+SRC     := $(CORE_SRC) $(Z80FPGA)/rtl/soc/z80_mmu.sv z80r_pins.sv z80r_ovl.sv z80r_boot.sv \
+           z80r_acia.sv z80r_afifo.sv z80r_mem2.sv z80r_bus.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp
 PACKAGE := CSFBGA285

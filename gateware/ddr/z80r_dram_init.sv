@@ -71,7 +71,7 @@ module z80r_dram_init #(
   typedef enum logic [4:0] {
     S_FETCH, S_EXEC, S_DELAY, S_CSR, S_CSR_WAIT,
     L_WCMD, L_WDATA, L_LANE, L_BS_RST, L_BS_STEP, L_DLY, L_CLR, L_RCMD, L_RDATA,
-    L_SEEN, L_INC, L_PICK, L_SET_RST, L_SET_BS, L_SET_DLY, L_SYNC, L_NEXT,
+    L_SEEN, L_INC, L_PICK, L_PICK_B, L_PICK_C, L_SET_RST, L_SET_BS, L_SET_DLY, L_SYNC, L_NEXT,
     S_DONE
   } state_t;
 
@@ -106,22 +106,18 @@ module z80r_dram_init #(
     lane_match = ok;
   endfunction
 
-  // the best setting of a pass map: the bitslip with the most passes, and
-  // the middle of its longest run
-  function automatic logic [5:0] pick(input logic [7:0] m0, input logic [7:0] m1,
-                                      input logic [7:0] m2, input logic [7:0] m3);
-    logic [7:0] row, r;
-    logic [3:0] n, bestn;
-    logic [1:0] b;
+  // The best setting of a pass map, in three clocks (L_PICK, L_PICK_B,
+  // L_PICK_C), so that the logic stays short: the count of passes of each
+  // bitslip; the bitslip with the most (the first one, if two have as many);
+  // the middle of the longest run of passes in its row.
+  function automatic logic [3:0] count8(input logic [7:0] r);
+    logic [3:0] n;
+    n = 0;
+    for (int j = 0; j < 8; j++) n = n + r[j];
+    count8 = n;
+  endfunction
+  function automatic logic [2:0] middle8(input logic [7:0] row);
     logic [3:0] run, bestrun, start, beststart;
-    bestn = 0; b = 0;
-    for (int i = 0; i < 4; i++) begin
-      r = (i == 0) ? m0 : (i == 1) ? m1 : (i == 2) ? m2 : m3;
-      n = 0;
-      for (int j = 0; j < 8; j++) n = n + r[j];
-      if (n > bestn) begin bestn = n; b = 2'(i); end
-    end
-    row = (b == 0) ? m0 : (b == 1) ? m1 : (b == 2) ? m2 : m3;
     run = 0; bestrun = 0; start = 0; beststart = 0;
     for (int j = 0; j < 8; j++) begin
       if (row[j]) begin
@@ -130,12 +126,10 @@ module z80r_dram_init #(
         if (run > bestrun) begin bestrun = run; beststart = start; end
       end else run = 0;
     end
-    // {valid, bitslip, delay}
-    pick = {bestn != 0, b, 3'(beststart + (bestrun - 1) / 2)};
+    middle8 = 3'(beststart + (bestrun - 1) / 2);
   endfunction
-
-  logic [5:0] pk;
-  assign pk = pick(pass[0], pass[1], pass[2], pass[3]);
+  logic [3:0] rowcnt [0:3];
+  logic [7:0] best_row = '0;
 
   always_ff @(posedge clk) begin
     if (rst) begin
@@ -221,9 +215,25 @@ module z80r_dram_init #(
         end
         // the best setting of the lane, and set it
         L_PICK: begin
-          best_bs <= pk[4:3]; best_d <= pk[2:0];
-          lvl_result[5*lane +: 5] <= pk[4:0];
-          if (!pk[5]) err_r <= 1'b1;
+          for (int i = 0; i < 4; i++) rowcnt[i] <= count8(pass[i]);
+          st <= L_PICK_B;
+        end
+        L_PICK_B: begin
+          if (rowcnt[0] >= rowcnt[1] && rowcnt[0] >= rowcnt[2] && rowcnt[0] >= rowcnt[3]) begin
+            best_bs <= 2'd0; best_row <= pass[0];
+          end else if (rowcnt[1] >= rowcnt[2] && rowcnt[1] >= rowcnt[3]) begin
+            best_bs <= 2'd1; best_row <= pass[1];
+          end else if (rowcnt[2] >= rowcnt[3]) begin
+            best_bs <= 2'd2; best_row <= pass[2];
+          end else begin
+            best_bs <= 2'd3; best_row <= pass[3];
+          end
+          if (rowcnt[0] == 0 && rowcnt[1] == 0 && rowcnt[2] == 0 && rowcnt[3] == 0) err_r <= 1'b1;
+          st <= L_PICK_C;
+        end
+        L_PICK_C: begin
+          best_d <= middle8(best_row);
+          lvl_result[5*lane +: 5] <= {best_bs, middle8(best_row)};
           c_adr <= base + 16'd1; c_val <= 32'd1; ret <= L_SET_RST; st <= S_CSR;
         end
         L_SET_RST: begin                // RDLY_DQ_BITSLIP_RST

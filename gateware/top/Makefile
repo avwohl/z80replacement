@@ -4,6 +4,7 @@
 #   mingw32-make lpf          -> write z80r_mg285.lpf from make_lpf.py
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #   mingw32-make report OVL_MAP=49155 OVL_KB=16 BOOT=1
+#   mingw32-make report-85k MEM2=1 -> memory mode 2 with the DDR3L controller
 #                             -> the same with memory mode 1 (OVL_MAP and
 #                                OVL_RO in decimal: 49155 is C003H)
 #
@@ -20,7 +21,8 @@ SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 DBG     := ../dbg
 SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv \
-           $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_bus.sv \
+           $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_afifo.sv $(BUS)/z80r_mem2.sv \
+           $(SOC)/z80_mmu.sv $(BUS)/z80r_bus.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
            $(DBG)/z80r_er1.sv $(DBG)/z80r_dbg_mem.sv z80r_top.sv
 PACKAGE := CSFBGA285
@@ -48,10 +50,24 @@ OVL_MAP ?= 0
 OVL_RO  ?= 0
 OVL_KB  ?= 16
 BOOT    ?= 0
-TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB)-$(BOOT).json
-build/top-%.json: $(SRC) $(MEMS)
+# Memory mode 2 (MEM2=1, the 85F only): the LiteDRAM core and the init
+# program from ../ddr (mingw32-make core there needs litedram_gen).  The
+# DRAM side reads its program with $readmemh, so yosys reads it with -defer,
+# after chparam.
+MEM2    ?= 0
+DDR     := ../ddr
+DDR_V   := $(DDR)/build/litedram/gateware/litedram_core.v
+DDR_SRC := $(DDR)/z80r_mem2_dram.sv $(DDR)/z80r_dram_init.sv
+ifeq ($(MEM2),1)
+DDR_DEPS := $(DDR_V) $(DDR)/build/init_hw.memh $(DDR_SRC)
+DDR_READ := read_verilog $(DDR_V); read_verilog -defer -sv $(DDR_SRC);
+endif
+$(DDR_V) $(DDR)/build/init_hw.memh:
+	$(MAKE) -C $(DDR) build/litedram/gateware/litedram_core.v build/init_hw.memh
+TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB)-$(BOOT)-$(MEM2).json
+build/top-%.json: $(SRC) $(MEMS) $(DDR_DEPS)
 	mkdir -p build
-	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
+	yosys -q -p "$(DDR_READ) read_verilog -defer -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) -set MEM2 $(MEM2) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
 
 report: report-12k report-85k
 
