@@ -155,10 +155,66 @@ these items:
 internal pages with the RAM loader, and then runs a program from the
 internal ROM ([loader.md](loader.md)).
 
+### The boot copy
+
+With `BOOT` at 1, the module copies a ROM image from the configuration
+flash into the block RAM of the overlay at power-up
+(`gateware/bus/z80r_boot.sv`). The core stays in reset until the copy
+ends. The bus then sees the core in reset, as with a low /RESET.
+
+| Parameter | Default | Function |
+|---|---|---|
+| `BOOT` | 0 | 1: the boot copy |
+| `BOOT_OFS` | 400000H | The flash address of the image |
+
+The image is 4 bytes `Z80R`, and then the block RAM: `OVL_KB` KB, in the
+order of the block RAM pages. If the first 4 bytes are not `Z80R`, for
+example in an erased flash, the copy stops after the 4 bytes. The block
+RAM then keeps its start contents (`OVL_INIT`, or 0), and the core starts.
+
+The copy uses the READ command (03H) of the flash in SPI mode, with SCK at
+12.5 MHz from the 25 MHz clock. SCK goes out on the CCLK ball through the
+`USRMCLK` primitive. A copy of 16 KB takes 10.5 ms, and a copy of 64 KB
+takes 42 ms.
+
+To make and write an image:
+
+```
+python3 tools/z80r_romimg.py --map C003 --kb 16 rom.bin@0000 -o rom_img.bin
+openFPGALoader -c dirtyJtag -f -o 0x400000 rom_img.bin
+```
+
+`--map` and `--kb` must be the `OVL_MAP` and `OVL_KB` of the bitstream.
+`z80r_romimg.py` puts each byte in the correct block RAM page, and stops
+with an error if a byte is not in a page of `--map`. The inputs are the
+same as for the RAM loader: `FILE@ADDR` for a binary file, or an Intel HEX
+file.
+
+CAUTION: The image must not overlap the bitstream. The uncompressed
+bitstream of this design is 1948588 bytes on the LFE5U-85F and 603232 bytes
+on the LFE5U-12F (`ecppack`, 8 November 2026). Thus 400000H (4 MB) leaves
+space. Read
+the flash back once on the first board, and compare the image, before you
+trust the `openFPGALoader` command above.
+
+`mingw32-make test` in `gateware/bus` also runs `tb_ovl.sv` with the boot
+copy. The bench has a model of the flash with the image from
+`z80r_romimg.py`, and the block RAM starts empty:
+
+1. With the image: the core does not start before the copy ends, the copy
+   reads all the image, and the program runs from the copied ROM.
+2. With an erased flash: the copy stops after the 4 bytes, `boot_ok`
+   stays 0, the block RAM stays 0, and the core starts.
+
+Place and route of `z80r_top` with the debug unit, the ACIA, 16 KB of
+overlay and the boot copy, seed 1: 7502 LUT4, 1068 flip-flops and 9 block
+RAMs. The highest bus clock is 17.8 MHz to 18.2 MHz, and the 25 MHz clock
+reaches 125 MHz to 132 MHz.
+
 ### Not done yet
 
 - A setting of the USB tool for the mode and the pages.
-- A copy of a ROM image from the configuration flash at power-up.
+- A choice between more than one ROM image in the flash.
 - Mode 2.
 - A board test.
 
@@ -185,6 +241,7 @@ setting. Measure the real latency in simulation in phase 1.
 ## Configuration flash
 
 A 128 Mbit QSPI NOR flash holds the FPGA configuration and the ROM images.
-The LFE5U-85F bitstream is a few megabytes. The rest of the flash holds ROM
-images, for example a 512 KB RomWBW image. At power-up, the FPGA copies the
-selected ROM image from flash to internal memory.
+The LFE5U-85F bitstream is about 1.9 MB (measured, see "The boot copy").
+The rest of the flash holds ROM images, for example a 512 KB RomWBW image. At power-up, the FPGA copies the
+selected ROM image from flash to internal memory. In mode 1 the boot copy
+does this (see "The boot copy" above).

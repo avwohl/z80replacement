@@ -32,6 +32,11 @@
 // z80r_ovl.sv): those 4 KB pages come from block RAM, for the core and for the
 // memory port of the debug unit, and the bus does not see their cycles.
 //
+// BOOT = 1 (with an overlay) adds the boot copy (z80r_boot.sv): after the
+// configuration, the module reads the ROM image at BOOT_OFS of the
+// configuration flash into the block RAM of the overlay, on clk25, and holds
+// the core in reset until the copy ends.
+//
 // ACIA = 1 adds the console UART (z80r_acia.sv): a 68B50 at ports ACIA_BASE
 // and ACIA_BASE+1, whose cycles the bus does not see either, and a serial
 // link on clk25 to the RP2354A.  Its interrupt goes to the core with /INT.
@@ -57,6 +62,8 @@ module z80r_bus #(
     parameter int          OVL_KB   = 16,
     parameter              OVL_INIT = "",
     parameter bit          OVL_ECHO = 1'b1,
+    parameter bit          BOOT     = 1'b0,
+    parameter logic [23:0] BOOT_OFS = 24'h400000,
     // the console ACIA (z80r_acia.sv)
     parameter bit          ACIA      = 1'b0,
     parameter logic [7:0]  ACIA_BASE = 8'h80
@@ -94,7 +101,13 @@ module z80r_bus #(
     // isolator
     input  logic        clk25,
     input  logic        uart_rx,
-    output logic        uart_tx
+    output logic        uart_tx,
+    // the configuration flash (BOOT = 1); SCK goes to USRMCLK in the top level
+    output logic        fl_cs_n,
+    output logic        fl_sck,
+    output logic        fl_mosi,
+    input  logic        fl_miso,
+    output logic        boot_ok       // the copy found an image (clk25 domain)
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
@@ -120,6 +133,10 @@ module z80r_bus #(
   logic        b_run, o_hit;
   logic  [7:0] o_q;
   logic        v_hit, u_hit, u_irq_n;            // the overlay, the ACIA
+  logic        boot_go;                          // the boot copy has ended
+  logic        b_we;                             // the writes of the boot copy
+  logic [15:0] b_waddr;
+  logic  [7:0] b_wdata;
   logic  [7:0] v_q, u_q;
   assign o_hit = v_hit || u_hit;
   assign o_q   = u_hit ? u_q : v_q;
@@ -170,7 +187,7 @@ module z80r_bus #(
 
   z80r_pins #(.ECHO (OVL_ECHO)) u_pins (
       .clk          (clk),
-      .p_reset_n    (reset_n),
+      .p_reset_n    (reset_n && boot_go),
       .p_wait_n     (wait_n),
       .p_int_n      (int_n && u_irq_n),
       .p_nmi_n      (nmi_n),
@@ -222,14 +239,36 @@ module z80r_bus #(
 
   generate
     if (OVL_MAP != 16'h0000) begin : g_ovl
-      z80r_ovl #(.MAP (OVL_MAP), .RO (OVL_RO), .KB (OVL_KB), .INIT (OVL_INIT)) u_ovl (
+      z80r_ovl #(.MAP (OVL_MAP), .RO (OVL_RO), .KB (OVL_KB), .INIT (OVL_INIT),
+                 .BOOT (BOOT)) u_ovl (
           .clk (clk), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
-          .hit (v_hit), .q (v_q)
+          .hit (v_hit), .q (v_q),
+          .bclk (clk25), .bwe (b_we), .baddr (b_waddr), .bdata (b_wdata)
       );
     end else begin : g_no_ovl
       assign v_hit = 1'b0;
       assign v_q   = 8'h00;
+    end
+    if (BOOT && OVL_MAP != 16'h0000) begin : g_boot
+      logic done;
+      logic [1:0] done_s = 2'b00;      // to the bus clock
+      z80r_boot #(.OFS (BOOT_OFS), .BYTES (OVL_KB * 1024)) u_boot (
+          .clk25 (clk25), .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
+          .miso (fl_miso), .we (b_we), .waddr (b_waddr), .wdata (b_wdata),
+          .done (done), .ok (boot_ok)
+      );
+      always_ff @(posedge clk) done_s <= {done_s[0], done};
+      assign boot_go = done_s[1];
+    end else begin : g_no_boot
+      assign boot_go = 1'b1;
+      assign fl_cs_n = 1'b1;
+      assign fl_sck  = 1'b0;
+      assign fl_mosi = 1'b0;
+      assign boot_ok = 1'b0;
+      assign b_we    = 1'b0;
+      assign b_waddr = 16'h0000;
+      assign b_wdata = 8'h00;
     end
     if (ACIA) begin : g_acia
       z80r_acia #(.BASE (ACIA_BASE)) u_acia (

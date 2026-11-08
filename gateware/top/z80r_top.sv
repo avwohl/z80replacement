@@ -14,6 +14,15 @@
 // OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md): OVL_KB of
 // block RAM, for the 4 KB pages of OVL_MAP, read-only for the core in OVL_RO.
 //
+// BOOT = 1 (with an overlay) copies the ROM image at BOOT_OFS of the
+// configuration flash into the overlay at power-up (z80r_boot.sv).  The flash
+// is in SPI mode: D0 is MOSI, D1 is MISO, D2 (/WP) and D3 (/HOLD) are held
+// high, and SCK goes out on the CCLK ball through USRMCLK.  With BOOT = 0 the
+// flash pins float and /CS is high.
+//
+// /CORE_RESET (core_rst_n, from the RP2354A) holds the core in reset, as the
+// bus /RESET does, but does not drive the bus /RESET.
+//
 // ACIA = 1 (the default) gives the console ACIA at ACIA_BASE (z80r_acia.sv),
 // with its link to the RP2354A on uart_rx and uart_tx at 115200 baud, on the
 // 25 MHz clock.  ACIA = 0 for a system with a serial board at that address.
@@ -23,6 +32,8 @@ module z80r_top #(
     parameter logic [15:0] OVL_MAP = 16'h0000,
     parameter logic [15:0] OVL_RO  = 16'h0000,
     parameter int          OVL_KB  = 16,
+    parameter bit          BOOT    = 1'b0,
+    parameter logic [23:0] BOOT_OFS = 24'h400000,
     parameter bit          ACIA    = 1'b1,
     parameter logic [7:0]  ACIA_BASE = 8'h80
 ) (
@@ -51,7 +62,10 @@ module z80r_top #(
     output logic  [1:0] led,
     input  logic        clk25,        // X1
     input  logic        uart_rx,      // console link, from the isolator
-    output logic        uart_tx       // console link, to the isolator
+    output logic        uart_tx,      // console link, to the isolator
+    input  logic        core_rst_n,   // /CORE_RESET, from the isolator
+    inout  wire   [3:0] flash_d,      // the configuration flash, bank 8
+    output logic        flash_cs_n
 );
 
   logic [7:0] d_out;
@@ -72,10 +86,13 @@ module z80r_top #(
     end
   endgenerate
 
+  logic fl_cs_n, fl_sck, fl_mosi;     // the boot copy (BOOT = 1)
+
   z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB),
+             .BOOT (BOOT), .BOOT_OFS (BOOT_OFS),
              .ACIA (ACIA), .ACIA_BASE (ACIA_BASE)) u_bus (
       .clk     (clk),
-      .reset_n (reset_n),
+      .reset_n (reset_n && core_rst_n),
       .wait_n  (wait_n),
       .int_n   (int_n),
       .nmi_n   (nmi_n),
@@ -97,8 +114,24 @@ module z80r_top #(
       .jt_tck  (jt_tck), .jt_tdi (jt_tdi), .jt_ce1 (jt_ce1), .jt_shift (jt_shift),
       .jt_update (jt_update), .jt_rstn (jt_rstn), .jt_tdo1 (jt_tdo1),
       .dbg_stopped (),
-      .clk25 (clk25), .uart_rx (uart_rx), .uart_tx (uart_tx)
+      .clk25 (clk25), .uart_rx (uart_rx), .uart_tx (uart_tx),
+      .fl_cs_n (fl_cs_n), .fl_sck (fl_sck), .fl_mosi (fl_mosi), .fl_miso (flash_d[1]),
+      .boot_ok ()
   );
+
+  // the configuration flash after the configuration
+  generate
+    if (BOOT) begin : g_flash
+      USRMCLK u_mclk (.USRMCLKI (fl_sck), .USRMCLKTS (fl_cs_n));
+      assign flash_d[0] = fl_mosi;
+      assign flash_d[1] = 1'bz;
+      assign flash_d[2] = 1'b1;
+      assign flash_d[3] = 1'b1;
+    end else begin : g_noflash
+      assign flash_d = 4'bzzzz;
+    end
+  endgenerate
+  assign flash_cs_n = fl_cs_n;
 
   // U12 drives the bus when DDIR is 1, and then the FPGA drives the B port.
   assign d     = d_drive ? d_out : 8'hzz;

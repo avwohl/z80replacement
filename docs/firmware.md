@@ -158,7 +158,9 @@ second message when the power comes back.
 
 ## Not done yet
 
-- `/CORE_RESET`. The firmware holds `/CORE_RESET` high. The RAM loader
+- `/CORE_RESET`. The gateware holds the core in reset while
+  `/CORE_RESET` is low (`gateware/top/z80r_top.sv`), but the firmware
+  always holds `/CORE_RESET` high. The RAM loader
   ([loader.md](loader.md)) stops the core with the debug unit, and does
   not need `/CORE_RESET`.
 - A board test of each function, with openFPGALoader, a terminal program

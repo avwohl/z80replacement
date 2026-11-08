@@ -3,7 +3,7 @@
 #
 #   mingw32-make lpf          -> write z80r_mg285.lpf from make_lpf.py
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
-#   mingw32-make report OVL_MAP=49155 OVL_KB=16
+#   mingw32-make report OVL_MAP=49155 OVL_KB=16 BOOT=1
 #                             -> the same with memory mode 1 (OVL_MAP and
 #                                OVL_RO in decimal: 49155 is C003H)
 #
@@ -20,7 +20,7 @@ SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 DBG     := ../dbg
 SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv \
-           $(BUS)/z80r_acia.sv $(BUS)/z80r_bus.sv \
+           $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_bus.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
            $(DBG)/z80r_er1.sv $(DBG)/z80r_dbg_mem.sv z80r_top.sv
 PACKAGE := CSFBGA285
@@ -47,10 +47,11 @@ $(LPF): make_lpf.py
 OVL_MAP ?= 0
 OVL_RO  ?= 0
 OVL_KB  ?= 16
-TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB).json
+BOOT    ?= 0
+TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB)-$(BOOT).json
 build/top-%.json: $(SRC) $(MEMS)
 	mkdir -p build
-	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
 
 report: report-12k report-85k
 

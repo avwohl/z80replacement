@@ -18,12 +18,19 @@
 //
 // and at the end, the results of the program in bus memory, the bus memory of
 // the internal pages unchanged (76h), and the internal ROM unchanged.
+//
+// BOOT = 1: the block RAM starts empty, and the boot copy (z80r_boot.sv) reads
+// the ROM from a model of the configuration flash (build/ovl_boot.memh, from
+// tools/z80r_romimg.py).  The core must not start before the copy ends.
+// BOOT = 2: the flash is erased (FFh): the copy stops after the 4 bytes of
+// the mark, boot_ok stays 0, the block RAM stays 0, and the core starts.
 
 `timescale 1ns/100ps
 
 module tb_ovl #(
     parameter int HALF = 50,           // half a T-state in ns: 10 MHz
-    parameter bit ECHO = 1'b1
+    parameter bit ECHO = 1'b1,
+    parameter int BOOT = 0
 );
 
   localparam logic [15:0] MAP = 16'h4003, RO = 16'h0003;
@@ -56,8 +63,14 @@ module tb_ovl #(
   wire        b_rd_n   = coe_n ? 1'b1 : rd_n;
   wire        b_wr_n   = coe_n ? 1'b1 : wr_n;
 
+  logic clk25 = 1'b0;
+  always #(20) clk25 = ~clk25;
+  wire fl_cs_n, fl_sck, fl_mosi, boot_ok;
+  logic fl_miso = 1'b1;
+
   z80r_bus #(.DEBUG (1'b0), .OVL_MAP (MAP), .OVL_RO (RO), .OVL_KB (16),
-             .OVL_INIT ("build/ovl_prog.hex"), .OVL_ECHO (ECHO)) dut (
+             .OVL_INIT (BOOT ? "" : "build/ovl_prog.hex"), .OVL_ECHO (ECHO),
+             .BOOT (BOOT != 0), .BOOT_OFS (24'h400000)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (int_n),
       .nmi_n (nmi_n), .busrq_n (busrq_n), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
@@ -65,8 +78,33 @@ module tb_ovl #(
       .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n),
       .jt_tck (1'b0), .jt_tdi (1'b0), .jt_ce1 (1'b0), .jt_shift (1'b0),
       .jt_update (1'b0), .jt_rstn (1'b1), .jt_tdo1 (jtdo1),
-      .dbg_stopped (stopped)
+      .dbg_stopped (stopped),
+      .clk25 (clk25), .uart_rx (1'b1), .uart_tx (),
+      .fl_cs_n (fl_cs_n), .fl_sck (fl_sck), .fl_mosi (fl_mosi), .fl_miso (fl_miso),
+      .boot_ok (boot_ok)
   );
+
+  // ------------------------------------------- the configuration flash (BOOT)
+  // SPI mode 0, READ (03h) only; the array holds the flash from 400000h on.
+  logic [7:0]  flash [0:16387];
+  logic [31:0] fcmd;
+  integer      fbits = 0, n_sck = 0;
+  time         t_boot_end = 0;
+  always @(negedge fl_cs_n) fbits = 0;
+  always @(posedge fl_cs_n) t_boot_end = $time;
+  always @(posedge fl_sck) if (!fl_cs_n) begin
+    if (fbits < 32) fcmd = {fcmd[30:0], fl_mosi};
+    fbits = fbits + 1;
+    n_sck = n_sck + 1;
+  end
+  always @(negedge fl_sck) if (!fl_cs_n && fbits >= 32) begin
+    integer at;
+    at = fcmd[23:0] - 24'h400000 + (fbits - 32) / 8;
+    if (fcmd[31:24] != 8'h03) fail($sformatf("flash command %02h, expected 03h", fcmd[31:24]));
+    #8 fl_miso = (at >= 0 && at < 16388) ? flash[at][7 - (fbits - 32) % 8] : 1'b1;
+  end
+  integer n_m1_early = 0;
+  always @(negedge m1_n) if (BOOT != 0 && (t_boot_end == 0 || !fl_cs_n)) n_m1_early = n_m1_early + 1;
 
   function automatic logic internal(input logic [15:0] at);
     return MAP[at[15:12]];
@@ -141,8 +179,27 @@ module tb_ovl #(
     $readmemh("build/ovl_prog.hex", img);
     sum = 0;
     for (int i = 16'h0100; i < 16'h0200; i++) sum = sum + img[i];
+    for (int i = 0; i < 16388; i++) flash[i] = 8'hFF;
+    if (BOOT == 1) $readmemh("build/ovl_boot.memh", flash);
     repeat (5) @(posedge clk);
     reset_n = 1'b1;
+
+    if (BOOT != 0) begin
+      wait (!m1_n);
+      if (n_m1_early) fail("the core ran before the boot copy ended");
+      if (BOOT == 1 && !boot_ok) fail("boot_ok is 0 with an image in the flash");
+      if (BOOT == 1 && n_sck != 32 + 8 * (4 + 16384))
+        fail($sformatf("%0d SCK edges, expected %0d", n_sck, 32 + 8 * (4 + 16384)));
+    end
+    if (BOOT == 2) begin
+      if (boot_ok) fail("boot_ok is 1 with an erased flash");
+      if (n_sck != 32 + 32) fail($sformatf("%0d SCK edges, expected 64", n_sck));
+      for (int i = 0; i < 16384; i++)
+        if (dut.g_ovl.u_ovl.mem[i] !== 8'h00) begin fail("block RAM changed with an erased flash"); break; end
+      $display("tb_ovl: BOOT 2: the copy ended at %0d ns, the core started", t_boot_end);
+      if (fails) $display("FAIL"); else $display("PASS");
+      $finish;
+    end
 
     // the interrupt, once the program waits for it (IM 1 set: the code at wint)
     fork
@@ -154,7 +211,7 @@ module tb_ovl #(
     join_none
     fork
       wait (!halt_n);
-      begin repeat (200000) @(posedge clk); fail("no HALT"); end
+      begin repeat (600000) @(posedge clk); fail("no HALT"); end
     join_any
     disable fork;
     repeat (20) @(posedge clk);
@@ -188,8 +245,8 @@ module tb_ovl #(
     if (ECHO && n_echo < 100) fail($sformatf("only %0d echo checks", n_echo));
     if (!ECHO && n_echo != 0) fail("internal fetches with /RD on the bus, ECHO = 0");
 
-    $display("tb_ovl: HALF %0d ns, ECHO %0d: %0d bus /MREQ, %0d refresh, %0d echo checks, %0d opcodes on the bus",
-             HALF, ECHO, n_mreq, n_rfsh, n_echo, ops.size());
+    $display("tb_ovl: HALF %0d ns, ECHO %0d, BOOT %0d: %0d bus /MREQ, %0d refresh, %0d echo checks, %0d opcodes on the bus",
+             HALF, ECHO, BOOT, n_mreq, n_rfsh, n_echo, ops.size());
     if (fails) $display("FAIL"); else $display("PASS");
     $finish;
   end

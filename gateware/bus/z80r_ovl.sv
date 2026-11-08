@@ -26,7 +26,8 @@ module z80r_ovl #(
     parameter logic [15:0] MAP  = 16'h0000,
     parameter logic [15:0] RO   = 16'h0000,
     parameter int          KB   = 16,
-    parameter              INIT = ""
+    parameter              INIT = "",
+    parameter bit          BOOT = 1'b0   // port B: the boot copy (z80r_boot.sv)
 ) (
     input  logic        clk,
     input  logic        run,       // the pin stage drives the bus (no reset, no hold)
@@ -36,7 +37,12 @@ module z80r_ovl #(
     input  logic        x_cyc,     // the cycle is the debug memory port's
     input  logic  [7:0] wdata,     // the data of a write
     output logic        hit,
-    output logic  [7:0] q
+    output logic  [7:0] q,
+    // port B, on clk25: the writes of the boot copy, while the core is in reset
+    input  logic        bclk,
+    input  logic        bwe,
+    input  logic [15:0] baddr,
+    input  logic  [7:0] bdata
 );
 
   localparam logic [2:0] C_M1 = 3'd1, C_MR = 3'd2, C_MW = 3'd3, C_NMIA = 3'd7;
@@ -85,5 +91,11 @@ module z80r_ovl #(
     q <= mem[a[AW-1:0]];
     if (we) mem[a[AW-1:0]] <= wdata;
   end
+
+  generate
+    if (BOOT) begin : g_boot
+      always_ff @(posedge bclk) if (bwe) mem[baddr[AW-1:0]] <= bdata;
+    end
+  endgenerate
 
 endmodule

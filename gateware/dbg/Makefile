@@ -25,7 +25,7 @@ SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
-           $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_bus.sv \
+           $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_bus.sv \
            z80r_er1.sv z80r_dbg_mem.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp

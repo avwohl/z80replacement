@@ -20,7 +20,7 @@ Z80FPGA ?= ../../../z80fpga
 Z80FPGA_MIN := 0.2.0
 CORE    := $(Z80FPGA)/rtl/core
 CORE_SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv
-SRC     := $(CORE_SRC) z80r_pins.sv z80r_ovl.sv z80r_acia.sv z80r_bus.sv
+SRC     := $(CORE_SRC) z80r_pins.sv z80r_ovl.sv z80r_boot.sv z80r_acia.sv z80r_bus.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp
 PACKAGE := CSFBGA285
@@ -65,6 +65,21 @@ build/tb_ovl_noecho.vvp: tb_ovl.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.ECHO=0 -o $@ tb_ovl.sv $(SRC)
 
+# The boot copy: the same program from a model of the configuration flash,
+# whose image tools/z80r_romimg.py makes; and an erased flash
+build/ovl_prog.bin: ovl_prog.z80
+	mkdir -p build
+	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --bin
+build/ovl_boot.memh: build/ovl_prog.bin ../../tools/z80r_romimg.py ../../tools/z80r_load.py
+	$(PYTHON) -I ../../tools/z80r_romimg.py --map 4003 --kb 16 build/ovl_prog.bin@0000 \
+	    -o build/ovl_boot.bin --memh $@
+build/tb_ovl_boot.vvp: tb_ovl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=1 -o $@ tb_ovl.sv $(SRC)
+build/tb_ovl_blank.vvp: tb_ovl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=2 -o $@ tb_ovl.sv $(SRC)
+
 # The console ACIA: about 7.4 MHz, 20 MHz and 2 MHz, against the 25 MHz link
 build/acia_prog.hex: acia_prog.z80
 	mkdir -p build
@@ -105,13 +120,14 @@ build/tb_pins_irq_rst.vvp: tb_pins.sv $(SRC)
 BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp \
            build/tb_pins_rst.vvp build/tb_pins_irq_rst.vvp \
            build/tb_ovl.vvp build/tb_ovl_4m.vvp build/tb_ovl_noecho.vvp \
+           build/tb_ovl_boot.vvp build/tb_ovl_blank.vvp \
            build/tb_acia.vvp build/tb_acia_20m.vvp build/tb_acia_2m.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex build/ovl_prog.hex \
-      build/acia_prog.hex
+      build/ovl_boot.memh build/acia_prog.hex
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | tail -30; \
