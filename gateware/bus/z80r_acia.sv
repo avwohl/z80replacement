@@ -28,13 +28,15 @@
 // TDRE.  A bus /RESET clears the FIFOs and the control bits.
 
 module z80r_acia #(
-    parameter logic [7:0] BASE   = 8'h80,
     parameter int         CLK_HZ = 25_000_000,  // clk25
     parameter int         BAUD   = 115_200
 ) (
     // the Z80 side, on the bus CLK
     input  logic        clk,
     input  logic        rst_n,         // the core's reset (bus /RESET)
+    input  logic        en,            // 0: the ports go to the bus
+    input  logic  [7:0] base,          // BASE: the ACIA_BASE of the bitstream, or
+                                       // the setting of the flash (z80r_boot.sv)
     input  logic        run,           // the pin stage drives the bus
     input  logic  [2:0] cy,            // the cycle on the pins (z80r_pins C_ codes)
     input  logic  [3:0] t,
@@ -56,7 +58,7 @@ module z80r_acia #(
   // ------------------------------------------------------------- Z80 side
   logic io, rd_end, wr_end;
   assign io     = (cy == C_IOR) || (cy == C_IOW);
-  assign hit    = run && io && !x_cyc && (a[7:1] == BASE[7:1]);
+  assign hit    = en && run && io && !x_cyc && (a[7:1] == base[7:1]);
   // the end of T3 (I/O T-state 4): a write takes its data, a read its side
   // effect, after the pin stage took the byte at the T3 fall
   assign rd_end = hit && (cy == C_IOR) && (t == 4'd4);

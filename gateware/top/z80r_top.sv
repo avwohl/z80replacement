@@ -14,8 +14,11 @@
 // OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md): OVL_KB of
 // block RAM, for the 4 KB pages of OVL_MAP, read-only for the core in OVL_RO.
 //
-// BOOT = 1 (with an overlay) copies the ROM image at BOOT_OFS of the
-// configuration flash into the overlay at power-up (z80r_boot.sv).  The flash
+// BOOT = 1 copies a ROM image from the configuration flash into the overlay
+// at power-up (z80r_boot.sv): the selector at BOOT_OFS gives the slot, and
+// the header of the slot gives the settings (the pages, the echo and the
+// ACIA) in place of the parameters.  The block RAM is in the build also with
+// OVL_MAP at 0, so a flash image can turn on mode 1.  The flash
 // is in SPI mode: D0 is MOSI, D1 is MISO, D2 (/WP) and D3 (/HOLD) are held
 // high, and SCK goes out on the CCLK ball through USRMCLK.  With BOOT = 0 the
 // flash pins float and /CS is high.

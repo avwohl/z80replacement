@@ -4,7 +4,9 @@
 #   mingw32-make test         -> both bench runs at 10 MHz and at 4 MHz, and
 #                                with resets in the middle of the run; and
 #                                tb_ovl (memory mode 1) at 10 MHz and 4 MHz,
-#                                and with no opcode echo; and tb_acia (the
+#                                and with no opcode echo, and with the boot
+#                                copy (settings from the flash, an erased
+#                                flash); and tb_acia (the
 #                                console ACIA) at 7.4, 20 and 2 MHz
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #
@@ -66,16 +68,36 @@ build/tb_ovl_noecho.vvp: tb_ovl.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.ECHO=0 -o $@ tb_ovl.sv $(SRC)
 
 # The boot copy: the same program from a model of the configuration flash,
-# whose image tools/z80r_romimg.py makes; and an erased flash
+# whose files tools/z80r_romimg.py makes.  BOOT=1: the selector gives slot 1,
+# whose header sets the pages, the echo and the ACIA at 90H.  BOOT=3: no
+# selector, slot 0, no echo and no ACIA.  BOOT=2: an erased flash.
+ROMIMG := ../../tools/z80r_romimg.py ../../tools/z80r_load.py
 build/ovl_prog.bin: ovl_prog.z80
 	mkdir -p build
 	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --bin
-build/ovl_boot.memh: build/ovl_prog.bin ../../tools/z80r_romimg.py ../../tools/z80r_load.py
-	$(PYTHON) -I ../../tools/z80r_romimg.py --map 4003 --kb 16 build/ovl_prog.bin@0000 \
-	    -o build/ovl_boot.bin --memh $@
+build/ovl_boot.memh: build/ovl_prog.bin $(ROMIMG)
+	$(PYTHON) -I ../../tools/z80r_romimg.py --map 4003 --ro 0003 --kb 16 --acia-base 90 \
+	    --slot 1 build/ovl_prog.bin@0000 -o build/ovl_boot.bin --memh $@
+build/ovl_boot_noacia.memh: build/ovl_prog.bin $(ROMIMG)
+	$(PYTHON) -I ../../tools/z80r_romimg.py --map 4003 --ro 0003 --kb 16 --no-echo --no-acia \
+	    build/ovl_prog.bin@0000 -o build/ovl_boot_noacia.bin --memh $@
+build/ovl_sel1.memh: $(ROMIMG)
+	mkdir -p build
+	$(PYTHON) -I ../../tools/z80r_romimg.py --select 1 -o build/ovl_sel1.bin --memh $@
+FLASH_FILES := build/ovl_boot.memh build/ovl_boot_noacia.memh build/ovl_sel1.memh
 build/tb_ovl_boot.vvp: tb_ovl.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=1 -o $@ tb_ovl.sv $(SRC)
+build/tb_ovl_boot3.vvp: tb_ovl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=3 -Ptb_ovl.ECHO=0 -o $@ tb_ovl.sv $(SRC)
+# headers that are not correct: version 2, and 8 KB for a 16 KB bitstream
+build/tb_ovl_badver.vvp: tb_ovl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=4 -o $@ tb_ovl.sv $(SRC)
+build/tb_ovl_badkb.vvp: tb_ovl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=5 -o $@ tb_ovl.sv $(SRC)
 build/tb_ovl_blank.vvp: tb_ovl.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.BOOT=2 -o $@ tb_ovl.sv $(SRC)
@@ -120,14 +142,15 @@ build/tb_pins_irq_rst.vvp: tb_pins.sv $(SRC)
 BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp \
            build/tb_pins_rst.vvp build/tb_pins_irq_rst.vvp \
            build/tb_ovl.vvp build/tb_ovl_4m.vvp build/tb_ovl_noecho.vvp \
-           build/tb_ovl_boot.vvp build/tb_ovl_blank.vvp \
+           build/tb_ovl_boot.vvp build/tb_ovl_boot3.vvp build/tb_ovl_blank.vvp \
+           build/tb_ovl_badver.vvp build/tb_ovl_badkb.vvp \
            build/tb_acia.vvp build/tb_acia_20m.vvp build/tb_acia_2m.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex build/ovl_prog.hex \
-      build/ovl_boot.memh build/acia_prog.hex
+      $(FLASH_FILES) build/acia_prog.hex
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | tail -30; \

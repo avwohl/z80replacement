@@ -5,12 +5,15 @@
 // address space come from block RAM in the FPGA, and the pin stage keeps the
 // cycles of those pages off the bus (z80r_pins.sv, the o_ ports).
 //
-//   MAP   bit p set: page p (addresses p000h to pFFFh) is internal
-//   RO    bit p set: the core cannot write page p (a ROM).  The write is
+//   map   bit p set: page p (addresses p000h to pFFFh) is internal
+//   ro    bit p set: the core cannot write page p (a ROM).  The write is
 //         dropped, and the bus does not see it either.  The debug memory port
 //         writes it all the same: that is how a ROM image gets loaded.
+//         map and ro are inputs: the OVL_MAP and OVL_RO of the bitstream, or
+//         the settings of the flash image (z80r_boot.sv).  They stay steady
+//         while the core runs.
 //   KB    the size of the block RAM, 4 to 64 KB, a power of 2.  A page goes to
-//         block RAM page (p mod KB/4), so the pages of MAP must differ in that.
+//         block RAM page (p mod KB/4), so the pages of map must differ in that.
 //   INIT  a hex file for $readmemh (one byte per word), or "" for zeros
 //
 // The cycle is the one on the bus pins (the core's, or the debug memory
@@ -23,13 +26,13 @@
 // place on the rising edge at the end of T3.
 
 module z80r_ovl #(
-    parameter logic [15:0] MAP  = 16'h0000,
-    parameter logic [15:0] RO   = 16'h0000,
     parameter int          KB   = 16,
     parameter              INIT = "",
     parameter bit          BOOT = 1'b0   // port B: the boot copy (z80r_boot.sv)
 ) (
     input  logic        clk,
+    input  logic [15:0] map,       // the internal pages
+    input  logic [15:0] ro,        // the read-only pages
     input  logic        run,       // the pin stage drives the bus (no reset, no hold)
     input  logic  [2:0] cy,        // the cycle on the pins (z80r_pins C_ codes)
     input  logic  [3:0] t,         // its T-state
@@ -49,14 +52,15 @@ module z80r_ovl #(
   localparam int AW = $clog2(KB * 1024);
   localparam int NP = KB / 4;
 
-  // The pages of MAP must not share a block RAM page.  The check runs in
-  // simulation; tb_ovl and the cosim use it.
-  function automatic bit pages_ok();
+  // The pages of map must not share a block RAM page.  The check runs in
+  // simulation, at each change of map; tools/z80r_romimg.py makes the same
+  // check for the flash settings.
+  function automatic bit pages_ok(input logic [15:0] m);
     bit ok;
     ok = 1'b1;
     for (int i = 0; i < 16; i++)
       for (int j = i + 1; j < 16; j++)
-        if (MAP[i] && MAP[j] && (i % NP) == (j % NP)) ok = 1'b0;
+        if (m[i] && m[j] && (i % NP) == (j % NP)) ok = 1'b0;
     pages_ok = ok;
   endfunction
 
@@ -66,13 +70,14 @@ module z80r_ovl #(
   initial begin
     if (KB < 4 || KB > 64 || (KB & (KB - 1)) != 0)
       $fatal(1, "z80r_ovl: KB = %0d; use 4, 8, 16, 32 or 64", KB);
-    if (!pages_ok())
-      $fatal(1, "z80r_ovl: MAP %04h has two pages in the same block RAM page of KB = %0d",
-             MAP, KB);
     // zeros, then the file: in one block, so the order is fixed
     for (int i = 0; i < (1 << AW); i++) mem[i] = 8'h00;
     if (INIT != "") $readmemh(INIT, mem);
   end
+  always @(map)
+    if (!pages_ok(map))
+      $fatal(1, "z80r_ovl: map %04h has two pages in the same block RAM page of KB = %0d",
+             map, KB);
 `else
   // The block RAM of the ECP5 starts at 0 after the configuration.
   generate
@@ -84,8 +89,8 @@ module z80r_ovl #(
 
   logic mcyc, we;
   assign mcyc = (cy == C_M1) || (cy == C_NMIA) || (cy == C_MR) || (cy == C_MW);
-  assign hit  = run && mcyc && MAP[a[15:12]];
-  assign we   = hit && (cy == C_MW) && (t == 4'd3) && (x_cyc || !RO[a[15:12]]);
+  assign hit  = run && mcyc && map[a[15:12]];
+  assign we   = hit && (cy == C_MW) && (t == 4'd3) && (x_cyc || !ro[a[15:12]]);
 
   always_ff @(posedge clk) begin
     q <= mem[a[AW-1:0]];

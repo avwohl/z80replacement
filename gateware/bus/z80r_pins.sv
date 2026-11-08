@@ -37,7 +37,7 @@
 // neither ties o_hit to 0.  A cycle with o_hit high is internal: the byte of a
 // read comes from o_q, not from the data pins, and the bus sees no /MREQ or
 // /IORQ, and no /RD or /WR, except in one case.  An opcode fetch keeps /M1 and /RD, and
-// with ECHO = 1 the pin stage drives o_q on the data bus from the T2 rise to
+// with the echo on (ECHO = 1 and o_echo) the pin stage drives o_q on the data bus from the T2 rise to
 // the T3 fall, as a memory does.  Z80 peripherals (PIO, CTC, SIO) read the
 // fetched opcode on the bus to find RETI, so an interrupt routine in the
 // overlay still ends their interrupt.  The refresh of a fetch goes to the bus.
@@ -106,8 +106,14 @@ module z80r_pins #(
     output logic  [3:0] b_t,          // its T-state
     output logic        b_run,        // the pins drive the bus
     input  logic        o_hit,        // the cycle on the pins is internal
-    input  logic  [7:0] o_q           // the byte of an internal read
+    input  logic  [7:0] o_q,          // the byte of an internal read
+    input  logic        o_echo        // the echo setting of the flash (with ECHO = 1)
 );
+
+  // The echo: ECHO = 0 takes it out of the build; o_echo is the setting of
+  // the boot copy (z80r_boot.sv), steady while the core runs.
+  logic echo;
+  assign echo = ECHO && o_echo;
 
   localparam logic [2:0] C_INT  = 3'd0, C_M1  = 3'd1, C_MR   = 3'd2, C_MW = 3'd3,
                          C_IOR  = 3'd4, C_IOW = 3'd5, C_INTA = 3'd6, C_NMIA = 3'd7;
@@ -208,7 +214,7 @@ module z80r_pins #(
     // fetch /MREQ, and fetch /RD: T1 fall on (the rising part ends them at T3
     // rise).  An internal fetch has no /MREQ, and /RD only with ECHO.
     f_fetch  <= run && fetch && (t <= 4'd2) && !o_hit;
-    f_frd    <= run && fetch && (t <= 4'd2) && (!o_hit || ECHO);
+    f_frd    <= run && fetch && (t <= 4'd2) && (!o_hit || echo);
     // refresh /MREQ: T3 fall to T4 fall (T3 is the 5th T-state of an acknowledge)
     f_rfm    <= run && ((fetch && (t == 4'd3)) || ((cy == C_INTA) && (t == 4'd5)) ||
                         (x_rfsh && (t == 4'd3)));
@@ -220,8 +226,8 @@ module z80r_pins #(
     // the opcode of an internal fetch on the data bus: the falling part, T2
     // fall to T3 fall, with the byte held from the T2 fall (o_q changes at
     // the T3 rise, when the block RAM reads the refresh address)
-    f_echo   <= ECHO && run && fetch && (t == 4'd2) && o_hit;
-    if (ECHO && run && fetch && (t == 4'd2) && o_hit) f_echo_d <= o_q;
+    f_echo   <= echo && run && fetch && (t == 4'd2) && o_hit;
+    if (echo && run && fetch && (t == 4'd2) && o_hit) f_echo_d <= o_q;
     // I/O strobes: on until the T3 fall (the rising part starts them at T2 rise)
     f_io_on  <= !(run && io && (t == 4'd4));
     // acknowledge /IORQ: from the TW1 fall (the rising part ends it at T3 rise)
@@ -236,7 +242,7 @@ module z80r_pins #(
 
   // the rising part of the echo: T2 rise to T3 rise, with o_q of T2
   logic r_echo;
-  assign r_echo    = ECHO && run && fetch && (t == 4'd2) && o_hit;
+  assign r_echo    = echo && run && fetch && (t == 4'd2) && o_hit;
 
   assign p_a       = (x_cyc_on || x_rfsh) ? x_a : c_a;
   assign p_d_out   = f_echo ? f_echo_d : r_echo ? o_q : x_cyc_on ? x_dout : c_dout;

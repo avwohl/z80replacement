@@ -13,6 +13,10 @@
 ;   RES+5        the 16-bit sum of the bytes 0100h to 01FFh of the ROM
 ;   RES+7  01h   the interrupt count (IM 1; the handler ends with RETI)
 ;   RES+8  55h   the end
+;   RES+9        IN from port 90h: 02h (TDRE) when the flash settings put the
+;                ACIA at 90h, else A5h from the bus model
+;   RES+10       IN from port 80h: A5h from the bus model (the ACIA is not at
+;                80h in any run of the bench)
 
 RES      equ 08000h
 ICOUNT   equ 08010h
@@ -42,6 +46,11 @@ start:   ld sp,0F000h
          ld (romb),a
          ld a,(romb)
          ld (RES+1),a
+         ; the console ACIA, if the settings put it at 90h
+         in a,(90h)
+         ld (RES+9),a
+         in a,(80h)
+         ld (RES+10),a
          ; a routine in internal RAM
          ld hl,rsub
          ld de,RAMSUB

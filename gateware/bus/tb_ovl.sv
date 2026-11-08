@@ -20,10 +20,18 @@
 // the internal pages unchanged (76h), and the internal ROM unchanged.
 //
 // BOOT = 1: the block RAM starts empty, and the boot copy (z80r_boot.sv) reads
-// the ROM from a model of the configuration flash (build/ovl_boot.memh, from
-// tools/z80r_romimg.py).  The core must not start before the copy ends.
-// BOOT = 2: the flash is erased (FFh): the copy stops after the 4 bytes of
-// the mark, boot_ok stays 0, the block RAM stays 0, and the core starts.
+// the ROM and its settings from a model of the configuration flash (files from
+// tools/z80r_romimg.py).  The core must not start before the copy ends.  The
+// parameters of the bitstream are mode 0 (OVL_MAP 0), no echo, and the ACIA
+// at 80h.  The selector gives slot 1, and the header of slot 1 gives the
+// pages 0, 1 and Eh, the echo, and the ACIA at 90h.  Thus the program runs
+// only if the settings of the flash take effect.
+// BOOT = 3: as BOOT = 1, but with no selector (slot 0), and a header with no
+// echo and no ACIA.  Run it with ECHO = 0.
+// BOOT = 2: the flash is erased (FFh): the copy reads the selector and the
+// header of slot 0 and stops, boot_ok stays 0, the block RAM stays 0, and the
+// core starts.  BOOT = 4 and 5: the same with the image of BOOT = 3 in slot
+// 0, but with version 2 (BOOT = 4) or 8 KB (BOOT = 5) in its header.
 
 `timescale 1ns/100ps
 
@@ -33,8 +41,19 @@ module tb_ovl #(
     parameter int BOOT = 0
 );
 
-  localparam logic [15:0] MAP = 16'h4003, RO = 16'h0003;
+  localparam logic [15:0] MAP = 16'h4003, RO = 16'h0003;   // the pages in effect
   localparam logic [15:0] RES = 16'h8000;
+  // the parameters of the bitstream: with BOOT 1 and 3, the flash gives MAP
+  localparam bit          FLASH_SET = (BOOT == 1 || BOOT == 3);
+  localparam bit          NO_IMAGE  = (BOOT == 2 || BOOT == 4 || BOOT == 5);
+  localparam logic [15:0] D_MAP  = FLASH_SET ? 16'h0000 : MAP;
+  localparam logic [15:0] D_RO   = FLASH_SET ? 16'h0000 : RO;
+  localparam bit          D_ECHO = FLASH_SET ? 1'b0 : ECHO;
+  // SCK rises of a whole copy: the command and the selector (5 bytes), then
+  // the command and the slot (16 + 16384 bytes).  The last bit of each read
+  // has no rise after it.
+  localparam int N_SCK_ALL   = 32 + 8 * 5 - 1 + 32 + 8 * (16 + 16384) - 1;
+  localparam int N_SCK_BLANK = 32 + 8 * 5 - 1 + 32 + 8 * 16 - 1;
 
   logic clk = 1'b0;
   always #(HALF) clk = ~clk;
@@ -68,9 +87,10 @@ module tb_ovl #(
   wire fl_cs_n, fl_sck, fl_mosi, boot_ok;
   logic fl_miso = 1'b1;
 
-  z80r_bus #(.DEBUG (1'b0), .OVL_MAP (MAP), .OVL_RO (RO), .OVL_KB (16),
-             .OVL_INIT (BOOT ? "" : "build/ovl_prog.hex"), .OVL_ECHO (ECHO),
-             .BOOT (BOOT != 0), .BOOT_OFS (24'h400000)) dut (
+  z80r_bus #(.DEBUG (1'b0), .OVL_MAP (D_MAP), .OVL_RO (D_RO), .OVL_KB (16),
+             .OVL_INIT (BOOT ? "" : "build/ovl_prog.hex"), .OVL_ECHO (D_ECHO),
+             .BOOT (BOOT != 0), .BOOT_OFS (24'h400000),
+             .ACIA (FLASH_SET), .ACIA_BASE (8'h80)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (int_n),
       .nmi_n (nmi_n), .busrq_n (busrq_n), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
@@ -85,13 +105,24 @@ module tb_ovl #(
   );
 
   // ------------------------------------------- the configuration flash (BOOT)
-  // SPI mode 0, READ (03h) only; the array holds the flash from 400000h on.
-  logic [7:0]  flash [0:16387];
+  // SPI mode 0, READ (03h) only.  Three regions: the selector at 400000h,
+  // slot 0 at 500000h and slot 1 at 600000h; the rest reads FFh.
+  logic [7:0]  fsel [0:15];
+  logic [7:0]  fs0 [0:16399];
+  logic [7:0]  fs1 [0:16399];
+  function automatic logic [7:0] fbyte(input integer at);
+    if (at >= 32'h400000 && at < 32'h400010) return fsel[at - 32'h400000];
+    if (at >= 32'h500000 && at < 32'h500000 + 16400) return fs0[at - 32'h500000];
+    if (at >= 32'h600000 && at < 32'h600000 + 16400) return fs1[at - 32'h600000];
+    return 8'hFF;
+  endfunction
   logic [31:0] fcmd;
   integer      fbits = 0, n_sck = 0;
   time         t_boot_end = 0;
   always @(negedge fl_cs_n) fbits = 0;
   always @(posedge fl_cs_n) t_boot_end = $time;
+  // SCK rises only with /CS low (a pulse of zero width counts too)
+  always @(posedge fl_sck) if (fl_cs_n !== 1'b0) fail("SCK rise with /CS high");
   always @(posedge fl_sck) if (!fl_cs_n) begin
     if (fbits < 32) fcmd = {fcmd[30:0], fl_mosi};
     fbits = fbits + 1;
@@ -99,9 +130,11 @@ module tb_ovl #(
   end
   always @(negedge fl_sck) if (!fl_cs_n && fbits >= 32) begin
     integer at;
-    at = fcmd[23:0] - 24'h400000 + (fbits - 32) / 8;
+    logic [7:0] fb;
+    at = fcmd[23:0] + (fbits - 32) / 8;
+    fb = fbyte(at);
     if (fcmd[31:24] != 8'h03) fail($sformatf("flash command %02h, expected 03h", fcmd[31:24]));
-    #8 fl_miso = (at >= 0 && at < 16388) ? flash[at][7 - (fbits - 32) % 8] : 1'b1;
+    #8 fl_miso = fb[7 - (fbits - 32) % 8];
   end
   integer n_m1_early = 0;
   always @(negedge m1_n) if (BOOT != 0 && (t_boot_end == 0 || !fl_cs_n)) n_m1_early = n_m1_early + 1;
@@ -179,24 +212,32 @@ module tb_ovl #(
     $readmemh("build/ovl_prog.hex", img);
     sum = 0;
     for (int i = 16'h0100; i < 16'h0200; i++) sum = sum + img[i];
-    for (int i = 0; i < 16388; i++) flash[i] = 8'hFF;
-    if (BOOT == 1) $readmemh("build/ovl_boot.memh", flash);
+    for (int i = 0; i < 16; i++) fsel[i] = 8'hFF;
+    for (int i = 0; i < 16400; i++) begin fs0[i] = 8'hFF; fs1[i] = 8'hFF; end
+    if (BOOT == 1) begin
+      $readmemh("build/ovl_sel1.memh", fsel, 0, 4);
+      $readmemh("build/ovl_boot.memh", fs1);
+    end
+    if (BOOT == 3 || BOOT == 4 || BOOT == 5) $readmemh("build/ovl_boot_noacia.memh", fs0);
+    if (BOOT == 4) fs0[4] = 8'h02;     // a header of version 2
+    if (BOOT == 5) fs0[5] = 8'd8;      // an image of 8 KB for a 16 KB bitstream
     repeat (5) @(posedge clk);
     reset_n = 1'b1;
 
     if (BOOT != 0) begin
       wait (!m1_n);
       if (n_m1_early) fail("the core ran before the boot copy ended");
-      if (BOOT == 1 && !boot_ok) fail("boot_ok is 0 with an image in the flash");
-      if (BOOT == 1 && n_sck != 32 + 8 * (4 + 16384))
-        fail($sformatf("%0d SCK edges, expected %0d", n_sck, 32 + 8 * (4 + 16384)));
+      if (FLASH_SET && !boot_ok) fail("boot_ok is 0 with an image in the flash");
+      if (FLASH_SET && n_sck != N_SCK_ALL)
+        fail($sformatf("%0d SCK edges, expected %0d", n_sck, N_SCK_ALL));
     end
-    if (BOOT == 2) begin
-      if (boot_ok) fail("boot_ok is 1 with an erased flash");
-      if (n_sck != 32 + 32) fail($sformatf("%0d SCK edges, expected 64", n_sck));
+    if (NO_IMAGE) begin
+      if (boot_ok) fail("boot_ok is 1 with no correct image");
+      if (n_sck != N_SCK_BLANK)
+        fail($sformatf("%0d SCK edges, expected %0d", n_sck, N_SCK_BLANK));
       for (int i = 0; i < 16384; i++)
-        if (dut.g_ovl.u_ovl.mem[i] !== 8'h00) begin fail("block RAM changed with an erased flash"); break; end
-      $display("tb_ovl: BOOT 2: the copy ended at %0d ns, the core started", t_boot_end);
+        if (dut.g_ovl.u_ovl.mem[i] !== 8'h00) begin fail("block RAM changed with no correct image"); break; end
+      $display("tb_ovl: BOOT %0d: the copy ended at %0d ns, the core started", BOOT, t_boot_end);
       if (fails) $display("FAIL"); else $display("PASS");
       $finish;
     end
@@ -225,6 +266,8 @@ module tb_ovl #(
     expect8(RES + 6, sum[15:8], "ROM sum, high");
     expect8(RES + 7, 8'h01, "interrupt count");
     expect8(RES + 8, 8'h55, "end");
+    expect8(RES + 9, BOOT == 1 ? 8'h02 : 8'hA5, "IN from port 90h");
+    expect8(RES + 10, 8'hA5, "IN from port 80h");
     for (int i = 0; i < 65536; i++)
       if (internal(i) && mem[i] !== 8'h76) begin
         fail($sformatf("bus memory of internal address %04h changed", i));

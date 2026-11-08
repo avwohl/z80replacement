@@ -18,6 +18,11 @@ The settings are parameters of `z80r_top` and `z80r_bus`.
 | `ACIA` | 1 in `z80r_top`, 0 in `z80r_bus` | 1 adds the ACIA. Set 0 when the Z80 system has a serial board at the same address. |
 | `ACIA_BASE` | 80H | The control and status port. The data port is `ACIA_BASE` + 1. |
 
+With the boot copy (`BOOT` at 1), the header of the flash image can also
+turn the ACIA off and set its address, with no new bitstream
+([memory.md](memory.md), "Settings in the flash"). The header has an effect
+only if the bitstream has the ACIA (`ACIA` at 1).
+
 The ACIA decodes address bits A7 to A1. Thus the ACIA uses only the two
 ports, with no mirror ports. The ACIA of an RC2014 serial board also
 answers at mirror ports. A program that uses a mirror port thus does not
@@ -116,4 +121,3 @@ The bench also examines the bus:
 
 - A board test with the RP2354A firmware and a terminal program.
 - Mirror ports, if a program needs them.
-- A setting of the USB tool for `ACIA` and `ACIA_BASE`.
