@@ -84,7 +84,7 @@ interrupt acknowledge has two (TW1 and TW2), so its T3 is the 5th T-state.
 |---|---|
 | /AOE (U10, U11, address) | Low (enabled) while the core runs. High during /RESET and during a bus hold. |
 | /COE (U13, /MREQ, /IORQ, /RD, /WR) | The same as /AOE. Pull-ups on the bus side hold the strobes high while U13 is disabled. |
-| DDIR (U12, data) | 1 (toward the bus) only while the module drives write data. Otherwise U12 points toward the FPGA, and the FPGA can read the bus. |
+| DDIR (U12, data) | 0 (toward the bus: B to A on the 74LVC4245A) only while the module drives write data. Otherwise 1: U12 points toward the FPGA, and the FPGA can read the bus. |
 
 The address and the strobes go to high impedance on the rising edge that
 lowers /BUSACK. They come back on the rising edge after /BUSACK goes high.

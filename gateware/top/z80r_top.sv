@@ -66,9 +66,9 @@ module z80r_top #(
     output logic        rfsh_n,
     output logic        halt_n,
     output logic        busak_n,
-    output logic        adir,         // DIR of U10 and U11: 1 = toward the bus
+    output logic        adir,         // DIR of U10 and U11: 0 = toward the bus (B to A)
     output logic        aoe_n,        // /OE of U10 and U11
-    output logic        ddir,         // DIR of U12: 1 = toward the bus
+    output logic        ddir,         // DIR of U12: 0 = toward the bus (B to A)
     output logic        doe_n,        // /OE of U12
     output logic        coe_n,        // /OE of U13
     output logic        soe_n,        // /OE of U14
@@ -226,12 +226,14 @@ module z80r_top #(
   endgenerate
   assign flash_cs_n = fl_cs_n;
 
-  // U12 drives the bus when DDIR is 1, and then the FPGA drives the B port.
+  // The 74LVC4245A: DIR low sends B (the FPGA side) to A (the bus), DIR high
+  // sends A to B (TI SCAS375, function table).  U12 drives the bus when DDIR
+  // is 0, and then the FPGA drives the B port.
   assign d     = d_drive ? d_out : 8'hzz;
-  assign ddir  = d_drive;
+  assign ddir  = !d_drive;
   // The address translators always point toward the bus.  /DOE and /SOE are
   // low after the configuration; the pull-ups hold them high before it.
-  assign adir  = 1'b1;
+  assign adir  = 1'b0;
   assign doe_n = 1'b0;
   assign soe_n = 1'b0;
   assign led   = {!halt_n, !reset_n};

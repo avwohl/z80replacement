@@ -104,9 +104,9 @@ module z80r_time #(parameter int GROUP = 0, parameter bit DEBUG = 1'b1,
   assign busak_n = (GROUP == 2) ? t_busak : r_busak;
   assign aoe_n   = (GROUP == 4) ? t_aoe : r_aoe;
   assign coe_n   = (GROUP == 4) ? t_coe : r_coe;
-  assign ddir    = (GROUP == 4) ? t_drive : r_drive;
+  assign ddir    = !((GROUP == 4) ? t_drive : r_drive);   // 0: toward the bus
   assign d       = ((GROUP == 3) ? t_drive : r_drive) ? ((GROUP == 3) ? t_dout : r_dout) : 8'hzz;
-  assign adir    = 1'b1;
+  assign adir    = 1'b0;
   assign doe_n   = 1'b0;
   assign soe_n   = 1'b0;
   assign led     = 2'b00;

@@ -85,13 +85,17 @@ together.
 
 | Part | Signals | DIR | /OE |
 |---|---|---|---|
-| U10 | A0–A7 | FPGA pin ADIR (normally toward the bus) | FPGA pin /AOE |
+| U10 | A0–A7 | FPGA pin ADIR (normally toward the bus, ADIR low) | FPGA pin /AOE |
 | U11 | A8–A15 | ADIR | /AOE |
 | U12 | D0–D7 | FPGA pin DDIR, changes per bus cycle | FPGA pin /DOE |
-| U13 | /MREQ, /IORQ, /RD, /WR, 4 spare | fixed toward the bus | FPGA pin /COE |
-| U14 | /M1, /RFSH, /HALT, /BUSACK, 4 spare | fixed toward the bus | FPGA pin /SOE |
-| U15 | /RESET, /WAIT, /INT, /NMI, /BUSREQ, 3 spare | fixed toward the FPGA | enabled |
+| U13 | /MREQ, /IORQ, /RD, /WR, 4 spare | fixed toward the bus (DIR to GND) | FPGA pin /COE |
+| U14 | /M1, /RFSH, /HALT, /BUSACK, 4 spare | fixed toward the bus (DIR to GND) | FPGA pin /SOE |
+| U15 | /RESET, /WAIT, /INT, /NMI, /BUSREQ, 3 spare | fixed toward the FPGA (DIR to 5 V) | enabled (/OE to GND) |
 | U16 | CLK | Schmitt-trigger buffer with a 5 V-tolerant input at 3.3 V, for example 74LVC1G17 | — |
+
+CAUTION: On the 74LVC4245A, DIR low sends the B port (the FPGA side) to the
+A port (the bus), and DIR high sends A to B (TI SCAS375, function table).
+Thus the FPGA drives ADIR and DDIR low to drive the bus.
 
 ADIR lets the FPGA read the address bus while another device has
 control of the bus. A real Z80 cannot do this. The function is for a later bus monitor
