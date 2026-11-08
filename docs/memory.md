@@ -309,8 +309,9 @@ The bank scheme is the scheme of `z80_mmu.sv` in z80fpga:
 
 The DRAM holds the ROM at physical address 00000H to 7FFFFH and the RAM at
 80000H to FFFFFH. The CPU cannot write a ROM bank. The memory port of the
-debug unit can write a ROM bank, so the RAM loader ([loader.md](loader.md))
-can load a ROM image.
+debug unit can write a ROM bank. Thus the RAM loader
+([loader.md](loader.md)) can load a ROM image in mode 2 too, but no bench
+tests the debug unit in mode 2 yet.
 
 ### The bus in mode 2
 
@@ -385,6 +386,16 @@ DDR3L controller, on the 85F, seeds 1 and 2: 11043 LUT4, 2908 flip-flops,
 19.1 MHz. The system clock of the controller reaches 52.4 MHz to 52.6 MHz
 against the necessary 50 MHz. The critical path of that clock is in
 LiteDRAM.
+
+With the boot copy (`BOOT` at 1), seeds 1 to 3: 11202 LUT4, 3142
+flip-flops and 18 block RAMs. The bus clock reaches 17.2 MHz to 17.6 MHz.
+The system clock of the controller reaches 49.8 MHz, 51.6 MHz and
+58.3 MHz: seed 1 does not meet 50 MHz.
+
+CAUTION: The system clock of the DRAM controller has almost no margin in
+the full design. Before the order, decide between a lower system clock
+(the DDR3L clock CK is two times the system clock) and a change to the
+critical path in LiteDRAM. Then examine the timing again.
 
 ### Not done yet
 

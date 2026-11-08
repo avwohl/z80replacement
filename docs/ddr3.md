@@ -154,5 +154,8 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
 - **Simulation of the PHY.** The simulation core has no ECP5 PHY. Thus no
   bench tests the read leveling or the init sequence of the real core.
 - **Timing margin.** In the full design with mode 2, the system clock
-  reaches 52.4 MHz to 52.6 MHz against 50 MHz. The critical path is in
-  LiteDRAM (the ZQ calibration timer and the refresher).
+  reaches 52.4 MHz to 52.6 MHz against 50 MHz. With the boot copy, it
+  reaches 49.8 MHz to 58.3 MHz on three seeds, and one seed fails. The
+  critical path is in LiteDRAM (the ZQ calibration timer and the
+  refresher). A lower system clock also lowers CK, which is already below
+  the JEDEC limit (see above).
