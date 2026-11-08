@@ -80,9 +80,9 @@ nets on the USB side of the isolators end with `_U`, for example
     (VREFCA, VREFDQ and the VREF ball J1 of bank 3)
   - ZQ: 240 Ω 1 % to GND
   - CK and /CK: 51 Ω each to a 100 nF capacitor
-  - VDD and VDDQ: each through a 600 Ω ferrite bead from 1.35 V. VDD has
-    2 × 100 nF and 4 × 1 µF, VDDQ has 2 × 100 nF, and the 1.35 V side has
-    2 × 22 µF and 2 × 1 µF.
+  - VDD and VDDQ: each through a 600 Ω ferrite bead from 1.35 V. VDD and
+    VDDQ each have 2 × 100 nF and 2 × 1 µF after the bead. The 1.35 V side
+    of the beads has 2 × 22 µF and 2 × 1 µF.
 
   The model also has 10 kΩ pull-downs on RESET# and CKE. Ball T7 (A14)
   has no connection on a 2 Gbit part.

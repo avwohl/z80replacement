@@ -4931,7 +4931,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 138.43 48.26 0)
 			(hide yes)
 			(effects
@@ -5075,7 +5075,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 167.64 48.26 0)
 			(hide yes)
 			(effects
@@ -5254,7 +5254,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 198.12 48.26 0)
 			(hide yes)
 			(effects
@@ -5433,7 +5433,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 227.33 48.26 0)
 			(hide yes)
 			(effects
@@ -5612,7 +5612,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 257.81 48.26 0)
 			(hide yes)
 			(effects
@@ -5791,7 +5791,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 288.29 48.26 0)
 			(hide yes)
 			(effects
@@ -5935,7 +5935,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 317.5 48.26 0)
 			(hide yes)
 			(effects
@@ -6079,7 +6079,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 347.98 48.26 0)
 			(hide yes)
 			(effects
@@ -6188,7 +6188,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
 			(at 378.46 48.26 0)
 			(hide yes)
 			(effects
@@ -6297,7 +6297,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 55.88 166.37 0)
 			(hide yes)
 			(effects
@@ -7157,7 +7157,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 205.74 166.37 0)
 			(hide yes)
 			(effects
@@ -7336,7 +7336,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 234.95 166.37 0)
 			(hide yes)
 			(effects
@@ -7515,7 +7515,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 265.43 166.37 0)
 			(hide yes)
 			(effects
@@ -7694,7 +7694,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 295.91 166.37 0)
 			(hide yes)
 			(effects
@@ -7873,7 +7873,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 325.12 166.37 0)
 			(hide yes)
 			(effects
@@ -8052,7 +8052,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 355.6 166.37 0)
 			(hide yes)
 			(effects
@@ -8223,7 +8223,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "100nF"
 			(at 55.88 207.01 0)
 			(effects
 				(font
@@ -8231,7 +8231,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 55.88 213.36 0)
 			(hide yes)
 			(effects
@@ -8274,7 +8274,7 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:DDR_VDD")
+		(lib_id "z80r:DDR_VDDQ")
 		(at 55.88 210.82 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8291,7 +8291,7 @@
 				)
 			)
 		)
-		(property "Value" "DDR_VDD"
+		(property "Value" "DDR_VDDQ"
 			(at 55.88 210.82 0)
 			(effects
 				(font
@@ -8402,7 +8402,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "100nF"
 			(at 85.09 207.01 0)
 			(effects
 				(font
@@ -8410,7 +8410,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 85.09 213.36 0)
 			(hide yes)
 			(effects
@@ -8453,7 +8453,7 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:DDR_VDD")
+		(lib_id "z80r:DDR_VDDQ")
 		(at 85.09 210.82 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -8470,7 +8470,7 @@
 				)
 			)
 		)
-		(property "Value" "DDR_VDD"
+		(property "Value" "DDR_VDDQ"
 			(at 85.09 210.82 0)
 			(effects
 				(font
@@ -8581,7 +8581,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 115.57 207.01 0)
 			(effects
 				(font
@@ -8589,7 +8589,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 115.57 213.36 0)
 			(hide yes)
 			(effects
@@ -8760,7 +8760,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 144.78 207.01 0)
 			(effects
 				(font
@@ -8768,7 +8768,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
 			(at 144.78 213.36 0)
 			(hide yes)
 			(effects

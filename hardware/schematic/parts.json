@@ -1,0 +1,1676 @@
+[
+ {
+  "ref": "P1",
+  "value": "Z80 DIP-40",
+  "footprint": "z80r:Z80_DIP-40_SocketPins",
+  "sheet": "bus",
+  "lib_id": "Connector_Generic:Conn_02x20_Counter_Clockwise",
+  "owner": null,
+  "desc": "The 40 pins that go into the Z80 socket"
+ },
+ {
+  "ref": "U10",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "A0-A7"
+ },
+ {
+  "ref": "C1",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U10",
+  "desc": ""
+ },
+ {
+  "ref": "C2",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U10",
+  "desc": ""
+ },
+ {
+  "ref": "U11",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "A8-A15"
+ },
+ {
+  "ref": "C3",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U11",
+  "desc": ""
+ },
+ {
+  "ref": "C4",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U11",
+  "desc": ""
+ },
+ {
+  "ref": "U12",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "D0-D7"
+ },
+ {
+  "ref": "C5",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U12",
+  "desc": ""
+ },
+ {
+  "ref": "C6",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U12",
+  "desc": ""
+ },
+ {
+  "ref": "U13",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "/MREQ /IORQ /RD /WR"
+ },
+ {
+  "ref": "C7",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U13",
+  "desc": ""
+ },
+ {
+  "ref": "C8",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U13",
+  "desc": ""
+ },
+ {
+  "ref": "U14",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "/M1 /RFSH /HALT /BUSACK"
+ },
+ {
+  "ref": "C9",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U14",
+  "desc": ""
+ },
+ {
+  "ref": "C10",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U14",
+  "desc": ""
+ },
+ {
+  "ref": "U15",
+  "value": "74LVC4245ABQ",
+  "footprint": "z80r:DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+  "sheet": "bus",
+  "lib_id": "z80r:74LVC4245A_DHVQFN24",
+  "owner": null,
+  "desc": "/RESET /WAIT /INT /NMI /BUSREQ"
+ },
+ {
+  "ref": "C11",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U15",
+  "desc": ""
+ },
+ {
+  "ref": "C12",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U15",
+  "desc": ""
+ },
+ {
+  "ref": "U16",
+  "value": "74LVC1G17",
+  "footprint": "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+  "sheet": "bus",
+  "lib_id": "74xGxx:74LVC1G17",
+  "owner": null,
+  "desc": "CLK, Schmitt trigger"
+ },
+ {
+  "ref": "C13",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R5",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R6",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R7",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R8",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R9",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R10",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R11",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R12",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R13",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R14",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R15",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "R16",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "bus",
+  "lib_id": "Device:R_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "C14",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "bus",
+  "lib_id": "Device:C_Small",
+  "owner": "U16",
+  "desc": ""
+ },
+ {
+  "ref": "U1",
+  "value": "LFE5U-85F-6MG285C",
+  "footprint": "z80r:Lattice_csfBGA-285_10x10mm_P0.5mm",
+  "sheet": "fpga",
+  "lib_id": "z80r:LFE5U-85F-6MG285C",
+  "owner": null,
+  "desc": "ECP5 FPGA"
+ },
+ {
+  "ref": "C15",
+  "value": "10uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C16",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C17",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C18",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C19",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C20",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C21",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C22",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C23",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C24",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C25",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C26",
+  "value": "4.7uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C27",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C28",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C29",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C30",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C31",
+  "value": "4.7uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C32",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C33",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C34",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C35",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C36",
+  "value": "10uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C37",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C38",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C39",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C40",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C41",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C42",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C43",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C44",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C45",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "C46",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R17",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R18",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R19",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R20",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R21",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R22",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "TP1",
+  "value": "PROGRAMN",
+  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "sheet": "fpga",
+  "lib_id": "Connector:TestPoint",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R23",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R24",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R25",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "R26",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U1",
+  "desc": ""
+ },
+ {
+  "ref": "U17",
+  "value": "W25Q128JVPIQ",
+  "footprint": "Package_SON:WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm",
+  "sheet": "fpga",
+  "lib_id": "Memory_Flash:W25Q128JVP",
+  "owner": null,
+  "desc": "128 Mbit QSPI flash"
+ },
+ {
+  "ref": "R27",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U17",
+  "desc": ""
+ },
+ {
+  "ref": "C47",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "U17",
+  "desc": ""
+ },
+ {
+  "ref": "X1",
+  "value": "SiT8008BI-72-33E-25.000000",
+  "footprint": "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm",
+  "sheet": "fpga",
+  "lib_id": "Oscillator:SiT8008xx-7x-xxE",
+  "owner": null,
+  "desc": "25 MHz"
+ },
+ {
+  "ref": "C48",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:C_Small",
+  "owner": "X1",
+  "desc": ""
+ },
+ {
+  "ref": "R28",
+  "value": "1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "X1",
+  "desc": ""
+ },
+ {
+  "ref": "D2",
+  "value": "LED",
+  "footprint": "LED_SMD:LED_0402_1005Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:LED_Small",
+  "owner": "X1",
+  "desc": ""
+ },
+ {
+  "ref": "R29",
+  "value": "1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "X1",
+  "desc": ""
+ },
+ {
+  "ref": "D3",
+  "value": "LED",
+  "footprint": "LED_SMD:LED_0402_1005Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:LED_Small",
+  "owner": "X1",
+  "desc": ""
+ },
+ {
+  "ref": "U5",
+  "value": "IS43TR16128DL-125KBLI",
+  "footprint": "Package_BGA:Micron_FBGA-96_8x14mm_Layout9x16_P0.8mm",
+  "sheet": "ddr",
+  "lib_id": "Memory_RAM:MT41K256M16TW",
+  "owner": null,
+  "desc": "DDR3L, 2 Gbit x16 (the 96-ball map of the MT41K256M16TW; A14 not connected)"
+ },
+ {
+  "ref": "R30",
+  "value": "240 1%",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R1",
+  "value": "1k 1%",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R2",
+  "value": "1k 1%",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C49",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C50",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R31",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R32",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R33",
+  "value": "51",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "R34",
+  "value": "51",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:R_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C51",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "FB1",
+  "value": "600R@100MHz",
+  "footprint": "Inductor_SMD:L_0603_1608Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:FerriteBead_Small",
+  "owner": "U5",
+  "desc": "VDD of the DDR3L"
+ },
+ {
+  "ref": "FB2",
+  "value": "600R@100MHz",
+  "footprint": "Inductor_SMD:L_0603_1608Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:FerriteBead_Small",
+  "owner": "U5",
+  "desc": "VDDQ of the DDR3L"
+ },
+ {
+  "ref": "C52",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C53",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C54",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C55",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C56",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C57",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C58",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C59",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C60",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C61",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C62",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "C63",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "ddr",
+  "lib_id": "Device:C_Small",
+  "owner": "U5",
+  "desc": ""
+ },
+ {
+  "ref": "U18",
+  "value": "TLV62569DRLR",
+  "footprint": "Package_TO_SOT_SMD:SOT-563",
+  "sheet": "power",
+  "lib_id": "Regulator_Switching:TLV62569DRL",
+  "owner": null,
+  "desc": "3.3 V: 0.6 * (1 + 453/100) = 3.32 V"
+ },
+ {
+  "ref": "L1",
+  "value": "2.2uH",
+  "footprint": "Inductor_SMD:L_Murata_DFE201610P",
+  "sheet": "power",
+  "lib_id": "Device:L_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "R35",
+  "value": "453k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "R36",
+  "value": "100k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "C64",
+  "value": "6.8pF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "C65",
+  "value": "10uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "C66",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U18",
+  "desc": ""
+ },
+ {
+  "ref": "U19",
+  "value": "TLV62569DRLR",
+  "footprint": "Package_TO_SOT_SMD:SOT-563",
+  "sheet": "power",
+  "lib_id": "Regulator_Switching:TLV62569DRL",
+  "owner": null,
+  "desc": "1.1 V: 0.6 * (1 + 100/120) = 1.10 V"
+ },
+ {
+  "ref": "L2",
+  "value": "2.2uH",
+  "footprint": "Inductor_SMD:L_Murata_DFE201610P",
+  "sheet": "power",
+  "lib_id": "Device:L_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "R37",
+  "value": "100k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "R38",
+  "value": "120k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "C67",
+  "value": "6.8pF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "C68",
+  "value": "10uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "C69",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "C70",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U19",
+  "desc": ""
+ },
+ {
+  "ref": "U20",
+  "value": "TLV62569DRLR",
+  "footprint": "Package_TO_SOT_SMD:SOT-563",
+  "sheet": "power",
+  "lib_id": "Regulator_Switching:TLV62569DRL",
+  "owner": null,
+  "desc": "1.35 V: 0.6 * (1 + 100/80.6) = 1.344 V"
+ },
+ {
+  "ref": "L3",
+  "value": "2.2uH",
+  "footprint": "Inductor_SMD:L_Murata_DFE201610P",
+  "sheet": "power",
+  "lib_id": "Device:L_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "R39",
+  "value": "100k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "R40",
+  "value": "80.6k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:R_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "C71",
+  "value": "6.8pF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "C72",
+  "value": "10uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "C73",
+  "value": "22uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U20",
+  "desc": ""
+ },
+ {
+  "ref": "U21",
+  "value": "TLV75525PDRVR",
+  "footprint": "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+  "sheet": "power",
+  "lib_id": "Regulator_Linear:TLV75525PDRV",
+  "owner": null,
+  "desc": "2.5 V for VCCAUX"
+ },
+ {
+  "ref": "C74",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U21",
+  "desc": ""
+ },
+ {
+  "ref": "C75",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "power",
+  "lib_id": "Device:C_Small",
+  "owner": "U21",
+  "desc": ""
+ },
+ {
+  "ref": "J1",
+  "value": "USB4105-GF-A",
+  "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+  "sheet": "usb",
+  "lib_id": "Connector:USB_C_Receptacle_USB2.0_16P",
+  "owner": null,
+  "desc": "USB-C"
+ },
+ {
+  "ref": "R3",
+  "value": "5.1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "J1",
+  "desc": ""
+ },
+ {
+  "ref": "R4",
+  "value": "5.1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "J1",
+  "desc": ""
+ },
+ {
+  "ref": "D1",
+  "value": "USBLC6-2SC6",
+  "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+  "sheet": "usb",
+  "lib_id": "Power_Protection:USBLC6-2SC6",
+  "owner": "J1",
+  "desc": "USB ESD"
+ },
+ {
+  "ref": "R41",
+  "value": "27",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "J1",
+  "desc": ""
+ },
+ {
+  "ref": "R42",
+  "value": "27",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "J1",
+  "desc": ""
+ },
+ {
+  "ref": "U6",
+  "value": "TLV75533PDBVR",
+  "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+  "sheet": "usb",
+  "lib_id": "Regulator_Linear:TLV75533PDBV",
+  "owner": null,
+  "desc": "3.3 V, USB side"
+ },
+ {
+  "ref": "C76",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U6",
+  "desc": ""
+ },
+ {
+  "ref": "C77",
+  "value": "1uF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U6",
+  "desc": ""
+ },
+ {
+  "ref": "U2",
+  "value": "RP2354A",
+  "footprint": "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm",
+  "sheet": "usb",
+  "lib_id": "MCU_RaspberryPi:RP2354A",
+  "owner": null,
+  "desc": "USB microcontroller"
+ },
+ {
+  "ref": "L4",
+  "value": "3.3uH",
+  "footprint": "Inductor_SMD:L_Murata_DFE201610P",
+  "sheet": "usb",
+  "lib_id": "Device:L_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "R43",
+  "value": "33",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C78",
+  "value": "4.7uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C79",
+  "value": "4.7uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C80",
+  "value": "4.7uF",
+  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C81",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C82",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C83",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C84",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C85",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C86",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C87",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C88",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "C89",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "R44",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "R45",
+  "value": "1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "TP2",
+  "value": "RUN",
+  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "sheet": "usb",
+  "lib_id": "Connector:TestPoint",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "TP3",
+  "value": "SWCLK",
+  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "sheet": "usb",
+  "lib_id": "Connector:TestPoint",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "TP4",
+  "value": "SWDIO",
+  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "sheet": "usb",
+  "lib_id": "Connector:TestPoint",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "TP5",
+  "value": "BOOTSEL",
+  "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+  "sheet": "usb",
+  "lib_id": "Connector:TestPoint",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "R46",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "R47",
+  "value": "4.7k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U2",
+  "desc": ""
+ },
+ {
+  "ref": "X2",
+  "value": "SiT8008BI-72-33E-12.000000",
+  "footprint": "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm",
+  "sheet": "usb",
+  "lib_id": "Oscillator:SiT8008xx-7x-xxE",
+  "owner": null,
+  "desc": "12 MHz"
+ },
+ {
+  "ref": "C90",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "X2",
+  "desc": ""
+ },
+ {
+  "ref": "U3",
+  "value": "Si8641BA-B-IU",
+  "footprint": "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm",
+  "sheet": "usb",
+  "lib_id": "Isolator:Si8641BA-B-IU",
+  "owner": null,
+  "desc": "digital isolator"
+ },
+ {
+  "ref": "C91",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U3",
+  "desc": ""
+ },
+ {
+  "ref": "C92",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U3",
+  "desc": ""
+ },
+ {
+  "ref": "U4",
+  "value": "Si8642EA-B-IU",
+  "footprint": "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm",
+  "sheet": "usb",
+  "lib_id": "Isolator:Si8642EA-B-IU",
+  "owner": null,
+  "desc": "digital isolator"
+ },
+ {
+  "ref": "C93",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U4",
+  "desc": ""
+ },
+ {
+  "ref": "C94",
+  "value": "100nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U4",
+  "desc": ""
+ },
+ {
+  "ref": "U22",
+  "value": "TPS259470ARPWR",
+  "footprint": "z80r:TI_VQFN-HR-10_2x2mm_P0.5mm",
+  "sheet": "usb",
+  "lib_id": "z80r:TPS259470ARPW",
+  "owner": null,
+  "desc": "eFuse: limit 1.5 A (RILM 2.21k), OVLO 5.8 V"
+ },
+ {
+  "ref": "R48",
+  "value": "100k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "R49",
+  "value": "383k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "R50",
+  "value": "100k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "R51",
+  "value": "2.21k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "C95",
+  "value": "10nF",
+  "footprint": "Capacitor_SMD:C_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:C_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "R52",
+  "value": "10k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "usb",
+  "lib_id": "Device:R_Small",
+  "owner": "U22",
+  "desc": ""
+ },
+ {
+  "ref": "JP1",
+  "value": "JP1 +5V from USB",
+  "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "sheet": "usb",
+  "lib_id": "Jumper:SolderJumper_2_Open",
+  "owner": "U22",
+  "desc": "Open: no USB power to the Z80 system"
+ },
+ {
+  "ref": "JP2",
+  "value": "JP2 GND to USB",
+  "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",
+  "sheet": "usb",
+  "lib_id": "Jumper:SolderJumper_2_Open",
+  "owner": "U22",
+  "desc": "Open: the USB cable is isolated"
+ }
+]

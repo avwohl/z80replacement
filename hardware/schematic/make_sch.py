@@ -38,9 +38,13 @@ POWER = {"+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR", "DDR_VDD", "DDR_VDD
          "+1V1_USB", "+5V_EFUSE", "GND", "GND_USB"}
 NC = None
 
-# footprints of the passive parts
-FP_R = "Resistor_SMD:R_0402_1005Metric"
-FP_C = "Capacitor_SMD:C_0402_1005Metric"
+# footprints of the passive parts: 0201 for the resistors and the small
+# capacitors (the board is 17.34 mm wide and has parts on both sides; 0201
+# also fits between the vias under the 0.5 mm BGA), 0402 for a capacitor on
+# VBUS (a higher voltage rating), 0603 for the bulk capacitors
+FP_R = "Resistor_SMD:R_0201_0603Metric"
+FP_C = "Capacitor_SMD:C_0201_0603Metric"
+FP_C_HV = "Capacitor_SMD:C_0402_1005Metric"
 FP_C_BIG = "Capacitor_SMD:C_0603_1608Metric"
 FP_L = "Inductor_SMD:L_Murata_DFE201610P"   # 2016: the Murata DFE201610E and the Abracon AOTA-B201610
 FP_LED = "LED_SMD:LED_0402_1005Metric"
@@ -85,7 +89,8 @@ class Model:
         self.add(sheet, ref or self.auto("R"), "Device", "R_Small", value, FP_R, {"1": a, "2": b})
 
     def c(self, sheet, value, a, b="GND"):
-        fp = FP_C_BIG if value in ("10uF", "22uF", "4.7uF") else FP_C
+        fp = (FP_C_BIG if value in ("10uF", "22uF", "4.7uF") else
+              FP_C_HV if "VBUS" in (a, b) else FP_C)
         self.add(sheet, self.auto("C"), "Device", "C_Small", value, fp, {"1": a, "2": b})
 
     def l(self, sheet, ref, value, a, b):
@@ -277,14 +282,15 @@ def build():
     m.r("ddr", "51", "DDR_CLK_N", "DDR_CK_T")
     m.c("ddr", "100nF", "DDR_CK_T")
     # VDD and VDDQ each through a 600 R ferrite bead from 1.35 V, with the
-    # decoupling of the OrangeCrab r0.2.1
+    # decoupling of the OrangeCrab r0.2.1: the bulk capacitors on the 1.35 V
+    # side, 2 x 100 nF and 2 x 1 uF behind each bead
     m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
           "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDD"}, "VDD of the DDR3L")
     m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
           "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDDQ"}, "VDDQ of the DDR3L")
     for v, n in (("22uF", "+1V35"), ("22uF", "+1V35"), ("1uF", "+1V35"), ("1uF", "+1V35"),
                  ("100nF", "DDR_VDD"), ("100nF", "DDR_VDD"), ("1uF", "DDR_VDD"), ("1uF", "DDR_VDD"),
-                 ("1uF", "DDR_VDD"), ("1uF", "DDR_VDD"), ("100nF", "DDR_VDDQ"), ("100nF", "DDR_VDDQ")):
+                 ("100nF", "DDR_VDDQ"), ("100nF", "DDR_VDDQ"), ("1uF", "DDR_VDDQ"), ("1uF", "DDR_VDDQ")):
         m.c("ddr", v, n)
 
     # ================================================================ power
@@ -655,6 +661,21 @@ def write(model):
         f.write(")\n")
     with open(os.path.join(HERE, "model.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(pins_out, f, indent=1, sort_keys=True)
+    # parts.json: what the PCB generator (hardware/pcb/make_pcb.py) needs.
+    # `owner` is the IC that a passive part serves: the last part with a
+    # U, X, J or P reference that the model added before it on its sheet.
+    parts, owner = [], {}
+    for p in model.parts:
+        if p.ref.startswith("#"):
+            continue
+        if p.ref[0] in "UXJP" and not p.ref.startswith("JP"):
+            owner[p.sheet] = p.ref
+        parts.append({"ref": p.ref, "value": p.value, "footprint": p.footprint,
+                      "sheet": p.sheet, "lib_id": "%s:%s" % (p.lib, p.name),
+                      "owner": owner.get(p.sheet) if p.ref[0] not in "UXJP" or p.ref.startswith("JP")
+                      else None, "desc": p.desc})
+    with open(os.path.join(HERE, "parts.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(parts, f, indent=1)
     print("make_sch: %d parts, %d power symbols, %d sheets" % (
         len(model.parts), pwr_n[0], len(SHEETS)))
 
