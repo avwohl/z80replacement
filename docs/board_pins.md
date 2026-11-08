@@ -6,8 +6,9 @@ of the RP2354A (U2), the two isolators (U3, U4) and the ECP5 (U1).
 `gateware/top/make_lpf.py` has the same ECP5 balls. If you change a pin
 here, change those two files too.
 
-STATUS: NO SCHEMATIC YET. The list comes from the data sheets and the
-placement study. No board uses the list yet.
+STATUS: IN THE DRAFT SCHEMATIC. The draft schematic ([schematic.md](schematic.md))
+uses this list, and `check_sch.py` compares the schematic with the table
+below. No board uses the list yet.
 
 ## Sources
 
@@ -55,8 +56,10 @@ GPIO 4 to 7 and GPIO 12 to 29 are free.
 
 ### The ECP5 side
 
-- TCK, TMS, TDI and TDO are dedicated balls in bank 40. Supply VCCJ with
-  3.3 V, the same as VDD2 of U3.
+- TCK, TMS, TDI and TDO are dedicated balls in bank 40. The pinout file of
+  the csfBGA285 has no VCCJ ball. Find in the ECP5 data sheet how the JTAG
+  bank gets its supply in this package ([schematic.md](schematic.md),
+  "Items to check").
 - DONE (U15) is a dedicated configuration ball in bank 8. DONE also
   needs the pull-up of the ECP5 hardware checklist.
 - N15, N16 and N17 are plain 3.3 V balls in bank 8. The layout can swap

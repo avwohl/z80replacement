@@ -1,0 +1,128 @@
+# The schematic
+
+`hardware/schematic` holds the KiCad 10 schematic of the full version
+(LFE5U-85F and DDR3L). A Python program writes the schematic from a model of
+the circuit. Do not edit the `.kicad_sch` files by hand: change the model in
+`make_sch.py`, and write the files again.
+
+STATUS: DRAFT, NOT REVIEWED. The schematic passes ERC with no errors, and
+the netlist agrees with the pin assignment of the FPGA and of the RP2354A.
+A person must still check the values and the footprints in "Items to check"
+below against the data sheets. No layout exists yet.
+
+## Files
+
+| File | Function |
+|---|---|
+| `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, and the power symbols of the rails |
+| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins, with the geometry of the placement study |
+| `make_sch.py` | Writes the project, the root sheet and five sheets, and `model.json` |
+| `check_sch.py` | Runs ERC and compares the netlist with the model and with the other sources |
+| `ecp5_csfbga285.csv` | The 285 balls of the csfBGA285: function, bank, dual function, pair. Made from the Lattice pinout file. |
+| `kisexp.py`, `kilib.py` | Read and write KiCad s-expressions, and load library symbols |
+
+## Make and check the schematic
+
+KiCad 10 must be installed. The programs find KiCad in the folder of a user
+install on Windows, or in the folder of the `KICAD_DIR` variable.
+
+```
+cd hardware/schematic
+python make_lib.py
+python make_fp.py
+python make_sch.py
+python check_sch.py
+```
+
+`check_sch.py` examines these items:
+
+1. ERC gives no errors. The 12 warnings are spare translator inputs on GND.
+2. Each pin of each part is on the net of the model, and each pin with no
+   net in the model has a no-connect flag.
+3. Each signal of `gateware/top/make_lpf.py` is on its ECP5 ball.
+4. For each row of the isolator table in [board_pins.md](board_pins.md),
+   the RP2354A pin, the isolator pins and the ECP5 ball are on the same
+   nets.
+5. No net has only one pin.
+
+The last line is `PASS` or `FAIL`. A swap of two RP2354A GPIOs in the model
+makes item 4 fail.
+
+## How the sheets connect
+
+Each pin gets a global label with the name of its net, a power symbol, or a
+no-connect flag. The sheets have no wires and no sheet pins: a global label
+connects to each label of the same name on each sheet. Net names come from
+the LPF names: `a[0]` becomes `A0`, and `mreq_n` becomes `MREQ_N`. The nets
+on the bus side of the translators start with `Z_`, for example `Z_A0`. The
+nets on the USB side of the isolators end with `_U`, for example
+`JTAG_TCK_U`.
+
+| Sheet | Contents |
+|---|---|
+| Power | The three buck converters (3.3 V, 1.1 V, 1.35 V), the 2.5 V LDO, the PWR_FLAGs |
+| Bus interface | The 40 socket pins, the six 74LVC4245A, the CLK buffer, the pull-ups |
+| FPGA | The nine units of the ECP5, the configuration flash, the 25 MHz oscillator, the LEDs, the decoupling |
+| DDR3L | The DDR3L part, VREF, ZQ, the CK termination, the decoupling |
+| USB side | The USB-C connector, the RP2354A, the 12 MHz oscillator, the isolators, the eFuse and the jumpers of the USB power option |
+
+## Decisions in the model
+
+- **Translator direction.** DIR low sends B to A (toward the bus). U13 and
+  U14 have DIR on GND. U15 has DIR on 5 V and /OE on GND. U10 and U11 take
+  ADIR from the FPGA, and U12 takes DDIR. The spare inputs of U13 to U15
+  are on GND.
+- **Configuration.** CFG[2:0] = 010 (master SPI), with 10 kΩ resistors.
+  PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
+- **DDR3L.** VREF comes from two 1 kΩ 1 % resistors from 1.35 V (VREFCA,
+  VREFDQ and the VREF ball J1 of bank 3). ZQ has 240 Ω 1 % to GND. CK and
+  /CK each have 51 Ω to a 100 nF capacitor, as on the OrangeCrab. RESET#
+  and CKE have 10 kΩ pull-downs. Ball T7 (A14) has no connection on a
+  2 Gbit part.
+- **Supplies.** The TLV62569 has a 0.6 V reference: 453 kΩ / 100 kΩ gives
+  3.32 V, 100 kΩ / 120 kΩ gives 1.10 V, 100 kΩ / 80.6 kΩ gives 1.344 V.
+- **RP2354A.** The GPIOs of [board_pins.md](board_pins.md). CC1 and CC2
+  go to GPIO 26 and 27 (ADC). GPIO 12 enables the eFuse, and GPIO 13
+  reads its fault output. USB D+ and D- have 27 Ω series resistors.
+- **eFuse.** RILM 2.21 kΩ gives a current limit of about 1.5 A. The OVLO
+  divider (383 kΩ / 100 kΩ) turns the eFuse off above about 5.8 V. A
+  100 kΩ pull-down keeps the eFuse off until the RP2354A turns it on.
+
+## Items to check
+
+Check these items against the data sheets before the layout:
+
+1. **CFG[2:0].** The value 010 for master SPI comes from memory. Check it
+   in the ECP5 sysCONFIG usage guide (FPGA-TN-02039).
+2. **ECP5 decoupling and supplies.** Check the capacitors, the power-up
+   order and VCCAUX against the ECP5 hardware checklist (FPGA-TN-02038).
+   The csfBGA285 pinout file has no VCCJ ball: find how the JTAG bank gets
+   its supply.
+3. **74LVC4245A in DHVQFN24.** The pin numbers come from the TI data sheet
+   (SCAS375) for the 24-pin packages. Check them, and the footprint, against
+   the Nexperia data sheet and the SOT815-1 drawing. TI marks pin 23 as "NC,
+   VCCB". The model puts pin 23 on 3.3 V.
+4. **TPS259470 footprint.** `z80r:TI_VQFN-HR-10_2x2mm_P0.5mm` does not
+   exist yet. Draw it from the TI drawing of the RPW package. KiCad has the
+   RPU package, which is a different package.
+5. **RP2354A support parts.** Check these parts against "Hardware design
+   with RP2350": the 33 Ω and 4.7 µF on VREG_AVDD, the 3.3 µH inductor of
+   the core regulator, the capacitors, RUN, and the 1 kΩ BOOTSEL resistor
+   on QSPI_SS.
+6. **Buck converters.** The inductors (2.2 µH), the capacitors (10 µF in,
+   22 µF out), and a feed-forward capacitor across the upper feedback
+   resistor. Check them against the TLV62569 data sheet.
+7. **DDR3L.** The CK termination, the VREF divider, and the decoupling.
+   Compare them with the OrangeCrab schematic and the data sheet of the
+   selected part.
+8. **Footprints from the placement study.** The inductor footprint
+   (`L_Cenker_CKCS201610`) takes the place of the Murata DFE201610E and the
+   Abracon parts of [cost.md](cost.md). Check the pads.
+9. **The USB-C shield.** The shield connects to GND_USB with no filter.
+
+## Not in the schematic yet
+
+- The lite version (LFE5U-12F, no DDR3L).
+- Mounting holes, fiducials and logos.
+- A connector for SWD. The RP2354A has test pads for SWCLK, SWDIO, RUN and
+  BOOTSEL.

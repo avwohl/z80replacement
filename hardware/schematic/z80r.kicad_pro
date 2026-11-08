@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "filename": "z80r.kicad_pro",
+    "version": 3
+  },
+  "sheets": [
+    [
+      "f5bfe989-2978-59ad-b75e-fb25be7939f6",
+      "Root"
+    ],
+    [
+      "584b6bf1-430e-5e33-b321-15ffd4a2049e",
+      "Power"
+    ],
+    [
+      "6ef5a5c3-92ce-5c90-a426-9bd8f3663379",
+      "Bus interface"
+    ],
+    [
+      "02531dee-4aa2-582a-acf4-586a803a326c",
+      "FPGA"
+    ],
+    [
+      "94c62654-498a-572f-9195-41693cf85aa0",
+      "DDR3L"
+    ],
+    [
+      "115ccb52-d890-58ac-995e-7d546a260996",
+      "USB side"
+    ]
+  ]
+}

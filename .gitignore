@@ -27,3 +27,5 @@ gateware/**/z80_*.mem
 # KiCad DRC reports
 hardware/**/drc.json
 hardware/**/drc.rpt
+# The schematic checks (hardware/schematic/check_sch.py)
+hardware/schematic/build/

@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Copyright (C) 2026 Aaron Wohl
+"""Write z80r.pretty, the footprints of the module that KiCad does not have.
+
+    python make_fp.py
+
+The geometry is the geometry of hardware/placement_study/make_study.py:
+
+  Lattice_csfBGA-285_10x10mm_P0.5mm   18 x 18 grid at 0.5 mm, 285 balls (the
+                                      39 empty places from the Lattice
+                                      pinout files), 0.23 mm round pads
+  DHVQFN-24-1EP_3.5x5.5mm_P0.5mm      Nexperia SOT815-1, 24 pads and the
+                                      exposed pad 25
+  Z80_DIP-40_SocketPins               40 plated holes, 2.54 mm pitch, rows
+                                      15.24 mm apart, pin 1 at the USB-C end
+
+docs/schematic.md lists the footprints that a person must check against the
+manufacturer drawings before the layout, and the RPW package of the
+TPS259470 (TI_VQFN-HR-10_2x2mm_P0.5mm), which is not here yet.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kisexp as S  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "z80r.pretty")
+
+CSFBGA285_EMPTY = set("""A1 A5 A14 A18 B5 B14 C5 C14 D5 D14 E1 E2 E3 E4 E15 E16 E17
+    E18 P1 P2 P3 P4 P15 P16 P17 P18 R4 R5 R6 R7 R8 R9 R11 R12 R13 R14 R15 V1
+    V18""".split())
+
+
+def text(kind, value, y, layer):
+    return ["property", S.q(kind), S.q(value), ["at", 0, y, 0], ["layer", S.q(layer)],
+            ["effects", ["font", ["size", 1, 1], ["thickness", 0.15]]]]
+
+
+def rect(w, h, layer, width=0.05):
+    return ["fp_rect", ["start", -w / 2, -h / 2], ["end", w / 2, h / 2],
+            ["stroke", ["width", width], ["type", "solid"]], ["fill", "no"], ["layer", S.q(layer)]]
+
+
+def smd(num, x, y, w, h, shape="rect"):
+    return ["pad", S.q(num), "smd", shape, ["at", round(x, 4), round(y, 4)], ["size", w, h],
+            ["layers", S.q("F.Cu"), S.q("F.Paste"), S.q("F.Mask")]]
+
+
+def footprint(name, descr, attr, items, w, h):
+    fp = ["footprint", S.q(name), ["version", 20241229], ["generator", S.q("make_fp")],
+          ["layer", S.q("F.Cu")], ["descr", S.q(descr)],
+          text("Reference", "REF**", -h / 2 - 1, "F.SilkS"),
+          text("Value", name, h / 2 + 1, "F.Fab"),
+          ["attr", attr]]
+    fp += items
+    fp.append(rect(w, h, "F.CrtYd"))
+    fp.append(rect(w - 0.4, h - 0.4, "F.Fab", 0.1))
+    return fp
+
+
+def csfbga285():
+    items = []
+    for i, r in enumerate("ABCDEFGHJKLMNPRTUV"):
+        for c in range(18):
+            n = "%s%d" % (r, c + 1)
+            if n not in CSFBGA285_EMPTY:
+                items.append(smd(n, (c - 8.5) * 0.5, (i - 8.5) * 0.5, 0.23, 0.23, "circle"))
+    assert len(items) == 285
+    return footprint("Lattice_csfBGA-285_10x10mm_P0.5mm",
+                     "Lattice csfBGA-285, 10 x 10 mm, 0.5 mm pitch (ECP5 MG285)", "smd", items, 11.0, 11.0)
+
+
+def dhvqfn24():
+    items, n = [], 1
+    for k in range(10):
+        items.append(smd(str(n), -1.6, (k - 4.5) * 0.5, 0.7, 0.25)); n += 1
+    for k in range(2):
+        items.append(smd(str(n), (k - 0.5) * 0.5, 2.6, 0.25, 0.7)); n += 1
+    for k in range(10):
+        items.append(smd(str(n), 1.6, (4.5 - k) * 0.5, 0.7, 0.25)); n += 1
+    for k in range(2):
+        items.append(smd(str(n), (0.5 - k) * 0.5, -2.6, 0.25, 0.7)); n += 1
+    items.append(smd("25", 0, 0, 2.0, 4.0))
+    return footprint("DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
+                     "Nexperia DHVQFN24 (SOT815-1), 3.5 x 5.5 mm, 0.5 mm pitch", "smd", items, 4.1, 6.1)
+
+
+def socket_pins():
+    items = []
+    for n in range(1, 41):
+        if n <= 20:
+            x, y = (n - 10.5) * 2.54, -7.62
+        else:
+            x, y = (30.5 - n) * 2.54, 7.62
+        items.append(["pad", S.q(str(n)), "thru_hole", "rect" if n == 1 else "circle",
+                      ["at", round(x, 4), round(y, 4)], ["size", 1.5, 1.5], ["drill", 0.9],
+                      ["layers", S.q("*.Cu"), S.q("*.Mask")]])
+    return footprint("Z80_DIP-40_SocketPins",
+                     "40 turned pins for a DIP-40 socket, 2.54 mm pitch, rows 15.24 mm apart",
+                     "through_hole", items, 52.0, 17.0)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for fp in (csfbga285(), dhvqfn24(), socket_pins()):
+        with open(os.path.join(OUT, fp[1] + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(S.dump(fp) + "\n")
+        print("%s/%s.kicad_mod" % (OUT, fp[1]))
+
+
+if __name__ == "__main__":
+    main()

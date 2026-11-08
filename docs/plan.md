@@ -93,7 +93,9 @@ Result: the module design runs RomWBW and CP/M on a real RC2014.
 
 ### Phase 3: module revision A
 
-1. Draw the schematic of the full version in KiCad. Put the license notice
+1. Draw the schematic of the full version in KiCad. A generated draft
+   exists and passes its checks ([schematic.md](schematic.md)); review the
+   items to check in that file. Put the license notice
    from [licensing.md](licensing.md) in each sheet.
 2. Do the layout with the layer stack from phase 1. Put the source
    location and the license name on the silkscreen.
