@@ -97,9 +97,11 @@ Check these items against the data sheets before the layout:
    parallel). The text of that table was hard to read, so check the value
    in the ECP5 sysCONFIG usage guide (FPGA-TN-02039).
 2. **ECP5 decoupling and supplies.** Check the capacitors, the power-up
-   order and VCCAUX against the ECP5 hardware checklist (FPGA-TN-02038).
-   The csfBGA285 pinout file has no VCCJ ball: find how the JTAG bank gets
-   its supply.
+   order and VCCAUX against the ECP5 hardware checklist (TN1269). The
+   csfBGA285 pinout file has no VCCJ ball. The ECP5 sysIO usage guide
+   (TN1262) gives VCCIO8 as the supply of the JTAG balls, and VCCIO8 is
+   3.3 V. The model has the JTAG resistors of TN1269: 4.7 kΩ pull-ups on
+   TDI, TMS and TDO, and a 4.7 kΩ pull-down on TCK.
 3. **74LVC4245A in DHVQFN24.** The pin numbers come from the TI data sheet
    (SCAS375) for the 24-pin packages. Check them, and the footprint, against
    the Nexperia data sheet and the SOT815-1 drawing. TI marks pin 23 as "NC,
@@ -109,16 +111,22 @@ Check these items against the data sheets before the layout:
    (RPW0010A) in the TPS25947 data sheet (SLVSFC9C). KiCad has the RPU
    package, which is a different package.
 5. **RP2354A support parts.** "Hardware design with RP2350" (8 November
-   2026) agrees with the model: 33 Ω and 4.7 µF on VREG_AVDD, 4.7 µF on
-   VREG_VIN and on the core supply, the Abracon AOTA-B201610S3R3 (3.3 µH),
-   27 Ω on USB D+ and D-, 100 nF at each IOVDD, and 1 kΩ from QSPI_SS to
-   the BOOTSEL contact. The guide has no pull-up on RUN. The 10 kΩ
+   2026) agrees with these parts of the model:
+   - 33 Ω and 4.7 µF on VREG_AVDD
+   - 4.7 µF on VREG_VIN and on the core supply
+   - the Abracon AOTA-B201610S3R3 (3.3 µH)
+   - 27 Ω on USB D+ and D-, and 100 nF at each IOVDD
+   - 1 kΩ from QSPI_SS to the BOOTSEL contact
+
+   The guide has no pull-up on RUN. The 10 kΩ
    pull-up of the model does no harm. The layout of the regulator must
    copy the layout of the guide, with the inductor in the correct
    direction.
-6. **Buck converters.** The inductors (2.2 µH), the capacitors (10 µF in,
-   22 µF out), and a feed-forward capacitor across the upper feedback
-   resistor. Check them against the TLV62569 data sheet.
+6. **Buck converters.** The TLV62569 data sheet (SLVSDG1C) agrees with the
+   model: 2.2 µH, 10 µF at the input, 6.8 pF across the upper feedback
+   resistor, and from table 4 two 22 µF on the 1.1 V output and one 22 µF
+   on the 1.35 V and 3.3 V outputs. Check the saturation current of the
+   2016 inductors against the load of each rail.
 7. **DDR3L.** The CK termination, the VREF divider, and the decoupling.
    Compare them with the OrangeCrab schematic and the data sheet of the
    selected part.

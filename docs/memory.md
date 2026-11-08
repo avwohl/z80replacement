@@ -310,8 +310,8 @@ The bank scheme is the scheme of `z80_mmu.sv` in z80fpga:
 The DRAM holds the ROM at physical address 00000H to 7FFFFH and the RAM at
 80000H to FFFFFH. The CPU cannot write a ROM bank. The memory port of the
 debug unit can write a ROM bank. Thus the RAM loader
-([loader.md](loader.md)) can load a ROM image in mode 2 too, but no bench
-tests the debug unit in mode 2 yet.
+([loader.md](loader.md)) can load a ROM image in mode 2 too.
+`test_load.py` tests the loader and the debug unit on a cosim with mode 2.
 
 ### The bus in mode 2
 

@@ -57,9 +57,9 @@ GPIO 4 to 7 and GPIO 12 to 29 are free.
 ### The ECP5 side
 
 - TCK, TMS, TDI and TDO are dedicated balls in bank 40. The pinout file of
-  the csfBGA285 has no VCCJ ball. Find in the ECP5 data sheet how the JTAG
-  bank gets its supply in this package ([schematic.md](schematic.md),
-  "Items to check").
+  the csfBGA285 has no VCCJ ball. The ECP5 sysIO usage guide (TN1262)
+  gives VCCIO8 as the supply of the JTAG balls: 3.3 V, the same as VDD2 of
+  U3.
 - DONE (U15) is a dedicated configuration ball in bank 8. DONE also
   needs the pull-up of the ECP5 hardware checklist.
 - N15, N16 and N17 are plain 3.3 V balls in bank 8. The layout can swap

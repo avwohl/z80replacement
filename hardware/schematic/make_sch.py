@@ -203,6 +203,12 @@ def build():
     for n in ("PROGRAMN", "INITN", "DONE"):
         m.r("fpga", "10k", "+3V3", n)
     m.tp("fpga", "PROGRAMN")
+    # JTAG (TN1269, ECP5 hardware checklist): 4.7k pull-ups on TDI, TMS, TDO
+    # and a 4.7k pull-down on TCK.  The JTAG balls take their supply from
+    # VCCIO8 (TN1262): 3.3 V, as side 2 of the isolator.
+    for n in ("JTAG_TDI", "JTAG_TMS", "JTAG_TDO"):
+        m.r("fpga", "4.7k", "+3V3", n)
+    m.r("fpga", "4.7k", "JTAG_TCK", "GND")
     # the configuration flash: the bitstream and the ROM images
     m.add("fpga", "U17", "Memory_Flash", "W25Q128JVP", "W25Q128JVPIQ",
           "Package_SON:WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm",
@@ -269,8 +275,10 @@ def build():
         m.c("ddr", v, "+1V35")
 
     # ================================================================ power
-    def buck(ref, lref, out, rtop, rbot, desc):
-        # TLV62569: VFB = 0.6 V, VOUT = 0.6 V * (1 + RTOP / RBOT)
+    def buck(ref, lref, out, rtop, rbot, desc, couts=1):
+        # TLV62569 (SLVSDG1C): VFB = 0.6 V, VOUT = 0.6 V * (1 + RTOP / RBOT),
+        # RBOT at most 200k; 6.8 pF feed-forward across RTOP; output
+        # capacitors from table 4 for 2.2 uH (2 x 22 uF below 1.2 V)
         sw, fb = "SW_" + out.lstrip("+"), "FB_" + out.lstrip("+")
         m.add("power", ref, "Regulator_Switching", "TLV62569DRL", "TLV62569DRLR",
               "Package_TO_SOT_SMD:SOT-563",
@@ -278,10 +286,12 @@ def build():
         m.l("power", lref, "2.2uH", sw, out)
         m.r("power", rtop, out, fb)
         m.r("power", rbot, fb, "GND")
+        m.c("power", "6.8pF", out, fb)
         m.c("power", "10uF", "+5V")
-        m.c("power", "22uF", out)
+        for _ in range(couts):
+            m.c("power", "22uF", out)
     buck("U18", "L1", "+3V3", "453k", "100k", "3.3 V: 0.6 * (1 + 453/100) = 3.32 V")
-    buck("U19", "L2", "+1V1", "100k", "120k", "1.1 V: 0.6 * (1 + 100/120) = 1.10 V")
+    buck("U19", "L2", "+1V1", "100k", "120k", "1.1 V: 0.6 * (1 + 100/120) = 1.10 V", couts=2)
     buck("U20", "L3", "+1V35", "100k", "80.6k", "1.35 V: 0.6 * (1 + 100/80.6) = 1.344 V")
     m.add("power", "U21", "Regulator_Linear", "TLV75525PDRV", "TLV75525PDRVR",
           "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",

@@ -30,6 +30,11 @@
 // block RAM, read-only pages OVL_RO).  The bus memory of the internal pages
 // then holds 76H, so a read that goes to the bus shows.
 //
+// MEM2 = 1 builds the module with memory mode 2 (z80r_mem2.sv): the DRAM side
+// (gateware/ddr/z80r_mem2_dram.sv, the init program with short delays) and
+// the LiteDRAM simulation core, all of the DRAM filled with 00H.  The B
+// command then counts as a fault each /MREQ on the bus that is not a refresh.
+//
 // The bridge starts vvp in the z80fpga folder, so the build gives the folder
 // of this bench as DBG_DIR (an absolute path), and every file name below
 // starts with it.
@@ -44,7 +49,8 @@ module tb_dbg_cosim #(
     parameter int  HALF = 500,          // half a bus clock in ns: 1 MHz
     parameter real TCKH = 83.0,         // half a TCK period in ns
     parameter logic [15:0] OVL_MAP = 16'h0000,
-    parameter logic [15:0] OVL_RO  = 16'h0000
+    parameter logic [15:0] OVL_RO  = 16'h0000,
+    parameter bit          MEM2    = 1'b0
 );
 
   logic clk = 1'b0;
@@ -72,8 +78,71 @@ module tb_dbg_cosim #(
   wire        b_rd_n   = coe_n ? 1'b1 : rd_n;
   wire        b_wr_n   = coe_n ? 1'b1 : wr_n;
 
+  // memory mode 2: the DRAM side and the DRAM model
+  logic        dclk, drst, m2_ready, m2_req_valid, m2_req_pop, m2_line_t;
+  logic [28:0] m2_req_data;
+  logic [127:0] m2_line_data;
+  generate
+    if (MEM2) begin : g_dram
+      logic sclk = 1'b0;
+      always #10.4 sclk = ~sclk;          // 48 MHz
+      logic        wb_cyc, wb_stb, wb_we, wb_ack, wb_err, cvalid, cwe, cready;
+      logic        wvalid, wready, rvalid, init_done, init_error;
+      logic [29:0] wb_adr;
+      logic [31:0] wb_dw, wb_dr;
+      logic [23:0] caddr;
+      logic [127:0] wdat, rdat;
+      logic [15:0] wwe;
+      z80r_mem2_dram #(.PROG ({`DBG_DIR, "/../ddr/build/init_sim_fast.memh"}), .NSTEPS (64)) u_side (
+          .clk (dclk), .rst (drst), .req_data (m2_req_data), .req_valid (m2_req_valid),
+          .req_pop (m2_req_pop), .line_data (m2_line_data), .line_t (m2_line_t),
+          .ready (m2_ready), .error (),
+          .bclk (1'b0), .b_we (1'b0), .b_addr (20'h0), .b_data (8'h00), .b_full (),
+          .wb_cyc (wb_cyc), .wb_stb (wb_stb), .wb_we (wb_we), .wb_adr (wb_adr),
+          .wb_dat_w (wb_dw), .wb_ack (wb_ack), .wb_dat_r (wb_dr),
+          .cmd_valid (cvalid), .cmd_we (cwe), .cmd_addr (caddr), .cmd_ready (cready),
+          .wdata_valid (wvalid), .wdata (wdat), .wdata_we (wwe), .wdata_ready (wready),
+          .rdata_valid (rvalid), .rdata (rdat), .lvl_result ()
+      );
+      litedram_sim u_ram (
+          .clk (sclk), .init_done (init_done), .init_error (init_error), .sim_trace (1'b0),
+          .user_clk (dclk), .user_rst (drst),
+          .user_port_z80_cmd_addr (caddr), .user_port_z80_cmd_ready (cready),
+          .user_port_z80_cmd_valid (cvalid), .user_port_z80_cmd_we (cwe),
+          .user_port_z80_rdata_data (rdat), .user_port_z80_rdata_ready (1'b1),
+          .user_port_z80_rdata_valid (rvalid),
+          .user_port_z80_wdata_data (wdat), .user_port_z80_wdata_ready (wready),
+          .user_port_z80_wdata_valid (wvalid), .user_port_z80_wdata_we (wwe),
+          .wb_ctrl_ack (wb_ack), .wb_ctrl_adr (wb_adr), .wb_ctrl_bte (2'b00), .wb_ctrl_cti (3'b000),
+          .wb_ctrl_cyc (wb_cyc), .wb_ctrl_dat_r (wb_dr), .wb_ctrl_dat_w (wb_dw),
+          .wb_ctrl_err (wb_err), .wb_ctrl_sel (4'hF), .wb_ctrl_stb (wb_stb), .wb_ctrl_we (wb_we)
+      );
+      // the DRAM: 00H everywhere (the 1 MB of mode 2 is native words 0 to FFFFh)
+      initial begin
+        #1;
+        for (int w = 0; w < 65536; w++) begin
+          logic [15:0] i;
+          i = {w[16:10], w[6:0]};
+          case (w[9:7])
+            3'd0: u_ram.mem[i]   = '0;
+            3'd1: u_ram.mem_1[i] = '0;
+            3'd2: u_ram.mem_2[i] = '0;
+            3'd3: u_ram.mem_3[i] = '0;
+            3'd4: u_ram.mem_4[i] = '0;
+            3'd5: u_ram.mem_5[i] = '0;
+            3'd6: u_ram.mem_6[i] = '0;
+            3'd7: u_ram.mem_7[i] = '0;
+          endcase
+        end
+      end
+    end else begin : g_nodram
+      assign dclk = 1'b0;  assign drst = 1'b1;  assign m2_ready = 1'b0;
+      assign m2_req_pop = 1'b0;  assign m2_line_data = '0;  assign m2_line_t = 1'b0;
+    end
+  endgenerate
+
   z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (20_000),
-             .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (16)) dut (
+             .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (16), .MEM2 (MEM2)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (1'b1),
       .nmi_n (1'b1), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
@@ -81,7 +150,12 @@ module tb_dbg_cosim #(
       .busak_n (busak_n), .aoe_n (aoe_n), .coe_n (coe_n),
       .jt_tck (jtck), .jt_tdi (jtdi), .jt_ce1 (jce1), .jt_shift (jshift),
       .jt_update (jupdate), .jt_rstn (jrstn), .jt_tdo1 (jtdo1),
-      .dbg_stopped (stopped)
+      .dbg_stopped (stopped),
+      .clk25 (1'b0), .uart_rx (1'b1), .uart_tx (),
+      .fl_cs_n (), .fl_sck (), .fl_mosi (), .fl_miso (1'b1), .boot_ok (),
+      .dclk (dclk), .drst (drst), .m2_req_data (m2_req_data), .m2_req_valid (m2_req_valid),
+      .m2_req_pop (m2_req_pop), .m2_line_data (m2_line_data), .m2_line_t (m2_line_t),
+      .m2_ready (m2_ready), .b2_we (), .b2_addr (), .b2_data (), .b2_full (1'b0)
   );
   defparam dut.u_core.UCODE_MEM = {`DBG_DIR, "/z80_ucode.mem"};
   defparam dut.u_core.DISP_MEM  = {`DBG_DIR, "/z80_dispatch.mem"};
@@ -112,7 +186,7 @@ module tb_dbg_cosim #(
 
   // the faults of the overlay: the bus must not see a cycle of an internal page
   integer ovl_faults = 0;
-  always @(negedge b_mreq_n) #1 if (reset_n && rfsh_n && OVL_MAP[b_a[15:12]])
+  always @(negedge b_mreq_n) #1 if (reset_n && rfsh_n && (MEM2 || OVL_MAP[b_a[15:12]]))
     ovl_faults = ovl_faults + 1;
   always @(negedge b_wr_n) #1 if (reset_n && b_mreq_n && b_iorq_n)
     ovl_faults = ovl_faults + 1;

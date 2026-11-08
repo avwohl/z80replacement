@@ -136,6 +136,8 @@ def main(argv=None):
     ap.add_argument("-o", "--output", required=True)
     ap.add_argument("--level", action="store_true", help="add the read leveling step")
     ap.add_argument("--phy-base", help="the byte address of the PHY registers for --level, in hex")
+    ap.add_argument("--pad", type=int, default=64,
+                    help="end steps up to this count: NSTEPS of z80r_dram_init (default 64)")
     ap.add_argument("--delay-div", type=int, default=1,
                     help="divide each delay, for a bench only (the DRAM model has no timing)")
     a = ap.parse_args(argv)
@@ -146,8 +148,10 @@ def main(argv=None):
                         int(a.phy_base, 16) if a.phy_base else None, a.delay_div)
     except (InitError, OSError) as e:
         ap.error(str(e))
+    if len(steps) > a.pad:
+        ap.error("%d steps, more than --pad %d" % (len(steps), a.pad))
     with open(a.output, "w") as f:
-        for op, ad, v in steps:
+        for op, ad, v in steps + [(OP_END, 0, 0)] * (a.pad - len(steps)):
             f.write("%016x\n" % (op << 60 | ad << 32 | v))
     print("%s: %d steps, %d CSR writes, %d delays (%d clocks), leveling %s"
           % (a.output, len(steps), sum(s[0] == OP_WR for s in steps),

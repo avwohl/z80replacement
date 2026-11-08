@@ -29,6 +29,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 Z80FPGA = os.path.abspath(os.environ.get("Z80FPGA", os.path.join(REPO, "..", "z80fpga")))
 VVP = os.path.join(HERE, "build", "tb_dbg_cosim.vvp")
 VVP_OVL = os.path.join(HERE, "build", "tb_dbg_cosim_ovl.vvp")
+VVP_MEM2 = os.path.join(HERE, "build", "tb_dbg_cosim_mem2.vvp")
 LOADER = os.path.join(REPO, "tools", "z80r_load.py")
 
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -244,6 +245,53 @@ def overlay():
         transport.close()
 
 
+# The program for memory mode 2, at 0100h in ROM bank 0 (in the DRAM):
+# 0100 3A 00 80    LD A,(8000h)    common RAM (bank 8Fh)
+# 0103 32 00 81    LD (8100h),A
+# 0106 3E 99       LD A,99h
+# 0108 32 50 01    LD (0150h),A    ROM bank 0: the write is dropped
+# 010B 18 FE       JR 010Bh
+MPROG = bytes([0x3A, 0x00, 0x80, 0x32, 0x00, 0x81, 0x3E, 0x99, 0x32, 0x50, 0x01,
+               0x18, 0xFE])
+
+
+def mem2():
+    """The debug unit and the loader in memory mode 2 (tb_dbg_cosim_mem2.vvp)."""
+    rng = random.Random(12)
+    transport = br.VvpJtagTransport(VVP_MEM2, cwd=Z80FPGA)
+    unit = br.Unit(transport)
+    try:
+        unit.sync()
+        z80r_load.stop_core(unit)
+        ram = bytes(rng.randrange(256) for _ in range(64))
+        b80 = bytes(rng.randrange(256) for _ in range(48))
+        b81 = bytes(rng.randrange(256) for _ in range(48))
+        bad = z80r_load.load(unit, [("prog", 0x0100, MPROG), ("ram", 0x8000, ram)],
+                             log=lambda m: None)
+        check("mode 2: read-back differences, ROM bank 0 and common RAM", bad, 0)
+        bad = z80r_load.load(unit, [("b80", 0x2000, b80)], bank=0x80, log=lambda m: None)
+        check("mode 2: read-back differences, RAM bank 80h", bad, 0)
+        bad = z80r_load.load(unit, [("b81", 0x2000, b81)], bank=0x81, log=lambda m: None)
+        check("mode 2: read-back differences, RAM bank 81h", bad, 0)
+        unit.set_override(True, 0x80)
+        check("mode 2: bank 80h after the write of bank 81h", unit.read_mem(0x2000, 48), b80)
+        unit.set_override(True, 0x81)
+        check("mode 2: bank 81h", unit.read_mem(0x2000, 48), b81)
+        unit.set_override(False, 0)
+        check("mode 2: ROM bank 0 in the low 32 KB", unit.read_mem(0x0100, len(MPROG)), MPROG)
+        unit.write_reg(z80r_load.R_PC, 0x0100)
+        unit.cont()
+        transport.pause_for(0.002)
+        z80r_load.stop_core(unit)
+        check("mode 2: PC in the spin loop", unit.read_reg(z80r_load.R_PC) in (0x010B, 0x010C), True)
+        check("mode 2: the program copied common RAM", unit.read_mem(0x8100, 1), ram[:1])
+        check("mode 2: the ROM write was dropped", unit.read_mem(0x0150, 1), b"\x00")
+        faults = int(transport._line("B 0000 1", "BR")[0])
+        check("mode 2: no memory cycle on the bus", faults, 0)
+    finally:
+        transport.close()
+
+
 def command(tmp):
     binf = os.path.join(tmp, "prog.bin")
     with open(binf, "wb") as f:
@@ -265,7 +313,7 @@ def command(tmp):
 
 
 def main():
-    if not os.path.isfile(VVP) or not os.path.isfile(VVP_OVL):
+    if not all(os.path.isfile(v) for v in (VVP, VVP_OVL, VVP_MEM2)):
         sys.exit("%s not found: run make cosim first" % VVP)
     with tempfile.TemporaryDirectory() as tmp:
         image_errors(tmp)
@@ -273,6 +321,7 @@ def main():
         in_process(tmp)
         command(tmp)
         overlay()
+        mem2()
     print("test_load: %d checks, %d failures" % (checks, fails))
     print("FAIL" if fails else "PASS")
     sys.exit(1 if fails else 0)

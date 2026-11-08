@@ -18,10 +18,12 @@ the cosim of the module. No board test is done yet.
 4. The loader then keeps the core stopped, starts the core at an address,
    or lets the core continue.
 
-The loader writes to RAM, and to the internal pages of memory mode 1
-([memory.md](memory.md), "Mode 1 in the gateware"). The unit can write an
-internal page that is read-only for the CPU. Thus the loader can load a
-ROM image into the internal ROM. A ROM or a flash chip on a memory board
+The loader writes to RAM, to the internal pages of memory mode 1
+([memory.md](memory.md), "Mode 1 in the gateware"), and to the banked ROM
+and RAM of memory mode 2 in the DRAM ("Mode 2 in the gateware"). The unit
+can write an internal page or a ROM bank that is read-only for the CPU.
+Thus the loader can load a ROM image into the internal ROM or into the ROM
+banks of mode 2 (`--bank 00` to `--bank 0F`). A ROM or a flash chip on a memory board
 does not accept the writes. The read-back then shows the bytes that are
 different, and the loader keeps the core stopped.
 
@@ -133,13 +135,17 @@ scans of the firmware. The test examines these items:
 6. On the cosim with memory mode 1 (`tb_dbg_cosim_ovl.vvp`): a ROM image
    into the internal pages, with no cycle on the bus, and a program that
    runs from the internal ROM.
+7. On the cosim with memory mode 2 (`tb_dbg_cosim_mem2.vvp`, with the
+   LiteDRAM simulation core): a program into ROM bank 0 and data into the
+   common RAM, and different data into RAM banks 80H and 81H at the same
+   address with `--bank`. The test reads each bank back, runs the program
+   from ROM bank 0, and examines that the write of the program to ROM has
+   no effect and that the bus sees no memory cycle.
 
 The last line is `PASS` or `FAIL`.
 
 ## Not done yet
 
-- ROM images in the DDR3L. Memory mode 2 ([memory.md](memory.md)) does
-  not exist yet in the gateware.
 - `/CORE_RESET`. The loader stops the core with the debug unit, so the
   loader does not need `/CORE_RESET`. The firmware holds `/CORE_RESET`
   high.
