@@ -61,7 +61,9 @@ The board has parts on the two sides. The bottom side has the translators
 under the DDR3L, and the buck regulators and capacitors under the FPGA.
 
 [routing_study.md](routing_study.md) examined the OrangeCrab method:
-through vias between the BGA balls, with no microvias. A through via goes
+through vias between the BGA balls, with no microvias.
+
+A through via goes
 through all layers and has a pad on the bottom side too. Thus, under the
 two BGAs, the bottom side has vias at almost all positions between the
 balls. The bottom side then has no area for parts there: approximately
