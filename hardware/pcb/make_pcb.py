@@ -20,11 +20,16 @@ overlap.
 Output: z80r.kicad_pcb, with the outline, 6 copper layers, the design
 rules, every footprint and the net of every pad.  The board has no tracks.
 """
+import collections
+import hashlib
 import json
 import os
 import sys
 
 import pcbnew
+
+import dump_board
+import import_ses
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCH = os.path.join(os.path.dirname(HERE), "schematic")
@@ -76,7 +81,7 @@ HINT = {
     "U18": (25.5, 4.0, True), "U21": (32.0, 13.0, True),     # buck 3V3, LDO 2V5
     "D1":  (5.0, CY, True), "U6": (5.0, 4.0, True), "X2": (9.5, 13.5, True),
     "L4":  (9.8, 4.5, True), "U22": (12.75, 3.45, False),
-    "JP1": (11.0, 14.6, True), "JP2": (8.0, 14.6, True),
+    "JP1": (11.0, 14.6, True), "JP2": (16.6, 14.6, True),     # JP2: see find()
 }
 
 # the nets of the USB domain (and every net that ends in _U)
@@ -216,6 +221,7 @@ def design_rules(board):
 # pads (they are Z80 nets), and up to the boundary between the RP2354A
 # (top) and the isolators (bottom).  The Z80 planes keep ISO from it.
 ISO = 0.5
+U1_3V3_MARGIN = 0.6            # the +3V3 area of L4 under U1 (power_route.py U1_MARGIN)
 USB_X = 16.35
 
 
@@ -326,6 +332,14 @@ def fanout(board):
             add_via(board, pad.GetNet(), h[0], h[1], pcbnew.In1_Cu, pcbnew.In2_Cu)
             if ref == "U1":
                 (core if n == "+1V1" else other).append(h)
+    done = set()          # two pads at one point (J1) get one via
+
+    def pad_via(net, x, y, layers):
+        k = (round(x, 3), round(y, 3), layers)
+        if k not in done:
+            done.add(k)
+            add_via(board, net, x, y, *layers)
+
     for fp in board.GetFootprints():
         if fp.GetReference() in ("U1", "U5"):
             continue
@@ -345,11 +359,32 @@ def fanout(board):
                     for j in range(ny):
                         vx = (x0 + x1) / 2 + (i - (nx - 1) / 2) * 0.6
                         vy = (y0 + y1) / 2 + (j - (ny - 1) / 2) * 0.6
-                        add_via(board, pad.GetNet(), vx, vy, *layers)
+                        pad_via(pad.GetNet(), vx, vy, layers)
             else:
                 p = pad.GetPosition()
-                add_via(board, pad.GetNet(), TOMM(p.x), TOMM(p.y), *layers)
+                pad_via(pad.GetNet(), TOMM(p.x), TOMM(p.y), layers)
     return core, other
+
+
+def stitch_gnd(board):
+    """GND vias (V4, through) between the socket pins on the two long
+    edges.  They join the GND planes of L2 and L5.  No part and no routing
+    is in that strip."""
+    p1 = board.FindFootprintByReference("P1")
+    gnd = board.GetNetsByName()["GND"]
+    rows = collections.defaultdict(list)
+    for pad in p1.Pads():
+        rows[round(TOMM(pad.GetPosition().y), 2)].append(TOMM(pad.GetPosition().x))
+    n = 0
+    for y, xs in sorted(rows.items()):
+        xs.sort()
+        for a, b in zip(xs, xs[1:]):
+            if (a + b) / 2 < USB_X + ISO + 1.0:
+                continue      # the GND strip beside the USB area is too narrow
+            add_via(board, gnd, round((a + b) / 2, 4), y, pcbnew.F_Cu, pcbnew.B_Cu,
+                    kind=pcbnew.VIATYPE_THROUGH, size=BURIED)
+            n += 1
+    return n
 
 
 def core_area(core, other, m=0.2, keep=0.25):
@@ -384,11 +419,13 @@ def core_area(core, other, m=0.2, keep=0.25):
 
 
 def planes(board, netinfo, core=(), other=()):
-    """L2 (In1.Cu) and L5 (In4.Cu): GND and GND_USB.  L4 (In3.Cu): +3V3
-    and +3V3_USB.  L3 (In2.Cu): the +1V1 area over the core of the FPGA,
-    around the L2-L3 hops of its +1V1 balls (core); the rest of L3 is for
-    the router.  The other rails (+1V35, +2V5, +5V, DDR_VDD, DDR_VDDQ) get
-    their copper with the routing."""
+    """L2 (In1.Cu) and L5 (In4.Cu): GND and GND_USB.  L3 (In2.Cu): the
+    +1V1 area over the core of the FPGA, around the L2-L3 hops of its +1V1
+    balls (core); the rest of L3 is for the routing.  L4 (In3.Cu): the
+    +3V3_USB plane on the USB side and the +3V3 area under U1 (the +3V3
+    balls of U1 drop into it); the rest of L4 is for the routing, and a
+    +3V3 zone with a low priority fills the free area after the routing.
+    The rails get their tracks from power_route.py."""
     pin_in = CY - ROW + PIN_PAD / 2           # the inner edge of the pin pads
     ylo, yhi = pin_in + ISO, BH - pin_in - ISO
     usb = [(0, ylo), (USB_X, ylo), (USB_X, yhi), (0, yhi)]
@@ -402,7 +439,99 @@ def planes(board, netinfo, core=(), other=()):
         zone(board, netinfo, layer, gnd, z80, 0)
     if core:
         zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
+    u1 = board.FindFootprintByReference("U1")
+    xs = [TOMM(p.GetPosition().x) for p in u1.Pads()]
+    ys = [TOMM(p.GetPosition().y) for p in u1.Pads()]
+    m = U1_3V3_MARGIN
+    zone(board, netinfo, pcbnew.In3_Cu, "+3V3", [(min(xs) - m, min(ys) - m), (max(xs) + m, min(ys) - m),
+                                                 (max(xs) + m, max(ys) + m), (min(xs) - m, max(ys) + m)], 2)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+
+
+LAYER = {"F": pcbnew.F_Cu, "I1": pcbnew.In1_Cu, "I2": pcbnew.In2_Cu, "I3": pcbnew.In3_Cu,
+         "I4": pcbnew.In4_Cu, "B": pcbnew.B_Cu}
+
+
+def base_hash(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
+
+
+def copper_hash():
+    """The hash of the copper that make_pcb.py makes: the board dump and the
+    data of escape_u1.py and power_route.py.  route.py writes it."""
+    h = hashlib.sha256()
+    for p in (("build", "base.json"), ("escape", "u1.json"), ("power", "power.json")):
+        with open(os.path.join(HERE, *p), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()[:16]
+
+
+def load_data(path, base):
+    """The data file of escape_u1.py or power_route.py, if it was made from
+    this board (the hash of build/base.json); else None."""
+    if not os.path.exists(path):
+        print("make_pcb: %s is missing" % os.path.relpath(path, HERE))
+        return None
+    with open(path, encoding="utf-8") as f:
+        d = json.load(f)
+    if d.get("base") != base:
+        print("make_pcb: %s is not from this board (build/base.json changed); run %s again"
+              % (os.path.relpath(path, HERE), d.get("by", "its script")))
+        return None
+    return d
+
+
+def add_escape(board, d):
+    """The escape of U1 (escape_u1.py): 0.089 mm tracks on L1 or L2; an L2
+    escape has V1 at its start (in the ball pad) and at its end."""
+    nets = board.GetNetsByName()
+    nt = nv = 0
+    for e in d["escape"]:
+        net = nets[e["net"]]
+        pts = e["path"]
+        # merge the collinear lattice steps
+        segs = []
+        for a, b in zip(pts, pts[1:]):
+            dv = (round(b[0] - a[0], 4), round(b[1] - a[1], 4))
+            if segs and segs[-1][2] == dv:
+                segs[-1][1] = b
+            else:
+                segs.append([a, b, dv])
+        for a, b, _ in segs:
+            add_track(board, net, a, b, LAYER[e["layer"]], w=0.089)
+            nt += 1
+        if e["layer"] == "I1":
+            for x, y in (pts[0], pts[-1]):
+                add_via(board, net, x, y, pcbnew.F_Cu, pcbnew.In1_Cu)
+                nv += 1
+    return nt, nv
+
+
+def add_power(board, d):
+    """The supply copper (power_route.py): the hops of the pads (V1, a stub
+    on L2 or L5, V2) and the rail tracks on L3 and L4 with V3."""
+    nets = board.GetNetsByName()
+    for h in d["hops"]:
+        net = nets[h["net"]]
+        if h["bot"]:
+            a, stub, v2 = (pcbnew.B_Cu, pcbnew.In4_Cu), pcbnew.In4_Cu, (pcbnew.In4_Cu, pcbnew.In3_Cu)
+        else:
+            a, stub, v2 = (pcbnew.F_Cu, pcbnew.In1_Cu), pcbnew.In1_Cu, (pcbnew.In1_Cu, pcbnew.In2_Cu)
+        add_via(board, net, h["pad"][0], h["pad"][1], *a)
+        add_track(board, net, h["pad"], h["hop"], stub)
+        add_via(board, net, h["hop"][0], h["hop"][1], *v2)
+    nt = nv = 0
+    for n, items in sorted(d["rails"].items()):
+        for it in items:
+            if it["layer"] == "V3":
+                add_via(board, nets[n], it["a"][0], it["a"][1], pcbnew.In2_Cu, pcbnew.In3_Cu,
+                        kind=pcbnew.VIATYPE_BURIED, size=BURIED)
+                nv += 1
+            else:
+                add_track(board, nets[n], it["a"], it["b"], LAYER[it["layer"]], w=it["w"])
+                nt += 1
+    return len(d["hops"]), nt, nv
 
 
 def main():
@@ -539,8 +668,12 @@ def main():
             side = "bot" if bottom else "top"
             xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
                         (BOUNDARY[bottom] + GAP, BW - EDGE))
+            if ref == "JP2":
+                # JP2 joins GND_USB and GND: its pads are on the two sides
+                # of the gap between the USB and the main planes
+                xlo, xhi = USB_X + ISO / 2 - 1.1, USB_X + ISO / 2 + 1.1
             tx = min(max(target[0], xlo), xhi)
-            for rot in (0, 90):
+            for rot in ((0,) if ref == "JP2" else (0, 90)):
                 # the courtyard at the origin; on the bottom it is mirrored
                 # in x (a footprint off the board must not be flipped: pcbnew
                 # crashes)
@@ -582,16 +715,54 @@ def main():
     unplaced = [p["ref"] for p in retry]
 
     core, other = fanout(board)
+    print("make_pcb: %d GND stitching vias" % stitch_gnd(board))
     planes(board, netinfo, core, other)
+    # the dump of the board for escape_u1.py and power_route.py (system
+    # Python); their data files have the hash of the dump that they used
+    os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
+    base_json = os.path.join(HERE, "build", "base.json")
+    with open(base_json, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dump_board.dump(board), f, indent=0, sort_keys=True)
+    base = base_hash(base_json)
+    stale = 0
+    esc = load_data(os.path.join(HERE, "escape", "u1.json"), base)
+    if esc:
+        print("make_pcb: escape of U1: %d tracks, %d V1" % add_escape(board, esc))
+    else:
+        stale += 1
+    pw = load_data(os.path.join(HERE, "power", "power.json"), base)
+    if pw:
+        print("make_pcb: supply copper: %d hops, %d tracks, %d V3" % add_power(board, pw))
+    else:
+        stale += 1
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     out = os.path.join(HERE, "z80r.kicad_pcb")
     board.Save(out)
+    # the board before the signal routing: route.py routes it
+    board.Save(os.path.join(HERE, "build", "unrouted.kicad_pcb"))
+    # the signal tails of Freerouting (route.py), if they were routed on
+    # this board: route/z80r.json has the hash of the copper before routing
+    ses = os.path.join(HERE, "route", "z80r.ses")
+    if os.path.exists(ses) and not stale:
+        made_for = None
+        if os.path.exists(os.path.join(HERE, "route", "z80r.json")):
+            with open(os.path.join(HERE, "route", "z80r.json"), encoding="utf-8") as f:
+                made_for = json.load(f).get("copper")
+        if made_for == copper_hash():
+            board = pcbnew.LoadBoard(out)
+            print("make_pcb: route/z80r.ses: %d tracks, %d vias" % import_ses.merge(board, ses))
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            board.Save(out)
+        else:
+            print("make_pcb: route/z80r.ses is not from this board; run route.py again")
+            stale += 1
     write_project(os.path.join(HERE, "z80r.kicad_pro"))
     with open(os.path.join(HERE, "z80r.kicad_dru"), "w", encoding="utf-8", newline="\n") as f:
         f.write(DRU)
     print("make_pcb: %d footprints, %d nets, %d parts placed by the program, %d with no place: %s"
           % (len(board.GetFootprints()), len(netinfo), len(loose) - len(unplaced),
              len(unplaced), " ".join(unplaced)))
-    return 1 if unplaced else 0
+    return 1 if unplaced or stale else 0
 
 
 if __name__ == "__main__":

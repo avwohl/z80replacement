@@ -34,7 +34,7 @@ def main():
         d = json.load(f)
     bad = d["violations"]
     if not routed:
-        bad = [v for v in bad if v["type"] not in ("isolated_copper", "via_dangling")]
+        bad = [v for v in bad if v["type"] not in ("isolated_copper", "via_dangling", "track_dangling")]
     for v in bad:
         print("%s: %s: %s" % (v["type"], v["description"],
                               "; ".join(i["description"] for i in v["items"])))
