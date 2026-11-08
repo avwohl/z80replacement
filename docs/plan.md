@@ -60,11 +60,12 @@ These four tasks can occur at the same time.
 Result: the board outline, the layer stack, and proof that the timing
 closes.
 
-Status, 6 November 2026:
+Status, 8 November 2026:
 
 | Task | Status |
 |---|---|
 | 1, gateware | The four changes to the z80fpga core are done. The pin stage and its test bench are done: no failures at 4 MHz and 10 MHz with random /WAIT, /BUSREQ, /INT and /NMI. 6435 LUT4, highest bus clock 17.3 MHz to 18.5 MHz. See [pin_stage.md](pin_stage.md). |
+| 1, gateware (more) | In simulation, with test benches: the debug unit on ER1 for GDB and udb80 ([debugger.md](debugger.md)), memory mode 1 with the boot copy from the flash ([memory.md](memory.md)), and the console ACIA ([console.md](console.md)). The full build is 7502 LUT4, and all pin groups meet the 10 MHz and 20 MHz limits ([routing_study.md](routing_study.md)). Mode 2 and the DDR3L controller do not exist yet. |
 | 2, timing table | Done for the estimates in [bus_timing.md](bus_timing.md). Calculate again after the LPF pin locations exist. |
 | 3, placement study | All parts fit on two sides. See [mechanical.md](mechanical.md). The routing study has started: pin assignment, route lengths, timing on the real balls. See [routing_study.md](routing_study.md). Open: the routed escape of the FPGA and the DDR3L, and the PCBWay answer about the via and track rules. |
 | 4, pinout check | One footprint for 12F to 85F. Bank split found. See [fpga_pinout.md](fpga_pinout.md). |
@@ -97,7 +98,9 @@ Result: the module design runs RomWBW and CP/M on a real RC2014.
 2. Do the layout with the layer stack from phase 1. Put the source
    location and the license name on the silkscreen.
 3. Write the RP2354A firmware: the JTAG adapter, the console port and the
-   debug port for GDB ([debugger.md](debugger.md)).
+   debug port for GDB ([debugger.md](debugger.md)). The firmware exists and
+   passes its host test ([firmware.md](firmware.md)). Set the GPIO numbers
+   from the schematic.
 4. Order 5 full boards, assembled, from PCBWay.
 
 ### Phase 4: bring-up
