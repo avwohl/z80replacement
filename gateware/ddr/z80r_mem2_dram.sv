@@ -78,7 +78,9 @@ module z80r_mem2_dram #(
       .rdata_valid (rdata_valid), .rdata (rdata),
       .busy (s_busy), .done (s_done), .error (s_err), .lvl_result (lvl_result)
   );
-  assign ready = s_done && !s_err;
+  // a register: `ready` crosses to the bus clocks (two synchronizers in
+  // z80r_bus), and a decode of the state of z80r_dram_init can glitch
+  always_ff @(posedge clk) ready <= !rst && s_done && !s_err;
   assign error = s_err;
 
   // ---------------------------------------------------------------- the FIFOs

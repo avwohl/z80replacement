@@ -195,9 +195,16 @@ the table again when the LPF file has the pin locations.
 ### Data bus direction
 
 U12 drives the bus only during a write cycle and during the time that a
-real Z80 drives data. The FPGA turns /DOE off before it changes DDIR, so
-that the translator and another driver never drive the bus at the same
-time. The output enable time (10 ns maximum) is part of the timing table.
+real Z80 drives data. The output enable time (10 ns maximum) is part of
+the timing table.
+
+The gateware holds /DOE low after the configuration and changes DDIR and
+the FPGA data outputs on the same clock edge. Thus, at each change of
+direction, the FPGA and U12 can both drive the 3.3 V data lines for a few
+nanoseconds. This overlap causes a small current pulse, not damage. /DOE
+is a separate FPGA pin on the board, so a later gateware can turn /DOE off
+for one clock edge around each change of DDIR, with no change to the
+board.
 
 ## Internal memory cycles
 
