@@ -48,9 +48,9 @@ Python.
 - `z80r-cpl.csv`: the placement file (Designator, Mid X, Mid Y, Layer,
   Rotation) for the 178 SMD parts. The origin is the lower left corner of
   the board.
-- `gerber/`: the Gerber files of the 6 copper layers, the masks, the paste
-  layers, the silkscreen and the outline, and the drill files with the
-  same origin.
+- `gerber/`: the Gerber files of the copper layers, the masks, the paste
+  layers, the silkscreen and the outline. The drill files are also there,
+  with the same origin.
 
 P1 is two 20-pin headers. The BOM tells PCBWay to put their plastic body
 on the bottom side. Solder jumpers and test pads are not parts.
@@ -64,9 +64,8 @@ under the DDR3L, and the buck regulators and capacitors under the FPGA.
 through vias between the BGA balls, with no microvias. A through via goes
 through all layers and has a pad on the bottom side too. Thus, under the
 two BGAs, the bottom side has vias at almost all positions between the
-balls. The bottom side then has no area for parts there. That is approximately
-280 mm² of the bottom side. The parts do not fit on the board without that
-area.
+balls. The bottom side then has no area for parts there: approximately
+280 mm². The parts do not fit on the board without that area.
 
 Thus the board is an HDI board with the 1+N+1 structure, as in the PCBWay
 quotation in [cost.md](cost.md):
