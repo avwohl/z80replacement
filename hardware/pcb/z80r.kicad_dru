@@ -4,3 +4,13 @@
 (rule "J1 pads to its pegs"
   (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
   (constraint hole_clearance (min 0.19mm)))
+# Laser microvias, 0.10 mm drill and 0.22 mm land (docs/pcb.md): the ring
+# is 0.06 mm.  The board rules for the ring and the hole clearance are for
+# mechanical drills; a laser via has no drill wander.  Land to land, the
+# offset hop of the next ball keeps 0.134 mm.
+(rule "laser via ring"
+  (condition "A.isMicroVia()")
+  (constraint annular_width (min 0.06mm)))
+(rule "laser via hole to copper"
+  (condition "A.isMicroVia()")
+  (constraint hole_clearance (min 0.15mm)))

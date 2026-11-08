@@ -140,6 +140,16 @@ DRU = """(version 1)
 (rule "J1 pads to its pegs"
   (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
   (constraint hole_clearance (min 0.19mm)))
+# Laser microvias, 0.10 mm drill and 0.22 mm land (docs/pcb.md): the ring
+# is 0.06 mm.  The board rules for the ring and the hole clearance are for
+# mechanical drills; a laser via has no drill wander.  Land to land, the
+# offset hop of the next ball keeps 0.134 mm.
+(rule "laser via ring"
+  (condition "A.isMicroVia()")
+  (constraint annular_width (min 0.06mm)))
+(rule "laser via hole to copper"
+  (condition "A.isMicroVia()")
+  (constraint hole_clearance (min 0.15mm)))
 """
 
 
@@ -161,7 +171,7 @@ def write_project(path):
         "min_copper_edge_clearance": EDGE - 0.01, "min_hole_clearance": 0.2,
         "min_hole_to_hole": 0.25,
         "min_microvia_diameter": 0.22, "min_microvia_drill": 0.1,
-        "min_through_hole_diameter": 0.15, "min_via_diameter": 0.35, "min_via_annular_width": 0.075,
+        "min_through_hole_diameter": 0.15, "min_via_diameter": 0.36, "min_via_annular_width": 0.1,
         "min_silk_clearance": 0.0, "min_text_height": 0.6, "min_text_thickness": 0.1,
     })
     # silkscreen over a pad of the next part: the Gerber plot removes the
@@ -169,7 +179,7 @@ def write_project(path):
     pro["board"]["design_settings"]["rule_severities"]["silk_over_copper"] = "ignore"
     ns = pro["net_settings"]
     ns["classes"] = [dict(ns["classes"][0], name="Default", clearance=0.089, track_width=0.089,
-                          via_diameter=0.35, via_drill=0.15, microvia_diameter=0.22,
+                          via_diameter=0.36, via_drill=0.15, microvia_diameter=0.22,
                           microvia_drill=0.1, diff_pair_width=0.1, diff_pair_gap=0.12)]
     ns.pop("netclass_assignments", None)
     ns.pop("netclass_patterns", None)
@@ -179,15 +189,15 @@ def write_project(path):
 
 
 def design_rules(board):
-    """The 1+4+1 HDI rules of docs/pcb.md."""
+    """The HDI rules of docs/pcb.md (second-order staggered, 1+1+2+1+1)."""
     board.SetCopperLayerCount(6)
     ds = board.GetDesignSettings()
     ds.m_CopperEdgeClearance = MM(EDGE)
     ds.m_TrackMinWidth = MM(0.089)
     ds.m_MinClearance = MM(0.089)
-    ds.m_ViasMinSize = MM(0.35)
+    ds.m_ViasMinSize = MM(0.36)
     ds.m_MinThroughDrill = MM(0.15)
-    ds.m_ViasMinAnnularWidth = MM(0.075)
+    ds.m_ViasMinAnnularWidth = MM(0.1)
     ds.m_MicroViasAllowed = True
     ds.m_MicroViasMinSize = MM(0.22)
     ds.m_MicroViasMinDrill = MM(0.1)
@@ -196,7 +206,7 @@ def design_rules(board):
     nc = ds.m_NetSettings.GetDefaultNetclass()
     nc.SetTrackWidth(MM(0.089))
     nc.SetClearance(MM(0.089))
-    nc.SetViaDiameter(MM(0.35))
+    nc.SetViaDiameter(MM(0.36))
     nc.SetViaDrill(MM(0.15))
     nc.SetuViaDiameter(MM(0.22))
     nc.SetuViaDrill(MM(0.1))
@@ -225,19 +235,173 @@ def zone(board, netinfo, layer, net, pts, prio):
     return z
 
 
-def planes(board, netinfo):
-    """In2.Cu: GND and GND_USB.  In3.Cu: +3V3 and +3V3_USB.  The other
-    rails (+1V1, +1V35, +2V5, +5V) get their copper with the routing."""
+# The vias of docs/pcb.md, "Fanout structure" (6 layers, second-order
+# staggered HDI 1+1+2+1+1):
+#   V1  laser, L1-L2 (F.Cu-In1) and L6-L5 (B.Cu-In4), in the pad, filled
+#   V2  laser, L2-L3 (In1-In2) and L5-L4 (In4-In3), offset from its V1
+#   V3  buried, L3-L4 (In2-In3), mechanical
+#   V4  through, outside the BGAs
+UVIA = (0.22, 0.10)            # land, drill
+BURIED = (0.36, 0.15)
+STUB = 0.089
+SUPPLY = ("+1V1", "+1V35", "+2V5", "+3V3", "DDR_VDD", "DDR_VDDQ", "VREF_DDR")
+
+
+def add_via(board, net, x, y, top, bot, kind=pcbnew.VIATYPE_MICROVIA, size=UVIA):
+    v = pcbnew.PCB_VIA(board)
+    board.Add(v)
+    v.SetViaType(kind)
+    v.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
+    v.SetLayerPair(top, bot)
+    v.SetWidth(MM(size[0]))
+    v.SetDrill(MM(size[1]))
+    v.SetNet(net)
+    return v
+
+
+def add_track(board, net, a, b, layer, w=STUB):
+    t = pcbnew.PCB_TRACK(board)
+    board.Add(t)
+    t.SetStart(pcbnew.VECTOR2I(MM(a[0]), MM(a[1])))
+    t.SetEnd(pcbnew.VECTOR2I(MM(b[0]), MM(b[1])))
+    t.SetLayer(layer)
+    t.SetWidth(MM(w))
+    t.SetNet(net)
+    return t
+
+
+def fanout(board):
+    """The deterministic part of the fanout.
+
+    BGA balls (U1, 0.5 mm; U5, 0.8 mm): a GND ball gets V1 in its pad onto
+    the L2 GND plane.  A supply ball gets V1 in its pad, a stub on L2 to the
+    centre of four balls, and V2 there onto L3.  On U1 the +1V1 balls hop
+    toward the centre of the package (the +1V1 area of L3 covers the core),
+    the other supply balls hop outward; on U5 the hops point away from the
+    signal channel between the two ball groups.  The signal balls are for
+    the router.
+
+    Other parts: each GND or GND_USB pad gets V1 in the pad onto the GND
+    plane next to its side (L2 or L5); an exposed pad gets a grid of V1.
+
+    Returns the L2-L3 hop points of U1: of its +1V1 balls (for the L3
+    area), and of its other supply balls (which must stay outside it)."""
+    core, other = [], []
+    for ref in ("U1", "U5"):
+        fp = board.FindFootprintByReference(ref)
+        c = fp.GetPosition()
+        cx, cy = TOMM(c.x), TOMM(c.y)
+        half = 0.25 if ref == "U1" else 0.4
+        taken = set()
+        for pad in fp.Pads():
+            n = pad.GetNetname()
+            if not n:
+                continue
+            p = pad.GetPosition()
+            x, y = TOMM(p.x), TOMM(p.y)
+            if n == "GND":
+                add_via(board, pad.GetNet(), x, y, pcbnew.F_Cu, pcbnew.In1_Cu)
+                continue
+            if n not in SUPPLY or n == "VREF_DDR":
+                continue
+            add_via(board, pad.GetNet(), x, y, pcbnew.F_Cu, pcbnew.In1_Cu)
+            sx = 1 if x > cx else -1
+            sy = 1 if y > cy else -1
+            if ref == "U1":
+                inward = n == "+1V1"
+                if inward:
+                    sx, sy = -sx, -sy
+            # the four diagonal centres, the preferred one first
+            cands = [(sx, sy), (sx, -sy), (-sx, sy), (-sx, -sy)]
+            if ref == "U5":
+                cands = [(sx, sy), (-sx, sy), (sx, -sy), (-sx, -sy)]
+            for dx, dy in cands:
+                h = (round(x + dx * half, 3), round(y + dy * half, 3))
+                if h not in taken:
+                    break
+            else:
+                raise SystemExit("make_pcb: no free hop for %s %s" % (ref, pad.GetNumber()))
+            taken.add(h)
+            add_track(board, pad.GetNet(), (x, y), h, pcbnew.In1_Cu)
+            add_via(board, pad.GetNet(), h[0], h[1], pcbnew.In1_Cu, pcbnew.In2_Cu)
+            if ref == "U1":
+                (core if n == "+1V1" else other).append(h)
+    for fp in board.GetFootprints():
+        if fp.GetReference() in ("U1", "U5"):
+            continue
+        top = not fp.IsFlipped()
+        layers = (pcbnew.F_Cu, pcbnew.In1_Cu) if top else (pcbnew.B_Cu, pcbnew.In4_Cu)
+        for pad in fp.Pads():
+            if pad.GetNetname() not in GROUNDS or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                continue
+            b = pad.GetBoundingBox()
+            x0, y0, x1, y1 = (TOMM(b.GetLeft()), TOMM(b.GetTop()), TOMM(b.GetRight()),
+                              TOMM(b.GetBottom()))
+            if (x1 - x0) * (y1 - y0) > 1.0:
+                # an exposed pad: a grid of V1 at 0.6 mm, 0.2 mm inside the edge
+                nx = max(1, int((x1 - x0 - 0.4) / 0.6) + 1)
+                ny = max(1, int((y1 - y0 - 0.4) / 0.6) + 1)
+                for i in range(nx):
+                    for j in range(ny):
+                        vx = (x0 + x1) / 2 + (i - (nx - 1) / 2) * 0.6
+                        vy = (y0 + y1) / 2 + (j - (ny - 1) / 2) * 0.6
+                        add_via(board, pad.GetNet(), vx, vy, *layers)
+            else:
+                p = pad.GetPosition()
+                add_via(board, pad.GetNet(), TOMM(p.x), TOMM(p.y), *layers)
+    return core, other
+
+
+def core_area(core, other, m=0.2, keep=0.25):
+    """The L3 +1V1 area: the box around the +1V1 hops (margin m), with each
+    corner cut at 45 degrees so that every other hop is at least keep
+    outside it."""
+    x0, x1 = min(x for x, _ in core) - m, max(x for x, _ in core) + m
+    y0, y1 = min(y for _, y in core) - m, max(y for _, y in core) + m
+    cut = {}
+    for px, py in other:
+        if not (x0 - keep < px < x1 + keep and y0 - keep < py < y1 + keep):
+            continue
+        cx = x0 if px - x0 < x1 - px else x1
+        cy = y0 if py - y0 < y1 - py else y1
+        need = abs(px - cx) + abs(py - cy) + keep * 2 ** 0.5
+        if need > min(x1 - x0, y1 - y0) / 2:
+            raise SystemExit("make_pcb: hop (%.2f, %.2f) is inside the +1V1 area" % (px, py))
+        cut[(cx, cy)] = max(cut.get((cx, cy), 0), need)
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    pts = []
+    for i, (cx, cy) in enumerate(corners):
+        c = cut.get((cx, cy), 0)
+        if not c:
+            pts.append((cx, cy))
+            continue
+        for qx, qy in (corners[i - 1], corners[(i + 1) % 4]):
+            # a point c from the corner along the edge toward (qx, qy)
+            dx = (qx > cx) - (qx < cx)
+            dy = (qy > cy) - (qy < cy)
+            pts.append((cx + dx * c, cy + dy * c))
+    return pts
+
+
+def planes(board, netinfo, core=(), other=()):
+    """L2 (In1.Cu) and L5 (In4.Cu): GND and GND_USB.  L4 (In3.Cu): +3V3
+    and +3V3_USB.  L3 (In2.Cu): the +1V1 area over the core of the FPGA,
+    around the L2-L3 hops of its +1V1 balls (core); the rest of L3 is for
+    the router.  The other rails (+1V35, +2V5, +5V, DDR_VDD, DDR_VDDQ) get
+    their copper with the routing."""
     pin_in = CY - ROW + PIN_PAD / 2           # the inner edge of the pin pads
     ylo, yhi = pin_in + ISO, BH - pin_in - ISO
     usb = [(0, ylo), (USB_X, ylo), (USB_X, yhi), (0, yhi)]
     e = ISO
     z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
            (USB_X + e, ylo - e), (0, ylo - e)]
-    for layer, gnd, usbnet in ((pcbnew.In2_Cu, "GND", "GND_USB"),
+    for layer, gnd, usbnet in ((pcbnew.In1_Cu, "GND", "GND_USB"),
+                               (pcbnew.In4_Cu, "GND", "GND_USB"),
                                (pcbnew.In3_Cu, "+3V3", "+3V3_USB")):
         zone(board, netinfo, layer, usbnet, usb, 1)
         zone(board, netinfo, layer, gnd, z80, 0)
+    if core:
+        zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
@@ -417,7 +581,8 @@ def main():
         retry = left
     unplaced = [p["ref"] for p in retry]
 
-    planes(board, netinfo)
+    core, other = fanout(board)
+    planes(board, netinfo, core, other)
     out = os.path.join(HERE, "z80r.kicad_pcb")
     board.Save(out)
     write_project(os.path.join(HERE, "z80r.kicad_pro"))

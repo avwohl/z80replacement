@@ -6,8 +6,9 @@
 
 Writes build/drc.json and prints each violation.  Exit status 0 when the
 DRC has no violation.  Without --routed, the unconnected items (the nets
-that have no tracks yet) and the isolated copper of the planes (no via
-connects them yet) are counted but are not a failure.
+that have no tracks yet), the isolated copper of the planes and the
+dangling vias (the hops that the routing connects) are counted but are not
+a failure.
 """
 import collections
 import json
@@ -33,7 +34,7 @@ def main():
         d = json.load(f)
     bad = d["violations"]
     if not routed:
-        bad = [v for v in bad if v["type"] != "isolated_copper"]
+        bad = [v for v in bad if v["type"] not in ("isolated_copper", "via_dangling")]
     for v in bad:
         print("%s: %s: %s" % (v["type"], v["description"],
                               "; ".join(i["description"] for i in v["items"])))
