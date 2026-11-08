@@ -231,7 +231,7 @@ response.
 - a breakpoint in an interrupt handler, then a step in the handler while
   /INT is low: IFF1 is 0, so the step does not accept the interrupt
 
-Before the release, do the same cases on the first board (Tests, item 3).
+Before the release, do the same cases on the first board (Tests, item 4).
 
 ## Tests
 
@@ -252,7 +252,10 @@ Before the release, do the same cases on the first board (Tests, item 3).
    target is not tested yet, because the GDB 18.1 of the Windows test
    computer has no z80 target. `test_bridge.py` sends the same packets
    as GDB.
-3. On the first board: the same steps through the USB-C port, with the
+3. The RAM loader (`tools/z80r_load.py`) against the cosim:
+   `mingw32-make test-load` in `gateware/dbg`. [loader.md](loader.md)
+   gives the test.
+4. On the first board: the same steps through the USB-C port, with the
    module in an RC2014.
 
 ## Cost

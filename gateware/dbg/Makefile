@@ -7,6 +7,8 @@
 #                                (--vvp-jtag) against tb_dbg_cosim
 #   mingw32-make test-udb80   -> a udb80 session through the bridge, against
 #                                tb_dbg_cosim
+#   mingw32-make test-load    -> the RAM loader (tools/z80r_load.py) against
+#                                tb_dbg_cosim
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
 # read MSYS paths (/c/...), so every path here is relative.
@@ -67,6 +69,10 @@ test-bridge: cosim
 test-udb80: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_udb80.py
 
+# The RAM loader against the cosim
+test-load: cosim
+	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_load.py
+
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/dbg_prog.hex
@@ -79,4 +85,4 @@ test: $(BENCHES) $(MEMS) build/dbg_prog.hex
 clean:
 	rm -rf build $(MEMS)
 
-.PHONY: all test clean check-z80fpga cosim test-bridge test-udb80
+.PHONY: all test clean check-z80fpga cosim test-bridge test-udb80 test-load

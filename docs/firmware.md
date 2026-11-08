@@ -157,7 +157,9 @@ second message when the power comes back.
 
 ## Not done yet
 
-- The ROM and RAM loader. The firmware holds `/CORE_RESET` high.
+- `/CORE_RESET`. The firmware holds `/CORE_RESET` high. The RAM loader
+  ([loader.md](loader.md)) stops the core with the debug unit, and does
+  not need `/CORE_RESET`.
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
 - The GPIO numbers from the schematic.
