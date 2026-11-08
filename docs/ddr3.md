@@ -49,6 +49,28 @@ Verilog:
    with a synchronous set and a power-up value of 1. With Yosys 0.70+344
    and nextpnr-ecp5 0.11.1-88, nextpnr stops in the packer on these
    flip-flops with an asynchronous set.
+4. Each `always @(*)` block gets blocking assignments. The generator
+   writes these blocks with nonblocking assignments, for Verilator.
+   Synthesis gives the same logic.
+
+## Simulation
+
+`litedram_gen --sim` writes `litedram_sim.v`, with a model of the PHY and
+the DRAM in place of the ECP5 primitives. `mingw32-make sim-core` makes a
+copy for iverilog:
+
+- `fix_core.py --sim` does items 2 and 4 above. Each `always @(*)` block
+  also becomes `always_comb`, which runs once at time 0. An `always @(*)`
+  block first runs when an input changes. Without the change, the
+  wishbone-to-CSR bridge keeps a wrong start value in its idle state, and
+  takes the address of a write without the data.
+- The model holds all of the 256 MB in 8 arrays of 2M words. The copy keeps
+  64K words in each array (8 MB in all).
+
+`mingw32-make test` runs `tb_native.sv`. The bench sets `init_done`
+through the control bus, writes words and one byte through the native
+port, and reads them back. A read takes 12 to 14 system clocks (240 ns to
+280 ns) from the command to the data.
 
 ## The fit test
 
@@ -88,10 +110,8 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
 - **The reset synchronizers.** The synchronous set of item 3 above needs a
   clock while the PLL locks. Check this on the board, or find a yosys and
   nextpnr version that accept the asynchronous set.
-- **Simulation.** `litedram_gen --sim` writes `litedram_sim.v`, with a
-  model of the PHY and the DRAM in place of the ECP5 primitives. iverilog
-  compiles the model. The model holds all of the 256 MB in 8 arrays, so a
-  test bench must make the arrays smaller.
+- **Simulation of the PHY.** The simulation core has no ECP5 PHY. Thus no
+  bench tests the read leveling or the init sequence of the real core.
 - **The bridge to the Z80.** Mode 2 needs these parts:
   - the bank decode: 32 KB banks, ports 78H and 7CH
   - the clock crossing to the 50 MHz system clock

@@ -3,6 +3,7 @@
 #
 #   mingw32-make core   -> build/litedram/gateware/litedram_core.v, from
 #                          litedram_ecp5.yml with litedram_gen
+#   mingw32-make test   -> tb_native.sv against the simulation core
 #   mingw32-make fit    -> place and route of ddr_fit.sv (the core on the
 #                          DDR3L balls of z80r_mg285.lpf) on the LFE5U-85F
 #
@@ -26,6 +27,32 @@ $(CORE_V): litedram_ecp5.yml fix_core.py
 	PYTHONUTF8=1 $(LITEDRAM_GEN) litedram_ecp5.yml --output-dir build/litedram --name litedram_core
 	$(PYTHON) -I fix_core.py $@
 
+# The simulation core: a model of the PHY and the DRAM in place of the ECP5
+# primitives.  The generator stops on the missing pythondata-misc-tapcfg
+# after it writes the Verilog, so the rule checks for the file, not the exit
+# code.  The model holds all of the 256 MB in 8 arrays of 2M words; the copy
+# for iverilog keeps 64K words in each bank (8 MB in all).
+SIM_V   := build/litedram_sim/gateware/litedram_sim.v
+SIM_SMALL := build/litedram_sim_small.v
+sim-core: $(SIM_SMALL)
+$(SIM_SMALL): litedram_ecp5.yml fix_core.py
+	-PYTHONUTF8=1 $(LITEDRAM_GEN) litedram_ecp5.yml --sim --output-dir build/litedram_sim \
+	    --name litedram_sim >build/litedram_sim.log 2>&1
+	test -s $(SIM_V)
+	cp $(SIM_V) build/litedram_sim_fixed.v
+	$(PYTHON) -I fix_core.py --sim build/litedram_sim_fixed.v
+	sed -e 's/\[0:2097151\]/[0:65535]/' build/litedram_sim_fixed.v > $@
+	test $$(grep -c '\[0:65535\]' $@) -eq 8
+
+# The native user port of the simulation core: init, writes, reads
+IVERILOG ?= iverilog
+VVP      ?= vvp
+build/tb_native.vvp: tb_native.sv $(SIM_SMALL)
+	$(IVERILOG) -g2012 -o $@ tb_native.sv $(SIM_SMALL)
+test: build/tb_native.vvp
+	@$(VVP) -n build/tb_native.vvp > build/tb_native.log 2>&1; \
+	  grep -v "^VCD" build/tb_native.log | tail -6; grep -q "^PASS" build/tb_native.log
+
 build/ddr_fit.json: ddr_fit.sv $(CORE_V)
 	yosys -q -p "read_verilog $(CORE_V); read_verilog -sv ddr_fit.sv; synth_ecp5 -top ddr_fit -json $@" -l build/yosys-fit.log
 
@@ -41,4 +68,4 @@ fit: build/ddr_fit.json $(LPF)
 clean:
 	rm -rf build
 
-.PHONY: all core fit clean
+.PHONY: all core sim-core test fit clean
