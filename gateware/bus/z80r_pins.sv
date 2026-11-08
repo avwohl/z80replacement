@@ -32,10 +32,11 @@
 //     one of each.  The two never change on the same edge, so the AND does
 //     not glitch where the falling-edge register holds it at 0.
 //
-// The o_ ports are for memory mode 1, the overlay (z80r_ovl.sv); a build with
-// no overlay ties o_hit to 0.  A cycle with o_hit high is internal: the byte of
-// a read comes from o_q, not from the data pins, and the bus sees no /MREQ, and
-// no /RD or /WR, except in one case.  An opcode fetch keeps /M1 and /RD, and
+// The o_ ports are for the internal memory and ports: memory mode 1, the
+// overlay (z80r_ovl.sv), and the console ACIA (z80r_acia.sv); a build with
+// neither ties o_hit to 0.  A cycle with o_hit high is internal: the byte of a
+// read comes from o_q, not from the data pins, and the bus sees no /MREQ or
+// /IORQ, and no /RD or /WR, except in one case.  An opcode fetch keeps /M1 and /RD, and
 // with ECHO = 1 the pin stage drives o_q on the data bus from the T2 rise to
 // the T3 fall, as a memory does.  Z80 peripherals (PIO, CTC, SIO) read the
 // fetched opcode on the bus to find RETI, so an interrupt routine in the
@@ -193,7 +194,7 @@ module z80r_pins #(
   assign r_rfsh = run && ((fetch && ((t == 4'd3) || (t == 4'd4))) ||
                           ((cy == C_INTA) && ((t == 4'd5) || (t == 4'd6))) ||
                           (x_rfsh && ((t == 4'd3) || (t == 4'd4))));
-  assign r_io   = run && io && (t >= 4'd2);                            // from T2 rise
+  assign r_io   = run && io && (t >= 4'd2) && !o_hit;                 // from T2 rise
   assign r_ia   = run && (cy == C_INTA) && (t <= 4'd4);                // to T3 rise
   assign r_wd   = run && (((cy == C_MW)  && (t <= 4'd3)) ||
                           ((cy == C_IOW) && (t <= 4'd4)));               // to the end of T3

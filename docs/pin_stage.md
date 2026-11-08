@@ -19,6 +19,8 @@ stage follows. [bus_interface.md](bus_interface.md) has the translators.
 | `gateware/bus/tb_pins.sv` | The test bench |
 | `gateware/bus/irq_prog.z80` | The program of the interrupt test |
 | `gateware/bus/tb_ovl.sv`, `ovl_prog.z80` | The test bench of the overlay, and its program |
+| `gateware/bus/z80r_acia.sv` | The console ACIA ([console.md](console.md)) |
+| `gateware/bus/tb_acia.sv`, `acia_prog.z80` | The test bench of the ACIA, and its program |
 | `gateware/bus/Makefile` | The test, the lint and the place-and-route builds |
 
 The core comes from the z80fpga repository, next to this repository. The

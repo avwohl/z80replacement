@@ -50,9 +50,7 @@ void console_message(const char *s)
     tud_cdc_n_write_flush(CDC_CONSOLE);
 }
 
-// The baud rate of the console port is the baud rate of the UART.
-void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const *coding)
-{
-    if (itf == CDC_CONSOLE && coding->bit_rate)
-        uart_set_baudrate(CONSOLE_UART, coding->bit_rate);
-}
+// The link to the console ACIA of the FPGA (gateware/bus/z80r_acia.sv) runs at
+// a fixed CONSOLE_BAUD, 8N1, on the 25 MHz clock of the FPGA.  The baud rate
+// that the terminal program sets has no effect, so this firmware does not
+// implement tud_cdc_line_coding_cb.

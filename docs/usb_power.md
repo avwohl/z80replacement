@@ -110,6 +110,8 @@ operates alone, with no serial board in the Z80 system.
 - The I/O address of the UART is a setting of the FPGA design.
 - A setting turns the UART off. Use this setting when the Z80 system has a
   serial board at the same address.
+- The link to the RP2354A operates at 115200 baud on the 25 MHz clock of
+  the FPGA. [console.md](console.md) gives the registers and the tests.
 
 The RP2354A gets its power from the USB cable. Thus the two serial ports
 are available when the Z80 system is off. The firmware can then tell the

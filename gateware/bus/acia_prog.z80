@@ -1,0 +1,123 @@
+; The program of tb_acia.sv, for the console ACIA of the module (z80r_acia.sv)
+; at ports 80h (control, status) and 81h (data).  Port 40h on the bus marks
+; the phases for the bench; port 41h on the bus reads 1 when the bench has
+; sent the bytes of phase 2.
+;
+;   1. master reset, then "HELLO" CR LF with a poll of TDRE
+;   2. the bench sends 20 bytes while the program does not read: the FIFO
+;      keeps 16, OVRN is set.  RES+0 the status (23h), RES+1 the number of
+;      bytes read (16), at BUF the bytes, RES+2 the status after (02h)
+;   3. RX interrupts (IM 1): the handler takes 5 bytes into BUF2, and the
+;      program sends them back
+;   4. 40 bytes, 30h to 57h, as fast as TDRE lets them go: the TX FIFO fills
+
+ACIA_C   equ 80h
+ACIA_D   equ 81h
+MARK     equ 40h
+GO       equ 41h
+RES      equ 08000h
+COUNT    equ 08010h
+PTR      equ 08012h
+BUF      equ 08100h
+BUF2     equ 08200h
+
+         org 0000h
+         jp start
+
+         org 0038h
+isr:     push af
+         push hl
+         in a,(ACIA_C)
+         and 1
+         jr z,isr_x
+         in a,(ACIA_D)
+         ld hl,(PTR)
+         ld (hl),a
+         inc hl
+         ld (PTR),hl
+         ld a,(COUNT)
+         inc a
+         ld (COUNT),a
+isr_x:   pop hl
+         pop af
+         ei
+         reti
+
+         org 0100h
+start:   ld sp,0F000h
+         ld a,03h                ; master reset
+         out (ACIA_C),a
+         ld a,16h                ; /64, 8N1, RTS low, no interrupts
+         out (ACIA_C),a
+         ld hl,msg
+pr:      ld a,(hl)
+         or a
+         jr z,prdone
+         call putc
+         inc hl
+         jr pr
+prdone:  ld a,1
+         out (MARK),a
+wgo:     in a,(GO)
+         cp 1
+         jr nz,wgo
+         in a,(ACIA_C)
+         ld (RES+0),a
+         ld hl,BUF
+         ld b,0
+rd:      in a,(ACIA_C)
+         and 1
+         jr z,rddone
+         in a,(ACIA_D)
+         ld (hl),a
+         inc hl
+         inc b
+         jr rd
+rddone:  ld a,b
+         ld (RES+1),a
+         in a,(ACIA_C)
+         ld (RES+2),a
+         ; phase 3
+         ld hl,BUF2
+         ld (PTR),hl
+         xor a
+         ld (COUNT),a
+         ld a,96h                ; RX interrupt on, /64, 8N1
+         out (ACIA_C),a
+         im 1
+         ei
+         ld a,2
+         out (MARK),a
+w5:      ld a,(COUNT)
+         cp 5
+         jr c,w5
+         di
+         ld a,16h                ; interrupts off
+         out (ACIA_C),a
+         ld hl,BUF2
+         ld b,5
+echo:    ld a,(hl)
+         call putc
+         inc hl
+         djnz echo
+         ld a,3
+         out (MARK),a
+         ld a,30h                ; phase 4
+         ld b,40
+burst:   call putc
+         inc a
+         djnz burst
+         ld a,4
+         out (MARK),a
+         halt
+
+putc:    push af
+pw:      in a,(ACIA_C)
+         and 2
+         jr z,pw
+         pop af
+         out (ACIA_D),a
+         ret
+
+msg:     db "HELLO",13,10,0
+         end

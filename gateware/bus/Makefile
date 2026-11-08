@@ -4,7 +4,8 @@
 #   mingw32-make test         -> both bench runs at 10 MHz and at 4 MHz, and
 #                                with resets in the middle of the run; and
 #                                tb_ovl (memory mode 1) at 10 MHz and 4 MHz,
-#                                and with no opcode echo
+#                                and with no opcode echo; and tb_acia (the
+#                                console ACIA) at 7.4, 20 and 2 MHz
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
@@ -19,7 +20,7 @@ Z80FPGA ?= ../../../z80fpga
 Z80FPGA_MIN := 0.2.0
 CORE    := $(Z80FPGA)/rtl/core
 CORE_SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv
-SRC     := $(CORE_SRC) z80r_pins.sv z80r_ovl.sv z80r_bus.sv
+SRC     := $(CORE_SRC) z80r_pins.sv z80r_ovl.sv z80r_acia.sv z80r_bus.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp
 PACKAGE := CSFBGA285
@@ -64,6 +65,20 @@ build/tb_ovl_noecho.vvp: tb_ovl.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ovl.ECHO=0 -o $@ tb_ovl.sv $(SRC)
 
+# The console ACIA: about 7.4 MHz, 20 MHz and 2 MHz, against the 25 MHz link
+build/acia_prog.hex: acia_prog.z80
+	mkdir -p build
+	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+build/tb_acia.vvp: tb_acia.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -o $@ tb_acia.sv $(SRC)
+build/tb_acia_20m.vvp: tb_acia.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_acia.HALF=25 -o $@ tb_acia.sv $(SRC)
+build/tb_acia_2m.vvp: tb_acia.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_acia.HALF=250 -o $@ tb_acia.sv $(SRC)
+
 # One bench, four builds: the program with bus requests, and the program with
 # interrupts, each at 10 MHz (HALF = 50 ns) and at 4 MHz (HALF = 125 ns).
 build/tb_pins.vvp: tb_pins.sv $(SRC)
@@ -88,12 +103,15 @@ build/tb_pins_irq_rst.vvp: tb_pins.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_pins.INT_TEST=1 -Ptb_pins.RESET_TEST=1 -o $@ tb_pins.sv $(SRC)
 
 BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb_pins_irq_4m.vvp \
-           build/tb_pins_rst.vvp build/tb_pins_irq_rst.vvp            build/tb_ovl.vvp build/tb_ovl_4m.vvp build/tb_ovl_noecho.vvp
+           build/tb_pins_rst.vvp build/tb_pins_irq_rst.vvp \
+           build/tb_ovl.vvp build/tb_ovl_4m.vvp build/tb_ovl_noecho.vvp \
+           build/tb_acia.vvp build/tb_acia_20m.vvp build/tb_acia_2m.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
-test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex build/ovl_prog.hex
+test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex build/ovl_prog.hex \
+      build/acia_prog.hex
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | tail -30; \

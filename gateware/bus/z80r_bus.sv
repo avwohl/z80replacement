@@ -31,6 +31,12 @@
 // OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md,
 // z80r_ovl.sv): those 4 KB pages come from block RAM, for the core and for the
 // memory port of the debug unit, and the bus does not see their cycles.
+//
+// ACIA = 1 adds the console UART (z80r_acia.sv): a 68B50 at ports ACIA_BASE
+// and ACIA_BASE+1, whose cycles the bus does not see either, and a serial
+// link on clk25 to the RP2354A.  Its interrupt goes to the core with /INT.
+// ACIA = 0 (a system with its own serial board at that address) leaves the
+// ports to the bus.
 
 module z80r_bus #(
     parameter bit DEBUG = 1'b0,
@@ -50,7 +56,10 @@ module z80r_bus #(
     parameter logic [15:0] OVL_RO   = 16'h0000,
     parameter int          OVL_KB   = 16,
     parameter              OVL_INIT = "",
-    parameter bit          OVL_ECHO = 1'b1
+    parameter bit          OVL_ECHO = 1'b1,
+    // the console ACIA (z80r_acia.sv)
+    parameter bit          ACIA      = 1'b0,
+    parameter logic [7:0]  ACIA_BASE = 8'h80
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -80,7 +89,12 @@ module z80r_bus #(
     input  logic        jt_update,
     input  logic        jt_rstn,
     output logic        jt_tdo1,
-    output logic        dbg_stopped
+    output logic        dbg_stopped,
+    // the console link (ACIA = 1): the 25 MHz clock, and the two lines to the
+    // isolator
+    input  logic        clk25,
+    input  logic        uart_rx,
+    output logic        uart_tx
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
@@ -105,6 +119,10 @@ module z80r_bus #(
   logic  [3:0] b_t;
   logic        b_run, o_hit;
   logic  [7:0] o_q;
+  logic        v_hit, u_hit, u_irq_n;            // the overlay, the ACIA
+  logic  [7:0] v_q, u_q;
+  assign o_hit = v_hit || u_hit;
+  assign o_q   = u_hit ? u_q : v_q;
 
   z80_core #(
       .STROBE_1T (1'b0),
@@ -154,7 +172,7 @@ module z80r_bus #(
       .clk          (clk),
       .p_reset_n    (reset_n),
       .p_wait_n     (wait_n),
-      .p_int_n      (int_n),
+      .p_int_n      (int_n && u_irq_n),
       .p_nmi_n      (nmi_n),
       .p_busrq_n    (busrq_n),
       .p_d_in       (d_in),
@@ -207,11 +225,23 @@ module z80r_bus #(
       z80r_ovl #(.MAP (OVL_MAP), .RO (OVL_RO), .KB (OVL_KB), .INIT (OVL_INIT)) u_ovl (
           .clk (clk), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
-          .hit (o_hit), .q (o_q)
+          .hit (v_hit), .q (v_q)
       );
     end else begin : g_no_ovl
-      assign o_hit = 1'b0;
-      assign o_q   = 8'h00;
+      assign v_hit = 1'b0;
+      assign v_q   = 8'h00;
+    end
+    if (ACIA) begin : g_acia
+      z80r_acia #(.BASE (ACIA_BASE)) u_acia (
+          .clk (clk), .rst_n (c_rst_n), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .x_cyc (x_cyc_on), .wdata (c_dout), .hit (u_hit), .q (u_q), .irq_n (u_irq_n),
+          .clk25 (clk25), .rxd (uart_rx), .txd (uart_tx)
+      );
+    end else begin : g_no_acia
+      assign u_hit   = 1'b0;
+      assign u_q     = 8'h00;
+      assign u_irq_n = 1'b1;
+      assign uart_tx = 1'b1;
     end
   endgenerate
 

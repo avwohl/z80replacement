@@ -3,9 +3,9 @@
 //
 // The top level of the module, as far as it exists: the core and the pin
 // stage (z80r_bus) on the balls of z80r_mg285.lpf.  The FPGA side of the data
-// translator U12 is one bidirectional pin per bit.  The DDR3L controller and
-// the console UART come later; their balls are in the LPF already, so nextpnr
-// reports them as unmatched constraints.
+// translator U12 is one bidirectional pin per bit.  The DDR3L controller comes
+// later; its balls are in the LPF already, so nextpnr reports them as
+// unmatched constraints.
 //
 // DEBUG = 1 adds the debug unit (docs/debugger.md) on the user register ER1
 // of the JTAGG primitive.  The TAP pins of the ECP5 are dedicated balls, so
@@ -13,12 +13,18 @@
 //
 // OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md): OVL_KB of
 // block RAM, for the 4 KB pages of OVL_MAP, read-only for the core in OVL_RO.
+//
+// ACIA = 1 (the default) gives the console ACIA at ACIA_BASE (z80r_acia.sv),
+// with its link to the RP2354A on uart_rx and uart_tx at 115200 baud, on the
+// 25 MHz clock.  ACIA = 0 for a system with a serial board at that address.
 
 module z80r_top #(
     parameter bit DEBUG = 1'b1,
     parameter logic [15:0] OVL_MAP = 16'h0000,
     parameter logic [15:0] OVL_RO  = 16'h0000,
-    parameter int          OVL_KB  = 16
+    parameter int          OVL_KB  = 16,
+    parameter bit          ACIA    = 1'b1,
+    parameter logic [7:0]  ACIA_BASE = 8'h80
 ) (
     input  logic        clk,          // bus CLK, through U16
     input  logic        reset_n,
@@ -42,7 +48,10 @@ module z80r_top #(
     output logic        doe_n,        // /OE of U12
     output logic        coe_n,        // /OE of U13
     output logic        soe_n,        // /OE of U14
-    output logic  [1:0] led
+    output logic  [1:0] led,
+    input  logic        clk25,        // X1
+    input  logic        uart_rx,      // console link, from the isolator
+    output logic        uart_tx       // console link, to the isolator
 );
 
   logic [7:0] d_out;
@@ -63,7 +72,8 @@ module z80r_top #(
     end
   endgenerate
 
-  z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB)) u_bus (
+  z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB),
+             .ACIA (ACIA), .ACIA_BASE (ACIA_BASE)) u_bus (
       .clk     (clk),
       .reset_n (reset_n),
       .wait_n  (wait_n),
@@ -86,7 +96,8 @@ module z80r_top #(
       .coe_n   (coe_n),
       .jt_tck  (jt_tck), .jt_tdi (jt_tdi), .jt_ce1 (jt_ce1), .jt_shift (jt_shift),
       .jt_update (jt_update), .jt_rstn (jt_rstn), .jt_tdo1 (jt_tdo1),
-      .dbg_stopped ()
+      .dbg_stopped (),
+      .clk25 (clk25), .uart_rx (uart_rx), .uart_tx (uart_tx)
   );
 
   // U12 drives the bus when DDIR is 1, and then the FPGA drives the B port.

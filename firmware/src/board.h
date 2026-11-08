@@ -20,7 +20,9 @@
 #define PIN_DONE        6   // DONE of the ECP5 (Si8642 reverse), high = configured
 #define PIN_CORE_RESET  7   // /CORE_RESET (Si8642 forward), low holds the CPU core
 
-// The console UART in the FPGA (docs/usb_power.md, "The console").
+// The console ACIA in the FPGA (docs/console.md).  The link is always
+// CONSOLE_BAUD, 8N1: the FPGA side (gateware/bus/z80r_acia.sv, BAUD) must
+// have the same value.
 #define CONSOLE_UART        uart0
 #define CONSOLE_BAUD        115200
 

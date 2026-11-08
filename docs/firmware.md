@@ -149,9 +149,10 @@ waits for DONE, does the IDCODE check and loads ER1 again.
 ## Console port
 
 The console port connects the CDC port on interfaces 1 and 2 to the console
-UART in the FPGA. The baud rate of the UART is the baud rate that the
-terminal program sets. The
-console port has no flow control. When the Z80 side loses its power, the
+UART in the FPGA ([console.md](console.md)). The link to the FPGA always
+operates at 115200 baud, 8N1 (`CONSOLE_BAUD` in `board.h`). The baud rate
+that the terminal program sets has no effect. The console port has no flow
+control. When the Z80 side loses its power, the
 firmware writes a message on the console port. The firmware writes a
 second message when the power comes back.
 
