@@ -30,10 +30,11 @@
 #define PICO_XOSC_STARTUP_DELAY_MULTIPLIER 1
 #endif
 
-// The console UART is not stdio: stdio goes nowhere.
-#define PICO_DEFAULT_UART 0
-#define PICO_DEFAULT_UART_TX_PIN 0
-#define PICO_DEFAULT_UART_RX_PIN 1
+// The console UART is not stdio: stdio goes nowhere.  These are the console
+// pins of src/board.h, for picotool's pin list.
+#define PICO_DEFAULT_UART 1
+#define PICO_DEFAULT_UART_TX_PIN 8
+#define PICO_DEFAULT_UART_RX_PIN 11
 
 #ifndef PICO_RP2350_A2_SUPPORTED
 #define PICO_RP2350_A2_SUPPORTED 1

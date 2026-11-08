@@ -60,9 +60,11 @@ PINS = [
     ("flash_d[0]", "U18", 8, "flash"), ("flash_d[1]", "T18", 8, "flash"),
     ("flash_d[2]", "R18", 8, "flash"), ("flash_d[3]", "N18", 8, "flash"),
     ("flash_cs_n", "R17", 8, "flash"),
-    ("uart_rx",    "N15", 8, "in"),   # from the isolator: USB side to FPGA
-    ("uart_tx",    "N16", 8, "out"),  # to the isolator
-    ("core_rst_n", "N17", 8, "in"),   # /CORE_RESET from the isolator
+    # the console and /CORE_RESET go through the Si8642 (U4); the channels
+    # are in docs/board_pins.md.  The three balls can swap with each other.
+    ("uart_rx",    "N15", 8, "in"),   # U4 B1 (forward), from RP2354A GPIO 8
+    ("uart_tx",    "N16", 8, "out"),  # U4 B4 (reverse), to RP2354A GPIO 11
+    ("core_rst_n", "N17", 8, "in"),   # U4 B2 (forward), from RP2354A GPIO 9
     ("led[0]",     "M18", 8, "out"),
     ("led[1]",     "R16", 8, "out"),
     # --- DDR3L, banks 3 and 6 at 1.35 V ----------------------------------

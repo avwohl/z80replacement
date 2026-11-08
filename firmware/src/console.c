@@ -13,8 +13,10 @@
 void console_init(void)
 {
     uart_init(CONSOLE_UART, CONSOLE_BAUD);
-    gpio_set_function(PIN_UART_TX, GPIO_FUNC_UART);
-    gpio_set_function(PIN_UART_RX, GPIO_FUNC_UART);
+    // UART_FUNCSEL_NUM gives GPIO_FUNC_UART_AUX for GPIO 11 (bit 1 set):
+    // UART1 RX on a pin whose UART function is RTS
+    gpio_set_function(PIN_UART_TX, UART_FUNCSEL_NUM(CONSOLE_UART, PIN_UART_TX));
+    gpio_set_function(PIN_UART_RX, UART_FUNCSEL_NUM(CONSOLE_UART, PIN_UART_RX));
     uart_set_fifo_enabled(CONSOLE_UART, true);
 }
 

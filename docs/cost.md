@@ -13,11 +13,11 @@ again before an order.
 
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
-| Parts | $115 | $111 | $46 | $45 |
+| Parts | $114 | $110 | $45 | $44 |
 | PCB, 6-layer HDI | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $236** | **about $134** | **about $167** | **about $68** |
-| **Total for the order** | **about $1,180** | **about $6,700** | **about $835** | **about $3,400** |
+| **Total per board** | **about $235** | **about $133** | **about $166** | **about $67** |
+| **Total for the order** | **about $1,175** | **about $6,650** | **about $830** | **about $3,350** |
 
 The largest costs:
 
@@ -45,7 +45,7 @@ a price break. Where it shows no break, both columns have the same price.
 | U2 | Raspberry Pi RP2354A (SC1511-A4) | 1 | $1.15 | $1.15 | Digi-Key, 9,008 in stock |
 | U17 | Winbond W25Q128JVPIQ, 128 Mbit QSPI | 1 | $1.81 | $1.81 | aggregator, Digi-Key price |
 | U3 | Skyworks Si8641BA-B-IU, 3 forward + 1 reverse | 1 | $3.52 | $3.52 | Digi-Key |
-| U4 | Skyworks Si8642BA-B-IU, 2 forward + 2 reverse | 1 | $3.52 | $3.52 | Digi-Key, 4,151 in stock |
+| U4 | Skyworks Si8642EA-B-IU, 2 forward + 2 reverse, default output high | 1 | $2.13 | $2.13 | Digi-Key search, 8 November 2026, stock not shown |
 | U10–U15 | Nexperia 74LVC4245ABQ,118 (DHVQFN24) | 6 | $0.67 | $0.67 | Digi-Key, 13,590 in stock |
 | U16 | Nexperia 74LVC1G17GW | 1 | $0.14 | $0.14 | Digi-Key |
 | U6 | TI TLV75533PDBVR, 3.3 V LDO | 1 | $0.13 | $0.11 | LCSC |
@@ -59,8 +59,8 @@ a price break. Where it shows no break, both columns have the same price.
 | L1–L3 | Murata DFE201610E-2R2M, 2.2 µH | 3 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
-| C, R, LED | About 55 capacitors, 30 resistors, 2 LEDs | | | | LCSC, about $0.65 a board |
-| | **Total per board** | | **$115.28** | **$111.07** | |
+| C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs | | | | LCSC, about $0.65 a board |
+| | **Total per board** | | **$113.89** | **$109.68** | |
 
 Notes on the parts:
 
@@ -72,9 +72,10 @@ Notes on the parts:
   package. Pins 1 to 8 are side 1 and pins 9 to 16 are side 2, as on the
   TI parts. Read the Si864x pin table before the schematic: do not think
   that the parts are pin-compatible. The "B" in Si8641BA sets a low output
-  when the input side has no power. [usb_power.md](usb_power.md) tells how
-  the firmware operates with this default state. LCSC had a small stock of
-  the ISO7742DBQR at about $2.01.
+  when the input side has no power, and the "E" in Si8642EA sets a high
+  output. U4 must be the Si8642EA: with the Si8642BA, the CPU core stays in
+  reset when the module has no USB cable ([board_pins.md](board_pins.md)).
+  LCSC had a small stock of the ISO7742DBQR at about $2.01.
 - **Socket pins.** The chxunda header has a 0.50 mm pin on one end and a
   0.60 mm pin on the other end. Only the 0.50 mm end fits a DIP socket.
   [mechanical.md](mechanical.md) tells how to install the header. The
@@ -119,12 +120,12 @@ buck converter and the DDR3L capacitors.
 
 | Change from the full version | 5 boards | 50 boards |
 |---|---|---|
-| Full version | $115.28 | $111.07 |
+| Full version | $113.89 | $109.68 |
 | Remove LFE5U-85F | −$69.63 | −$66.44 |
 | Remove DDR3L | −$22.36 | −$22.36 |
 | Remove one buck converter | −$0.24 | −$0.24 |
 | Add LFE5U-12F-6MG285C (Digi-Key, 153 in stock) | +$23.02 | +$23.02 |
-| **Total per board, lite version** | **$46.07** | **$45.05** |
+| **Total per board, lite version** | **$44.68** | **$43.66** |
 
 ## PCB
 

@@ -10,9 +10,10 @@ STATUS: BUILT AND TESTED ON THE HOST ONLY. The firmware compiles for the
 RP2354A, and a host test examines its JTAG logic on a model of the ECP5
 TAP. No board test is done yet.
 
-CAUTION: The schematic does not assign the GPIOs of the RP2354A yet.
-`firmware/src/board.h` has a proposal. Change `board.h` when the schematic
-exists.
+CAUTION: No schematic exists yet. `firmware/src/board.h` has the GPIO
+numbers of [board_pins.md](board_pins.md), the pin list for the schematic.
+If the schematic changes a GPIO, change `board.h` and `board_pins.md`
+together.
 
 ## Tools
 
@@ -165,4 +166,4 @@ second message when the power comes back.
   not need `/CORE_RESET`.
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
-- The GPIO numbers from the schematic.
+- A schematic that uses the GPIO numbers of [board_pins.md](board_pins.md).

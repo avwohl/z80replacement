@@ -99,8 +99,9 @@ Result: the module design runs RomWBW and CP/M on a real RC2014.
    location and the license name on the silkscreen.
 3. Write the RP2354A firmware: the JTAG adapter, the console port and the
    debug port for GDB ([debugger.md](debugger.md)). The firmware exists and
-   passes its host test ([firmware.md](firmware.md)). Set the GPIO numbers
-   from the schematic.
+   passes its host test ([firmware.md](firmware.md)). The schematic uses
+   the GPIO numbers and the isolator channels of
+   [board_pins.md](board_pins.md).
 4. Order 5 full boards, assembled, from PCBWay.
 
 ### Phase 4: bring-up

@@ -22,7 +22,7 @@ system, and a ground loop cannot occur.
 | ESD protection | 2-line USB ESD diode array | On D+ and D−. |
 | Regulator | 3.3 V LDO from VBUS | Supplies only the USB side, less than 50 mA. |
 | USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz clock: a 12 MHz oscillator drives XIN ([cost.md](cost.md)). |
-| Isolator | Two 4-channel digital isolators in QSOP-16: Skyworks Si8641BA-B-IU (3 forward, 1 reverse) and Si8642BA-B-IU (2 forward, 2 reverse). TI ISO7741 and ISO7742 are alternatives. | 150 Mbit/s, 13 ns maximum delay at 3.3 V. Read the Si864x pin table before the schematic. |
+| Isolator | Two 4-channel digital isolators in QSOP-16: Skyworks Si8641BA-B-IU (3 forward, 1 reverse) and Si8642EA-B-IU (2 forward, 2 reverse, default output high). TI ISO7741 and ISO7742 are alternatives. | 150 Mbit/s, 13 ns maximum delay at 3.3 V. [board_pins.md](board_pins.md) gives the pins and the channels. |
 
 The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause).
 
@@ -128,6 +128,9 @@ user that the Z80 side has no power.
 | UART RX | FPGA to USB side | Si8642, reverse channel | Console output |
 | DONE | FPGA to USB side | Si8642, reverse channel | Tells the firmware that the FPGA has a configuration. |
 
+[board_pins.md](board_pins.md) gives the GPIO, the isolator channel and
+the ECP5 ball of each signal.
+
 The eight signals use all eight channels of the two isolators. A separate
 loader UART would need two more channels. The debug port on ER1 makes
 these channels unnecessary.
@@ -139,18 +142,25 @@ The Z80 side must have power during a load, because the FPGA and the flash
 are on the Z80 side. If the Z80 system is off, the firmware reports that
 the FPGA does not answer.
 
-#### When the Z80 side has no power
+#### When one side has no power
 
 When the input side of a channel has no power, the isolator output goes
 to a default state. The part number sets the default state:
 
-- Si8641BA and Si8642BA (the parts in [cost.md](cost.md)): low.
-- Si864xEA, and the standard TI ISO7741 and ISO7742: high.
+- Si8641BA and Si8642BA: low.
+- Si8642EA, and the standard TI ISO7741 and ISO7742: high.
 - TI ISO7741F and ISO7742F: low.
 
-With the Si8641BA and Si8642BA, DONE and TDO are low when the Z80 side is
-off. A low DONE is also the state of an FPGA with no configuration. Thus
-DONE alone does not show that the Z80 side has power.
+The module uses the Si8641BA (U3) and the Si8642EA (U4).
+
+CAUTION: DO NOT USE THE Si8642BA FOR U4. With no USB cable, the USB side
+of the isolators has no power. The Si8642BA then sends a low /CORE_RESET,
+and the CPU core stays in reset. [board_pins.md](board_pins.md) gives the
+details.
+
+With these parts, TDO is low, and DONE is high, when the Z80 side is off.
+A high DONE is also the state of a configured FPGA. Thus DONE alone does
+not show that the Z80 side has power.
 
 The firmware first reads the IDCODE of the ECP5. If all bits of the IDCODE
 are 0, or all bits are 1, the Z80 side has no power. A valid IDCODE is

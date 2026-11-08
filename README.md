@@ -49,6 +49,7 @@ The project has a plan and no hardware yet.
 - [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
+- [docs/board_pins.md](docs/board_pins.md) - the RP2354A GPIOs, the isolator channels and the ECP5 balls, for the schematic
 - [docs/debugger.md](docs/debugger.md) - GDB and udb80 through the USB-C port
 - [docs/firmware.md](docs/firmware.md) - the RP2354A firmware: build, host test, USB functions
 - [docs/loader.md](docs/loader.md) - the RAM loader through the debug port
