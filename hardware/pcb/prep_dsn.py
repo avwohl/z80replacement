@@ -44,6 +44,12 @@ def main(argv):
         t = f.read()
     if "(unit um)" not in t or "(resolution um 10)" not in t:
         raise SystemExit("prep_dsn: expected (unit um) and (resolution um 10)")
+    # the export takes the rules from the .kicad_pro beside the board; with
+    # no project file the KiCad default (0.2 mm) comes in
+    rule = t[t.index("    (rule"):]
+    if not rule.startswith("    (rule\n      (width 89)\n      (clearance 89)"):
+        raise SystemExit("prep_dsn: the DSN rule is not width 89 um, clearance 89 um "
+                         "(is the .kicad_pro beside the board?)")
     for layer in PLANES:
         t, n = re.subn(r"\(layer %s\n(\s*)\(type signal\)" % re.escape(layer),
                        r"(layer %s\n\1(type power)" % layer, t)

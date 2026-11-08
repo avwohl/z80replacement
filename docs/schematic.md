@@ -127,7 +127,7 @@ Check these items against the data sheets before the layout:
    - 4.7 µF on VREG_VIN and on the core supply
    - the Abracon AOTA-B201610S3R3 (3.3 µH)
    - 27 Ω on USB D+ and D-, and 100 nF at each IOVDD
-   - 1 kΩ from QSPI_SS to the BOOTSEL contact
+   - 1 kΩ from QSPI_SS to the BOOTSEL contact (the button SW1)
 
    The guide has no pull-up on RUN. The 10 kΩ
    pull-up of the model does no harm. The layout of the regulator must
@@ -151,5 +151,5 @@ Check these items against the data sheets before the layout:
 
 - The lite version (LFE5U-12F, no DDR3L).
 - Mounting holes, fiducials and logos.
-- A connector for SWD. The RP2354A has test pads for SWCLK, SWDIO, RUN and
-  BOOTSEL.
+- A connector for SWD. The RP2354A has test pads for SWCLK, SWDIO and RUN.
+  BOOTSEL has the button SW1 ([recovery.md](recovery.md)).

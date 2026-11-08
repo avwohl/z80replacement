@@ -369,8 +369,15 @@ def build():
         m.c("usb", "100nF", "+1V1_USB", "GND_USB")
     m.r("usb", "10k", "+3V3_USB", "RUN")
     m.r("usb", "1k", "QSPI_SS", "BOOTSEL")
-    for n in ("RUN", "SWCLK", "SWDIO", "BOOTSEL"):
+    for n in ("RUN", "SWCLK", "SWDIO"):
         m.tp("usb", n)
+    # the BOOTSEL button, as on the Pico 2: held at power-up, the boot ROM
+    # starts the USB boot loader; the firmware reads it at run time
+    # (docs/recovery.md).  On the top side: the only side that is reachable
+    # with the module in the socket.
+    m.add("usb", "SW1", "Switch", "SW_Push", "C&K KXT311LHS",
+          "Button_Switch_SMD:SW_SPST_CK_KXT3", {"1": "BOOTSEL", "2": "GND_USB"},
+          "BOOTSEL and recovery button, 3.0 x 2.0 mm, top actuated")
     m.r("usb", "4.7k", "+3V3_USB", "UART_TX_U")       # high while the RP2354A boots
     m.r("usb", "4.7k", "+3V3_USB", "CORE_RST_N_U")
     m.add("usb", "X2", "Oscillator", "SiT8008xx-7x-xxE", "SiT8008BI-72-33E-12.000000",

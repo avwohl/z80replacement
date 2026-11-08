@@ -3804,6 +3804,172 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Switch:SW_Push"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 1.27 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SW_Push"
+				(at 0 -1.524 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Push button switch, generic, two pins"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton push-button"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_Push_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27)
+						(xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27)
+						(xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Oscillator:SiT8008xx-7x-xxE"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -12556,32 +12722,32 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 85.09 208.28 0)
+		(lib_id "Switch:SW_Push")
+		(at 90.17 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "46aa5c9b-ce8c-57ac-81aa-c154bfb7a69d")
-		(property "Reference" "TP5"
-			(at 85.09 201.93 0)
+		(uuid "d56014fa-1fae-54c2-9437-1eabd5758643")
+		(property "Reference" "SW1"
+			(at 90.17 201.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "BOOTSEL"
-			(at 85.09 204.47 0)
+		(property "Value" "C&K KXT311LHS"
+			(at 90.17 204.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "z80r:TestPoint_Pad_D0.8mm"
-			(at 85.09 208.28 0)
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_CK_KXT3"
+			(at 90.17 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12590,7 +12756,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 85.09 208.28 0)
+			(at 90.17 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12598,8 +12764,8 @@
 				)
 			)
 		)
-		(property "Description" ""
-			(at 85.09 208.28 0)
+		(property "Description" "BOOTSEL and recovery button, 3.0 x 2.0 mm, top actuated"
+			(at 90.17 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12608,12 +12774,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "28877615-61af-5938-89c1-3943b6b2b1d1")
+			(uuid "f162aeff-2ebc-59b3-ad1c-fb8bcc7183e6")
+		)
+		(pin "2"
+			(uuid "89d308e4-f130-557f-a44d-7ccf1eb6f85c")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "TP5")
+					(reference "SW1")
 					(unit 1)
 				)
 			)
@@ -12621,7 +12790,7 @@
 	)
 	(global_label "BOOTSEL"
 		(shape passive)
-		(at 85.09 208.28 270)
+		(at 85.09 208.28 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12629,7 +12798,7 @@
 			)
 			(justify right)
 		)
-		(uuid "9d0ed9f0-a91c-57a0-b4cb-37fbcc5d2130")
+		(uuid "51618f94-e27d-5797-baa9-adcaf3487075")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 85.09 208.28 0)
 			(hide yes)
@@ -12641,32 +12810,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Small")
-		(at 115.57 210.82 0)
+		(lib_id "z80r:GND_USB")
+		(at 95.25 208.28 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "df0a2947-ed52-5b82-b3ad-69f5f2cd7d05")
-		(property "Reference" "R46"
-			(at 115.57 201.93 0)
+		(uuid "38fd9afb-d4b9-515d-b7b7-d3fe26406479")
+		(property "Reference" "#PWR0315"
+			(at 95.25 208.28 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "4.7k"
-			(at 115.57 204.47 0)
+		(property "Value" "GND_USB"
+			(at 95.25 208.28 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
-			(at 115.57 210.82 0)
+		(property "Footprint" ""
+			(at 95.25 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12675,7 +12845,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 115.57 210.82 0)
+			(at 95.25 208.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "75c0dc05-1221-50f8-9b58-d420acee78e5")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0315")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 147.32 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "df0a2947-ed52-5b82-b3ad-69f5f2cd7d05")
+		(property "Reference" "R46"
+			(at 147.32 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 147.32 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
+			(at 147.32 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 147.32 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -12684,7 +12909,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 115.57 210.82 0)
+			(at 147.32 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -12709,15 +12934,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 115.57 208.28 0)
+		(at 147.32 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "38fd9afb-d4b9-515d-b7b7-d3fe26406479")
-		(property "Reference" "#PWR0315"
-			(at 115.57 208.28 0)
+		(uuid "cc5923bf-0753-5130-9c5c-6a7cf54f6a2e")
+		(property "Reference" "#PWR0316"
+			(at 147.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12726,7 +12951,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 115.57 208.28 0)
+			(at 147.32 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -12734,7 +12959,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 115.57 208.28 0)
+			(at 147.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12743,7 +12968,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 115.57 208.28 0)
+			(at 147.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12752,12 +12977,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "75c0dc05-1221-50f8-9b58-d420acee78e5")
+			(uuid "1bb8c677-c55b-5b57-9223-80166b17bd08")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0315")
+					(reference "#PWR0316")
 					(unit 1)
 				)
 			)
@@ -12765,7 +12990,7 @@
 	)
 	(global_label "UART_TX_U"
 		(shape passive)
-		(at 115.57 213.36 270)
+		(at 147.32 213.36 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12775,7 +13000,7 @@
 		)
 		(uuid "4361cc4a-4a40-5050-93ad-90d99c502971")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 115.57 213.36 0)
+			(at 147.32 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -12786,7 +13011,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small")
-		(at 144.78 210.82 0)
+		(at 177.8 210.82 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12794,7 +13019,7 @@
 		(dnp no)
 		(uuid "bb94f037-6c1d-511e-9e06-581d7d1dc31b")
 		(property "Reference" "R47"
-			(at 144.78 201.93 0)
+			(at 177.8 201.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12802,7 +13027,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 144.78 204.47 0)
+			(at 177.8 204.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12810,7 +13035,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
-			(at 144.78 210.82 0)
+			(at 177.8 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -12819,7 +13044,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 144.78 210.82 0)
+			(at 177.8 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -12828,7 +13053,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 144.78 210.82 0)
+			(at 177.8 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -12853,15 +13078,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 144.78 208.28 0)
+		(at 177.8 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cc5923bf-0753-5130-9c5c-6a7cf54f6a2e")
-		(property "Reference" "#PWR0316"
-			(at 144.78 208.28 0)
+		(uuid "1ca7da0a-d93e-5264-8ff8-099f166b13b4")
+		(property "Reference" "#PWR0317"
+			(at 177.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12870,7 +13095,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 144.78 208.28 0)
+			(at 177.8 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -12878,7 +13103,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 144.78 208.28 0)
+			(at 177.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12887,7 +13112,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 144.78 208.28 0)
+			(at 177.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -12896,12 +13121,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1bb8c677-c55b-5b57-9223-80166b17bd08")
+			(uuid "836ae1f2-0987-538a-bb56-1c877e151865")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0316")
+					(reference "#PWR0317")
 					(unit 1)
 				)
 			)
@@ -12909,7 +13134,7 @@
 	)
 	(global_label "CORE_RST_N_U"
 		(shape passive)
-		(at 144.78 213.36 270)
+		(at 177.8 213.36 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12919,7 +13144,7 @@
 		)
 		(uuid "deb2dfd5-dd65-56dc-8896-a6baedc8d69b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 144.78 213.36 0)
+			(at 177.8 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -12930,7 +13155,7 @@
 	)
 	(symbol
 		(lib_id "Oscillator:SiT8008xx-7x-xxE")
-		(at 182.88 215.9 0)
+		(at 214.63 215.9 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12938,7 +13163,7 @@
 		(dnp no)
 		(uuid "42874207-1331-5204-9542-0c84e9b76606")
 		(property "Reference" "X2"
-			(at 182.88 201.93 0)
+			(at 214.63 201.93 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12946,7 +13171,7 @@
 			)
 		)
 		(property "Value" "SiT8008BI-72-33E-12.000000"
-			(at 182.88 204.47 0)
+			(at 214.63 204.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12954,7 +13179,7 @@
 			)
 		)
 		(property "Footprint" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"
-			(at 182.88 215.9 0)
+			(at 214.63 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -12963,7 +13188,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 182.88 215.9 0)
+			(at 214.63 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -12972,7 +13197,7 @@
 			)
 		)
 		(property "Description" "12 MHz"
-			(at 182.88 215.9 0)
+			(at 214.63 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -13003,15 +13228,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 175.26 215.9 270)
+		(at 207.01 215.9 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1ca7da0a-d93e-5264-8ff8-099f166b13b4")
-		(property "Reference" "#PWR0317"
-			(at 175.26 215.9 0)
+		(uuid "c3db8fc1-74b6-5fb6-a0bc-26b45165c3ab")
+		(property "Reference" "#PWR0318"
+			(at 207.01 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -13020,7 +13245,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 175.26 215.9 0)
+			(at 207.01 215.9 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13028,7 +13253,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 175.26 215.9 0)
+			(at 207.01 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -13037,63 +13262,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 175.26 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "836ae1f2-0987-538a-bb56-1c877e151865")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0317")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 182.88 223.52 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c3db8fc1-74b6-5fb6-a0bc-26b45165c3ab")
-		(property "Reference" "#PWR0318"
-			(at 182.88 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 182.88 223.52 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 182.88 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 182.88 223.52 0)
+			(at 207.01 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -13113,30 +13282,9 @@
 			)
 		)
 	)
-	(global_label "CLK12"
-		(shape passive)
-		(at 190.5 215.9 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "20b7c516-73d0-5d67-8a16-4991b1ca6009")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 190.5 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
-		(lib_id "z80r:+3V3_USB")
-		(at 182.88 208.28 0)
+		(lib_id "z80r:GND_USB")
+		(at 214.63 223.52 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13144,7 +13292,7 @@
 		(dnp no)
 		(uuid "f48858dd-84a6-53e6-83e2-c9da3767b0f1")
 		(property "Reference" "#PWR0319"
-			(at 182.88 208.28 0)
+			(at 214.63 223.52 0)
 			(hide yes)
 			(effects
 				(font
@@ -13152,8 +13300,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3_USB"
-			(at 182.88 208.28 0)
+		(property "Value" "GND_USB"
+			(at 214.63 223.52 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13161,7 +13309,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 182.88 208.28 0)
+			(at 214.63 223.52 0)
 			(hide yes)
 			(effects
 				(font
@@ -13170,7 +13318,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 182.88 208.28 0)
+			(at 214.63 223.52 0)
 			(hide yes)
 			(effects
 				(font
@@ -13190,33 +13338,55 @@
 			)
 		)
 	)
+	(global_label "CLK12"
+		(shape passive)
+		(at 222.25 215.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "20b7c516-73d0-5d67-8a16-4991b1ca6009")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 222.25 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 242.57 210.82 0)
+		(lib_id "z80r:+3V3_USB")
+		(at 214.63 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ffcdf294-fa68-559e-9908-76abde4189ad")
-		(property "Reference" "C90"
-			(at 242.57 201.93 0)
+		(uuid "15a8fa94-ecd3-52dd-bb2d-6205767d6e8d")
+		(property "Reference" "#PWR0320"
+			(at 214.63 208.28 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100nF"
-			(at 242.57 204.47 0)
+		(property "Value" "+3V3_USB"
+			(at 214.63 208.28 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 242.57 210.82 0)
+		(property "Footprint" ""
+			(at 214.63 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13225,7 +13395,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 242.57 210.82 0)
+			(at 214.63 208.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d375591e-6bec-52fe-881b-13ac5064e122")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0320")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 274.32 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ffcdf294-fa68-559e-9908-76abde4189ad")
+		(property "Reference" "C90"
+			(at 274.32 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 274.32 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 274.32 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 274.32 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13234,7 +13459,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 242.57 210.82 0)
+			(at 274.32 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13259,15 +13484,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 242.57 208.28 0)
+		(at 274.32 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "15a8fa94-ecd3-52dd-bb2d-6205767d6e8d")
-		(property "Reference" "#PWR0320"
-			(at 242.57 208.28 0)
+		(uuid "e3494a91-a771-5fdd-bb11-94f55612e447")
+		(property "Reference" "#PWR0321"
+			(at 274.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13276,7 +13501,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 242.57 208.28 0)
+			(at 274.32 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13284,7 +13509,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 242.57 208.28 0)
+			(at 274.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13293,63 +13518,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 242.57 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d375591e-6bec-52fe-881b-13ac5064e122")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0320")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 242.57 213.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e3494a91-a771-5fdd-bb11-94f55612e447")
-		(property "Reference" "#PWR0321"
-			(at 242.57 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 242.57 213.36 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 242.57 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 242.57 213.36 0)
+			(at 274.32 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13370,32 +13539,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Isolator:Si8641BA-B-IU")
-		(at 283.21 218.44 0)
+		(lib_id "z80r:GND_USB")
+		(at 274.32 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a633df75-3f65-5ae4-8293-b570f7852e7d")
-		(property "Reference" "U3"
-			(at 283.21 201.93 0)
+		(uuid "d4e63428-6dca-5baa-ae09-91467686f696")
+		(property "Reference" "#PWR0322"
+			(at 274.32 213.36 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "Si8641BA-B-IU"
-			(at 283.21 204.47 0)
+		(property "Value" "GND_USB"
+			(at 274.32 213.36 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm"
-			(at 283.21 218.44 0)
+		(property "Footprint" ""
+			(at 274.32 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -13404,7 +13574,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 283.21 218.44 0)
+			(at 274.32 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b40ce083-f48b-59be-8f4f-1595e2b36988")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0322")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Isolator:Si8641BA-B-IU")
+		(at 314.96 218.44 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a633df75-3f65-5ae4-8293-b570f7852e7d")
+		(property "Reference" "U3"
+			(at 314.96 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Si8641BA-B-IU"
+			(at 314.96 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm"
+			(at 314.96 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 314.96 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -13413,7 +13638,7 @@
 			)
 		)
 		(property "Description" "digital isolator"
-			(at 283.21 218.44 0)
+			(at 314.96 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -13480,15 +13705,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 273.05 208.28 270)
+		(at 304.8 208.28 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d4e63428-6dca-5baa-ae09-91467686f696")
-		(property "Reference" "#PWR0322"
-			(at 273.05 208.28 0)
+		(uuid "b3559673-27d2-585a-a783-851d7f724450")
+		(property "Reference" "#PWR0323"
+			(at 304.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13497,7 +13722,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 273.05 208.28 0)
+			(at 304.8 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13505,7 +13730,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 273.05 208.28 0)
+			(at 304.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13514,63 +13739,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 273.05 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b40ce083-f48b-59be-8f4f-1595e2b36988")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0322")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 273.05 228.6 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b3559673-27d2-585a-a783-851d7f724450")
-		(property "Reference" "#PWR0323"
-			(at 273.05 228.6 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 273.05 228.6 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 273.05 228.6 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 273.05 228.6 0)
+			(at 304.8 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -13590,93 +13759,9 @@
 			)
 		)
 	)
-	(global_label "JTAG_TCK_U"
-		(shape passive)
-		(at 273.05 215.9 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "bcc1895d-4af1-5fc4-92c6-10033dd01676")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 273.05 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TMS_U"
-		(shape passive)
-		(at 273.05 218.44 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "a1328942-e27b-5994-aa24-7a1fd4f9bd38")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 273.05 218.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TDI_U"
-		(shape passive)
-		(at 273.05 220.98 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "bc7617df-808b-59ed-b82a-cd1eca0f7cbe")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 273.05 220.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TDO_U"
-		(shape passive)
-		(at 273.05 223.52 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "4d8e4079-d20b-5c61-9e80-bbceeffbbff6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 273.05 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
-		(lib_id "z80r:+3V3_USB")
-		(at 273.05 210.82 270)
+		(lib_id "z80r:GND_USB")
+		(at 304.8 228.6 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13684,7 +13769,7 @@
 		(dnp no)
 		(uuid "0e06dd86-899e-57ef-8bac-a42be2c3997c")
 		(property "Reference" "#PWR0324"
-			(at 273.05 210.82 0)
+			(at 304.8 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13692,8 +13777,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3_USB"
-			(at 273.05 210.82 0)
+		(property "Value" "GND_USB"
+			(at 304.8 228.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13701,7 +13786,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 273.05 210.82 0)
+			(at 304.8 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13710,7 +13795,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 273.05 210.82 0)
+			(at 304.8 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13730,17 +13815,19 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 293.37 228.6 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b44bd737-12a5-59af-b8b8-e10b79c0437f")
-		(property "Reference" "#PWR0325"
-			(at 293.37 228.6 0)
+	(global_label "JTAG_TCK_U"
+		(shape passive)
+		(at 304.8 215.9 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bcc1895d-4af1-5fc4-92c6-10033dd01676")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 304.8 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -13748,8 +13835,90 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 293.37 228.6 0)
+	)
+	(global_label "JTAG_TMS_U"
+		(shape passive)
+		(at 304.8 218.44 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a1328942-e27b-5994-aa24-7a1fd4f9bd38")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 304.8 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_TDI_U"
+		(shape passive)
+		(at 304.8 220.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bc7617df-808b-59ed-b82a-cd1eca0f7cbe")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 304.8 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_TDO_U"
+		(shape passive)
+		(at 304.8 223.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4d8e4079-d20b-5c61-9e80-bbceeffbbff6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 304.8 223.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:+3V3_USB")
+		(at 304.8 210.82 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b44bd737-12a5-59af-b8b8-e10b79c0437f")
+		(property "Reference" "#PWR0325"
+			(at 304.8 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_USB"
+			(at 304.8 210.82 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13757,7 +13926,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 293.37 228.6 0)
+			(at 304.8 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13766,7 +13935,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 293.37 228.6 0)
+			(at 304.8 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13787,8 +13956,8 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:+3V3")
-		(at 293.37 210.82 90)
+		(lib_id "z80r:GND")
+		(at 325.12 228.6 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13796,7 +13965,7 @@
 		(dnp no)
 		(uuid "fc022a2d-8da7-56f3-9881-65be6991dfe9")
 		(property "Reference" "#PWR0326"
-			(at 293.37 210.82 0)
+			(at 325.12 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13804,8 +13973,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
-			(at 293.37 210.82 0)
+		(property "Value" "GND"
+			(at 325.12 228.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13813,7 +13982,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 293.37 210.82 0)
+			(at 325.12 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13822,7 +13991,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 293.37 210.82 0)
+			(at 325.12 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -13842,93 +14011,9 @@
 			)
 		)
 	)
-	(global_label "JTAG_TDO"
-		(shape passive)
-		(at 293.37 223.52 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "9f7d279d-375e-51b7-92c7-c7d78f06e53b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TDI"
-		(shape passive)
-		(at 293.37 220.98 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "49355f35-70b5-52e3-b1a2-1361ce502f1d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 220.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TMS"
-		(shape passive)
-		(at 293.37 218.44 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "831ef68d-c120-588d-9d3c-b83ac7ea38e5")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 218.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "JTAG_TCK"
-		(shape passive)
-		(at 293.37 215.9 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "897ab8f9-54e5-5cc8-87e1-10ce3760f8d1")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
 		(lib_id "z80r:+3V3")
-		(at 293.37 208.28 90)
+		(at 325.12 210.82 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13936,7 +14021,7 @@
 		(dnp no)
 		(uuid "20f46158-c0c3-5207-8dfc-ddedacfe0c19")
 		(property "Reference" "#PWR0327"
-			(at 293.37 208.28 0)
+			(at 325.12 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13945,7 +14030,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 293.37 208.28 0)
+			(at 325.12 210.82 0)
 			(effects
 				(font
 					(size 1 1)
@@ -13953,7 +14038,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 293.37 208.28 0)
+			(at 325.12 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13962,7 +14047,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 293.37 208.28 0)
+			(at 325.12 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -13982,33 +14067,118 @@
 			)
 		)
 	)
+	(global_label "JTAG_TDO"
+		(shape passive)
+		(at 325.12 223.52 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9f7d279d-375e-51b7-92c7-c7d78f06e53b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 325.12 223.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_TDI"
+		(shape passive)
+		(at 325.12 220.98 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "49355f35-70b5-52e3-b1a2-1361ce502f1d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 325.12 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_TMS"
+		(shape passive)
+		(at 325.12 218.44 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "831ef68d-c120-588d-9d3c-b83ac7ea38e5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 325.12 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "JTAG_TCK"
+		(shape passive)
+		(at 325.12 215.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "897ab8f9-54e5-5cc8-87e1-10ce3760f8d1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 325.12 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 345.44 210.82 0)
+		(lib_id "z80r:+3V3")
+		(at 325.12 208.28 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "79a96082-870d-5fb5-a295-60a3af09eab3")
-		(property "Reference" "C91"
-			(at 345.44 201.93 0)
+		(uuid "5bfc2a49-2f54-583e-a558-920199bab676")
+		(property "Reference" "#PWR0328"
+			(at 325.12 208.28 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100nF"
-			(at 345.44 204.47 0)
+		(property "Value" "+3V3"
+			(at 325.12 208.28 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 345.44 210.82 0)
+		(property "Footprint" ""
+			(at 325.12 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14017,7 +14187,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 345.44 210.82 0)
+			(at 325.12 208.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2642ee9e-138e-5f00-976b-3e5fa6c9ae38")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0328")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 377.19 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "79a96082-870d-5fb5-a295-60a3af09eab3")
+		(property "Reference" "C91"
+			(at 377.19 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 377.19 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 377.19 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 377.19 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14026,7 +14251,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 345.44 210.82 0)
+			(at 377.19 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14051,15 +14276,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 345.44 208.28 0)
+		(at 377.19 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5bfc2a49-2f54-583e-a558-920199bab676")
-		(property "Reference" "#PWR0328"
-			(at 345.44 208.28 0)
+		(uuid "7cbff6ec-31ca-572e-ab0b-26d104423ea9")
+		(property "Reference" "#PWR0329"
+			(at 377.19 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14068,7 +14293,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 345.44 208.28 0)
+			(at 377.19 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14076,7 +14301,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 345.44 208.28 0)
+			(at 377.19 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14085,63 +14310,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 345.44 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2642ee9e-138e-5f00-976b-3e5fa6c9ae38")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0328")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 345.44 213.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "7cbff6ec-31ca-572e-ab0b-26d104423ea9")
-		(property "Reference" "#PWR0329"
-			(at 345.44 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 345.44 213.36 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 345.44 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 345.44 213.36 0)
+			(at 377.19 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14162,32 +14331,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 374.65 210.82 0)
+		(lib_id "z80r:GND_USB")
+		(at 377.19 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "48a55d50-4b28-505b-a552-1f9979e87aba")
-		(property "Reference" "C92"
-			(at 374.65 201.93 0)
+		(uuid "e6273428-52c6-532b-9fff-e2bada736db2")
+		(property "Reference" "#PWR0330"
+			(at 377.19 213.36 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100nF"
-			(at 374.65 204.47 0)
+		(property "Value" "GND_USB"
+			(at 377.19 213.36 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 374.65 210.82 0)
+		(property "Footprint" ""
+			(at 377.19 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -14196,7 +14366,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 210.82 0)
+			(at 377.19 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2d5d1614-dc09-5322-a7be-636880476309")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0330")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 407.67 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "48a55d50-4b28-505b-a552-1f9979e87aba")
+		(property "Reference" "C92"
+			(at 407.67 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 407.67 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 407.67 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 407.67 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14205,7 +14430,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 374.65 210.82 0)
+			(at 407.67 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14230,15 +14455,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3")
-		(at 374.65 208.28 0)
+		(at 407.67 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e6273428-52c6-532b-9fff-e2bada736db2")
-		(property "Reference" "#PWR0330"
-			(at 374.65 208.28 0)
+		(uuid "c50f96db-6343-517f-9e65-e4d4b1d58c1a")
+		(property "Reference" "#PWR0331"
+			(at 407.67 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14247,7 +14472,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 374.65 208.28 0)
+			(at 407.67 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14255,7 +14480,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 374.65 208.28 0)
+			(at 407.67 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14264,63 +14489,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2d5d1614-dc09-5322-a7be-636880476309")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0330")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 374.65 213.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c50f96db-6343-517f-9e65-e4d4b1d58c1a")
-		(property "Reference" "#PWR0331"
-			(at 374.65 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 374.65 213.36 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 374.65 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 374.65 213.36 0)
+			(at 407.67 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14341,32 +14510,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Isolator:Si8642EA-B-IU")
-		(at 415.29 218.44 0)
+		(lib_id "z80r:GND")
+		(at 407.67 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "70764673-3f51-5d7c-8a44-d891905becad")
-		(property "Reference" "U4"
-			(at 415.29 201.93 0)
+		(uuid "f11aa1ae-82c4-50ae-bfa9-c529cfc34ede")
+		(property "Reference" "#PWR0332"
+			(at 407.67 213.36 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "Si8642EA-B-IU"
-			(at 415.29 204.47 0)
+		(property "Value" "GND"
+			(at 407.67 213.36 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm"
-			(at 415.29 218.44 0)
+		(property "Footprint" ""
+			(at 407.67 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -14375,7 +14545,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 415.29 218.44 0)
+			(at 407.67 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "effec1ec-917b-5a66-a562-c98c44a03770")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0332")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Isolator:Si8642EA-B-IU")
+		(at 447.04 218.44 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "70764673-3f51-5d7c-8a44-d891905becad")
+		(property "Reference" "U4"
+			(at 447.04 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Si8642EA-B-IU"
+			(at 447.04 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_SO:QSOP-16_3.9x4.9mm_P0.635mm"
+			(at 447.04 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 447.04 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -14384,7 +14609,7 @@
 			)
 		)
 		(property "Description" "digital isolator"
-			(at 415.29 218.44 0)
+			(at 447.04 218.44 0)
 			(hide yes)
 			(effects
 				(font
@@ -14451,15 +14676,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 405.13 208.28 270)
+		(at 436.88 208.28 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f11aa1ae-82c4-50ae-bfa9-c529cfc34ede")
-		(property "Reference" "#PWR0332"
-			(at 405.13 208.28 0)
+		(uuid "b1119478-1843-5aa3-acfe-1dc28e89f396")
+		(property "Reference" "#PWR0333"
+			(at 436.88 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14468,7 +14693,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 405.13 208.28 0)
+			(at 436.88 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14476,7 +14701,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 405.13 208.28 0)
+			(at 436.88 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14485,63 +14710,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 405.13 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "effec1ec-917b-5a66-a562-c98c44a03770")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0332")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 405.13 228.6 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b1119478-1843-5aa3-acfe-1dc28e89f396")
-		(property "Reference" "#PWR0333"
-			(at 405.13 228.6 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 405.13 228.6 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 405.13 228.6 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 405.13 228.6 0)
+			(at 436.88 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14561,93 +14730,9 @@
 			)
 		)
 	)
-	(global_label "UART_TX_U"
-		(shape passive)
-		(at 405.13 215.9 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "59575a6c-dd35-59ed-a6f6-0d74457c4b83")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 405.13 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "CORE_RST_N_U"
-		(shape passive)
-		(at 405.13 218.44 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9d2a065b-f1ee-50fb-9199-1fda7f8c043d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 405.13 218.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "DONE_U"
-		(shape passive)
-		(at 405.13 220.98 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "d5a4caa6-9cd5-5de2-b4d4-2fb926244540")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 405.13 220.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_RX_U"
-		(shape passive)
-		(at 405.13 223.52 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9d6bb514-a07d-5e53-afa0-93ff1dc1ef5e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 405.13 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
-		(lib_id "z80r:+3V3_USB")
-		(at 405.13 210.82 270)
+		(lib_id "z80r:GND_USB")
+		(at 436.88 228.6 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14655,7 +14740,7 @@
 		(dnp no)
 		(uuid "8af3e427-c5a7-5253-8034-b530ef439619")
 		(property "Reference" "#PWR0334"
-			(at 405.13 210.82 0)
+			(at 436.88 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14663,8 +14748,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3_USB"
-			(at 405.13 210.82 0)
+		(property "Value" "GND_USB"
+			(at 436.88 228.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14672,7 +14757,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 405.13 210.82 0)
+			(at 436.88 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14681,7 +14766,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 405.13 210.82 0)
+			(at 436.88 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14701,17 +14786,19 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 425.45 228.6 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "52bf0ea7-bf40-536c-b9b7-cbcc1f757fae")
-		(property "Reference" "#PWR0335"
-			(at 425.45 228.6 0)
+	(global_label "UART_TX_U"
+		(shape passive)
+		(at 436.88 215.9 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "59575a6c-dd35-59ed-a6f6-0d74457c4b83")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 436.88 215.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -14719,8 +14806,90 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 425.45 228.6 0)
+	)
+	(global_label "CORE_RST_N_U"
+		(shape passive)
+		(at 436.88 218.44 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9d2a065b-f1ee-50fb-9199-1fda7f8c043d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 436.88 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "DONE_U"
+		(shape passive)
+		(at 436.88 220.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d5a4caa6-9cd5-5de2-b4d4-2fb926244540")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 436.88 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "UART_RX_U"
+		(shape passive)
+		(at 436.88 223.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9d6bb514-a07d-5e53-afa0-93ff1dc1ef5e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 436.88 223.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:+3V3_USB")
+		(at 436.88 210.82 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "52bf0ea7-bf40-536c-b9b7-cbcc1f757fae")
+		(property "Reference" "#PWR0335"
+			(at 436.88 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_USB"
+			(at 436.88 210.82 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14728,7 +14897,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 425.45 228.6 0)
+			(at 436.88 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14737,7 +14906,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 425.45 228.6 0)
+			(at 436.88 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14758,8 +14927,8 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:+3V3")
-		(at 425.45 210.82 90)
+		(lib_id "z80r:GND")
+		(at 457.2 228.6 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14767,7 +14936,7 @@
 		(dnp no)
 		(uuid "fad63277-b831-5ae9-86d4-f747ab74d191")
 		(property "Reference" "#PWR0336"
-			(at 425.45 210.82 0)
+			(at 457.2 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14775,8 +14944,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
-			(at 425.45 210.82 0)
+		(property "Value" "GND"
+			(at 457.2 228.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14784,7 +14953,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 425.45 210.82 0)
+			(at 457.2 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14793,7 +14962,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 425.45 210.82 0)
+			(at 457.2 228.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -14813,93 +14982,9 @@
 			)
 		)
 	)
-	(global_label "UART_TX"
-		(shape passive)
-		(at 425.45 223.52 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "9bdfe002-59a9-5164-ad16-98975da3168e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 425.45 223.52 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "DONE"
-		(shape passive)
-		(at 425.45 220.98 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "0d587fbe-0811-5809-8cb3-022d8da5f702")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 425.45 220.98 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "CORE_RST_N"
-		(shape passive)
-		(at 425.45 218.44 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "52cb08e2-500b-5153-a3d0-c04d39c5a94c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 425.45 218.44 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "UART_RX"
-		(shape passive)
-		(at 425.45 215.9 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "54dc6c89-c863-5b75-8bf0-cc96c1caf4c6")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 425.45 215.9 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
 	(symbol
 		(lib_id "z80r:+3V3")
-		(at 425.45 208.28 90)
+		(at 457.2 210.82 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14907,7 +14992,7 @@
 		(dnp no)
 		(uuid "d3ef7bf7-64c6-523e-bcd9-ba71f6059b91")
 		(property "Reference" "#PWR0337"
-			(at 425.45 208.28 0)
+			(at 457.2 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14916,7 +15001,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 425.45 208.28 0)
+			(at 457.2 210.82 0)
 			(effects
 				(font
 					(size 1 1)
@@ -14924,7 +15009,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 425.45 208.28 0)
+			(at 457.2 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14933,7 +15018,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 425.45 208.28 0)
+			(at 457.2 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14953,33 +15038,118 @@
 			)
 		)
 	)
+	(global_label "UART_TX"
+		(shape passive)
+		(at 457.2 223.52 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9bdfe002-59a9-5164-ad16-98975da3168e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 457.2 223.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "DONE"
+		(shape passive)
+		(at 457.2 220.98 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0d587fbe-0811-5809-8cb3-022d8da5f702")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 457.2 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "CORE_RST_N"
+		(shape passive)
+		(at 457.2 218.44 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "52cb08e2-500b-5153-a3d0-c04d39c5a94c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 457.2 218.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "UART_RX"
+		(shape passive)
+		(at 457.2 215.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "54dc6c89-c863-5b75-8bf0-cc96c1caf4c6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 457.2 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 477.52 210.82 0)
+		(lib_id "z80r:+3V3")
+		(at 457.2 208.28 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b1303f69-0cd1-5ff9-85dc-5b5d5f97f19b")
-		(property "Reference" "C93"
-			(at 477.52 201.93 0)
+		(uuid "5390cddc-af5f-5e04-b268-5a4d1cc473ff")
+		(property "Reference" "#PWR0338"
+			(at 457.2 208.28 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100nF"
-			(at 477.52 204.47 0)
+		(property "Value" "+3V3"
+			(at 457.2 208.28 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 477.52 210.82 0)
+		(property "Footprint" ""
+			(at 457.2 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -14988,7 +15158,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 477.52 210.82 0)
+			(at 457.2 208.28 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4a00fb97-0f1c-5731-8780-e8219939db3e")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0338")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 509.27 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b1303f69-0cd1-5ff9-85dc-5b5d5f97f19b")
+		(property "Reference" "C93"
+			(at 509.27 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 509.27 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 509.27 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 509.27 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -14997,7 +15222,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 477.52 210.82 0)
+			(at 509.27 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -15022,15 +15247,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3_USB")
-		(at 477.52 208.28 0)
+		(at 509.27 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5390cddc-af5f-5e04-b268-5a4d1cc473ff")
-		(property "Reference" "#PWR0338"
-			(at 477.52 208.28 0)
+		(uuid "73cbd1d6-4b21-52d6-82ed-535c3f800d97")
+		(property "Reference" "#PWR0339"
+			(at 509.27 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15039,7 +15264,7 @@
 			)
 		)
 		(property "Value" "+3V3_USB"
-			(at 477.52 208.28 0)
+			(at 509.27 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -15047,7 +15272,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 477.52 208.28 0)
+			(at 509.27 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15056,63 +15281,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 477.52 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4a00fb97-0f1c-5731-8780-e8219939db3e")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0338")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND_USB")
-		(at 477.52 213.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "73cbd1d6-4b21-52d6-82ed-535c3f800d97")
-		(property "Reference" "#PWR0339"
-			(at 477.52 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND_USB"
-			(at 477.52 213.36 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 477.52 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 477.52 213.36 0)
+			(at 509.27 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15133,32 +15302,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
-		(at 506.73 210.82 0)
+		(lib_id "z80r:GND_USB")
+		(at 509.27 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "07987942-f5b5-53e2-8665-ce8d518ff4c5")
-		(property "Reference" "C94"
-			(at 506.73 201.93 0)
+		(uuid "6bf73c5d-fe09-510f-9b85-31a3a8667439")
+		(property "Reference" "#PWR0340"
+			(at 509.27 213.36 0)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100nF"
-			(at 506.73 204.47 0)
+		(property "Value" "GND_USB"
+			(at 509.27 213.36 0)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 1 1)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
-			(at 506.73 210.82 0)
+		(property "Footprint" ""
+			(at 509.27 213.36 0)
 			(hide yes)
 			(effects
 				(font
@@ -15167,7 +15337,62 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 506.73 210.82 0)
+			(at 509.27 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "45d3f52a-776d-5cf8-a3ba-790186e289cc")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0340")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 539.75 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "07987942-f5b5-53e2-8665-ce8d518ff4c5")
+		(property "Reference" "C94"
+			(at 539.75 201.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 539.75 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 539.75 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 539.75 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -15176,7 +15401,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 506.73 210.82 0)
+			(at 539.75 210.82 0)
 			(hide yes)
 			(effects
 				(font
@@ -15201,15 +15426,15 @@
 	)
 	(symbol
 		(lib_id "z80r:+3V3")
-		(at 506.73 208.28 0)
+		(at 539.75 208.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6bf73c5d-fe09-510f-9b85-31a3a8667439")
-		(property "Reference" "#PWR0340"
-			(at 506.73 208.28 0)
+		(uuid "686fdcd3-9179-52cc-b542-c8c32f72b442")
+		(property "Reference" "#PWR0341"
+			(at 539.75 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15218,7 +15443,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 506.73 208.28 0)
+			(at 539.75 208.28 0)
 			(effects
 				(font
 					(size 1 1)
@@ -15226,7 +15451,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 506.73 208.28 0)
+			(at 539.75 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15235,63 +15460,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 506.73 208.28 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "45d3f52a-776d-5cf8-a3ba-790186e289cc")
-		)
-		(instances
-			(project "z80r"
-				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0340")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 506.73 213.36 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "686fdcd3-9179-52cc-b542-c8c32f72b442")
-		(property "Reference" "#PWR0341"
-			(at 506.73 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 506.73 213.36 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 506.73 213.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 506.73 213.36 0)
+			(at 539.75 208.28 0)
 			(hide yes)
 			(effects
 				(font
@@ -15306,6 +15475,62 @@
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
 					(reference "#PWR0341")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 539.75 213.36 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b84f1998-0a3d-5534-acc4-4243f854c8e1")
+		(property "Reference" "#PWR0342"
+			(at 539.75 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 539.75 213.36 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 539.75 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 539.75 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4cb030c0-41e3-5ebc-8100-ff2fafb4e356")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
+					(reference "#PWR0342")
 					(unit 1)
 				)
 			)
@@ -15410,8 +15635,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b84f1998-0a3d-5534-acc4-4243f854c8e1")
-		(property "Reference" "#PWR0342"
+		(uuid "1a91c8f6-8036-5b5d-8cb6-569eba5f2346")
+		(property "Reference" "#PWR0343"
 			(at 55.88 256.54 0)
 			(hide yes)
 			(effects
@@ -15447,12 +15672,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4cb030c0-41e3-5ebc-8100-ff2fafb4e356")
+			(uuid "66b08c8e-a77e-521e-80a4-399400feab42")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0342")
+					(reference "#PWR0343")
 					(unit 1)
 				)
 			)
@@ -15529,8 +15754,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1a91c8f6-8036-5b5d-8cb6-569eba5f2346")
-		(property "Reference" "#PWR0343"
+		(uuid "5e1b14b6-2c46-5fc7-8d40-261078e9379e")
+		(property "Reference" "#PWR0344"
 			(at 55.88 266.7 0)
 			(hide yes)
 			(effects
@@ -15566,12 +15791,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "66b08c8e-a77e-521e-80a4-399400feab42")
+			(uuid "755d6b48-891e-5039-af23-0ac132157320")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0343")
+					(reference "#PWR0344")
 					(unit 1)
 				)
 			)
@@ -15585,8 +15810,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5e1b14b6-2c46-5fc7-8d40-261078e9379e")
-		(property "Reference" "#PWR0344"
+		(uuid "16090d6d-7501-53ad-bdb3-88aaa6a9bd0d")
+		(property "Reference" "#PWR0345"
 			(at 81.28 256.54 0)
 			(hide yes)
 			(effects
@@ -15622,12 +15847,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "755d6b48-891e-5039-af23-0ac132157320")
+			(uuid "aa623bd7-c394-5ac9-a5e9-7fc104c9e55d")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0344")
+					(reference "#PWR0345")
 					(unit 1)
 				)
 			)
@@ -15779,8 +16004,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "16090d6d-7501-53ad-bdb3-88aaa6a9bd0d")
-		(property "Reference" "#PWR0345"
+		(uuid "430be913-2377-5951-a896-4da9997b6430")
+		(property "Reference" "#PWR0346"
 			(at 133.35 261.62 0)
 			(hide yes)
 			(effects
@@ -15816,12 +16041,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aa623bd7-c394-5ac9-a5e9-7fc104c9e55d")
+			(uuid "953f7b22-98fa-568f-a27e-56e4144929a4")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0345")
+					(reference "#PWR0346")
 					(unit 1)
 				)
 			)
@@ -15902,8 +16127,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "430be913-2377-5951-a896-4da9997b6430")
-		(property "Reference" "#PWR0346"
+		(uuid "87c47381-bfa9-57ae-b5f7-eee0add056a6")
+		(property "Reference" "#PWR0347"
 			(at 162.56 256.54 0)
 			(hide yes)
 			(effects
@@ -15939,12 +16164,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "953f7b22-98fa-568f-a27e-56e4144929a4")
+			(uuid "60e09e06-21c9-5fc7-859d-2bc2028e7e94")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0346")
+					(reference "#PWR0347")
 					(unit 1)
 				)
 			)
@@ -16067,8 +16292,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "87c47381-bfa9-57ae-b5f7-eee0add056a6")
-		(property "Reference" "#PWR0347"
+		(uuid "7c3268ec-02af-5ee5-a804-f05c6d3b6e34")
+		(property "Reference" "#PWR0348"
 			(at 193.04 261.62 0)
 			(hide yes)
 			(effects
@@ -16104,12 +16329,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "60e09e06-21c9-5fc7-859d-2bc2028e7e94")
+			(uuid "a2939109-e60d-5978-b225-c36aa50cd43f")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0347")
+					(reference "#PWR0348")
 					(unit 1)
 				)
 			)
@@ -16211,8 +16436,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7c3268ec-02af-5ee5-a804-f05c6d3b6e34")
-		(property "Reference" "#PWR0348"
+		(uuid "6eb234e6-679c-5866-baa4-03abb15fce61")
+		(property "Reference" "#PWR0349"
 			(at 222.25 261.62 0)
 			(hide yes)
 			(effects
@@ -16248,12 +16473,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a2939109-e60d-5978-b225-c36aa50cd43f")
+			(uuid "1db980b4-2d9c-5d7d-885e-04c06f1eab16")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0348")
+					(reference "#PWR0349")
 					(unit 1)
 				)
 			)
@@ -16355,8 +16580,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6eb234e6-679c-5866-baa4-03abb15fce61")
-		(property "Reference" "#PWR0349"
+		(uuid "58e37277-88ca-5de1-bfd4-d414b3d05479")
+		(property "Reference" "#PWR0350"
 			(at 252.73 261.62 0)
 			(hide yes)
 			(effects
@@ -16392,12 +16617,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1db980b4-2d9c-5d7d-885e-04c06f1eab16")
+			(uuid "57d0a9c7-eeb2-5657-b757-aa88b498df7b")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0349")
+					(reference "#PWR0350")
 					(unit 1)
 				)
 			)
@@ -16478,8 +16703,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "58e37277-88ca-5de1-bfd4-d414b3d05479")
-		(property "Reference" "#PWR0350"
+		(uuid "4d2ee4ca-ab31-5d0d-8f87-8b62a5637649")
+		(property "Reference" "#PWR0351"
 			(at 283.21 256.54 0)
 			(hide yes)
 			(effects
@@ -16515,12 +16740,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "57d0a9c7-eeb2-5657-b757-aa88b498df7b")
+			(uuid "a681c803-1018-57dc-befd-e86238d6a8a2")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0350")
+					(reference "#PWR0351")
 					(unit 1)
 				)
 			)
@@ -16622,8 +16847,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4d2ee4ca-ab31-5d0d-8f87-8b62a5637649")
-		(property "Reference" "#PWR0351"
+		(uuid "45256743-cf3d-5f7d-9ea5-94b8f55ffeed")
+		(property "Reference" "#PWR0352"
 			(at 312.42 256.54 0)
 			(hide yes)
 			(effects
@@ -16659,12 +16884,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a681c803-1018-57dc-befd-e86238d6a8a2")
+			(uuid "43906f99-9623-574e-886d-9fc4ab883343")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0351")
+					(reference "#PWR0352")
 					(unit 1)
 				)
 			)
@@ -16678,8 +16903,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "45256743-cf3d-5f7d-9ea5-94b8f55ffeed")
-		(property "Reference" "#PWR0352"
+		(uuid "b4c3342c-47d1-5d1f-8fcd-7b54471a1c07")
+		(property "Reference" "#PWR0353"
 			(at 322.58 256.54 0)
 			(hide yes)
 			(effects
@@ -16715,12 +16940,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "43906f99-9623-574e-886d-9fc4ab883343")
+			(uuid "175cdc51-3676-556a-92f0-1bf39aef4f31")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0352")
+					(reference "#PWR0353")
 					(unit 1)
 				)
 			)
@@ -16801,8 +17026,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b4c3342c-47d1-5d1f-8fcd-7b54471a1c07")
-		(property "Reference" "#PWR0353"
+		(uuid "0930dc32-ae43-50ec-9663-079504f237ec")
+		(property "Reference" "#PWR0354"
 			(at 374.65 256.54 0)
 			(hide yes)
 			(effects
@@ -16838,12 +17063,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "175cdc51-3676-556a-92f0-1bf39aef4f31")
+			(uuid "346f138d-6105-5f5e-80a7-440070387722")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0353")
+					(reference "#PWR0354")
 					(unit 1)
 				)
 			)
@@ -16857,8 +17082,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0930dc32-ae43-50ec-9663-079504f237ec")
-		(property "Reference" "#PWR0354"
+		(uuid "b533951e-a429-569a-a589-49f3cc5fce8f")
+		(property "Reference" "#PWR0355"
 			(at 384.81 256.54 0)
 			(hide yes)
 			(effects
@@ -16894,12 +17119,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "346f138d-6105-5f5e-80a7-440070387722")
+			(uuid "d5d15c4b-e201-5e0f-9564-1a429b0717d9")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/115ccb52-d890-58ac-995e-7d546a260996"
-					(reference "#PWR0354")
+					(reference "#PWR0355")
 					(unit 1)
 				)
 			)

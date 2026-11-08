@@ -1494,13 +1494,13 @@
   "desc": ""
  },
  {
-  "ref": "TP5",
-  "value": "BOOTSEL",
-  "footprint": "z80r:TestPoint_Pad_D0.8mm",
+  "ref": "SW1",
+  "value": "C&K KXT311LHS",
+  "footprint": "Button_Switch_SMD:SW_SPST_CK_KXT3",
   "sheet": "usb",
-  "lib_id": "Connector:TestPoint",
+  "lib_id": "Switch:SW_Push",
   "owner": "U2",
-  "desc": ""
+  "desc": "BOOTSEL and recovery button, 3.0 x 2.0 mm, top actuated"
  },
  {
   "ref": "R46",

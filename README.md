@@ -54,6 +54,7 @@ The project has a plan and no hardware yet.
 - [docs/schematic.md](docs/schematic.md) - the KiCad schematic of the full version: how it is made and checked, and what to check
 - [docs/pcb.md](docs/pcb.md) - the PCB of the full version: HDI layer stack, design rules, placement, routing status
 - [docs/debugger.md](docs/debugger.md) - GDB and udb80 through the USB-C port
+- [docs/recovery.md](docs/recovery.md) - the recovery levels, the BOOTSEL button, and the rules that keep them available
 - [docs/firmware.md](docs/firmware.md) - the RP2354A firmware: build, host test, USB functions
 - [docs/loader.md](docs/loader.md) - the RAM loader through the debug port
 - [docs/console.md](docs/console.md) - the console ACIA in the FPGA

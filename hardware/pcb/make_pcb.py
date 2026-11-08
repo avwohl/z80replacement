@@ -76,7 +76,11 @@ PLACE = {
 }
 # Parts that the program places, with a start point: ref -> (x, y, bottom).
 # They are placed first, in this order.
+# parts that must be on the top side: the only side that is reachable with
+# the module in the socket
+TOP_ONLY = {"SW1"}
 HINT = {
+    "SW1": (6.0, 3.0, False),                                # BOOTSEL button
     "U19": (21.6, 4.5, True), "U20": (21.6, 12.8, True),     # bucks 1V1, 1V35
     "U18": (25.5, 4.0, True), "U21": (32.0, 13.0, True),     # buck 3V3, LDO 2V5
     "D1":  (5.0, CY, True), "U6": (5.0, 4.0, True), "X2": (9.5, 13.5, True),
@@ -664,7 +668,7 @@ def main():
             target = (BW / 2, CY)
         ty = min(max(target[1], strip[0]), strip[1])
         best = None
-        for bottom in (oside, not oside):
+        for bottom in ((False,) if ref in TOP_ONLY else (oside, not oside)):
             side = "bot" if bottom else "top"
             xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
                         (BOUNDARY[bottom] + GAP, BW - EDGE))
@@ -756,9 +760,12 @@ def main():
         else:
             print("make_pcb: route/z80r.ses is not from this board; run route.py again")
             stale += 1
-    write_project(os.path.join(HERE, "z80r.kicad_pro"))
-    with open(os.path.join(HERE, "z80r.kicad_dru"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(DRU)
+    # the rules of the project also for build/unrouted.kicad_pcb: the
+    # Specctra export of route.py takes the net class rules from them
+    for name in (os.path.join(HERE, "z80r"), os.path.join(HERE, "build", "unrouted")):
+        write_project(name + ".kicad_pro")
+        with open(name + ".kicad_dru", "w", encoding="utf-8", newline="\n") as f:
+            f.write(DRU)
     print("make_pcb: %d footprints, %d nets, %d parts placed by the program, %d with no place: %s"
           % (len(board.GetFootprints()), len(netinfo), len(loose) - len(unplaced),
              len(unplaced), " ".join(unplaced)))

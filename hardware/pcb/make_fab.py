@@ -41,6 +41,7 @@ MPN = {
     "L1": ("Murata", "DFE201610E-2R2M=P2"), "L2": ("Murata", "DFE201610E-2R2M=P2"),
     "L3": ("Murata", "DFE201610E-2R2M=P2"), "L4": ("Abracon", "AOTA-B201610S3R3-101-T"),
     "FB1": ("Murata", "BLM18KG601SN1D"), "FB2": ("Murata", "BLM18KG601SN1D"),
+    "SW1": ("C&K", "KXT311LHS"),          # LCSC C221820
 }
 # parts that PCBWay buys to a specification
 SPEC = {"D2": "LED, green, 0402, about 2 V at 1 mA", "D3": "LED, green, 0402, about 2 V at 1 mA"}

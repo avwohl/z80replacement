@@ -110,8 +110,9 @@ The Si8642EA has the same pins, channels, speed and isolation rating
   weak against the pull-down of the pad.
 - **BOOTSEL.** The RP2354A starts its USB boot loader when QSPI_SS
   (pin 60) is low at reset. The firmware starts the boot loader on the
-  DirtyJTAG `GOTOBOOTLOADER` command. For a board with bad firmware, put a
-  test pad on QSPI_SS with 1 kΩ to GND, as on the Pico 2.
+  DirtyJTAG `GOTOBOOTLOADER` command. For a board with bad firmware, the
+  button SW1 connects QSPI_SS to GND through 1 kΩ, as on the Pico 2
+  ([recovery.md](recovery.md)).
 
 | U2 pin | Name | Connection |
 |---|---|---|
