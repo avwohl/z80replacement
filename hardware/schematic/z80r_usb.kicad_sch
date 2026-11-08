@@ -9671,7 +9671,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Cenker_CKCS201610"
+		(property "Footprint" "Inductor_SMD:L_Murata_DFE201610P"
 			(at 542.29 48.26 0)
 			(hide yes)
 			(effects

@@ -2083,7 +2083,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Cenker_CKCS201610"
+		(property "Footprint" "Inductor_SMD:L_Murata_DFE201610P"
 			(at 123.19 48.26 0)
 			(hide yes)
 			(effects
@@ -3310,7 +3310,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Cenker_CKCS201610"
+		(property "Footprint" "Inductor_SMD:L_Murata_DFE201610P"
 			(at 369.57 48.26 0)
 			(hide yes)
 			(effects
@@ -4716,7 +4716,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_Cenker_CKCS201610"
+		(property "Footprint" "Inductor_SMD:L_Murata_DFE201610P"
 			(at 302.26 96.52 0)
 			(hide yes)
 			(effects

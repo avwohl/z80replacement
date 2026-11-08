@@ -141,9 +141,10 @@ Check these items against the data sheets before the layout:
 7. **DDR3L.** The support parts copy the OrangeCrab r0.2.1, which has a
    1 Gbit part. Check them against the data sheet of the selected 2 Gbit
    part.
-8. **Footprints from the placement study.** The inductor footprint
-   (`L_Cenker_CKCS201610`) takes the place of the Murata DFE201610E and the
-   Abracon parts of [cost.md](cost.md). Check the pads.
+8. **Inductor footprints.** L1 to L4 use `L_Murata_DFE201610P` (KiCad),
+   the 2.0 × 1.6 mm body of the Murata DFE201610E (L1 to L3) and of the
+   Abracon AOTA-B201610S3R3 (L4). Check the pads of the Abracon part
+   against its data sheet.
 9. **The USB-C shield.** The shield connects to GND_USB with no filter.
 
 ## Not in the schematic yet
