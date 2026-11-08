@@ -18,7 +18,10 @@ the cosim of the module. No board test is done yet.
 4. The loader then keeps the core stopped, starts the core at an address,
    or lets the core continue.
 
-The loader writes to RAM only. A ROM or a flash chip on a memory board
+The loader writes to RAM, and to the internal pages of memory mode 1
+([memory.md](memory.md), "Mode 1 in the gateware"). The unit can write an
+internal page that is read-only for the CPU. Thus the loader can load a
+ROM image into the internal ROM. A ROM or a flash chip on a memory board
 does not accept the writes. The read-back then shows the bytes that are
 different, and the loader keeps the core stopped.
 
@@ -127,13 +130,16 @@ scans of the firmware. The test examines these items:
 4. The loader as a command, and an option error.
 5. The image errors, and the report of a byte that is different after the
    write.
+6. On the cosim with memory mode 1 (`tb_dbg_cosim_ovl.vvp`): a ROM image
+   into the internal pages, with no cycle on the bus, and a program that
+   runs from the internal ROM.
 
 The last line is `PASS` or `FAIL`.
 
 ## Not done yet
 
-- ROM images in the memory of the FPGA. Memory modes 1 and 2
-  ([memory.md](memory.md)) do not exist yet in the gateware.
+- ROM images in the DDR3L. Memory mode 2 ([memory.md](memory.md)) does
+  not exist yet in the gateware.
 - `/CORE_RESET`. The loader stops the core with the debug unit, so the
   loader does not need `/CORE_RESET`. The firmware holds `/CORE_RESET`
   high.

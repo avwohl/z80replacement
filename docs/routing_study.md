@@ -163,6 +163,38 @@ The input path to the rising edge is about 5 ns longer, because /BUSREQ
 also goes to the bus hold at a stop. The highest bus clock of the whole
 build is in [debugger.md](debugger.md), "Cost".
 
+### With the overlay
+
+Memory mode 1 ([memory.md](memory.md), "Mode 1 in the gateware") changes
+three groups of pins: the data outputs, the translator controls and the
+data inputs. The table compares two runs of `mingw32-make timing` on the
+same day, with the debug unit. The first run is mode 0. The second run is
+`OVL_MAP=49155 OVL_RO=3 OVL_KB=16` (pages 0, 1, E and F, 16 KB). The
+values are the FPGA part, 12F and 85F.
+
+| Pins | Edge | Mode 0 | Mode 1 | Chain total, mode 1 | Z84C00 limit at 10 MHz | at 20 MHz |
+|---|---|---|---|---|---|---|
+| Data out | rise | 25.3 ns, 24.6 ns | 27.2 ns, 27.3 ns | about 46 ns | 110 ns (#53) | 75 ns |
+| Data out | fall | 16.6 ns, 17.5 ns | 18.8 ns, 18.5 ns | about 38 ns | 110 ns (#53) | 75 ns |
+| Translator controls | rise | 9.2 ns, 11.7 ns | 16.7 ns, 16.8 ns | about 36 ns | | |
+| Translator controls | fall | 2.8 ns, 4.9 ns | 4.7 ns, 7.1 ns | about 26 ns | | |
+| Data in, opcode fetch | rise | 6.5 ns, 8.8 ns | 8.3 ns, 7.4 ns | setup about 6 ns | 25 ns (#15) | 12 ns |
+| Data in, memory and I/O read | fall | 5.0 ns, 6.3 ns | 4.4 ns, 3.7 ns | setup about 1 ns | 25 ns (#25) | 12 ns |
+
+All groups still meet the 10 MHz limits and the 20 MHz limits.
+
+- The data outputs have one more multiplexer, for the opcode of an
+  internal fetch.
+- The rising edge of the translator controls is about 6 ns longer. DDIR
+  of the data translator now includes the start of the opcode echo, which
+  comes from the page decode of the address. A longer DDIR at the end of a
+  write is not a problem: a memory drives the data bus only after /RD, half
+  a T-state after the rising edge.
+- The data inputs go through the multiplexer that selects the block RAM.
+
+The values of mode 0 are not the same as those of the table above, because
+each run places the design again. Compare only the values of one run.
+
 ### The opcode fetch, before z80fpga 0.2.0
 
 The first measurement gave 27 ns to 28 ns for the opcode fetch. The module

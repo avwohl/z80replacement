@@ -3,6 +3,9 @@
 #
 #   mingw32-make lpf          -> write z80r_mg285.lpf from make_lpf.py
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
+#   mingw32-make report OVL_MAP=49155 OVL_KB=16
+#                             -> the same with memory mode 1 (OVL_MAP and
+#                                OVL_RO in decimal: 49155 is C003H)
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
 # read MSYS paths (/c/...), so every path here is relative.
@@ -16,7 +19,7 @@ CORE    := $(Z80FPGA)/rtl/core
 SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 DBG     := ../dbg
-SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv \
+SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv            $(BUS)/z80r_bus.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
            $(DBG)/z80r_er1.sv $(DBG)/z80r_dbg_mem.sv z80r_top.sv
 PACKAGE := CSFBGA285
@@ -39,34 +42,41 @@ lpf: $(LPF)
 $(LPF): make_lpf.py
 	$(PYTHON) -I make_lpf.py
 
-build/top.json: $(SRC) $(MEMS)
+# Memory mode 1 for the report: the pages, the read-only pages, the KB
+OVL_MAP ?= 0
+OVL_RO  ?= 0
+OVL_KB  ?= 16
+TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB).json
+build/top-%.json: $(SRC) $(MEMS)
 	mkdir -p build
-	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); synth_ecp5 -top z80r_top -json $@" -l build/yosys.log
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
 
 report: report-12k report-85k
 
 # The LPF has the balls of later functions (DDR3L, UART), which the top
 # level does not have yet; nextpnr warns about them.
-report-%: build/top.json $(LPF)
+report-%: $(TOP) $(LPF)
 	@for s in $(SEEDS); do \
 	  nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) \
-	    --json build/top.json --lpf $(LPF) \
+	    --json $(TOP) --lpf $(LPF) \
 	    --seed $$s --timing-allow-fail \
 	    --report build/report-$*-$$s.json \
 	    -l build/nextpnr-$*-$$s.log >/dev/null 2>&1; \
 	  echo "== $* seed $$s"; \
-	  grep -E "Max frequency for clock|TRELLIS_COMB|TRELLIS_IO|ERROR" build/nextpnr-$*-$$s.log | tail -6; \
+	  grep -E "Max frequency for clock|TRELLIS_COMB|DP16KD|TRELLIS_IO|ERROR" build/nextpnr-$*-$$s.log | tail -7; \
 	done
 
 # The delay of each group of pins on the real balls (z80r_time.sv): one
 # yosys and nextpnr run per group, seed 1, on the 12F and the 85F.  The
 # result is in build/timing.txt.  TDEBUG is DEBUG of z80r_top (1, the
 # default of the bitstream); TDEBUG=0 measures the build without the unit.
-GROUPS := 0 1 2 3 4 5 6
+# OVL_MAP, OVL_RO and OVL_KB (above) measure memory mode 1.  Run
+# `mingw32-make clean` between two settings: the JSON names do not hold them.
+GROUPS ?= 0 1 2 3 4 5 6
 TDEBUG ?= 1
 build/time-%.json: $(SRC) z80r_time.sv $(MEMS)
 	mkdir -p build
-	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC) z80r_time.sv; chparam -set GROUP $* -set DEBUG $(TDEBUG) z80r_time; synth_ecp5 -top z80r_time -json $@" -l build/yosys-time-$*.log
+	yosys -q -p "read_verilog -sv -I $(CORE) $(SRC) z80r_time.sv; chparam -set GROUP $* -set DEBUG $(TDEBUG) -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) z80r_time; synth_ecp5 -top z80r_time -json $@" -l build/yosys-time-$*.log
 
 timing: $(foreach g,$(GROUPS),build/time-$(g).json) $(LPF)
 	@rm -f build/timing.txt; for g in $(GROUPS); do for dev in 12k 85k; do \

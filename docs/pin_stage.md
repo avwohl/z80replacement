@@ -14,9 +14,11 @@ stage follows. [bus_interface.md](bus_interface.md) has the translators.
 | File | Contents |
 |---|---|
 | `gateware/bus/z80r_pins.sv` | The pin stage |
-| `gateware/bus/z80r_bus.sv` | The core and the pin stage together, with no memory yet |
+| `gateware/bus/z80r_bus.sv` | The core and the pin stage together, with the overlay of memory mode 1 as an option |
+| `gateware/bus/z80r_ovl.sv` | Memory mode 1, the overlay ([memory.md](memory.md), "Mode 1 in the gateware") |
 | `gateware/bus/tb_pins.sv` | The test bench |
 | `gateware/bus/irq_prog.z80` | The program of the interrupt test |
+| `gateware/bus/tb_ovl.sv`, `ovl_prog.z80` | The test bench of the overlay, and its program |
 | `gateware/bus/Makefile` | The test, the lint and the place-and-route builds |
 
 The core comes from the z80fpga repository, next to this repository. The

@@ -11,6 +11,12 @@ random bytes and an Intel HEX file in bank 85h, reads the memory back, starts
 the program and checks what the program did.  Then it runs the loader as a
 command, and checks the image errors and the report of a read-back
 difference.
+
+Last, on the cosim with memory mode 1 (tb_dbg_cosim_ovl.vvp: pages A and B
+internal ROM, page C internal RAM), the loader writes a ROM image into the
+internal pages.  The test reads the bus memory of the bench (its B command)
+to see that no cycle of an internal page went to the bus, then runs a
+program in the internal ROM.
 """
 import os
 import random
@@ -22,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 Z80FPGA = os.path.abspath(os.environ.get("Z80FPGA", os.path.join(REPO, "..", "z80fpga")))
 VVP = os.path.join(HERE, "build", "tb_dbg_cosim.vvp")
+VVP_OVL = os.path.join(HERE, "build", "tb_dbg_cosim_ovl.vvp")
 LOADER = os.path.join(REPO, "tools", "z80r_load.py")
 
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -190,6 +197,53 @@ def image_errors(tmp):
         check("overlap message", "both write 010F" in str(e), True)
 
 
+# The program for the overlay, at A000h in the internal ROM:
+# A000 3E 11       LD A,11h
+# A002 32 00 A1    LD (A100h),A    internal ROM: the write is dropped
+# A005 32 00 C1    LD (C100h),A    internal RAM
+# A008 32 00 91    LD (9100h),A    the bus
+# A00B 18 FE       JR A00Bh
+OPROG = bytes([0x3E, 0x11, 0x32, 0x00, 0xA1, 0x32, 0x00, 0xC1,
+               0x32, 0x00, 0x91, 0x18, 0xFE])
+
+
+def overlay():
+    rng = random.Random(9)
+    transport = br.VvpJtagTransport(VVP_OVL, cwd=Z80FPGA)
+    unit = br.Unit(transport)
+
+    def bus(addr, n):
+        got = transport._line("B %04x %x" % (addr, n), "BR")
+        return int(got[0]), bytes(int(w, 16) for w in got[1:])
+
+    try:
+        unit.sync()
+        z80r_load.stop_core(unit)
+        rom = bytes(rng.randrange(256) for _ in range(2048))
+        ram = bytes(rng.randrange(256) for _ in range(300))
+        bad = z80r_load.load(unit, [("prog", 0xA000, OPROG), ("rom", 0xB800, rom),
+                                    ("ram", 0xC000, ram)], log=lambda m: None)
+        check("overlay: read-back differences", bad, 0)
+        check("overlay: the image in the internal ROM", unit.read_mem(0xB800, 2048), rom)
+        faults, b = bus(0xB800, 16)
+        check("overlay: no bus cycle for an internal page", faults, 0)
+        check("overlay: bus memory under the ROM unchanged", b, bytes([0x76] * 16))
+        check("overlay: bus memory under the RAM unchanged", bus(0xC000, 16)[1], bytes([0x76] * 16))
+        unit.write_reg(z80r_load.R_PC, 0xA000)
+        unit.cont()
+        transport.pause_for(0.002)
+        z80r_load.stop_core(unit)
+        check("overlay: PC in the spin loop", unit.read_reg(z80r_load.R_PC) in (0xA00B, 0xA00C), True)
+        check("overlay: the ROM write was dropped", unit.read_mem(0xA100, 1), b"\x00")
+        check("overlay: the RAM write", unit.read_mem(0xC100, 1), b"\x11")
+        faults, b = bus(0x9100, 1)
+        check("overlay: the bus write", b, b"\x11")
+        check("overlay: bus memory under C100h", bus(0xC100, 1)[1], b"\x76")
+        check("overlay: no bus cycle for an internal page after the run", faults, 0)
+    finally:
+        transport.close()
+
+
 def command(tmp):
     binf = os.path.join(tmp, "prog.bin")
     with open(binf, "wb") as f:
@@ -211,13 +265,14 @@ def command(tmp):
 
 
 def main():
-    if not os.path.isfile(VVP):
+    if not os.path.isfile(VVP) or not os.path.isfile(VVP_OVL):
         sys.exit("%s not found: run make cosim first" % VVP)
     with tempfile.TemporaryDirectory() as tmp:
         image_errors(tmp)
         fake_unit()
         in_process(tmp)
         command(tmp)
+        overlay()
     print("test_load: %d checks, %d failures" % (checks, fails))
     print("FAIL" if fails else "PASS")
     sys.exit(1 if fails else 0)

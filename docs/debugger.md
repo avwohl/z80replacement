@@ -12,7 +12,8 @@ STATUS: SIMULATION ONLY.
   cosim (Tests, item 1). No board test is done yet.
 - The RP2354A firmware (item 1) is in `firmware/` ([firmware.md](firmware.md)).
   It compiles, and a host test examines it on a model of the TAP.
-- The FPGA-memory path of item 5 waits for memory modes 1 and 2.
+- The FPGA-memory path of item 5 exists for mode 1. The path for mode 2
+  waits for mode 2.
 
 ## The path
 
@@ -177,9 +178,12 @@ The module needs a memory port for the unit with two paths:
 
 In mode 1, the address selects the path, as for the core.
 
-`gateware/dbg/z80r_dbg_mem.sv` has the Z80-bus path. The gateware does not
-have memory modes 1 and 2 yet, so the path to the memory of the FPGA does
-not exist yet. Add it together with those modes.
+`gateware/dbg/z80r_dbg_mem.sv` has the Z80-bus path. In mode 1, the cycle
+of the port goes through the decode of the overlay in the pin stage
+(`gateware/bus/z80r_ovl.sv`). A cycle to an internal page uses the block
+RAM, and the bus does not see the cycle ([memory.md](memory.md), "Mode 1
+in the gateware"). Mode 2 does not exist yet, so the path to the DDR3L
+does not exist yet. Add the path together with mode 2.
 
 ### 6. The bank of the Z80 system
 

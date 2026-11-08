@@ -15,6 +15,9 @@
 //   R n           run n bus clocks (decimal); answer "RECV" (no bytes: the
 //                 link has no serial pair)
 //   S ...         answer "ERR S needs the serial build"
+//   B aaaa n      bus memory: n bytes (hex) from address aaaa (hex); answer
+//                 "BR f b0 b1 ...", f = the faults of the overlay so far (a
+//                 /MREQ or a /WR on the bus for an internal page), in decimal
 //   Q             stop
 // Time stands still between commands.  The bus clock is 1 MHz, as the
 // bridge's VvpJtagTransport.CLOCK_HZ assumes; TCK is about 6 MHz.
@@ -22,6 +25,10 @@
 // The bench holds /INT and /NMI high.  The bus model has 64 KB of RAM, with
 // dbg_prog.z80 at 0000H, and a bank latch on port 78h: bank 85h shows a
 // second 32 KB (`alt`, 85H at every byte) in the low half, for `monitor bank`.
+//
+// OVL_MAP not 0 builds the module with memory mode 1 (z80r_ovl.sv, 16 KB of
+// block RAM, read-only pages OVL_RO).  The bus memory of the internal pages
+// then holds 76H, so a read that goes to the bus shows.
 //
 // The bridge starts vvp in the z80fpga folder, so the build gives the folder
 // of this bench as DBG_DIR (an absolute path), and every file name below
@@ -35,7 +42,9 @@
 
 module tb_dbg_cosim #(
     parameter int  HALF = 500,          // half a bus clock in ns: 1 MHz
-    parameter real TCKH = 83.0          // half a TCK period in ns
+    parameter real TCKH = 83.0,         // half a TCK period in ns
+    parameter logic [15:0] OVL_MAP = 16'h0000,
+    parameter logic [15:0] OVL_RO  = 16'h0000
 );
 
   logic clk = 1'b0;
@@ -63,7 +72,8 @@ module tb_dbg_cosim #(
   wire        b_rd_n   = coe_n ? 1'b1 : rd_n;
   wire        b_wr_n   = coe_n ? 1'b1 : wr_n;
 
-  z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (20_000)) dut (
+  z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (20_000),
+             .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (16)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (1'b1),
       .nmi_n (1'b1), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
@@ -99,6 +109,14 @@ module tb_dbg_cosim #(
   end
 
   always @(posedge clk) begin #10; wait_n = ($random(seed) & 3) != 0; end
+
+  // the faults of the overlay: the bus must not see a cycle of an internal page
+  integer ovl_faults = 0;
+  always @(negedge b_mreq_n) #1 if (reset_n && rfsh_n && OVL_MAP[b_a[15:12]])
+    ovl_faults = ovl_faults + 1;
+  always @(negedge b_wr_n) #1 if (reset_n && b_mreq_n && b_iorq_n)
+    ovl_faults = ovl_faults + 1;
+
 
   // ----------------------------------------------------------------- the TAP
   task automatic tck_cycle(input logic ce1, input logic shf, input logic upd,
@@ -144,8 +162,25 @@ module tb_dbg_cosim #(
   logic [9:0] jr [0:4095];
   logic [7:0] cmd;
 
+  // two hex numbers from the rest of a command line
+  integer bn [0:1];
+  task automatic read_hex2;
+    int k;
+    k = 0;
+    bn[0] = 0;  bn[1] = 0;
+    ch = $fgetc(fd);
+    while (ch != "\n" && ch != -1) begin
+      if (hexval(ch) >= 0) begin
+        val = 0;
+        while (hexval(ch) >= 0) begin val = val * 16 + hexval(ch); ch = $fgetc(fd); end
+        if (k < 2) bn[k] = val;
+        k = k + 1;
+      end else ch = $fgetc(fd);
+    end
+  endtask
+
   initial begin
-    for (int i = 0; i < 65536; i++) mem[i] = 8'h00;
+    for (int i = 0; i < 65536; i++) mem[i] = OVL_MAP[i[15:12]] ? 8'h76 : 8'h00;
     for (int i = 0; i < 32768; i++) alt[i] = 8'h85;
     $readmemh({`DBG_DIR, "/build/dbg_prog.hex"}, mem, 0, 32767);
     fd = 32'h8000_0000;                 // standard input (also on Windows vvp)
@@ -187,6 +222,12 @@ module tb_dbg_cosim #(
         end else begin
           $write("ERR S needs the serial build\n");
         end
+        $fflush();
+      end else if (cmd == "B") begin
+        read_hex2;
+        $write("BR %0d", ovl_faults);
+        for (int i = 0; i < bn[1]; i++) $write(" %02x", mem[(bn[0] + i) & 16'hFFFF]);
+        $write("\n");
         $fflush();
       end else if (cmd == "R") begin
         val = 0;

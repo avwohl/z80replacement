@@ -55,12 +55,112 @@ setting that the USB tool can change.
 | Mode | Description | Lite | Full |
 |---|---|---|---|
 | 0, plain CPU | Every memory and I/O cycle goes to the bus. The module is a Z80 and nothing more. This is the default. | yes | yes |
-| 1, overlay | Address ranges that the user selects come from internal memory. The bus interface does not assert /MREQ for these ranges. All other cycles go to the bus. | up to 64 KB | yes |
+| 1, overlay | Address ranges that the user selects come from internal memory. The bus interface does not assert /MREQ for these ranges. All other cycles go to the bus. | up to 32 KB | yes |
 | 2, banked | The module contains the banked ROM and RAM of a RomWBW system: 32 KB banks, bank select at ports 78h and 7Ch, as in z80fpga. The system then needs no memory board. | no | yes |
 
 Mode 2 uses the bank scheme of the RomWBW SBC and MBC boards. Other bank
 schemes, for example the RC2014 512K ROM 512K RAM module, are a later
 addition.
+
+## Mode 1 in the gateware
+
+STATUS: SIMULATION ONLY. `gateware/bus/z80r_ovl.sv` has the block RAM and
+the page decode. The pin stage (`z80r_pins.sv`) keeps the internal cycles
+off the bus. Mode 2 does not exist yet.
+
+### Settings
+
+The settings are parameters of `z80r_bus` and `z80r_top`. A setting of the
+USB tool does not exist yet.
+
+| Parameter | Function |
+|---|---|
+| `OVL_MAP` | One bit for each 4 KB page. Bit p set: page p (p000H to pFFFH) comes from block RAM. 0 gives mode 0. |
+| `OVL_RO` | One bit for each page. Bit p set: the CPU cannot write page p. The page is a ROM. |
+| `OVL_KB` | The size of the block RAM: 4, 8, 16, 32 or 64 KB |
+| `OVL_INIT` | A hex file for the start contents of the block RAM, or no file (all 0) |
+| `OVL_ECHO` | 1 (the default): the opcode of an internal fetch goes on the data bus. See below. |
+
+Page p uses block RAM page (p mod `OVL_KB`/4). Thus two pages of
+`OVL_MAP` must not have the same remainder. The simulation stops with an
+error if they do.
+
+The lite version (LFE5U-12F) has 32 block RAMs of 2 KB, and the core uses
+one block RAM. Thus the lite version has at most 32 KB of overlay. The
+85F has 208 block RAMs, and 64 KB of overlay uses 32 of them. Note that
+`nextpnr-ecp5 --12k` uses the 25F device with 56 block RAMs. Thus nextpnr
+places a 64 KB overlay for the 12k, but the real 12F does not have enough
+block RAM.
+
+### The bus during an internal cycle
+
+- A memory read or a memory write of an internal page has no /MREQ, no /RD
+  and no /WR on the bus. The address is on the bus, as in mode 0.
+- The CPU cannot write a page of `OVL_RO`. The write does not change the
+  block RAM, and the bus does not see the write.
+- An opcode fetch from an internal page has /M1 and /RD, but no /MREQ.
+  With `OVL_ECHO` at 1, the module puts the opcode on the data bus from the
+  T2 rise to the T3 fall. The Z80 PIO, CTC and SIO read the opcode of each
+  fetch to find RETI. Thus an interrupt routine in an internal page still
+  ends the interrupt of the peripheral.
+- The refresh of each fetch goes to the bus, as in mode 0.
+- Internal cycles obey /WAIT, as in mode 0.
+
+CAUTION: With `OVL_ECHO` at 1, the module drives the data bus during an
+internal fetch while /RD is low and /MREQ is high. If a board on the bus
+decodes /RD without /MREQ or /IORQ, the board can also drive the data bus.
+For such a system, set `OVL_ECHO` to 0. Then the peripherals do not see
+RETI from an internal page.
+
+### The debug unit and the loader
+
+The memory port of the debug unit uses the same decode
+([debugger.md](debugger.md), item 5). A read or a write of the unit to an
+internal page uses the block RAM, with no cycle on the bus. The unit can
+also write a page of `OVL_RO`. Thus the RAM loader
+([loader.md](loader.md)) can load a ROM image into the internal pages.
+
+### Size and speed
+
+Place and route of `z80r_top` with the debug unit, seed 1, on the 12k
+model:
+
+| Setting | LUT4 | Block RAM | Highest bus clock |
+|---|---|---|---|
+| Mode 0 | 7052 | 1 | 17.5 MHz |
+| 16 KB: pages 0, 1, E, F, with 0 and 1 read-only | 7292 | 9 | 17.7 MHz |
+| 64 KB: all pages | 7265 | 33 | 17.0 MHz |
+
+[routing_study.md](routing_study.md) has the delays of the pins with the
+overlay.
+
+### Tests
+
+`mingw32-make test` in `gateware/bus` runs `tb_ovl.sv` at 10 MHz and 4 MHz,
+and with `OVL_ECHO` at 0. The program `ovl_prog.z80` runs from internal
+ROM in pages 0 and 1. The program uses internal RAM in page E for the
+stack, and for a routine that the program copies there. The bus memory of the internal pages holds
+76H (HALT), so a fetch from the bus stops the program. The bench examines
+these items:
+
+1. No /MREQ on the bus for an internal page, except for a refresh.
+2. No /WR without /MREQ or /IORQ. No /RD without /MREQ or /IORQ, except for
+   an internal fetch with `OVL_ECHO` at 1.
+3. With `OVL_ECHO` at 1, the opcode on the bus at each internal fetch, and
+   the RETI of the interrupt routine on the bus.
+4. A write to the internal ROM has no effect.
+5. The results of the program, the refresh cycles, and the one interrupt.
+
+`mingw32-make test-load` in `gateware/dbg` loads a ROM image into the
+internal pages with the RAM loader, and then runs a program from the
+internal ROM ([loader.md](loader.md)).
+
+### Not done yet
+
+- A setting of the USB tool for the mode and the pages.
+- A copy of a ROM image from the configuration flash at power-up.
+- Mode 2.
+- A board test.
 
 ## Access time
 

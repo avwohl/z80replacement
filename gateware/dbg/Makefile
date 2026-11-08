@@ -25,7 +25,7 @@ SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
-           $(BUS)/z80r_pins.sv $(BUS)/z80r_bus.sv z80r_er1.sv z80r_dbg_mem.sv
+           $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_bus.sv            z80r_er1.sv z80r_dbg_mem.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp
 
@@ -52,7 +52,7 @@ build/tb_dbg_4m.vvp: tb_dbg.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_dbg.HALF=125 -Ptb_dbg.TCKH=40.0 -o $@ tb_dbg.sv $(SRC)
 
 BENCHES := build/tb_dbg.vvp build/tb_dbg_4m.vvp
-$(BENCHES) build/tb_dbg_cosim.vvp: | check-z80fpga $(MEMS)
+$(BENCHES) build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp: | check-z80fpga $(MEMS)
 
 # The cosim server for z80fpga's bridge (--vvp-jtag).  The bridge starts vvp
 # in the z80fpga folder, so the bench gets this folder as an absolute path:
@@ -62,8 +62,14 @@ build/tb_dbg_cosim.vvp: tb_dbg_cosim.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -o $@ tb_dbg_cosim.sv $(SRC)
 
+# The same cosim with memory mode 1: pages A and B (A000H to BFFFH) internal
+# ROM, page C internal RAM
+build/tb_dbg_cosim_ovl.vvp: tb_dbg_cosim.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -Ptb_dbg_cosim.OVL_MAP=7168 	    -Ptb_dbg_cosim.OVL_RO=3072 -o $@ tb_dbg_cosim.sv $(SRC)
+
 # GDB remote protocol through the bridge, against the cosim
-cosim: build/tb_dbg_cosim.vvp build/dbg_prog.hex $(MEMS)
+cosim: build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp build/dbg_prog.hex $(MEMS)
 test-bridge: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_bridge.py
 

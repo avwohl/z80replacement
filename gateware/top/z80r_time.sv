@@ -14,7 +14,10 @@
 
 // DEBUG is that of z80r_top: 1 adds the debug unit on JTAGG ER1, as in the
 // bitstream.
-module z80r_time #(parameter int GROUP = 0, parameter bit DEBUG = 1'b1) (
+module z80r_time #(parameter int GROUP = 0, parameter bit DEBUG = 1'b1,
+                   parameter logic [15:0] OVL_MAP = 16'h0000,
+                   parameter logic [15:0] OVL_RO = 16'h0000,
+                   parameter int OVL_KB = 16) (
     input  logic        clk,
     input  logic        clk25,
     input  logic        reset_n,
@@ -69,7 +72,7 @@ module z80r_time #(parameter int GROUP = 0, parameter bit DEBUG = 1'b1) (
       assign jt_shift = 1'b0;  assign jt_update = 1'b0;  assign jt_rstn = 1'b1;
     end
   endgenerate
-  z80r_bus #(.DEBUG (DEBUG)) u_bus (
+  z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB)) u_bus (
       .clk (clk), .reset_n (ci[4]), .wait_n (ci[3]), .int_n (ci[2]),
       .nmi_n (ci[1]), .busrq_n (ci[0]), .d_in (di),
       .a (t_a), .d_out (t_dout), .d_drive (t_drive),

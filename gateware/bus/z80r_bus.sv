@@ -27,6 +27,10 @@
 //     /BUSACK goes high at its fall, and the bus comes back on the next rise.
 // A resume waits for the end of a refresh and of a hold: idle stays high, so
 // the core and the unit stay frozen until then.
+//
+// OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md,
+// z80r_ovl.sv): those 4 KB pages come from block RAM, for the core and for the
+// memory port of the debug unit, and the bus does not see their cycles.
 
 module z80r_bus #(
     parameter bit DEBUG = 1'b0,
@@ -39,7 +43,14 @@ module z80r_bus #(
     // 1: refresh cycles while the unit holds the core (DRAM in the system)
     parameter bit DBG_REFRESH = 1'b1,
     // 1: a bus hold (/BUSREQ, /BUSACK) while the unit holds the core
-    parameter bit DBG_BUSRQ = 1'b1
+    parameter bit DBG_BUSRQ = 1'b1,
+    // memory mode 1 (z80r_ovl.sv): the internal pages, the read-only pages,
+    // the block RAM in KB, its contents, and the opcode echo (z80r_pins.sv)
+    parameter logic [15:0] OVL_MAP  = 16'h0000,
+    parameter logic [15:0] OVL_RO   = 16'h0000,
+    parameter int          OVL_KB   = 16,
+    parameter              OVL_INIT = "",
+    parameter bit          OVL_ECHO = 1'b1
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -90,6 +101,10 @@ module z80r_bus #(
   logic  [3:0] x_t;
   logic [15:0] x_a;
   logic  [7:0] x_dout, x_rdata;
+  logic  [2:0] b_cy;                       // the cycle on the pins, for the overlay
+  logic  [3:0] b_t;
+  logic        b_run, o_hit;
+  logic  [7:0] o_q;
 
   z80_core #(
       .STROBE_1T (1'b0),
@@ -135,7 +150,7 @@ module z80r_bus #(
       .dbg_wr_data     (d_wr_data)
   );
 
-  z80r_pins u_pins (
+  z80r_pins #(.ECHO (OVL_ECHO)) u_pins (
       .clk          (clk),
       .p_reset_n    (reset_n),
       .p_wait_n     (wait_n),
@@ -179,8 +194,26 @@ module z80r_bus #(
       .x_a          (x_a),
       .x_dout       (x_dout),
       .x_rdata      (x_rdata),
-      .x_wait_n     (x_wait_n)
+      .x_wait_n     (x_wait_n),
+      .b_cy         (b_cy),
+      .b_t          (b_t),
+      .b_run        (b_run),
+      .o_hit        (o_hit),
+      .o_q          (o_q)
   );
+
+  generate
+    if (OVL_MAP != 16'h0000) begin : g_ovl
+      z80r_ovl #(.MAP (OVL_MAP), .RO (OVL_RO), .KB (OVL_KB), .INIT (OVL_INIT)) u_ovl (
+          .clk (clk), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
+          .hit (o_hit), .q (o_q)
+      );
+    end else begin : g_no_ovl
+      assign o_hit = 1'b0;
+      assign o_q   = 8'h00;
+    end
+  endgenerate
 
   generate
     if (DEBUG) begin : g_dbg

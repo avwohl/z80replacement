@@ -32,11 +32,22 @@
 //     one of each.  The two never change on the same edge, so the AND does
 //     not glitch where the falling-edge register holds it at 0.
 //
+// The o_ ports are for memory mode 1, the overlay (z80r_ovl.sv); a build with
+// no overlay ties o_hit to 0.  A cycle with o_hit high is internal: the byte of
+// a read comes from o_q, not from the data pins, and the bus sees no /MREQ, and
+// no /RD or /WR, except in one case.  An opcode fetch keeps /M1 and /RD, and
+// with ECHO = 1 the pin stage drives o_q on the data bus from the T2 rise to
+// the T3 fall, as a memory does.  Z80 peripherals (PIO, CTC, SIO) read the
+// fetched opcode on the bus to find RETI, so an interrupt routine in the
+// overlay still ends their interrupt.  The refresh of a fetch goes to the bus.
+//
 // T-state numbers are the core's bus_t.  For the acknowledge they are
 // 1 T1, 2 T2, 3 TW1, 4 TW2 (repeated by /WAIT), 5 T3, 6 T4.  For an I/O cycle
 // they are 1 T1, 2 T2, 3 TW (repeated by /WAIT), 4 T3.
 
-module z80r_pins (
+module z80r_pins #(
+    parameter bit ECHO = 1'b1          // drive the opcode of an internal fetch
+) (
     input  logic        clk,          // bus CLK, through the Schmitt buffer U16
 
     // ---------------------------------------------- FPGA side of the translators
@@ -87,7 +98,14 @@ module z80r_pins (
     input  logic [15:0] x_a,
     input  logic  [7:0] x_dout,
     output logic  [7:0] x_rdata,      // the byte of a read, from the T3 fall
-    output logic        x_wait_n      // /WAIT as the last falling edge saw it
+    output logic        x_wait_n,     // /WAIT as the last falling edge saw it
+
+    // ---------------------------------------------- the overlay (memory mode 1)
+    output logic  [2:0] b_cy,         // the cycle on the pins (C_ codes below)
+    output logic  [3:0] b_t,          // its T-state
+    output logic        b_run,        // the pins drive the bus
+    input  logic        o_hit,        // the cycle on the pins is internal
+    input  logic  [7:0] o_q           // the byte of an internal read
 );
 
   localparam logic [2:0] C_INT  = 3'd0, C_M1  = 3'd1, C_MR   = 3'd2, C_MW = 3'd3,
@@ -147,13 +165,13 @@ module z80r_pins (
   assign cap = c_rst_n && !c_bus_float &&
                (((cy == C_MR)  && (t == 4'd3)) ||
                 ((cy == C_IOR) && (t == 4'd4)));
-  always_ff @(negedge clk) if (cap) d_f <= p_d_in;
+  always_ff @(negedge clk) if (cap) d_f <= o_hit ? o_q : p_d_in;
   // The core reads the live bus on din only for a fetch and an acknowledge,
   // and the held byte on din_late for a memory read and an I/O read.  The
   // live bus thus goes only to the opcode register and the dispatch ROM of
   // the core, not into its action logic: the fetch path from the data pins
   // is short, and no path goes from the data pins back to the data pins.
-  assign c_din      = p_d_in;
+  assign c_din      = o_hit ? o_q : p_d_in;
   assign c_din_late = d_f;
   assign x_rdata    = d_f;
   assign x_wait_n   = wait_f;
@@ -164,6 +182,9 @@ module z80r_pins (
   assign fetch = (cy == C_M1) || (cy == C_NMIA);       // the NMI response is a fetch
   assign io    = (cy == C_IOR) || (cy == C_IOW);
   assign wcyc  = (cy == C_MW) || (cy == C_IOW);
+  assign b_cy  = cy;
+  assign b_t   = t;
+  assign b_run = run;
 
   // Rising-edge terms: the state of this whole T-state.
   logic r_m1, r_rfsh, r_io, r_ia, r_wd;
@@ -178,19 +199,28 @@ module z80r_pins (
                           ((cy == C_IOW) && (t <= 4'd4)));               // to the end of T3
 
   // Falling-edge terms: the state of the second half of the T-state.
-  logic f_fetch = 1'b0, f_rfm = 1'b0, f_mrd = 1'b0, f_mwr = 1'b0, f_wr = 1'b0;
-  logic f_io_on = 1'b0, f_ia = 1'b0, f_wd = 1'b0, f_resume = 1'b0;
+  logic f_fetch = 1'b0, f_frd = 1'b0, f_rfm = 1'b0, f_mrd = 1'b0, f_mwr = 1'b0;
+  logic f_wr = 1'b0, f_io_on = 1'b0, f_ia = 1'b0, f_wd = 1'b0, f_resume = 1'b0;
+  logic f_echo = 1'b0;
+  logic [7:0] f_echo_d = 8'h00;
   always_ff @(negedge clk) begin
-    // fetch /MREQ and /RD: T1 fall on (the rising part ends them at T3 rise)
-    f_fetch  <= run && fetch && (t <= 4'd2);
+    // fetch /MREQ, and fetch /RD: T1 fall on (the rising part ends them at T3
+    // rise).  An internal fetch has no /MREQ, and /RD only with ECHO.
+    f_fetch  <= run && fetch && (t <= 4'd2) && !o_hit;
+    f_frd    <= run && fetch && (t <= 4'd2) && (!o_hit || ECHO);
     // refresh /MREQ: T3 fall to T4 fall (T3 is the 5th T-state of an acknowledge)
     f_rfm    <= run && ((fetch && (t == 4'd3)) || ((cy == C_INTA) && (t == 4'd5)) ||
                         (x_rfsh && (t == 4'd3)));
     // memory read /MREQ and /RD, memory write /MREQ: T1 fall to T3 fall
-    f_mrd    <= run && (cy == C_MR) && (t <= 4'd2);
-    f_mwr    <= run && (cy == C_MW) && (t <= 4'd2);
+    f_mrd    <= run && (cy == C_MR) && (t <= 4'd2) && !o_hit;
+    f_mwr    <= run && (cy == C_MW) && (t <= 4'd2) && !o_hit;
     // memory write /WR: T2 fall to T3 fall
-    f_wr     <= run && (cy == C_MW) && (t == 4'd2);
+    f_wr     <= run && (cy == C_MW) && (t == 4'd2) && !o_hit;
+    // the opcode of an internal fetch on the data bus: the falling part, T2
+    // fall to T3 fall, with the byte held from the T2 fall (o_q changes at
+    // the T3 rise, when the block RAM reads the refresh address)
+    f_echo   <= ECHO && run && fetch && (t == 4'd2) && o_hit;
+    if (ECHO && run && fetch && (t == 4'd2) && o_hit) f_echo_d <= o_q;
     // I/O strobes: on until the T3 fall (the rising part starts them at T2 rise)
     f_io_on  <= !(run && io && (t == 4'd4));
     // acknowledge /IORQ: from the TW1 fall (the rising part ends it at T3 rise)
@@ -203,14 +233,18 @@ module z80r_pins (
     f_resume <= c_rst_n && c_bus_float && c_bus_resume;
   end
 
+  // the rising part of the echo: T2 rise to T3 rise, with o_q of T2
+  logic r_echo;
+  assign r_echo    = ECHO && run && fetch && (t == 4'd2) && o_hit;
+
   assign p_a       = (x_cyc_on || x_rfsh) ? x_a : c_a;
-  assign p_d_out   = x_cyc_on ? x_dout : c_dout;
-  assign p_d_drive = f_wd && r_wd;
+  assign p_d_out   = f_echo ? f_echo_d : r_echo ? o_q : x_cyc_on ? x_dout : c_dout;
+  assign p_d_drive = (f_wd && r_wd) || r_echo || f_echo;
 
   assign p_m1_n    = !r_m1;
   assign p_rfsh_n  = !r_rfsh;
   assign p_mreq_n  = !((f_fetch && r_m1) || f_rfm || f_mrd || f_mwr);
-  assign p_rd_n    = !((f_fetch && r_m1) || f_mrd ||
+  assign p_rd_n    = !((f_frd && r_m1) || f_mrd ||
                        (r_io && f_io_on && (cy == C_IOR)));
   assign p_wr_n    = !(f_wr || (r_io && f_io_on && (cy == C_IOW)));
   assign p_iorq_n  = !((r_io && f_io_on) || (f_ia && r_ia));

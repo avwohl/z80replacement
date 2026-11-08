@@ -10,9 +10,15 @@
 // DEBUG = 1 adds the debug unit (docs/debugger.md) on the user register ER1
 // of the JTAGG primitive.  The TAP pins of the ECP5 are dedicated balls, so
 // TCK, TMS, TDI and TDO of JTAGG are not connected here: the tools route them.
+//
+// OVL_MAP not 0 gives memory mode 1, the overlay (docs/memory.md): OVL_KB of
+// block RAM, for the 4 KB pages of OVL_MAP, read-only for the core in OVL_RO.
 
 module z80r_top #(
-    parameter bit DEBUG = 1'b1
+    parameter bit DEBUG = 1'b1,
+    parameter logic [15:0] OVL_MAP = 16'h0000,
+    parameter logic [15:0] OVL_RO  = 16'h0000,
+    parameter int          OVL_KB  = 16
 ) (
     input  logic        clk,          // bus CLK, through U16
     input  logic        reset_n,
@@ -57,7 +63,7 @@ module z80r_top #(
     end
   endgenerate
 
-  z80r_bus #(.DEBUG (DEBUG)) u_bus (
+  z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB)) u_bus (
       .clk     (clk),
       .reset_n (reset_n),
       .wait_n  (wait_n),
