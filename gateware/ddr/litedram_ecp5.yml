@@ -18,8 +18,11 @@
     "sys_clk_freq":    50e6,
     "init_clk_freq":   25e6,
     "user_ports": {
+        # The init sequencer (z80r_dram_init.sv) uses the port for the read
+        # leveling before init_done, so the port does not wait for init_done.
         "z80": {
             "type": "native",
+            "block_until_ready": False,
         },
     },
 }

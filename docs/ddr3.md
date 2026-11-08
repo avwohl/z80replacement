@@ -4,7 +4,7 @@ Memory mode 2 ([memory.md](memory.md)) keeps the banked ROM and RAM of a
 RomWBW system in the DDR3L part. This file describes the controller:
 LiteDRAM, generated for the ECP5 DDR PHY.
 
-STATUS: FIT TEST ONLY. `litedram_gen` makes the controller, and the
+STATUS: SIMULATION AND FIT TEST ONLY. `litedram_gen` makes the controller, and the
 controller goes through place and route on the real DDR3L balls. Mode 2 does not use the controller yet.
 No board test is done yet.
 
@@ -35,7 +35,7 @@ C:\temp\tools\litex-venv\Scripts\python -m pip install litex==2024.12 litedram==
 | PHY | `ECP5DDRPHY`, rate 1:2 |
 | Clocks | 25 MHz oscillator in. The PLL of the core makes the system clock (50 MHz) and twice the system clock for the PHY (100 MHz, the DDR3L clock CK). |
 | CPU | none. The control bus (`wb_ctrl`, Wishbone) is a port of the core. |
-| User port | `z80`, native: 128-bit words, a 24-bit word address (256 MB) |
+| User port | `z80`, native: 128-bit words, a 24-bit word address (256 MB). The port does not wait for `init_done` (`block_until_ready` is `False`), because the init sequencer uses the port for the read leveling. |
 
 `mingw32-make core` in `gateware/ddr` writes
 `build/litedram/gateware/litedram_core.v`. Then `fix_core.py` patches the
@@ -72,6 +72,49 @@ through the control bus, writes words and one byte through the native
 port, and reads them back. A read takes 12 to 14 system clocks (240 ns to
 280 ns) from the command to the data.
 
+## The init sequencer
+
+With no CPU, `gateware/ddr/z80r_dram_init.sv` does the work of the LiteX
+BIOS in `sdram_init()`. The sequencer operates on the system clock of the
+core. It is the master of the control bus, and of the native port until the
+init ends.
+
+`make_init.py` makes the program of the sequencer from the headers of the
+core (`csr.h` and `sdram_phy.h`):
+
+1. Each step of `init_sequence()`: a CSR write, or a delay. A `cdelay(n)`
+   becomes 4 × n system clocks.
+2. The DFII control register to `DFII_CONTROL_SEL`. The controller then
+   drives the DRAM.
+3. The read leveling of the ECP5 PHY (only with `--level`).
+4. `init_done` to 1.
+
+The program of the hardware core has 34 steps, and the delays take
+241600 clocks (4.8 ms at 50 MHz).
+
+The read leveling writes a test word through the native port. Then, for
+each byte lane, for each bitslip (0 to 3) and each read delay (0 to 7),
+the sequencer clears the burst detector and reads the test word. A setting
+passes if the bytes of the lane are correct and the burst detector saw the
+read. The sequencer keeps the bitslip with the most passing delays, and the
+middle of the longest run of passing delays. Then the sequencer syncs the
+DQSBUFM, as the BIOS does (`DLY_SEL` to 0, FFH, 0). A lane with no passing
+setting sets `error`.
+
+The sequencer uses 623 LUT4 and 175 flip-flops (`mingw32-make
+synth-init`).
+
+`mingw32-make test` runs `tb_dram_init.sv` against the simulation core
+three times:
+
+| Run | Test |
+|---|---|
+| 0 | No leveling. `init_done` goes to 1, and the native port then works. |
+| 1 | The leveling. The bench models the PHY registers at an address that the simulation core does not use, and corrupts the read data of a lane outside a good window. The sequencer must find bitslip 2, delay 3 for lane 0, and bitslip 1, delay 5 for lane 1. One setting has correct data but no burst detect, and the sequencer must not count it. |
+| 2 | Lane 1 has no good setting. The sequencer must set `error`. |
+
+Each of 5 deliberately broken versions of the sequencer fails run 1.
+
 ## The fit test
 
 `gateware/ddr/ddr_fit.sv` puts the core on the DDR3L balls of
@@ -96,12 +139,9 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
 
 ## Open items
 
-- **The DRAM init and the read leveling.** With no CPU, a master on
-  `wb_ctrl` must write the init sequence (`init_sequence()` in the
-  generated `sdram_phy.h`), and then do the read leveling of the ECP5 PHY
-  (8 delays and 4 bit slips for each byte, with the burst detect flag). In
-  a LiteX SoC, the BIOS does this work. The module needs a small state
-  machine for the same steps.
+- **The leveling on a board.** The bench tests the leveling only against
+  a model of the PHY registers. Compare the result on the first board
+  with the result of the LiteX BIOS (`sdram_leveling`) on the same board.
 - **The DDR3L clock.** CK is 100 MHz. The JEDEC limit for the DLL-on mode
   of DDR3 is 300 MHz minimum. LiteDRAM on ECP5 boards (for example the
   OrangeCrab) operates DDR3L at about 100 MHz, below this limit. A higher

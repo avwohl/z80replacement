@@ -49,9 +49,37 @@ IVERILOG ?= iverilog
 VVP      ?= vvp
 build/tb_native.vvp: tb_native.sv $(SIM_SMALL)
 	$(IVERILOG) -g2012 -o $@ tb_native.sv $(SIM_SMALL)
-test: build/tb_native.vvp
-	@$(VVP) -n build/tb_native.vvp > build/tb_native.log 2>&1; \
-	  grep -v "^VCD" build/tb_native.log | tail -6; grep -q "^PASS" build/tb_native.log
+
+# The programs of the init sequencer (make_init.py): for the hardware core
+# with the leveling, and for the simulation core with none, and with the
+# leveling at a PHY address that tb_dram_init.sv models
+GEN_HW  := build/litedram/software/include/generated
+GEN_SIM := build/litedram_sim/software/include/generated
+build/init_hw.memh: $(CORE_V) make_init.py
+	$(PYTHON) -I make_init.py $(GEN_HW) -o $@ --level
+build/init_sim.memh: $(SIM_SMALL) make_init.py
+	$(PYTHON) -I make_init.py $(GEN_SIM) -o $@
+build/init_sim_lvl.memh: $(SIM_SMALL) make_init.py
+	$(PYTHON) -I make_init.py $(GEN_SIM) -o $@ --level --phy-base 1800
+
+# The init sequencer: no leveling (0), the leveling (1), a lane with no good
+# setting (2)
+INIT_BENCHES := build/tb_dram_init_0.vvp build/tb_dram_init_1.vvp build/tb_dram_init_2.vvp
+build/tb_dram_init_%.vvp: tb_dram_init.sv z80r_dram_init.sv $(SIM_SMALL)
+	$(IVERILOG) -g2012 -Ptb_dram_init.LEVEL=$* -o $@ tb_dram_init.sv z80r_dram_init.sv $(SIM_SMALL)
+
+BENCHES := build/tb_native.vvp $(INIT_BENCHES)
+test: $(BENCHES) build/init_sim.memh build/init_sim_lvl.memh
+	@fail=0; for b in $(BENCHES); do \
+	  $(VVP) -n $$b > $$b.log 2>&1; \
+	  grep -v "^VCD" $$b.log | grep -E "^tb_|FAIL|PASS"; \
+	  grep -q "^PASS" $$b.log || { echo "** $$b did not pass"; fail=1; }; \
+	done; exit $$fail
+
+# The sequencer alone through yosys, with the program of the hardware core
+synth-init: build/init_hw.memh
+	yosys -q -p "read_verilog -defer -sv -DSYNTHESIS z80r_dram_init.sv; chparam -set PROG \"build/init_hw.memh\" z80r_dram_init; synth_ecp5 -top z80r_dram_init" -l build/yosys-init.log
+	grep -E "LUT4|TRELLIS_FF|DP16KD" build/yosys-init.log | tail -4
 
 build/ddr_fit.json: ddr_fit.sv $(CORE_V)
 	yosys -q -p "read_verilog $(CORE_V); read_verilog -sv ddr_fit.sv; synth_ecp5 -top ddr_fit -json $@" -l build/yosys-fit.log
@@ -68,4 +96,4 @@ fit: build/ddr_fit.json $(LPF)
 clean:
 	rm -rf build
 
-.PHONY: all core sim-core test fit clean
+.PHONY: all core sim-core test synth-init fit clean
