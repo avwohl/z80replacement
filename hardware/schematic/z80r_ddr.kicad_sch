@@ -1887,7 +1887,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "z80r:+1V35"
+		(symbol "z80r:DDR_VDDQ"
 			(power global)
 			(pin_numbers
 				(hide yes)
@@ -1912,7 +1912,7 @@
 					)
 				)
 			)
-			(property "Value" "+1V35"
+			(property "Value" "DDR_VDDQ"
 				(at 0 3.556 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1944,7 +1944,7 @@
 					)
 				)
 			)
-			(property "Description" "Power symbol creates a global label with name \"+1V35\""
+			(property "Description" "Power symbol creates a global label with name \"DDR_VDDQ\""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1966,7 +1966,7 @@
 					)
 				)
 			)
-			(symbol "+1V35_0_1"
+			(symbol "DDR_VDDQ_0_1"
 				(polyline
 					(pts
 						(xy -0.762 1.27)
@@ -2007,11 +2007,11 @@
 					)
 				)
 			)
-			(symbol "+1V35_1_1"
+			(symbol "DDR_VDDQ_1_1"
 				(pin power_in line
 					(at 0 0 90)
 					(length 0)
-					(name "+1V35"
+					(name "DDR_VDDQ"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2132,6 +2132,148 @@
 					(at 0 0 270)
 					(length 0)
 					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "z80r:DDR_VDD"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "DDR_VDD"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"DDR_VDD\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "DDR_VDD_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "DDR_VDD_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "DDR_VDD"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2432,6 +2574,148 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "z80r:+1V35"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+1V35"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+1V35\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+1V35_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+1V35_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "+1V35"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:C_Small"
 			(pin_numbers
 				(hide yes)
@@ -2585,6 +2869,299 @@
 								(size 1.27 1.27)
 							)
 						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:FerriteBead_Small"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "FB"
+				(at 1.905 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "FerriteBead_Small"
+				(at 1.905 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Ferrite bead, small symbol"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "L ferrite bead inductor filter"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "FerriteBead_Small_0_1"
+				(polyline
+					(pts
+						(xy -1.8288 0.2794)
+						(xy -1.1176 1.4986)
+						(xy 1.8288 -0.2032)
+						(xy 1.1176 -1.4224)
+						(xy -1.8288 0.2794)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0.889)
+						(xy 0 1.2954)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -1.27)
+						(xy 0 -0.7874)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "FerriteBead_Small_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 1.27)
+						(xy -1.016 1.905)
+						(xy 0 2.54)
+						(xy 1.016 1.905)
+						(xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 			)
@@ -3004,15 +3581,15 @@
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDDQ")
 		(at 73.66 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e9dda4a1-60cc-5b2b-8d6a-858e0996b237")
-		(property "Reference" "#PWR0146"
+		(uuid "37ede954-3f72-5e82-b4f2-047362117b75")
+		(property "Reference" "#PWR0176"
 			(at 73.66 45.72 0)
 			(hide yes)
 			(effects
@@ -3021,7 +3598,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDDQ"
 			(at 73.66 45.72 0)
 			(effects
 				(font
@@ -3048,12 +3625,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ccd28423-fe0c-51de-b054-3b98177de3a9")
+			(uuid "bff52a53-3c18-5ca2-89a3-16f0115fe4ca")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0146")
+					(reference "#PWR0176")
 					(unit 1)
 				)
 			)
@@ -3067,8 +3644,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e5017014-f34b-5cab-b7ef-d4e76584a5b2")
-		(property "Reference" "#PWR0147"
+		(uuid "9330a70d-3aa7-5936-80a4-0383bfe8cade")
+		(property "Reference" "#PWR0177"
 			(at 68.58 139.7 0)
 			(hide yes)
 			(effects
@@ -3104,27 +3681,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "be227688-78b5-56fd-a41c-6e4c0c130a8c")
+			(uuid "9379c3ab-5e37-512d-9cfc-7462f1f93764")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0147")
+					(reference "#PWR0177")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDD")
 		(at 68.58 45.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "75579d6d-f9a9-5e8a-b3d2-6fbc135b7ca4")
-		(property "Reference" "#PWR0148"
+		(uuid "ae6f811d-52be-560f-9ffa-a5993aeb3ea8")
+		(property "Reference" "#PWR0178"
 			(at 68.58 45.72 0)
 			(hide yes)
 			(effects
@@ -3133,7 +3710,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDD"
 			(at 68.58 45.72 0)
 			(effects
 				(font
@@ -3160,12 +3737,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0882f286-9473-5aff-ba02-50f02f807125")
+			(uuid "68e08fcb-3f3c-50f3-937d-9ab528c72fbb")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0148")
+					(reference "#PWR0178")
 					(unit 1)
 				)
 			)
@@ -3200,8 +3777,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a95a19a9-e5f4-539d-a02b-f23e68d86356")
-		(property "Reference" "#PWR0149"
+		(uuid "959d6f7f-9b15-5ae0-ae32-0b94c3025187")
+		(property "Reference" "#PWR0179"
 			(at 73.66 139.7 0)
 			(hide yes)
 			(effects
@@ -3237,12 +3814,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "28d79c64-cee0-5f64-85d7-1eeff3fa23f4")
+			(uuid "998fa61a-8d08-5650-aaf3-b388c30d4d2c")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0149")
+					(reference "#PWR0179")
 					(unit 1)
 				)
 			)
@@ -3529,8 +4106,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0a4f2672-c016-51b8-8ba8-e6ba48cb3cb1")
-		(property "Reference" "#PWR0150"
+		(uuid "807d4556-0d1e-5fa1-9b7a-65ca1ce98d17")
+		(property "Reference" "#PWR0180"
 			(at 86.36 127 0)
 			(hide yes)
 			(effects
@@ -3566,12 +4143,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e5b2f7d4-4f01-5cd3-9c64-77e9a7364783")
+			(uuid "7ead1d08-f367-58e2-9035-a6b529218123")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0150")
+					(reference "#PWR0180")
 					(unit 1)
 				)
 			)
@@ -3815,8 +4392,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eaffc118-f258-5634-a7bb-0e2a9e130200")
-		(property "Reference" "#PWR0151"
+		(uuid "a58b20ac-50b6-52b0-8768-767088b4f3aa")
+		(property "Reference" "#PWR0181"
 			(at 86.36 129.54 0)
 			(hide yes)
 			(effects
@@ -3852,12 +4429,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "188c51b4-c454-540a-bcb4-2fabb8e965af")
+			(uuid "257e2264-cf02-51f4-8f4b-07b4711a3a60")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0151")
+					(reference "#PWR0181")
 					(unit 1)
 				)
 			)
@@ -4425,8 +5002,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9f06c828-b5ff-5b57-9387-b7a0dbc3eab5")
-		(property "Reference" "#PWR0152"
+		(uuid "2c9d706a-1fbe-50c4-bb31-cbd498787ff9")
+		(property "Reference" "#PWR0182"
 			(at 138.43 50.8 0)
 			(hide yes)
 			(effects
@@ -4462,12 +5039,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a535f248-b431-58b7-b351-9d5df5952334")
+			(uuid "14cbc8b2-2385-52a6-9dc8-028024e65976")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0152")
+					(reference "#PWR0182")
 					(unit 1)
 				)
 			)
@@ -4548,8 +5125,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7d41faaa-0c3b-5401-a347-2b734ac29524")
-		(property "Reference" "#PWR0153"
+		(uuid "89a84fd0-d389-50b2-8017-c6d028dbc0d5")
+		(property "Reference" "#PWR0183"
 			(at 167.64 45.72 0)
 			(hide yes)
 			(effects
@@ -4585,12 +5162,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a70873d-28e2-5f69-b53e-b0949a765308")
+			(uuid "adb35520-92f6-5064-87a0-4b447a18c34b")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0153")
+					(reference "#PWR0183")
 					(unit 1)
 				)
 			)
@@ -4604,8 +5181,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d8e979ea-791b-5778-bad2-db4a07eff5b4")
-		(property "Reference" "#PWR0154"
+		(uuid "083e23a2-f598-5b49-b74f-bbd5f90c36c8")
+		(property "Reference" "#PWR0184"
 			(at 167.64 50.8 0)
 			(hide yes)
 			(effects
@@ -4641,12 +5218,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "60863060-ffcc-5574-9329-cae4f4fa73a4")
+			(uuid "2a974512-73bd-50f4-b2ed-0e7892d4b57c")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0154")
+					(reference "#PWR0184")
 					(unit 1)
 				)
 			)
@@ -4727,8 +5304,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "899d8144-f70c-53b9-a6e2-902f8683d21a")
-		(property "Reference" "#PWR0155"
+		(uuid "19bbd48a-fd9d-52be-9838-a2a71651cad7")
+		(property "Reference" "#PWR0185"
 			(at 198.12 45.72 0)
 			(hide yes)
 			(effects
@@ -4764,12 +5341,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0eeeeca7-929e-5d8b-8f09-d6968ec57037")
+			(uuid "4534fd47-2555-53ff-94f6-b1c523e687e5")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0155")
+					(reference "#PWR0185")
 					(unit 1)
 				)
 			)
@@ -4783,8 +5360,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "740ff35f-36e4-5a5d-85dc-5e3f9a6547c7")
-		(property "Reference" "#PWR0156"
+		(uuid "e33d9de9-70e3-5b7e-9f0e-8775634daea2")
+		(property "Reference" "#PWR0186"
 			(at 198.12 50.8 0)
 			(hide yes)
 			(effects
@@ -4820,12 +5397,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ddc5acfa-233d-54ca-9401-9f5226a3a9fd")
+			(uuid "75432124-af63-5918-b192-e6fe10f18545")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0156")
+					(reference "#PWR0186")
 					(unit 1)
 				)
 			)
@@ -4839,8 +5416,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f19e37b5-baf8-57c6-91a6-28bd1629816f")
-		(property "Reference" "C34"
+		(uuid "7ea4a525-7b98-53fd-b8b6-81a7fad76499")
+		(property "Reference" "C49"
 			(at 227.33 39.37 0)
 			(effects
 				(font
@@ -4884,15 +5461,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "cd378a60-a797-51fd-a841-40aabd8f7c7f")
+			(uuid "d716e0ca-8469-52e9-998d-849bff49ca50")
 		)
 		(pin "2"
-			(uuid "3043c031-99c8-5fd8-8e2c-e7d626c272a4")
+			(uuid "9b3a1572-537f-51b5-85a5-58f5c575d4ca")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C34")
+					(reference "C49")
 					(unit 1)
 				)
 			)
@@ -4906,8 +5483,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "018cae7f-1c69-5521-9496-e26cd402e801")
-		(property "Reference" "#PWR0157"
+		(uuid "cc0d3232-b694-5cbe-a277-8242ec05e25b")
+		(property "Reference" "#PWR0187"
 			(at 227.33 45.72 0)
 			(hide yes)
 			(effects
@@ -4943,12 +5520,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "25ab792d-eafc-50dd-a7a6-fdf3959bcafb")
+			(uuid "e23618b8-11b2-5396-ad98-cb015222e13e")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0157")
+					(reference "#PWR0187")
 					(unit 1)
 				)
 			)
@@ -4962,8 +5539,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3b9ec7eb-dd96-5beb-a7d0-612fe17ad11a")
-		(property "Reference" "#PWR0158"
+		(uuid "2cb25b79-a87d-5807-b421-66a4f4ea4d89")
+		(property "Reference" "#PWR0188"
 			(at 227.33 50.8 0)
 			(hide yes)
 			(effects
@@ -4999,12 +5576,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4d0bb5bf-0ad7-5cca-a6e8-8e51fae3cd18")
+			(uuid "8bbf1530-7502-536a-87d7-fef58641895e")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0158")
+					(reference "#PWR0188")
 					(unit 1)
 				)
 			)
@@ -5018,8 +5595,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5099b4a3-cdc6-59ea-b34d-e532ee837e70")
-		(property "Reference" "C35"
+		(uuid "c589ae0d-2972-562e-9495-0fcb1d14729d")
+		(property "Reference" "C50"
 			(at 257.81 39.37 0)
 			(effects
 				(font
@@ -5027,7 +5604,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 257.81 41.91 0)
 			(effects
 				(font
@@ -5063,15 +5640,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "f4845569-8d83-5f38-a945-87a28f71b446")
+			(uuid "7aacd733-eb1b-5086-bed5-6a64a1002c01")
 		)
 		(pin "2"
-			(uuid "ea4b5637-5c18-5015-9812-b07cb6d664a4")
+			(uuid "48ff3554-8120-5fbd-b6ba-8d92a89155d8")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C35")
+					(reference "C50")
 					(unit 1)
 				)
 			)
@@ -5085,8 +5662,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5602a65a-9013-59c9-9f97-3ce54257b27e")
-		(property "Reference" "#PWR0159"
+		(uuid "e0301ab0-5fa8-5446-951a-5e779ea3de9d")
+		(property "Reference" "#PWR0189"
 			(at 257.81 45.72 0)
 			(hide yes)
 			(effects
@@ -5122,12 +5699,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "103164f7-af09-5265-9448-8e2cf9966dde")
+			(uuid "3b4f96ec-ded1-59e5-bbd8-5502814172c2")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0159")
+					(reference "#PWR0189")
 					(unit 1)
 				)
 			)
@@ -5141,8 +5718,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "52178eb5-08ac-54be-8926-2c35f42522a7")
-		(property "Reference" "#PWR0160"
+		(uuid "cbf40f77-996f-5acd-a278-c7c3007cf2a9")
+		(property "Reference" "#PWR0190"
 			(at 257.81 50.8 0)
 			(hide yes)
 			(effects
@@ -5178,12 +5755,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "30e09bce-c377-5e4e-96c5-e5d76b1234e6")
+			(uuid "9ff1f3d2-bb9d-5cbf-bf9a-436204a804da")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0160")
+					(reference "#PWR0190")
 					(unit 1)
 				)
 			)
@@ -5285,8 +5862,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "eea6fafc-f02d-564b-ab51-d8909a98d5ed")
-		(property "Reference" "#PWR0161"
+		(uuid "7b6c6215-ca70-5954-a063-ea912ba18fc0")
+		(property "Reference" "#PWR0191"
 			(at 288.29 50.8 0)
 			(hide yes)
 			(effects
@@ -5322,12 +5899,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c480f41-f3bf-5a38-be4c-6dc4540c8268")
+			(uuid "4f3e77c1-f2cc-5570-ad96-ed626b9c6f1a")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0161")
+					(reference "#PWR0191")
 					(unit 1)
 				)
 			)
@@ -5429,8 +6006,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "99b70b68-280a-5601-bf5e-6cb904e6d27d")
-		(property "Reference" "#PWR0162"
+		(uuid "b06de314-2433-5b77-9ebc-2d8fda95b6ff")
+		(property "Reference" "#PWR0192"
 			(at 317.5 50.8 0)
 			(hide yes)
 			(effects
@@ -5466,12 +6043,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8c975ea9-df2d-5a27-8310-dbfe8dfba5a1")
+			(uuid "0f27e976-715b-56a1-b2b1-13022c65db54")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0162")
+					(reference "#PWR0192")
 					(unit 1)
 				)
 			)
@@ -5703,8 +6280,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "03681608-18f2-5e4f-95e5-3e21f8a4eb7b")
-		(property "Reference" "C36"
+		(uuid "7e445163-bb33-577d-8daa-cf11d5db718b")
+		(property "Reference" "C51"
 			(at 55.88 157.48 0)
 			(effects
 				(font
@@ -5748,15 +6325,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "499fb8fe-09e2-5e12-8aff-8ea477efbee2")
+			(uuid "6e30027d-c778-544a-8d13-342b028a0192")
 		)
 		(pin "2"
-			(uuid "c4dd0da8-d579-5097-a763-dae8cbe76c7e")
+			(uuid "d25d5825-1c7f-53f7-8f51-84a1559c10d1")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C36")
+					(reference "C51")
 					(unit 1)
 				)
 			)
@@ -5772,7 +6349,7 @@
 			)
 			(justify left)
 		)
-		(uuid "99f8e0a7-5e56-57b9-bcfe-bd2b76210d43")
+		(uuid "9e7094b5-7d92-51ec-aee6-3841d8b639c6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 55.88 163.83 0)
 			(hide yes)
@@ -5791,8 +6368,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0e31c6a0-b974-5ce5-88d2-5ffdb4f19594")
-		(property "Reference" "#PWR0163"
+		(uuid "6d37960f-0c8c-5b10-be44-6b44986e46ab")
+		(property "Reference" "#PWR0193"
 			(at 55.88 168.91 0)
 			(hide yes)
 			(effects
@@ -5828,27 +6405,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "ee85a1ef-44b2-59f7-a6bb-ce1a759968b7")
+			(uuid "cfa4e554-fb7f-5c01-916f-286720c35733")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0163")
+					(reference "#PWR0193")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
+		(lib_id "Device:FerriteBead_Small")
 		(at 85.09 166.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "51e78fb2-7aae-5ec4-967c-80ccdecdf153")
-		(property "Reference" "C37"
+		(uuid "03efe128-81b5-53b6-9227-fde24d374001")
+		(property "Reference" "FB1"
 			(at 85.09 157.48 0)
 			(effects
 				(font
@@ -5856,7 +6433,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "600R@100MHz"
 			(at 85.09 160.02 0)
 			(effects
 				(font
@@ -5864,7 +6441,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
 			(at 85.09 166.37 0)
 			(hide yes)
 			(effects
@@ -5882,7 +6459,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "VDD of the DDR3L"
 			(at 85.09 166.37 0)
 			(hide yes)
 			(effects
@@ -5892,15 +6469,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "ac582e6d-8c7e-5916-8a97-e70f2ff918f7")
+			(uuid "77c8b71c-9cd7-58d5-9e06-4b4e2d220966")
 		)
 		(pin "2"
-			(uuid "19440cc9-cffe-514f-8769-ae2a1ded13b2")
+			(uuid "b832b28e-24c5-5630-90fc-8fb76e134461")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C37")
+					(reference "FB1")
 					(unit 1)
 				)
 			)
@@ -5914,8 +6491,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d8f8d188-87e9-542c-9d5d-0e43a6a52999")
-		(property "Reference" "#PWR0164"
+		(uuid "c3b7589f-7e27-5e04-97aa-bed6d3672c70")
+		(property "Reference" "#PWR0194"
 			(at 85.09 163.83 0)
 			(hide yes)
 			(effects
@@ -5951,27 +6528,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "57e15c65-bbc5-599b-92cc-7f6523c6f069")
+			(uuid "b4e3e850-7e36-5f2a-b34a-a8766360fd15")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0164")
+					(reference "#PWR0194")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:GND")
-		(at 85.09 168.91 0)
+		(lib_id "z80r:DDR_VDD")
+		(at 85.09 168.91 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a70539e7-aa4b-5e52-8572-a82ef6744f21")
-		(property "Reference" "#PWR0165"
+		(uuid "9396b7d0-a1e0-5851-ad6e-84c10b33f439")
+		(property "Reference" "#PWR0195"
 			(at 85.09 168.91 0)
 			(hide yes)
 			(effects
@@ -5980,7 +6557,7 @@
 				)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "DDR_VDD"
 			(at 85.09 168.91 0)
 			(effects
 				(font
@@ -6007,27 +6584,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "fecd192b-62eb-5532-98ed-17a96b939914")
+			(uuid "8c20a643-ced1-5160-9b9e-db93800ae0b7")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0165")
+					(reference "#PWR0195")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Small")
+		(lib_id "Device:FerriteBead_Small")
 		(at 115.57 166.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5a25ff84-0e4d-5661-aad6-95a4b56bf3a1")
-		(property "Reference" "C38"
+		(uuid "13e45a81-9079-5473-abac-f91db472f458")
+		(property "Reference" "FB2"
 			(at 115.57 157.48 0)
 			(effects
 				(font
@@ -6035,7 +6612,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "600R@100MHz"
 			(at 115.57 160.02 0)
 			(effects
 				(font
@@ -6043,7 +6620,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
 			(at 115.57 166.37 0)
 			(hide yes)
 			(effects
@@ -6061,7 +6638,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "VDDQ of the DDR3L"
 			(at 115.57 166.37 0)
 			(hide yes)
 			(effects
@@ -6071,15 +6648,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "0408e6ef-c262-5f64-88f4-079bf6508c02")
+			(uuid "3693c1e7-1f81-53bd-9f5e-0d1e7bb1b3ad")
 		)
 		(pin "2"
-			(uuid "0f1f75e8-d2f0-51bf-a383-10775cc85f8d")
+			(uuid "214cb1f2-db79-5230-9288-74a89393a162")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C38")
+					(reference "FB2")
 					(unit 1)
 				)
 			)
@@ -6093,8 +6670,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "93ebbc2c-e7bf-594f-8a37-a72817bef6ef")
-		(property "Reference" "#PWR0166"
+		(uuid "9541099e-7425-5094-92ae-27b17ecc7138")
+		(property "Reference" "#PWR0196"
 			(at 115.57 163.83 0)
 			(hide yes)
 			(effects
@@ -6130,27 +6707,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "410f6362-91e6-55d5-b531-6692b6e10081")
+			(uuid "2b5a113a-5f9b-5f9c-86a6-663dd282c58d")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0166")
+					(reference "#PWR0196")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:GND")
-		(at 115.57 168.91 0)
+		(lib_id "z80r:DDR_VDDQ")
+		(at 115.57 168.91 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cd0788a3-0681-54e4-9a75-0687e173e6cc")
-		(property "Reference" "#PWR0167"
+		(uuid "56f9ff1c-6aa0-59a5-ac8e-f91dad7ea491")
+		(property "Reference" "#PWR0197"
 			(at 115.57 168.91 0)
 			(hide yes)
 			(effects
@@ -6159,7 +6736,7 @@
 				)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "DDR_VDDQ"
 			(at 115.57 168.91 0)
 			(effects
 				(font
@@ -6186,12 +6763,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c6c541b-74e0-5207-8e50-2b002c6d7403")
+			(uuid "60de6670-3470-507d-bc39-3e6746f5c1b4")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0167")
+					(reference "#PWR0197")
 					(unit 1)
 				)
 			)
@@ -6205,8 +6782,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f1442899-e3af-5354-8fdc-e6e6bb77a704")
-		(property "Reference" "C39"
+		(uuid "f051bc5f-44be-507a-b25e-5430a19f61da")
+		(property "Reference" "C52"
 			(at 144.78 157.48 0)
 			(effects
 				(font
@@ -6214,7 +6791,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "22uF"
 			(at 144.78 160.02 0)
 			(effects
 				(font
@@ -6222,7 +6799,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 144.78 166.37 0)
 			(hide yes)
 			(effects
@@ -6250,15 +6827,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "5c2fc8b5-d239-5652-9521-4673e4a7516f")
+			(uuid "c527699d-55b5-5073-8726-c637fdb6602c")
 		)
 		(pin "2"
-			(uuid "4393585c-2a8a-5522-8266-38876fcaee69")
+			(uuid "dc144b50-c8e4-5f05-8bc6-1107dff86ffe")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C39")
+					(reference "C52")
 					(unit 1)
 				)
 			)
@@ -6272,8 +6849,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a45c9ab4-2c7a-52dc-aad0-48056533a2aa")
-		(property "Reference" "#PWR0168"
+		(uuid "1990f8db-37b8-5f8d-b25f-0c254d76bdb6")
+		(property "Reference" "#PWR0198"
 			(at 144.78 163.83 0)
 			(hide yes)
 			(effects
@@ -6309,12 +6886,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7678785a-9056-5cf1-9587-1365d68c7a16")
+			(uuid "53c73f45-01f5-5d5b-83d6-a710c4b6cf03")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0168")
+					(reference "#PWR0198")
 					(unit 1)
 				)
 			)
@@ -6328,8 +6905,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c1e225ad-b0b6-5b5a-ac7c-6fc2b3aafea1")
-		(property "Reference" "#PWR0169"
+		(uuid "f0214567-6c0b-5aba-bc10-5eb447a3c965")
+		(property "Reference" "#PWR0199"
 			(at 144.78 168.91 0)
 			(hide yes)
 			(effects
@@ -6365,12 +6942,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1f2c6ae5-94af-58fd-be5f-9ef9e07fdf7a")
+			(uuid "61e19fc0-b890-55ee-a8fe-02dc2ef7af75")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0169")
+					(reference "#PWR0199")
 					(unit 1)
 				)
 			)
@@ -6384,8 +6961,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d9ff7cb8-cc3f-5de4-81b6-94a7557036f5")
-		(property "Reference" "C40"
+		(uuid "689646d4-89c1-52f3-8f91-5e14a74b1f8d")
+		(property "Reference" "C53"
 			(at 175.26 157.48 0)
 			(effects
 				(font
@@ -6393,7 +6970,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "22uF"
 			(at 175.26 160.02 0)
 			(effects
 				(font
@@ -6401,7 +6978,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 175.26 166.37 0)
 			(hide yes)
 			(effects
@@ -6429,15 +7006,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "e631d49a-dabb-5951-8907-fc0a05fc4fda")
+			(uuid "57efc798-6c03-5e10-b35b-f34917a2f248")
 		)
 		(pin "2"
-			(uuid "e2e7301b-de28-5062-9030-94b6892a835b")
+			(uuid "07270c5c-fe8f-5068-bf04-b9655b383b26")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C40")
+					(reference "C53")
 					(unit 1)
 				)
 			)
@@ -6451,8 +7028,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b02b95bf-7e31-596d-b08a-a12b2b5a733a")
-		(property "Reference" "#PWR0170"
+		(uuid "38cd4c42-bd8d-5ddd-8de0-641f04aa4976")
+		(property "Reference" "#PWR0200"
 			(at 175.26 163.83 0)
 			(hide yes)
 			(effects
@@ -6488,12 +7065,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8713aff6-198f-5361-9829-bb8b1bbbd947")
+			(uuid "9620dd0d-c69a-586d-a6a0-645e4c8bc93b")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0170")
+					(reference "#PWR0200")
 					(unit 1)
 				)
 			)
@@ -6507,8 +7084,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "daeca53f-c73c-5e84-b77a-f996003c686c")
-		(property "Reference" "#PWR0171"
+		(uuid "5a6cbbea-ad44-5a36-8db0-06c3e46a3c40")
+		(property "Reference" "#PWR0201"
 			(at 175.26 168.91 0)
 			(hide yes)
 			(effects
@@ -6544,12 +7121,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "67b2c939-8f35-5164-8112-e8a84e11f6cf")
+			(uuid "5baba664-5f2c-5fcc-af26-c83318ae4f04")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0171")
+					(reference "#PWR0201")
 					(unit 1)
 				)
 			)
@@ -6563,8 +7140,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4895a866-dbb5-55b8-9870-d9207e0a5c62")
-		(property "Reference" "C41"
+		(uuid "27b56db0-fdd8-5f7a-915c-93f7f781b19d")
+		(property "Reference" "C54"
 			(at 205.74 157.48 0)
 			(effects
 				(font
@@ -6572,7 +7149,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 205.74 160.02 0)
 			(effects
 				(font
@@ -6608,15 +7185,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "e4dc6a58-5fb3-57a0-8beb-1bf4f2d6e1c5")
+			(uuid "84ccbc4d-bcd9-5c9f-9321-017478a7c501")
 		)
 		(pin "2"
-			(uuid "a9a79158-a334-515e-9003-0de8dd0649e7")
+			(uuid "d0d7a559-873e-5b45-9964-af00b963a4cd")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C41")
+					(reference "C54")
 					(unit 1)
 				)
 			)
@@ -6630,8 +7207,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "763f4980-4be1-5bf5-baf4-4bfdbdbdfa81")
-		(property "Reference" "#PWR0172"
+		(uuid "c7f41cc8-dc45-5ef1-835b-803845520eae")
+		(property "Reference" "#PWR0202"
 			(at 205.74 163.83 0)
 			(hide yes)
 			(effects
@@ -6667,12 +7244,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aef0996e-651e-5ffb-b5ab-c6dc3bea02ea")
+			(uuid "07d4520b-3071-5b40-a553-b6d32c1a0f60")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0172")
+					(reference "#PWR0202")
 					(unit 1)
 				)
 			)
@@ -6686,8 +7263,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d53d4923-5f51-5e56-a4d7-52bb74cb5874")
-		(property "Reference" "#PWR0173"
+		(uuid "de25172d-3fde-5677-bd90-a80a45e14679")
+		(property "Reference" "#PWR0203"
 			(at 205.74 168.91 0)
 			(hide yes)
 			(effects
@@ -6723,12 +7300,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bdd19caa-742e-5133-8e78-c7a01a00b2c4")
+			(uuid "cd2a7619-44b8-50f3-a448-e749171845ae")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0173")
+					(reference "#PWR0203")
 					(unit 1)
 				)
 			)
@@ -6742,8 +7319,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8fc0fc3e-4a88-5aa7-9061-d857f9263936")
-		(property "Reference" "C42"
+		(uuid "6b7a368f-1a6b-5ded-8102-66e0c36bb709")
+		(property "Reference" "C55"
 			(at 234.95 157.48 0)
 			(effects
 				(font
@@ -6751,7 +7328,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 234.95 160.02 0)
 			(effects
 				(font
@@ -6787,15 +7364,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "096fb420-ae4a-525d-99a7-9506584dc480")
+			(uuid "b6989afb-34b6-5b39-aa3b-5ca0c8882dbd")
 		)
 		(pin "2"
-			(uuid "efc0e50f-2707-57c9-851e-fce8a4507e0c")
+			(uuid "863d86f9-7ba9-5903-a253-ea02af83218e")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C42")
+					(reference "C55")
 					(unit 1)
 				)
 			)
@@ -6809,8 +7386,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "15ba4720-a792-5082-ad12-86c7ba4f2d69")
-		(property "Reference" "#PWR0174"
+		(uuid "c26c4c8d-048e-52c0-8050-7ca0eda19e25")
+		(property "Reference" "#PWR0204"
 			(at 234.95 163.83 0)
 			(hide yes)
 			(effects
@@ -6846,12 +7423,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b054972e-603d-5df2-a472-02f25c2d18f1")
+			(uuid "bda0e41c-34cf-5033-bdcc-70eac3cba1fb")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0174")
+					(reference "#PWR0204")
 					(unit 1)
 				)
 			)
@@ -6865,8 +7442,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2d603414-5a8e-5f77-95f6-a6f07a7fdf27")
-		(property "Reference" "#PWR0175"
+		(uuid "89b2c20b-be2b-546b-97ac-264812995989")
+		(property "Reference" "#PWR0205"
 			(at 234.95 168.91 0)
 			(hide yes)
 			(effects
@@ -6902,12 +7479,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aa4e15e4-bdd5-5c39-a5d0-04f49905e66f")
+			(uuid "db6b562e-e657-5edf-bfcc-26173347d5cf")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0175")
+					(reference "#PWR0205")
 					(unit 1)
 				)
 			)
@@ -6921,8 +7498,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "02ca2790-8780-59be-a96e-e05c3d360043")
-		(property "Reference" "C43"
+		(uuid "c79cbe87-fd0d-51f1-a4ee-fec94adbba9d")
+		(property "Reference" "C56"
 			(at 265.43 157.48 0)
 			(effects
 				(font
@@ -6966,30 +7543,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "0d932bcb-1035-5466-bfb6-671f95f35cbc")
+			(uuid "873ef14b-5f52-5a34-b502-a37a712cc2e7")
 		)
 		(pin "2"
-			(uuid "29ff9d7b-1a4b-5733-8f84-07896f5fcec9")
+			(uuid "082b56c9-d8fb-5ebd-9f6b-8ea36d1fda01")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C43")
+					(reference "C56")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDD")
 		(at 265.43 163.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "37ede954-3f72-5e82-b4f2-047362117b75")
-		(property "Reference" "#PWR0176"
+		(uuid "2d36319f-c12f-5927-9689-47168b755a05")
+		(property "Reference" "#PWR0206"
 			(at 265.43 163.83 0)
 			(hide yes)
 			(effects
@@ -6998,7 +7575,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDD"
 			(at 265.43 163.83 0)
 			(effects
 				(font
@@ -7025,12 +7602,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bff52a53-3c18-5ca2-89a3-16f0115fe4ca")
+			(uuid "452cb811-08d9-59a6-9081-cdec52e22039")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0176")
+					(reference "#PWR0206")
 					(unit 1)
 				)
 			)
@@ -7044,8 +7621,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9330a70d-3aa7-5936-80a4-0383bfe8cade")
-		(property "Reference" "#PWR0177"
+		(uuid "8fbd0e25-9bdf-513c-ac44-2ea4c51461c0")
+		(property "Reference" "#PWR0207"
 			(at 265.43 168.91 0)
 			(hide yes)
 			(effects
@@ -7081,12 +7658,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9379c3ab-5e37-512d-9cfc-7462f1f93764")
+			(uuid "4f2a6cc2-dc84-5b87-92ef-9479e7e76bbb")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0177")
+					(reference "#PWR0207")
 					(unit 1)
 				)
 			)
@@ -7100,8 +7677,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e8dab7ff-937b-5619-9ecb-89754d13297c")
-		(property "Reference" "C44"
+		(uuid "9b11638e-2f9d-550f-958f-ff31444e21c6")
+		(property "Reference" "C57"
 			(at 295.91 157.48 0)
 			(effects
 				(font
@@ -7145,30 +7722,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "2bdb1f67-7c3b-5024-af6a-5599bd10f3fe")
+			(uuid "be71f545-c78d-52f6-8b5b-59e48c3757c8")
 		)
 		(pin "2"
-			(uuid "4d9187c6-f260-5587-b236-8fcec5932dec")
+			(uuid "f9020d70-5d52-5af5-981c-92191ebf47be")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C44")
+					(reference "C57")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDD")
 		(at 295.91 163.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ae6f811d-52be-560f-9ffa-a5993aeb3ea8")
-		(property "Reference" "#PWR0178"
+		(uuid "e55c05bc-289a-5a57-8377-c7ce0b8d1fc7")
+		(property "Reference" "#PWR0208"
 			(at 295.91 163.83 0)
 			(hide yes)
 			(effects
@@ -7177,7 +7754,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDD"
 			(at 295.91 163.83 0)
 			(effects
 				(font
@@ -7204,12 +7781,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "68e08fcb-3f3c-50f3-937d-9ab528c72fbb")
+			(uuid "df8a3269-028d-57f3-b607-4657df8d1110")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0178")
+					(reference "#PWR0208")
 					(unit 1)
 				)
 			)
@@ -7223,8 +7800,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "959d6f7f-9b15-5ae0-ae32-0b94c3025187")
-		(property "Reference" "#PWR0179"
+		(uuid "0a16a744-fb2b-5eb1-a174-70c2094744c7")
+		(property "Reference" "#PWR0209"
 			(at 295.91 168.91 0)
 			(hide yes)
 			(effects
@@ -7260,12 +7837,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "998fa61a-8d08-5650-aaf3-b388c30d4d2c")
+			(uuid "bf85fbaa-885c-5adc-aefe-a6d3426b2113")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0179")
+					(reference "#PWR0209")
 					(unit 1)
 				)
 			)
@@ -7279,8 +7856,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "44a46313-19e8-5f0e-ac0b-09c6015ded1c")
-		(property "Reference" "C45"
+		(uuid "000d4943-25b8-5370-8dfa-4573d22bb99c")
+		(property "Reference" "C58"
 			(at 325.12 157.48 0)
 			(effects
 				(font
@@ -7288,7 +7865,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 325.12 160.02 0)
 			(effects
 				(font
@@ -7324,30 +7901,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "86a0b6e2-bf14-51a7-80f1-ea66d0bc62fe")
+			(uuid "ef55ad41-f813-501b-b4ff-dd7ccb2b1200")
 		)
 		(pin "2"
-			(uuid "e6db5cce-42cd-5a69-aba3-d55f7ff5a187")
+			(uuid "7ff6a5f0-55d7-5076-98d5-f95b3b1e8418")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C45")
+					(reference "C58")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDD")
 		(at 325.12 163.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "807d4556-0d1e-5fa1-9b7a-65ca1ce98d17")
-		(property "Reference" "#PWR0180"
+		(uuid "a6cd3295-28f1-573d-8e63-26226e1e4a80")
+		(property "Reference" "#PWR0210"
 			(at 325.12 163.83 0)
 			(hide yes)
 			(effects
@@ -7356,7 +7933,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDD"
 			(at 325.12 163.83 0)
 			(effects
 				(font
@@ -7383,12 +7960,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7ead1d08-f367-58e2-9035-a6b529218123")
+			(uuid "eba234ab-c6db-58dc-b1ce-03630d178fec")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0180")
+					(reference "#PWR0210")
 					(unit 1)
 				)
 			)
@@ -7402,8 +7979,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a58b20ac-50b6-52b0-8768-767088b4f3aa")
-		(property "Reference" "#PWR0181"
+		(uuid "385f8812-6489-529a-993b-7756ade0fe96")
+		(property "Reference" "#PWR0211"
 			(at 325.12 168.91 0)
 			(hide yes)
 			(effects
@@ -7439,12 +8016,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "257e2264-cf02-51f4-8f4b-07b4711a3a60")
+			(uuid "1ed6c5d9-64b5-5ad5-a3d6-868e0758b2a5")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0181")
+					(reference "#PWR0211")
 					(unit 1)
 				)
 			)
@@ -7458,8 +8035,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "27846dff-835e-5c8c-a0a4-a4da634fd013")
-		(property "Reference" "C46"
+		(uuid "defd596f-c50d-5223-b23a-6ccd43c4616a")
+		(property "Reference" "C59"
 			(at 355.6 157.48 0)
 			(effects
 				(font
@@ -7467,7 +8044,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "1uF"
 			(at 355.6 160.02 0)
 			(effects
 				(font
@@ -7503,30 +8080,30 @@
 			)
 		)
 		(pin "1"
-			(uuid "5401e9b6-e034-580e-8c42-cdefd554618d")
+			(uuid "32983776-1ad3-5ee8-a524-87ec3612ecbd")
 		)
 		(pin "2"
-			(uuid "a639c5fc-e852-5921-b41c-1b96f696b4b2")
+			(uuid "daf55e70-fc27-5ca6-a604-37ae37bd5400")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "C46")
+					(reference "C59")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "z80r:+1V35")
+		(lib_id "z80r:DDR_VDD")
 		(at 355.6 163.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2c9d706a-1fbe-50c4-bb31-cbd498787ff9")
-		(property "Reference" "#PWR0182"
+		(uuid "705f9cd5-f241-56a9-bc5f-baa50620db7a")
+		(property "Reference" "#PWR0212"
 			(at 355.6 163.83 0)
 			(hide yes)
 			(effects
@@ -7535,7 +8112,7 @@
 				)
 			)
 		)
-		(property "Value" "+1V35"
+		(property "Value" "DDR_VDD"
 			(at 355.6 163.83 0)
 			(effects
 				(font
@@ -7562,12 +8139,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "14cbc8b2-2385-52a6-9dc8-028024e65976")
+			(uuid "05e134a8-978f-5f82-8290-eafce756a99c")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0182")
+					(reference "#PWR0212")
 					(unit 1)
 				)
 			)
@@ -7581,8 +8158,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "89a84fd0-d389-50b2-8017-c6d028dbc0d5")
-		(property "Reference" "#PWR0183"
+		(uuid "27deeabb-4506-5ea9-8993-332dee034731")
+		(property "Reference" "#PWR0213"
 			(at 355.6 168.91 0)
 			(hide yes)
 			(effects
@@ -7618,12 +8195,842 @@
 			)
 		)
 		(pin "1"
-			(uuid "adb35520-92f6-5064-87a0-4b447a18c34b")
+			(uuid "a30e9088-cb45-530c-a14d-1822b0ddc9c6")
 		)
 		(instances
 			(project "z80r"
 				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
-					(reference "#PWR0183")
+					(reference "#PWR0213")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 55.88 213.36 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "750b1e10-2a35-5e6a-b3e1-779df4a317cc")
+		(property "Reference" "C60"
+			(at 55.88 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1uF"
+			(at 55.88 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 55.88 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 55.88 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c6552326-939e-55d7-9390-53623732da2d")
+		)
+		(pin "2"
+			(uuid "ed46a9dd-fc79-57eb-b0d2-312b1135e56e")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "C60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:DDR_VDD")
+		(at 55.88 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8654959c-c5e9-593b-a449-c8414f976d3b")
+		(property "Reference" "#PWR0214"
+			(at 55.88 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DDR_VDD"
+			(at 55.88 210.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 55.88 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "07060b4a-d602-5cb2-bbde-f0c1915eb648")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0214")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 55.88 215.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "b0fec991-cfe5-5612-a461-b8627bd1bc84")
+		(property "Reference" "#PWR0215"
+			(at 55.88 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 55.88 215.9 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 55.88 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "faf061a8-1605-52d4-b96d-2cf378a48bd3")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0215")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 85.09 213.36 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aeadbee2-9368-53e1-8dd4-2af53b4df4e4")
+		(property "Reference" "C61"
+			(at 85.09 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1uF"
+			(at 85.09 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 85.09 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 85.09 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e05838fa-4a2b-53db-815b-cc9a3aaa3014")
+		)
+		(pin "2"
+			(uuid "f86477eb-3931-5be5-8213-bacaa0e04b9a")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "C61")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:DDR_VDD")
+		(at 85.09 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "08392d2a-2d6c-52b0-a49d-1ae062fd6666")
+		(property "Reference" "#PWR0216"
+			(at 85.09 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DDR_VDD"
+			(at 85.09 210.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 85.09 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6d8a7935-77b2-50f0-bfc4-e05257553b85")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0216")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 85.09 215.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3b71a6db-4708-5a4f-9852-06574a8ff16a")
+		(property "Reference" "#PWR0217"
+			(at 85.09 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 85.09 215.9 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 85.09 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "034fcee6-c4e2-55f0-990f-1cd1c19e4602")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0217")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 115.57 213.36 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c9ed2fb1-5c4b-557e-95d2-48c408904d6d")
+		(property "Reference" "C62"
+			(at 115.57 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 115.57 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 115.57 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 115.57 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 115.57 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "15741246-5ca6-5918-8bb1-8e11b2436830")
+		)
+		(pin "2"
+			(uuid "61048129-fa1b-5b80-95c0-aec08437c288")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "C62")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:DDR_VDDQ")
+		(at 115.57 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "761eafb4-a3bc-57e8-84ff-5fa513475b2d")
+		(property "Reference" "#PWR0218"
+			(at 115.57 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DDR_VDDQ"
+			(at 115.57 210.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 115.57 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 115.57 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e4babb97-ea92-51f5-93d1-92ef07ac46e4")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0218")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 115.57 215.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "23532e6b-9de3-5bbc-96f9-0b8f565b0e25")
+		(property "Reference" "#PWR0219"
+			(at 115.57 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 115.57 215.9 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 115.57 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 115.57 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c2c392bf-24a0-5a25-b0b8-a2ea5375fad8")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0219")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 144.78 213.36 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8e62025b-cabb-5c35-a8c3-66d4c346e3e9")
+		(property "Reference" "C63"
+			(at 144.78 204.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 144.78 207.01 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 144.78 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c462db44-2a27-5c3d-8da8-06bc8d0388f5")
+		)
+		(pin "2"
+			(uuid "51218a0e-d5f5-590a-82d4-c01c05c077e3")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "C63")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:DDR_VDDQ")
+		(at 144.78 210.82 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "34303171-aa74-515b-8da7-0dafabccdca5")
+		(property "Reference" "#PWR0220"
+			(at 144.78 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "DDR_VDDQ"
+			(at 144.78 210.82 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 210.82 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c17624c0-7d7b-53f3-aa0c-f0db0f15f2ad")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0220")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "z80r:GND")
+		(at 144.78 215.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f67f60cb-bd9d-5047-8c94-8391607e31da")
+		(property "Reference" "#PWR0221"
+			(at 144.78 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 144.78 215.9 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 215.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "69302257-5201-5543-9768-9581ae037144")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#PWR0221")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 68.58 45.72 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0a4c1728-f3e3-5890-b24b-4426924d7885")
+		(property "Reference" "#FLG11"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 68.58 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f3acd7d-b582-513a-bd33-b1cf1dec5fbe")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#FLG11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 73.66 45.72 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a9d4658e-f313-5567-a0ff-b7f1d1996a04")
+		(property "Reference" "#FLG12"
+			(at 73.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 73.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 73.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 73.66 45.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bc1f1fed-e83b-56fa-b54c-efa21eb39ffe")
+		)
+		(instances
+			(project "z80r"
+				(path "/f5bfe989-2978-59ad-b75e-fb25be7939f6/94c62654-498a-572f-9195-41693cf85aa0"
+					(reference "#FLG12")
 					(unit 1)
 				)
 			)

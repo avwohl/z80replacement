@@ -34,7 +34,7 @@ import make_lpf  # noqa: E402
 
 PROJECT = "z80r"
 ZLIB = os.path.join(HERE, "z80r.kicad_sym")
-POWER = {"+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR", "VBUS", "+3V3_USB",
+POWER = {"+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR", "DDR_VDD", "DDR_VDDQ", "VBUS", "+3V3_USB",
          "+1V1_USB", "+5V_EFUSE", "GND", "GND_USB"}
 NC = None
 
@@ -189,13 +189,16 @@ def build():
         fp[ball] = cfg[func] if func in cfg else NC
     m.add("fpga", "U1", "z80r", "LFE5U-85F-6MG285C", "LFE5U-85F-6MG285C",
           "z80r:Lattice_csfBGA-285_10x10mm_P0.5mm", fp, "ECP5 FPGA")
-    # decoupling: VCC, VCCAUX, the 3.3 V banks, the 1.35 V banks
-    for v, n in (("10uF", "+1V1"), ("100nF", "+1V1"), ("100nF", "+1V1"), ("100nF", "+1V1"),
-                 ("100nF", "+1V1"), ("4.7uF", "+2V5"), ("100nF", "+2V5"), ("100nF", "+2V5"),
-                 ("10uF", "+3V3"), ("100nF", "+3V3"), ("100nF", "+3V3"), ("100nF", "+3V3"),
-                 ("100nF", "+3V3"), ("100nF", "+3V3"), ("4.7uF", "+1V35"), ("100nF", "+1V35"),
-                 ("100nF", "+1V35")):
-        m.c("fpga", v, n)
+    # decoupling, as on the OrangeCrab r0.2.1 (an LFE5U-25F in the same
+    # package): pairs of 10 nF and 100 nF at the balls, 5 on VCC, 2 on
+    # VCCAUX, 2 on the 1.35 V banks, 3 on the 3.3 V banks (5 banks here: 5),
+    # and a bulk capacitor on each rail
+    for n, pairs, bulk in (("+1V1", 5, "10uF"), ("+2V5", 2, "4.7uF"), ("+1V35", 2, "4.7uF"),
+                           ("+3V3", 5, "10uF")):
+        m.c("fpga", bulk, n)
+        for _ in range(pairs):
+            m.c("fpga", "10nF", n)
+            m.c("fpga", "100nF", n)
     # configuration: master SPI (CFG[2:0] = 010), pull-ups on PROGRAMN, INITN, DONE
     m.r("fpga", "10k", "CFG0", "GND")
     m.r("fpga", "10k", "+3V3", "CFG1")
@@ -234,8 +237,10 @@ def build():
         nm = name.replace("~{", "").replace("}", "").replace("V_{", "V").replace("_{", "")
         if nm.startswith("DQ") and nm[2:].isdigit():
             ddr[num] = "DDR_DQ%s" % nm[2:]
-        elif nm in ("VDD", "VDDQ"):
-            ddr[num] = "+1V35"
+        elif nm == "VDD":
+            ddr[num] = "DDR_VDD"
+        elif nm == "VDDQ":
+            ddr[num] = "DDR_VDDQ"
         elif nm in ("VSS", "VSSQ"):
             ddr[num] = "GND"
         elif nm in ("VREFDQ", "VREFCA"):
@@ -265,14 +270,22 @@ def build():
     m.r("ddr", "1k 1%", "+1V35", "VREF_DDR", ref="R1")
     m.r("ddr", "1k 1%", "VREF_DDR", "GND", ref="R2")
     m.c("ddr", "100nF", "VREF_DDR")
-    m.c("ddr", "100nF", "VREF_DDR")
+    m.c("ddr", "1uF", "VREF_DDR")
     m.r("ddr", "10k", "DDR_RESET_N", "GND")         # reset and CKE low at power-up
     m.r("ddr", "10k", "DDR_CKE", "GND")
     m.r("ddr", "51", "DDR_CLK_P", "DDR_CK_T")       # CK: 51 R each side to a capacitor
     m.r("ddr", "51", "DDR_CLK_N", "DDR_CK_T")
     m.c("ddr", "100nF", "DDR_CK_T")
-    for v in ("10uF", "10uF") + ("100nF",) * 8:
-        m.c("ddr", v, "+1V35")
+    # VDD and VDDQ each through a 600 R ferrite bead from 1.35 V, with the
+    # decoupling of the OrangeCrab r0.2.1
+    m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
+          "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDD"}, "VDD of the DDR3L")
+    m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
+          "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDDQ"}, "VDDQ of the DDR3L")
+    for v, n in (("22uF", "+1V35"), ("22uF", "+1V35"), ("1uF", "+1V35"), ("1uF", "+1V35"),
+                 ("100nF", "DDR_VDD"), ("100nF", "DDR_VDD"), ("1uF", "DDR_VDD"), ("1uF", "DDR_VDD"),
+                 ("1uF", "DDR_VDD"), ("1uF", "DDR_VDD"), ("100nF", "DDR_VDDQ"), ("100nF", "DDR_VDDQ")):
+        m.c("ddr", v, n)
 
     # ================================================================ power
     def buck(ref, lref, out, rtop, rbot, desc, couts=1):
@@ -396,7 +409,7 @@ def build():
 # PWR_FLAG: the rails that no power output pin drives.  Each flag goes on the
 # first power symbol (or label) of its net.
 FLAGS = ("+5V", "GND", "+3V3", "+1V1", "+1V35", "VREF_DDR", "VBUS", "GND_USB", "+1V1_USB",
-         "VREG_AVDD")
+         "VREG_AVDD", "DDR_VDD", "DDR_VDDQ")
 
 
 # --------------------------------------------------------------------- writing

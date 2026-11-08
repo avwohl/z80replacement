@@ -74,11 +74,21 @@ nets on the USB side of the isolators end with `_U`, for example
   are on GND.
 - **Configuration.** CFG[2:0] = 010 (master SPI), with 10 kΩ resistors.
   PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
-- **DDR3L.** VREF comes from two 1 kΩ 1 % resistors from 1.35 V (VREFCA,
-  VREFDQ and the VREF ball J1 of bank 3). ZQ has 240 Ω 1 % to GND. CK and
-  /CK each have 51 Ω to a 100 nF capacitor, as on the OrangeCrab. RESET#
-  and CKE have 10 kΩ pull-downs. Ball T7 (A14) has no connection on a
-  2 Gbit part.
+- **DDR3L.** The support parts follow the OrangeCrab r0.2.1
+  (orangecrab-hardware, `DRAM.sch`), an ECP5 board with DDR3L:
+  - VREF from two 1 kΩ 1 % resistors from 1.35 V, with 100 nF and 1 µF
+    (VREFCA, VREFDQ and the VREF ball J1 of bank 3)
+  - ZQ: 240 Ω 1 % to GND
+  - CK and /CK: 51 Ω each to a 100 nF capacitor
+  - VDD and VDDQ: each through a 600 Ω ferrite bead from 1.35 V. VDD has
+    2 × 100 nF and 4 × 1 µF, VDDQ has 2 × 100 nF, and the 1.35 V side has
+    2 × 22 µF and 2 × 1 µF.
+
+  The model also has 10 kΩ pull-downs on RESET# and CKE. Ball T7 (A14)
+  has no connection on a 2 Gbit part.
+- **ECP5 decoupling.** As on the OrangeCrab (`DECOUPLING.sch`): pairs of
+  10 nF and 100 nF, five on VCC, two on VCCAUX, two on the 1.35 V banks,
+  and five on the 3.3 V banks, and one bulk capacitor on each rail.
 - **Supplies.** The TLV62569 has a 0.6 V reference: 453 kΩ / 100 kΩ gives
   3.32 V, 100 kΩ / 120 kΩ gives 1.10 V, 100 kΩ / 80.6 kΩ gives 1.344 V.
 - **RP2354A.** The GPIOs of [board_pins.md](board_pins.md). CC1 and CC2
@@ -96,8 +106,9 @@ Check these items against the data sheets before the layout:
    master SPI (000 JTAG only, 001 slave SPI, 101 slave serial, 111 slave
    parallel). The text of that table was hard to read, so check the value
    in the ECP5 sysCONFIG usage guide (FPGA-TN-02039).
-2. **ECP5 decoupling and supplies.** Check the capacitors, the power-up
-   order and VCCAUX against the ECP5 hardware checklist (TN1269). The
+2. **ECP5 decoupling and supplies.** The decoupling copies the OrangeCrab.
+   Check it, the power-up order and VCCAUX against the ECP5 hardware
+   checklist (TN1269). The
    csfBGA285 pinout file has no VCCJ ball. The ECP5 sysIO usage guide
    (TN1262) gives VCCIO8 as the supply of the JTAG balls, and VCCIO8 is
    3.3 V. The model has the JTAG resistors of TN1269: 4.7 kΩ pull-ups on
@@ -127,9 +138,9 @@ Check these items against the data sheets before the layout:
    resistor, and from table 4 two 22 µF on the 1.1 V output and one 22 µF
    on the 1.35 V and 3.3 V outputs. Check the saturation current of the
    2016 inductors against the load of each rail.
-7. **DDR3L.** The CK termination, the VREF divider, and the decoupling.
-   Compare them with the OrangeCrab schematic and the data sheet of the
-   selected part.
+7. **DDR3L.** The support parts copy the OrangeCrab r0.2.1, which has a
+   1 Gbit part. Check them against the data sheet of the selected 2 Gbit
+   part.
 8. **Footprints from the placement study.** The inductor footprint
    (`L_Cenker_CKCS201610`) takes the place of the Murata DFE201610E and the
    Abracon parts of [cost.md](cost.md). Check the pads.

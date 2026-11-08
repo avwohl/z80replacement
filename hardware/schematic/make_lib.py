@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 P = 2.54                      # pin pitch
 
 # rails that use the shape of +3V3 (an arrow), and of GND
-RAILS = ["+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR",
+RAILS = ["+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR", "DDR_VDD", "DDR_VDDQ",
          "VBUS", "+3V3_USB", "+1V1_USB", "+5V_EFUSE"]
 GROUNDS = ["GND", "GND_USB"]
 
