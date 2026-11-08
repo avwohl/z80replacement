@@ -102,10 +102,9 @@ nets on the USB side of the isolators end with `_U`, for example
 
 Check these items against the data sheets before the layout:
 
-1. **CFG[2:0].** The table of the ECP5-5G Versa board manual gives 010 for
-   master SPI (000 JTAG only, 001 slave SPI, 101 slave serial, 111 slave
-   parallel). The text of that table was hard to read, so check the value
-   in the ECP5 sysCONFIG usage guide (FPGA-TN-02039).
+1. **CFG[2:0].** Done: 010 is master SPI. The OrangeCrab r0.2.1, which
+   boots from its SPI flash, ties CFG_1 to 3.3 V and CFG_0 and CFG_2 to GND
+   (`FPGA.sch`). The table of the ECP5-5G Versa board manual agrees.
 2. **ECP5 decoupling and supplies.** The decoupling copies the OrangeCrab.
    Check it, the power-up order and VCCAUX against the ECP5 hardware
    checklist (TN1269). The
