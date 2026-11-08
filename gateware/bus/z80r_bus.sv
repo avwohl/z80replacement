@@ -46,7 +46,9 @@
 // bank ports 78h and 7Ch are internal.  The DRAM side (dclk and the m2_ ports)
 // is gateware/ddr/z80r_mem2_dram.sv, outside this module.  The core stays in
 // reset until m2_ready (the DRAM init is done).  MEM2 takes the place of the
-// overlay and of the boot copy.
+// overlay.  With BOOT = 1 the boot copy writes the ROM image (MEM2_ROM_KB)
+// into the ROM of mode 2, through the b2_ ports and a FIFO of the DRAM side,
+// after the DRAM init; the header of the image gives the echo and the ACIA.
 //
 // ACIA = 1 adds the console UART (z80r_acia.sv): a 68B50 at ports ACIA_BASE
 // and ACIA_BASE+1, whose cycles the bus does not see either, and a serial
@@ -80,7 +82,8 @@ module z80r_bus #(
     parameter logic [7:0]  ACIA_BASE = 8'h80,
     // memory mode 2 (z80r_mem2.sv)
     parameter bit          MEM2       = 1'b0,
-    parameter int          MEM2_LINES = 2048
+    parameter int          MEM2_LINES = 2048,
+    parameter int          MEM2_ROM_KB = 512   // the image of the boot copy in mode 2
 ) (
     input  logic        clk,
     input  logic        reset_n,
@@ -130,7 +133,13 @@ module z80r_bus #(
     input  logic        m2_req_pop,
     input  logic [127:0] m2_line_data,
     input  logic        m2_line_t,
-    input  logic        m2_ready      // the DRAM init is done (dclk domain)
+    input  logic        m2_ready,     // the DRAM init is done (dclk domain)
+    // the boot copy in mode 2 (MEM2 = 1, BOOT = 1): the ROM image bytes, on
+    // clk25, into a FIFO of the DRAM side; b2_full stops the copy
+    output logic        b2_we,
+    output logic [19:0] b2_addr,
+    output logic  [7:0] b2_data,
+    input  logic        b2_full
 );
 
   logic        c_rst_n, c_wait_n, c_int_n, c_nmi_n, c_busrq_n;
@@ -158,7 +167,7 @@ module z80r_bus #(
   logic        v_hit, u_hit, u_irq_n;            // the overlay, the ACIA
   logic        boot_go;                          // the boot copy has ended
   logic        b_we;                             // the writes of the boot copy
-  logic [15:0] b_waddr;
+  logic [19:0] b_waddr;
   logic  [7:0] b_wdata;
   logic  [7:0] v_q, u_q;
   // the settings: the parameters, or the header of the flash image
@@ -279,7 +288,7 @@ module z80r_bus #(
           .clk (clk), .map (s_map), .ro (s_ro), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
           .hit (v_hit), .q (v_q),
-          .bclk (clk25), .bwe (b_we), .baddr (b_waddr), .bdata (b_wdata)
+          .bclk (clk25), .bwe (b_we), .baddr (b_waddr[15:0]), .bdata (b_wdata)
       );
     end else begin : g_no_ovl
       assign v_hit = 1'b0;
@@ -289,7 +298,8 @@ module z80r_bus #(
       logic done;
       logic [1:0] done_s = 2'b00;      // to the bus clock
       z80r_boot #(.OFS (BOOT_OFS), .BYTES (OVL_KB * 1024)) u_boot (
-          .clk25 (clk25), .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
+          .clk25 (clk25), .go (1'b1), .hold (1'b0),
+          .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
           .miso (fl_miso), .we (b_we), .waddr (b_waddr), .wdata (b_wdata),
           .done (done), .ok (s_ok), .map (f_map), .ro (f_ro),
           .flags (f_flags), .base (f_base)
@@ -297,6 +307,25 @@ module z80r_bus #(
       always_ff @(posedge clk) done_s <= {done_s[0], done};
       assign boot_go = done_s[1];
       assign boot_ok = s_ok;
+      assign b2_we = 1'b0;  assign b2_addr = '0;  assign b2_data = '0;
+    end else if (BOOT && MEM2) begin : g_boot2
+      // mode 2: the ROM image goes to the DRAM side; the copy starts when the
+      // DRAM init is done
+      logic done;
+      logic [1:0] done_s = 2'b00;      // to the bus clock
+      logic [1:0] rdy25 = 2'b00;       // m2_ready to clk25
+      always_ff @(posedge clk25) rdy25 <= {rdy25[0], m2_ready};
+      z80r_boot #(.OFS (BOOT_OFS), .BYTES (MEM2_ROM_KB * 1024)) u_boot (
+          .clk25 (clk25), .go (rdy25[1]), .hold (b2_full),
+          .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
+          .miso (fl_miso), .we (b2_we), .waddr (b2_addr), .wdata (b2_data),
+          .done (done), .ok (s_ok), .map (f_map), .ro (f_ro),
+          .flags (f_flags), .base (f_base)
+      );
+      always_ff @(posedge clk) done_s <= {done_s[0], done};
+      assign boot_go = done_s[1];
+      assign boot_ok = s_ok;
+      assign b_we = 1'b0;  assign b_waddr = '0;  assign b_wdata = '0;
     end else begin : g_no_boot
       assign s_ok    = 1'b0;
       assign f_map   = 16'h0000;
@@ -309,7 +338,8 @@ module z80r_bus #(
       assign fl_mosi = 1'b0;
       assign boot_ok = 1'b0;
       assign b_we    = 1'b0;
-      assign b_waddr = 16'h0000;
+      assign b_waddr = 20'h00000;
+      assign b2_we = 1'b0;  assign b2_addr = '0;  assign b2_data = '0;
       assign b_wdata = 8'h00;
     end
     if (MEM2) begin : g_mem2

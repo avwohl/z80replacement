@@ -10,8 +10,12 @@
 //   {0, addr, -}     read the native word BASE + addr[19:4]; the 16 bytes go
 //                    to line_data, and line_t toggles one clock later
 //
+// The boot copy (z80r_boot.sv, on clk25) writes the ROM image through a
+// second FIFO (b_ ports); its bytes go before the entries of the bus side
+// (the core is in reset during the copy anyway), as byte writes.
+//
 // `ready` is high when the init is done with no error; the bus side holds the
-// core in reset until then.
+// core in reset until then, and the boot copy starts then.
 
 module z80r_mem2_dram #(
     parameter              PROG      = "init.memh",
@@ -30,6 +34,12 @@ module z80r_mem2_dram #(
     output logic         line_t,
     output logic         ready,
     output logic         error,
+    // the boot copy, on bclk (clk25)
+    input  logic         bclk,
+    input  logic         b_we,
+    input  logic  [19:0] b_addr,
+    input  logic   [7:0] b_data,
+    output logic         b_full,
     // the control bus of the core
     output logic         wb_cyc,
     output logic         wb_stb,
@@ -71,7 +81,13 @@ module z80r_mem2_dram #(
   assign ready = s_done && !s_err;
   assign error = s_err;
 
-  // ---------------------------------------------------------------- the FIFO
+  // ---------------------------------------------------------------- the FIFOs
+  logic [27:0] b_entry;
+  logic        b_valid, b_pop;
+  z80r_afifo #(.W (28), .DEPTH (16)) u_bfifo (
+      .wclk (bclk), .wrst (1'b0), .wpush (b_we), .wdata ({b_addr, b_data}), .wfull (b_full),
+      .rclk (clk), .rrst (rst), .rpop (b_pop), .rdata (b_entry), .rvalid (b_valid)
+  );
   typedef enum logic [2:0] {M_IDLE, M_WCMD, M_WDATA, M_RCMD, M_RDATA, M_TOGGLE} mstate_t;
   mstate_t     ms = M_IDLE;
   logic [28:0] e = '0;
@@ -82,7 +98,10 @@ module z80r_mem2_dram #(
     if (rst) begin
       ms <= M_IDLE;  m_cvalid <= 1'b0;  m_wvalid <= 1'b0;
     end else case (ms)
-      M_IDLE: if (ready && req_valid) begin
+      M_IDLE: if (ready && b_valid) begin
+        e <= {1'b1, b_entry};
+        m_cvalid <= 1'b1;  m_cwe <= 1'b1;  ms <= M_WCMD;
+      end else if (ready && req_valid) begin
         e <= req_data;
         m_cvalid <= 1'b1;  m_cwe <= req_data[28];
         if (req_data[28]) ms <= M_WCMD; else ms <= M_RCMD;
@@ -95,7 +114,8 @@ module z80r_mem2_dram #(
       default: ms <= M_IDLE;
     endcase
   end
-  assign req_pop   = (ms == M_IDLE) && ready && req_valid;
+  assign b_pop     = (ms == M_IDLE) && ready && b_valid;
+  assign req_pop   = (ms == M_IDLE) && ready && req_valid && !b_valid;
   assign line_data = ld;
   assign line_t    = lt;
 

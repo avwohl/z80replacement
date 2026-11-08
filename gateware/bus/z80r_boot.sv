@@ -1,25 +1,29 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Aaron Wohl
 //
-// The boot copy of memory mode 1 (docs/memory.md, "The boot copy"): after the
-// configuration, read a ROM image and its settings from the configuration
-// flash, and write the image into the block RAM of the overlay (z80r_ovl.sv,
-// port B).  The core stays in reset until `done`.
+// The boot copy (docs/memory.md, "The boot copy"): after the configuration,
+// read a ROM image and its settings from the configuration flash, and write
+// the image into the block RAM of the overlay (memory mode 1, z80r_ovl.sv
+// port B), or into the ROM of memory mode 2 in the DRAM (through a FIFO; the
+// copy waits for `go`, the end of the DRAM init, and stops SCK while `hold`).
+// The core stays in reset until `done`.
 //
 // The flash from OFS on (tools/z80r_romimg.py makes the files):
 //
 //   OFS                      the selector: "Z80S" and a slot number (1 byte).
 //                            With no "Z80S" (an erased sector), slot 0.
 //   OFS + 100000h * (n + 1)  slot n, n = 0 to NSLOT-1: a header of 16 bytes,
-//                            then BYTES bytes, the block RAM from address 0.
+//                            then BYTES bytes, from address 0 of the block
+//                            RAM (mode 1) or of the ROM (mode 2).
 //
 // The header of a slot:
 //
 //   0-3   "Z80R"
 //   4     1, the version of the header
-//   5     the KB of the image: must be BYTES / 1024 (OVL_KB of the bitstream)
-//   6-7   map, the internal pages (low byte first)
-//   8-9   ro, the read-only pages
+//   5     the size of the image in 4 KB units: must be BYTES / 4096 (OVL_KB / 4
+//         in mode 1, the ROM size / 4 KB in mode 2: 128 for 512 KB)
+//   6-7   map, the internal pages (low byte first; mode 1 only)
+//   8-9   ro, the read-only pages (mode 1 only)
 //   10    flags: bit 0 the opcode echo, bit 1 the console ACIA
 //   11    the I/O address of the ACIA
 //   12-15 0
@@ -43,12 +47,14 @@ module z80r_boot #(
     parameter int          NSLOT = 11
 ) (
     input  logic        clk25,
+    input  logic        go,          // start (after the wait): 1 in mode 1
+    input  logic        hold,        // stop before the next bit: 0 in mode 1
     output logic        cs_n,
     output logic        sck,
     output logic        mosi,
     input  logic        miso,
-    output logic        we,          // a byte for the block RAM
-    output logic [15:0] waddr,
+    output logic        we,          // a byte of the image
+    output logic [19:0] waddr,
     output logic  [7:0] wdata,
     output logic        done,
     output logic        ok,          // the image and its settings are valid
@@ -60,7 +66,7 @@ module z80r_boot #(
 
   localparam logic [31:0] SEL_MAGIC = 32'h5A383053;   // "Z80S", first byte first
   localparam logic [23:0] STRIDE    = 24'h100000;
-  localparam logic  [7:0] KB        = 8'(BYTES / 1024);
+  localparam logic  [7:0] K4        = 8'(BYTES / 4096);
   localparam int AW = (BYTES > 1) ? $clog2(BYTES) : 1;
 
   typedef enum logic [2:0] {S_WAIT, S_CMD, S_SEL, S_GAP, S_HDR, S_DATA, S_END} state_t;
@@ -78,7 +84,7 @@ module z80r_boot #(
   logic [AW:0] n = '0;              // bytes written
 
   logic cs_r = 1'b1, we_r = 1'b0, done_r = 1'b0, ok_r = 1'b0;
-  logic [15:0] wa = 16'h0;
+  logic [19:0] wa = 20'h0;
   logic [7:0]  wd = 8'h0;
 
   // the byte that the current SCK rise completes
@@ -94,7 +100,7 @@ module z80r_boot #(
   // the header so far (bytes 0 to 11 are in hdr when byte 15 arrives)
   logic hdr_ok;
   assign hdr_ok = hdr[0] == 8'h5A && hdr[1] == 8'h38 && hdr[2] == 8'h30 &&
-                  hdr[3] == 8'h52 && hdr[4] == 8'h01 && hdr[5] == KB;
+                  hdr[3] == 8'h52 && hdr[4] == 8'h01 && hdr[5] == K4;
 
   // the last bit of a read: the end of the selector, of a header that is not
   // correct, or of the image
@@ -108,8 +114,8 @@ module z80r_boot #(
     we_r <= 1'b0;
     case (st)
       S_WAIT: begin
-        wait_n <= wait_n + 1'b1;
-        if (&wait_n) begin
+        if (!(&wait_n)) wait_n <= wait_n + 1'b1;
+        if (&wait_n && go) begin
           cs_r  <= 1'b0;
           osh   <= {8'h03, OFS};
           obits <= 6'd32;
@@ -126,7 +132,8 @@ module z80r_boot #(
           if (obits == 6'd1) begin st <= nxt; ibits <= '0; nb <= '0; end
         end
       end
-      S_SEL, S_HDR, S_DATA: begin
+      S_SEL, S_HDR, S_DATA: if (ph || !hold) begin
+        // with SCK low and hold, nothing moves: the flash keeps its bit
         ph <= !ph && !rd_end;         // one write of ph: no SCK rise at the end
         if (!ph) begin                // SCK rises: take MISO
           ish   <= b;
@@ -148,7 +155,7 @@ module z80r_boot #(
               end
             end else begin
               we_r <= 1'b1;
-              wa   <= 16'(n[AW-1:0]);
+              wa   <= 20'(n[AW-1:0]);
               wd   <= b;
               n    <= n + 1'b1;
               if (n == BYTES - 1) begin ok_r <= 1'b1; st <= S_END; end

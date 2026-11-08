@@ -189,9 +189,9 @@ The header of a slot holds the settings of the image:
 |---|---|
 | 0 to 3 | `Z80R` |
 | 4 | 1, the version of the header |
-| 5 | The KB of the image. The value must be the `OVL_KB` of the bitstream. |
-| 6, 7 | The internal pages, as `OVL_MAP` (low byte first). 0 gives mode 0. |
-| 8, 9 | The read-only pages, as `OVL_RO` |
+| 5 | The size of the image in 4 KB units. In mode 1 the value must be `OVL_KB` / 4 of the bitstream, and in mode 2 `MEM2_ROM_KB` / 4 (128 for 512 KB). |
+| 6, 7 | The internal pages, as `OVL_MAP` (low byte first). 0 gives mode 0. Mode 1 only. |
+| 8, 9 | The read-only pages, as `OVL_RO`. Mode 1 only. |
 | 10 | Bit 0: the opcode echo, as `OVL_ECHO`. Bit 1: the console ACIA on. |
 | 11 | The I/O address of the ACIA, as `ACIA_BASE` |
 | 12 to 15 | 0 |
@@ -233,6 +233,8 @@ openFPGALoader -c dirtyJtag -f -o 0x400000 select.bin
 | `--acia-base`, `--no-acia` | The address of the ACIA (hex, even), or the ACIA off |
 | `--slot` | The slot, for the printed command |
 | `--select N` | Make the selector for slot N, or `off` for no image |
+| `--mode2 FILE` | Make a slot for mode 2 from a raw ROM file, for example a RomWBW `.rom`. A shorter file gets FFH at the end. |
+| `--rom-kb` | The `MEM2_ROM_KB` of the bitstream, for `--mode2` (default 512) |
 
 `z80r_romimg.py` puts each byte in the correct block RAM page, and stops
 with an error if a byte is not in a page of `--map`. The inputs are the
@@ -289,6 +291,8 @@ DDR3L controller ([ddr3.md](ddr3.md)). No board test is done yet.
 |---|---|---|
 | `MEM2` | 0 | 1: mode 2. Mode 2 takes the place of the overlay and of the boot copy. |
 | `MEM2_LINES` | 2048 | The lines of the cache. A line is 16 bytes, so 2048 lines are 32 KB. |
+| `BOOT` | 0 | 1: the boot copy writes the ROM image of the flash slot into the ROM of mode 2 (see "The boot copy in mode 2") |
+| `MEM2_ROM_KB` | 512 | The size of the ROM image of the boot copy |
 | `INIT_PROG` | `../ddr/build/init_hw.memh` | The program of the DRAM init sequencer (`z80r_top` only) |
 
 Mode 2 is only for the full version (the 85F), because the lite version has
@@ -328,6 +332,25 @@ to the DRAM side. Thus a read never passes an earlier write.
 
 The core stays in reset until the DRAM init is done.
 
+### The boot copy in mode 2
+
+With `MEM2` and `BOOT` at 1, the boot copy reads the selected slot of the
+flash, as in mode 1 (see "The boot copy"). The copy writes the image into
+the ROM of mode 2, from physical address 00000H. The steps:
+
+1. The DRAM init ends.
+2. The copy reads the selector and the header. The header gives the echo
+   and the ACIA settings. The map and the read-only pages have no effect.
+3. The copy writes each byte through a FIFO to the DRAM side. If the FIFO
+   is full, the copy stops SCK until the FIFO has space.
+4. The core starts when the copy ends.
+
+A copy of 512 KB takes about 0.34 s. To make a slot from a RomWBW ROM:
+
+```
+python3 tools/z80r_romimg.py --mode2 SBC_std.rom --slot 0 -o slot0.bin
+```
+
 ### Tests
 
 `mingw32-make test` in `gateware/ddr` runs `tb_mem2.sv`. The bench has the
@@ -344,6 +367,13 @@ same cache lines. The bench examines these items:
 4. Each line request comes from T2 of a read, for the line on the pins.
 5. The core does not start before the DRAM init is done.
 
+A fifth run loads the program with the boot copy, from a 4 KB slot in a
+model of the flash. ROM bank 0 in the DRAM holds 76H (HALT) before the
+copy. The DRAM init lasts longer than the start wait of the copy. The
+bench also stops the DRAM port for 20 µs during the copy, so that the FIFO
+fills. The bench examines that the copy waits for the DRAM init, that the
+FIFO was full, and that the program runs from the copy.
+
 Each of 8 deliberately broken versions of the mode 2 logic fails the
 bench.
 
@@ -358,8 +388,6 @@ LiteDRAM.
 
 ### Not done yet
 
-- The boot copy of a ROM image from the flash into the DRAM. Until then,
-  the RAM loader through the debug port must load the ROM.
 - A shorter miss. The synchronizers on the bus side take most of the time
   of a miss at a low bus clock (see "Access time").
 - A bus master on /BUSREQ cannot reach the memory of mode 2.

@@ -4,6 +4,7 @@
 """Make the flash files of the boot copy: a ROM image with its settings, or the slot selector.
 
   python3 tools/z80r_romimg.py --map C003 --ro 0003 --kb 16 --slot 0 rom.bin@0000 -o slot0.bin
+  python3 tools/z80r_romimg.py --mode2 SBC_std.rom --slot 0 -o slot0.bin
   python3 tools/z80r_romimg.py --select 0 -o select.bin
 
 The tool prints the openFPGALoader command that writes each file.
@@ -16,7 +17,13 @@ OVL_KB KB: page p of the Z80 address space (p000H to pFFFH) is at block RAM
 page (p mod OVL_KB/4), as in z80r_ovl.sv.  The header holds the settings
 that replace the parameters of the bitstream: the internal pages (--map),
 the read-only pages (--ro), the opcode echo, and the console ACIA.  --kb
-must be the OVL_KB of the bitstream.
+must be the OVL_KB of the bitstream.  Byte 5 of the header is the size of
+the image in 4 KB units.
+
+--mode2 FILE makes a slot for memory mode 2 instead: the header (with the
+echo and the ACIA settings) and the ROM of the DRAM, from a raw ROM file
+(for example a RomWBW .rom).  --rom-kb is the MEM2_ROM_KB of the bitstream
+(default 512); a shorter file is padded with FFH.
 
 An input is FILE@ADDR (binary) or FILE.hex (Intel HEX), as for z80r_load.py.
 Every byte must fall in a page of --map.  Bytes that no input gives are 00H.
@@ -63,9 +70,18 @@ def check_map(ovl_map, ro, kb):
 
 
 def header(ovl_map, ro, kb, flags, acia_base):
-    """The 16-byte header of a slot (z80r_boot.sv)."""
-    return (MAGIC + bytes([VERSION, kb, ovl_map & 0xFF, ovl_map >> 8, ro & 0xFF, ro >> 8,
+    """The 16-byte header of a slot (z80r_boot.sv); byte 5 is the size in 4 KB."""
+    return (MAGIC + bytes([VERSION, kb // 4, ovl_map & 0xFF, ovl_map >> 8, ro & 0xFF, ro >> 8,
                            flags, acia_base]) + bytes(4))
+
+
+def build_mode2(rom, rom_kb, flags=FLAG_ECHO | FLAG_ACIA, acia_base=0x80):
+    """A raw ROM -> the slot image of memory mode 2, header first."""
+    if rom_kb % 4 or not 4 <= rom_kb <= 1020:
+        raise z80r_load.ImageError("--rom-kb %d: a multiple of 4, 4 to 1020" % rom_kb)
+    if len(rom) > rom_kb * 1024:
+        raise z80r_load.ImageError("the ROM is %d bytes, more than --rom-kb %d" % (len(rom), rom_kb))
+    return header(0, 0, rom_kb, flags, acia_base) + rom + bytes([0xFF]) * (rom_kb * 1024 - len(rom))
 
 
 def build(segs, ovl_map, kb, ro=0, flags=FLAG_ECHO | FLAG_ACIA, acia_base=0x80):
@@ -112,6 +128,9 @@ def main(argv=None):
     ap.add_argument("--select", metavar="N",
                     help="write the selector for slot N (0 to 10), or 'off' for no image")
     ap.add_argument("--map", help="the internal pages, a page mask in hex (0000 is mode 0)")
+    ap.add_argument("--mode2", metavar="FILE", help="a slot for memory mode 2, from a raw ROM file")
+    ap.add_argument("--rom-kb", type=int, default=512,
+                    help="MEM2_ROM_KB of the bitstream, for --mode2 (default 512)")
     ap.add_argument("--ro", default="0", help="the read-only pages, in hex (default 0)")
     ap.add_argument("--kb", type=int, default=16, help="OVL_KB of the bitstream (default 16)")
     ap.add_argument("--no-echo", action="store_true", help="no opcode echo on the data bus")
@@ -140,16 +159,34 @@ def main(argv=None):
         print("write it with: openFPGALoader -c dirtyJtag -f -o 0x%X %s" % (BOOT_OFS, a.output))
         return 0
 
-    if a.map is None:
-        ap.error("give --map (a slot image) or --select (the selector)")
+    if a.map is None and a.mode2 is None:
+        ap.error("give --map (a slot image), --mode2 (a slot for mode 2) or --select (the selector)")
+    if a.map is not None and a.mode2 is not None:
+        ap.error("--map and --mode2 make different slots: give one")
     if not 0 <= a.slot < NSLOT:
         ap.error("--slot %d: 0 to %d" % (a.slot, NSLOT - 1))
-    ovl_map = parse_hex(ap, "--map", a.map, 0, 0xFFFF)
-    ro = parse_hex(ap, "--ro", a.ro, 0, 0xFFFF)
     base = parse_hex(ap, "--acia-base", a.acia_base, 0, 0xFE)
     if base & 1:
         ap.error("--acia-base %s: the address must be even" % a.acia_base)
     flags = (0 if a.no_echo else FLAG_ECHO) | (0 if a.no_acia else FLAG_ACIA)
+    if a.mode2 is not None:
+        if a.image:
+            ap.error("--mode2 takes one ROM file, no other inputs")
+        try:
+            with open(a.mode2, "rb") as f:
+                rom = f.read()
+            img = build_mode2(rom, a.rom_kb, flags, base)
+        except (OSError, z80r_load.ImageError) as e:
+            ap.error(str(e))
+        write(a.output, img, a.memh)
+        print("%s: %d bytes (header and %d KB of ROM for mode 2), %d bytes from %s; echo %s, ACIA %s"
+              % (a.output, len(img), a.rom_kb, len(rom), a.mode2,
+                 "off" if a.no_echo else "on", "off" if a.no_acia else "at %02XH" % base))
+        print("write it to slot %d with: openFPGALoader -c dirtyJtag -f -o 0x%X %s"
+              % (a.slot, slot_address(a.slot), a.output))
+        return 0
+    ovl_map = parse_hex(ap, "--map", a.map, 0, 0xFFFF)
+    ro = parse_hex(ap, "--ro", a.ro, 0, 0xFFFF)
     try:
         segs = []
         for spec in a.image:

@@ -220,7 +220,7 @@ module tb_ovl #(
     end
     if (BOOT == 3 || BOOT == 4 || BOOT == 5) $readmemh("build/ovl_boot_noacia.memh", fs0);
     if (BOOT == 4) fs0[4] = 8'h02;     // a header of version 2
-    if (BOOT == 5) fs0[5] = 8'd8;      // an image of 8 KB for a 16 KB bitstream
+    if (BOOT == 5) fs0[5] = 8'd2;      // 8 KB (2 x 4 KB) for a 16 KB bitstream
     repeat (5) @(posedge clk);
     reset_n = 1'b1;
 

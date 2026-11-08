@@ -103,12 +103,24 @@ build/tb_mem2_20m.vvp: $(MEM2_DEPS)
 	$(call MEM2_CMD,-Ptb_mem2.HALF=25)
 build/tb_mem2_1k.vvp: $(MEM2_DEPS)
 	$(call MEM2_CMD,-Ptb_mem2.LINES=64)
-MEM2_BENCHES := build/tb_mem2.vvp build/tb_mem2_4m.vvp build/tb_mem2_20m.vvp build/tb_mem2_1k.vvp
+# The boot copy into the DRAM: a 4 KB slot of mem2_prog for mode 2, and an
+# init that lasts longer than the start wait of the copy
+build/init_sim_slow.memh: $(SIM_SMALL) make_init.py
+	$(PYTHON) -I make_init.py $(GEN_SIM) -o $@ --delay-div 100
+build/mem2_prog.bin: mem2_prog.z80
+	$(PYTHON) -I $(Z80FPGA)/tools/zasm.py $< -o $@ --bin
+build/mem2_slot.memh: build/mem2_prog.bin ../../tools/z80r_romimg.py ../../tools/z80r_load.py
+	$(PYTHON) -I ../../tools/z80r_romimg.py --mode2 build/mem2_prog.bin --rom-kb 4 --acia-base 90 \
+	    -o build/mem2_slot.bin --memh $@
+build/tb_mem2_boot.vvp: $(MEM2_DEPS)
+	$(call MEM2_CMD,-Ptb_mem2.BOOT=1)
+MEM2_BENCHES := build/tb_mem2.vvp build/tb_mem2_4m.vvp build/tb_mem2_20m.vvp build/tb_mem2_1k.vvp \
+                build/tb_mem2_boot.vvp
 $(MEM2_BENCHES): | check-z80fpga $(MEMS)
 
 BENCHES := build/tb_native.vvp $(INIT_BENCHES) $(MEM2_BENCHES)
 test: $(BENCHES) build/init_sim.memh build/init_sim_lvl.memh build/init_sim_fast.memh \
-      build/mem2_prog.hex $(MEMS)
+      build/init_sim_slow.memh build/mem2_prog.hex build/mem2_slot.memh $(MEMS)
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | grep -E "^tb_|FAIL|PASS"; \

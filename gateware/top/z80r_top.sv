@@ -34,7 +34,8 @@
 // (gateware/ddr, litedram_core.v, with its own PLL from clk25) on the ddr_
 // ports, and the DRAM side of mode 2 (z80r_mem2_dram.sv) on its system clock.
 // INIT_PROG is the program of the init sequencer (make_init.py).  With
-// MEM2 = 0 the DDR3L part stays in reset with CKE low.
+// MEM2 = 0 the DDR3L part stays in reset with CKE low.  MEM2 and BOOT copy the
+// ROM image of the selected flash slot into the ROM of mode 2.
 
 module z80r_top #(
     parameter bit DEBUG = 1'b1,
@@ -118,6 +119,9 @@ module z80r_top #(
   logic         dclk, drst, m2_req_valid, m2_req_pop, m2_line_t, m2_ready;
   logic  [28:0] m2_req_data;
   logic [127:0] m2_line_data;
+  logic         b2_we, b2_full;               // the boot copy into the DRAM
+  logic  [19:0] b2_addr;
+  logic   [7:0] b2_data;
 
   z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB),
              .BOOT (BOOT), .BOOT_OFS (BOOT_OFS),
@@ -151,7 +155,8 @@ module z80r_top #(
       .boot_ok (),
       .dclk (dclk), .drst (drst), .m2_req_data (m2_req_data), .m2_req_valid (m2_req_valid),
       .m2_req_pop (m2_req_pop), .m2_line_data (m2_line_data), .m2_line_t (m2_line_t),
-      .m2_ready (m2_ready)
+      .m2_ready (m2_ready),
+      .b2_we (b2_we), .b2_addr (b2_addr), .b2_data (b2_data), .b2_full (b2_full)
   );
 
   generate
@@ -187,6 +192,7 @@ module z80r_top #(
           .clk (dclk), .rst (drst),
           .req_data (m2_req_data), .req_valid (m2_req_valid), .req_pop (m2_req_pop),
           .line_data (m2_line_data), .line_t (m2_line_t), .ready (m2_ready), .error (),
+          .bclk (clk25), .b_we (b2_we), .b_addr (b2_addr), .b_data (b2_data), .b_full (b2_full),
           .wb_cyc (wb_cyc), .wb_stb (wb_stb), .wb_we (wb_we), .wb_adr (wb_adr),
           .wb_dat_w (wb_dw), .wb_ack (wb_ack), .wb_dat_r (wb_dr),
           .cmd_valid (cvalid), .cmd_we (cwe), .cmd_addr (caddr), .cmd_ready (cready),
@@ -196,7 +202,7 @@ module z80r_top #(
     end else begin : g_nodram
       assign dclk = 1'b0;  assign drst = 1'b1;
       assign m2_req_pop = 1'b0;  assign m2_line_data = '0;
-      assign m2_line_t = 1'b0;  assign m2_ready = 1'b0;
+      assign m2_line_t = 1'b0;  assign m2_ready = 1'b0;  assign b2_full = 1'b0;
       // the DDR3L part in reset, CKE low
       assign ddr_a = '0;  assign ddr_ba = '0;
       assign ddr_ras_n = 1'b1;  assign ddr_cas_n = 1'b1;  assign ddr_we_n = 1'b1;
