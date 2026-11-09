@@ -174,6 +174,18 @@ def main():
         top = [c for c in order if p1[c[1]][1] < BH / 2]
         bot = [c for c in order if p1[c[1]][1] >= BH / 2]
         slots = list(range(len(top))) + list(range(8 - len(bot), 8))
+        # the direction of the channels: pin 3 at the end of the translator
+        # that gives fewer crossings of its lines to P1 (the orientation of
+        # the translator decides it)
+        def zcross(sl):
+            ends = [(tpads[(ref, 3 + s)]["x"], tpads[(ref, 3 + s)]["y"]) + p1[c[1]]
+                    for s, c in zip(sl, top + bot)]
+            L = np.array(ends, float).reshape(-1, 4)
+            X = segs_cross(L[:, None, :2], L[:, None, 2:], L[None, :, :2], L[None, :, 2:])
+            return int(X.sum())
+        rev = [7 - s for s in slots]
+        if zcross(rev) < zcross(slots):
+            slots = rev
         new = {}
         for slot, (_, za, fb) in zip(slots, top + bot):
             new[slot] = (za, fb)

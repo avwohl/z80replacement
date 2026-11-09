@@ -204,7 +204,9 @@ two ends of each group of tracks:
   the order of the socket pins along the board edge. The nets to the top
   edge (pins 1 to 20) are on the first channels, the nets to the bottom
   edge on the last channels. Then the nets from the A side to P1 do not
-  cross. U13, U14 and U15 use their spare channels for this gap.
+  cross. U13, U14 and U15 use their spare channels for this gap. The
+  orientation of each translator sets the direction: pin 3 goes to the
+  end that gives fewer crossings of the lines to P1.
 - The FPGA: a simulated annealing over swaps of two nets in a group of
   balls. Each net has straight lines from its start at U1 (its hop or
   the end of its escape) to its other pads. The cost is the number of
@@ -386,6 +388,25 @@ Results:
   open. Most open nets are DDR3L nets and Z80-side nets (`Z_`) to the
   socket pins west of U1. The most conflicts are on L3 and F.Cu north of
   the north-east corner of U1, and on B.Cu under U10 and U11.
+- Translator placement test (9 November 2026). Each test made the board
+  again with a new pin swap for that placement:
+  - the translators at their present positions, turned 180° (the 5 V
+    pins face west): 67 open nets
+  - U11 and U12 in a row at the top edge, U10 and U15 in a row at the
+    bottom edge, each turned so that its 5 V pins face the near edge, and
+    U13 and U14 in a column at the east end: 65 to 68 open nets
+  - the present placement with a second run of the pin swap: 65 open
+    nets
+
+  The pin swap alone thus changes the result by about 10 nets. No
+  placement was better than the present placement, thus the present
+  placement stays.
+
+  The address translators can go near their socket pins
+  (x < 25 mm) only on the bottom side at x = 17 mm to 24 mm. The buck
+  regulators are in that area now. There, the 3.3 V side of the address
+  nets must go past U1, because all bus balls are in row A to D (the +x
+  side of U1). The number of nets that go past U1 thus stays the same.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
