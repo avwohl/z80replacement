@@ -385,6 +385,15 @@ the DDR3L controller. Place and route on the 85F, seeds 1 to 3 (8 November
 2026): 11407 LUT4, 3286 flip-flops, 18 block RAMs, 1 PLL and 2 DQSBUFM.
 The highest bus clock is 17.6 MHz to 18.3 MHz.
 
+On 9 November 2026 the same build on the same balls gave a highest bus
+clock of only 15.8 MHz to 16.6 MHz (seeds 1 to 3). The cause of the
+difference is not known. The pin swap of the PCB ([pcb.md](pcb.md), "Pin
+swap") then gave 14.1 MHz to 15.2 MHz. The system clock of the controller
+reached 55.3 MHz, 58.4 MHz and 51.7 MHz on the new balls. The critical
+path of the bus clock is inside the FPGA (from /WAIT through the debug unit
+to the address register), not at a pin. The new balls change only the
+placement of the logic.
+
 The system clock of the controller is 48 MHz (47.92 MHz from the PLL). The
 clock reaches 52.2 MHz, 52.7 MHz and 49.2 MHz on the three seeds. The
 critical path of that clock is in LiteDRAM. With a system clock of 50 MHz,

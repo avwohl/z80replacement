@@ -106,9 +106,9 @@ The FPGA turns 90° on the board (270° in KiCad):
 
 | Bank | Side of the package | Signals |
 |---|---|---|
-| 2 | row A, low y | D0–D7, /MREQ, /IORQ, /RD, /WR, A8–A15 (U11, U12, U13) |
-| 7 | row A, high y | A0–A7, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ (U10, U14, U15) |
-| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the six translator controls, the 25 MHz clock on A9 (PCLKT1_0) |
+| 2 | row A, low y | A8–A15, D0–D3, D6, /MREQ, /IORQ, ADIR, /AOE, DDIR, /DOE, /COE |
+| 7 | row A, high y | A0–A5, D7, /RD, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /NMI, /BUSREQ, /SOE |
+| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A6, A7, D4, D5, /WR, /INT |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
 | 3 | low y | DDR3L byte lane 0 in the DQS group of F2, byte lane 1 in the DQS group of K2, RESET# |
 | 6 | high y | DDR3L address, bank address, command, CKE, ODT and CK (G18/H17) |
@@ -119,8 +119,25 @@ ring has 10 signals. [routing_study.md](routing_study.md) uses these
 numbers.
 
 Inside a byte lane, the layout can swap DQ bits. The layout can also swap
-the byte lanes. The layout cannot swap address bits freely, because the
-mode register writes use the address bits.
+the byte lanes. The layout cannot swap address bits at the DDR3L, because
+the mode register writes use the address bits. But each address or command
+signal can go to each ball of the set in bank 6: the net still goes to the
+same pin of the DDR3L.
+
+The order of the balls inside each group comes from
+`hardware/pcb/pin_swap.py` (9 November 2026). The program keeps the set of
+balls of each group and changes only which signal goes to which ball.
+The goal is few crossings between the nets on the board ([pcb.md](pcb.md),
+"Pin swap"). These are the groups:
+
+- the Z80 bus and the translator controls (banks 0, 1, 2 and 7, not CLK
+  and CLK25)
+- the DQ and DM balls of each DQS group
+- the address and command balls of bank 6
+
+Thus each ball keeps its bank, its PCLK function, its pair and its DQS
+group. The result of the check above stays valid. A place and route of the
+full design on the 85F accepts the new balls.
 
 ## OrangeCrab, for comparison
 

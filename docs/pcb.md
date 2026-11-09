@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 121 of the 189 signal nets have a legal route, 68 are open (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | Not done. 133 of the 189 signal nets have a legal route, 56 are open (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -27,6 +27,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | `hardware/pcb/geom.py` | The board geometry that the scripts share: outline, isolation boundary, USB area |
 | `hardware/pcb/escape_bga.py` | The escape of the signal balls of a BGA (an integer linear program, scipy). Writes `escape/u1.json`. |
 | `hardware/pcb/fanout_bga.py` | The fan-out of the escape: from each exit a short F.Cu track to a hop (an integer linear program). Writes `escape/u1_fan.json`. |
+| `hardware/pcb/pin_swap.py` | The order of the FPGA balls and of the translator channels, with few crossings between the nets. See [Pin swap](#pin-swap). |
 | `hardware/pcb/power_route.py` | The hops of the supply pads and the rail tracks on L3 and L6 (a maze router on a 0.05 mm raster). Writes `power/power.json`. |
 | `hardware/pcb/route_signals.py`, `sigroute.c` | The signal router: a negotiated-congestion grid router in C, called from Python. Writes `signals/signals.json`. |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
@@ -194,6 +195,45 @@ Design rules (`z80r.kicad_pro` and `z80r.kicad_dru`):
 | Copper to board edge | 0.3 mm. The socket pin pads are 0.3 mm from the long edges. |
 | Hole to copper | 0.2 mm. J1 has 0.19 mm between pads A1, A12, B1, B12 and its pegs (the GCT land pattern), with a custom rule in `z80r.kicad_dru`. |
 
+## Pin swap
+
+`pin_swap.py` (9 November 2026) makes the order of the nets agree at the
+two ends of each group of tracks:
+
+- The translators: the order of the channels of each translator follows
+  the order of the socket pins along the board edge. The nets to the top
+  edge (pins 1 to 20) are on the first channels, the nets to the bottom
+  edge on the last channels. Then the nets from the A side to P1 do not
+  cross. U13, U14 and U15 use their spare channels for this gap.
+- The FPGA: a simulated annealing over swaps of two nets in a group of
+  balls. Each net has straight lines from its start at U1 (its hop or
+  the end of its escape) to its other pads. The cost is the number of
+  crossings of these lines, plus 0.05 for each mm of line. The groups are in
+  [fpga_pinout.md](fpga_pinout.md), "Pin assignment". The program keeps
+  the set of balls, thus the escape and the fan-out of U1 stay the same.
+
+The result: 1157 crossings of the straight lines before, 587 after, and
+80 balls with a new signal. The program writes `build/pin_swap.json`.
+Copy the result to `gateware/top/make_lpf.py` (the balls) and to
+`hardware/schematic/make_sch.py` (the function `lvc`). Then make the
+schematic and the board again. `pin_swap.py --renet` writes the new nets
+into the escape files of U1, so that `escape_bga.py` and `fanout_bga.py`
+need not run again:
+
+```
+python pin_swap.py --renet build/base_old.json escape/u1.json escape/u1_fan.json
+```
+
+`build/base_old.json` is a copy of `build/base.json` from before the
+change.
+
+The swap is legal: each DQ and DM ball stays in the DQS group of its
+lane, and the gateware uses the pins by name only. A place and route of
+the full design on the 85F (`mingw32-make report-85k MEM2=1` in
+`gateware/top`) has no error. The highest bus clock went from 15.8 MHz to
+16.6 MHz to 14.1 MHz to 15.2 MHz ([memory.md](memory.md), "Size and
+speed").
+
 ## Notes for the PCBWay order
 
 Put these items in the remarks of the order. PCBWay reviews the files
@@ -308,6 +348,12 @@ calls `sigroute.c` (through ctypes):
   between two core layers (L3 to L6), and a "hop": V1, a stub on L2 (L7)
   and V2 at 0.35 mm, between L1 and L3 (L8 and L6). A via claims the area
   on each layer that it goes through.
+- The Z80-side channels along the long edges at the USB end keep 0.3 mm
+  (`ISO_CHANNEL` in `geom.py`) from the USB area. Then 2 tracks go
+  through each channel on each layer. Before 9 November 2026 the router
+  used the 0.5 mm gap of the planes there, and only 1 track fitted. A
+  track in the channel on L3 or L6 can be over the 0.5 mm gap between the
+  GND and GND_USB planes. Then it has no plane for a short length.
 - Rules: 0.089/0.089 mm in a BGA area (the ball field + 2.0 mm, which includes the fan-out of U1). Outside
   it, 0.1/0.127 mm on the outer layers and 0.1/0.1 mm on the inner layers.
   Each rule has a raster margin of 0.036 mm.
@@ -333,6 +379,13 @@ Results:
   without rails: 116 nets with conflicts after 100 iterations. The final
   pass then routes each of these nets again, with the cells of the other
   nets blocked: 121 of the 189 nets have a legal route, 68 are open.
+- With the pin swap ([Pin swap](#pin-swap)): 102 nets with conflicts
+  after 100 iterations (2118 conflict cells, before 2966). After the final
+  pass, 129 nets have a legal route, 60 are open.
+- With the channel gap of 0.3 mm: 133 nets have a legal route, 56 are
+  open. Most open nets are DDR3L nets and Z80-side nets (`Z_`) to the
+  socket pins west of U1. The most conflicts are on L3 and F.Cu north of
+  the north-east corner of U1, and on B.Cu under U10 and U11.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
@@ -344,6 +397,12 @@ through all four core layers. The tracks fill each core layer evenly.
 Thus no place is free on all four layers. The cut through the board at
 x = 40 mm has 107 nets and space for approximately 175 tracks. Thus the
 area is sufficient, but the order of the nets is not.
+
+Most of the Z80-side nets go a long way: the translators are at the east
+end, but the socket pins are along the two long edges. The tracks to the
+socket pins west of U1 go along the edges, past the escape of U1 and
+through the channels at the USB end. North of U1 these tracks meet the
+DDR3L byte lanes (bank 3) and the FPGA side of U11 to U13.
 
 The first test used Freerouting 2.5.0 (6 layers): 12 passes routed about
 90 of the 240 connections and did not converge.

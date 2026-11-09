@@ -5,6 +5,11 @@ study uses the placement study ([mechanical.md](mechanical.md)) and the pin
 assignment ([fpga_pinout.md](fpga_pinout.md)). The study is not a layout
 yet. The KiCad board has no nets and no tracks.
 
+NOTE: The lengths and the timing below use the balls from before the pin
+swap of 9 November 2026 ([pcb.md](pcb.md), "Pin swap"). The new balls
+change the lengths from the FPGA to the translators and to the DDR3L. The
+lengths from the translators to the socket pins stay the same.
+
 ## Files
 
 | File | Function |

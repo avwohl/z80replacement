@@ -42,7 +42,7 @@ import numpy as np
 from matplotlib.path import Path as MPath
 from shapely.geometry import LineString, Point, Polygon, box
 
-from geom import USB_YHI, USB_YLO
+from geom import ISO_CHANNEL, USB_YHI, USB_YLO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
@@ -284,7 +284,9 @@ def main():
     for L in ALL:
         xb = USB_XB[L]
         usb = (XX <= xb) & (YY >= ylo) & (YY <= yhi)
-        gap = (XX <= xb + ISO) & (YY >= ylo - ISO) & (YY <= yhi + ISO) & ~usb
+        # the gap: ISO at the end of the USB area, ISO_CHANNEL to the
+        # channels along the long edges (geom.py: 2 tracks on each layer)
+        gap = (XX <= xb + ISO) & (YY >= ylo - ISO_CHANNEL) & (YY <= yhi + ISO_CHANNEL) & ~usb
         domain[L] = np.where(usb, 1, np.where(gap, 0, 2)).astype(np.uint8)
     edge = (XX < EDGE) | (XX > BW - EDGE) | (YY < EDGE) | (YY > BH - EDGE)
 
