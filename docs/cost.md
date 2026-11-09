@@ -132,7 +132,8 @@ buck converter and the DDR3L capacitors.
 Quote from the PCBWay online form (Standard PCB, material "HDI
 (Buried/blind vias)"):
 
-- 52.5 mm × 17.34 mm, single pieces, 6 layers
+- 52.5 mm × 17.34 mm, single pieces, 6 layers (the board is now
+  52.4 mm × 23.34 mm with 8 layers: get a new quote)
 - FR-4 TG150, 1.0 mm thick
 - 4/4 mil track and space, 0.15 mm minimum hole
 - immersion gold (ENIG), 1 oz outer and inner copper

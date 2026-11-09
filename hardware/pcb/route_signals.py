@@ -42,12 +42,11 @@ import numpy as np
 from matplotlib.path import Path as MPath
 from shapely.geometry import LineString, Point, Polygon, box
 
-from geom import ISO_CHANNEL, USB_YHI, USB_YLO
+from geom import BH, BW, CY, ISO_CHANNEL, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
 RES = 0.05
-BW, BH = 52.4, 17.34
 # the grid origin: the ball rows of U1 and U5 (CY +/- the pitch) and the
 # channels between them are on grid lines
 OY = round((BH / 2) % RES, 4)
@@ -86,7 +85,6 @@ USB_NETS = {"VBUS", "GND_USB", "+3V3_USB", "+1V1_USB", "+5V_EFUSE", "CC1", "CC2"
             "EFUSE_OVLO", "EFUSE_DVDT", "EFUSE_ILM"}
 # the isolation boundary of each layer (make_pcb.py: BOUNDARY, USB_X, ISO)
 ISO = 0.5
-CY, ROW, PIN_PAD = BH / 2, 7.62, 1.5
 USB_XB = {"F": 17.3 - ISO / 2, "B": 15.8 - ISO / 2}
 USB_XB.update({L: 16.35 for L in ALL if L.startswith("I")})
 YY, XX = np.mgrid[0:NY, 0:NX] * RES

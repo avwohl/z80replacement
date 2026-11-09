@@ -58,7 +58,7 @@ RING = 5                    # lattice steps outside the border
 BORDER = 3                  # the border of escape_bga.py (lattice steps)
 HOP_D = 0.35                # V1 to V2
 EDGE = 0.3
-BW, BH = 52.4, 17.34
+from geom import BH, BW  # noqa: E402
 DIRS = ((1, 0), (0, 1), (1, 1), (1, -1), (-1, 0), (0, -1), (-1, -1), (-1, 1))
 NOHOP = 200.0               # the cost of an exit with no path (an edge costs 1)
 OUTCOST = 60.0              # the cost of an exit that ends at the edge of the ring, not at a hop

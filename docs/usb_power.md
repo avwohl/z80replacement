@@ -200,7 +200,7 @@ on the first board and put the values in this file.
 
 ### Alternatives that the design does not use
 
-- **Two USB-C connectors.** The module is 17.34 mm wide, and one USB-C
+- **Two USB-C connectors.** The module is 23.34 mm wide, and one USB-C
   receptacle is approximately 9 mm × 7.5 mm. A second connector needs the
   other short end of the module and a second isolation path. The user also
   needs two cables.

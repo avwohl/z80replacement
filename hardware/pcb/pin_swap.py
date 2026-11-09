@@ -44,7 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "gateware", "top"))
 import make_lpf  # noqa: E402
 
-BW, BH = 52.4, 17.34
+from geom import BH, BW  # noqa: E402
 LEN_COST = 0.05          # cost for each mm of line
 TRANS = ("U10", "U11", "U12", "U13", "U14", "U15")
 

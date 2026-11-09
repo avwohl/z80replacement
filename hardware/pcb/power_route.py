@@ -36,10 +36,9 @@ import scipy.ndimage as ndi
 from shapely import contains_xy
 from shapely.geometry import LineString, Point, Polygon
 
-from geom import USB_YHI, USB_YLO
+from geom import BH, BW, CY, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 RES = 0.05
-BW, BH = 52.4, 17.34
 NX, NY = int(BW / RES) + 1, int(BH / RES) + 1
 # The order of the rails.  The +3V3 balls of U1 come before the long +3V3
 # tree; "NET@NAME" routes only the terminals over the area NAME (ZONE_MARGIN
@@ -76,7 +75,6 @@ U1_MARGIN = 0.6                # the +3V3 area: the U1 ball field + this
 EDGE = 0.3
 # the isolation boundary of the planes (make_pcb.py, planes())
 USB_X, ISO = 16.35, 0.5
-CY, ROW, PIN_PAD = BH / 2, 7.62, 1.5
 DIRS = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.4142), (1, -1, 1.4142),
         (-1, 1, 1.4142), (-1, -1, 1.4142)]
 YY, XX = np.mgrid[0:NY, 0:NX] * RES

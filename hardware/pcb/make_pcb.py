@@ -29,7 +29,7 @@ import sys
 import pcbnew
 
 import dump_board
-from geom import USB_YLO, USB_YHI
+from geom import BH, BW, CY, OVERHANG, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCH = os.path.join(os.path.dirname(HERE), "schematic")
@@ -40,10 +40,6 @@ if not os.path.isdir(KICAD_FP):
 MM = pcbnew.FromMM
 TOMM = pcbnew.ToMM
 
-BW, BH = 52.4, 17.34
-CY = BH / 2
-ROW = 7.62                     # the socket pin rows at CY +/- ROW
-PIN_PAD = 1.5
 # The isolation boundary (x) on each side.  The USB domain is compact: J1
 # and the RP2354A on the top; the isolators on the bottom straddle the
 # boundary.
@@ -65,9 +61,9 @@ PLACE = {
     "JP2": (1.0, USB_YLO, 90, True),
     "U2":  (12.75, CY + 0.9, 90, False),   # down: SW1 and U22 above it
     # top, Z80 domain
-    "U17": (20.65, 5.35, 90, False),        # QSPI flash
-    "X1":  (19.4, 10.5, 0, False),          # 25 MHz
-    "U16": (19.4, 13.6, 0, False),          # CLK buffer
+    "U17": (20.65, OVERHANG + 5.35, 90, False),        # QSPI flash
+    "X1":  (19.4, OVERHANG + 10.5, 0, False),          # 25 MHz
+    "U16": (19.4, OVERHANG + 13.6, 0, False),          # CLK buffer
     "U1":  (29.1, CY, 270, False),          # ECP5, the routing study orientation
     # DDR3L: 1.5 mm east of the middle of the free length, for a wider
     # routing gap between U1 and U5 (route_signals.py)
@@ -87,12 +83,12 @@ PLACE = {
 # the module in the socket
 TOP_ONLY = {"SW1"}
 HINT = {
-    "SW1": (10.8, 4.2, False),                                # BOOTSEL button
-    "U19": (21.6, 4.5, True), "U20": (21.6, 12.8, True),     # bucks 1V1, 1V35
-    "U18": (25.5, 4.0, True), "U21": (32.0, 13.0, True),     # buck 3V3, LDO 2V5
-    "D1":  (5.0, CY, True), "U6": (5.0, 4.0, True), "X2": (9.5, 13.5, True),
-    "L4":  (9.8, 4.5, True), "U22": (14.3, 4.2, False),
-    "JP1": (11.0, 14.6, True),
+    "SW1": (10.8, OVERHANG + 4.2, False),                                # BOOTSEL button
+    "U19": (21.6, OVERHANG + 4.5, True), "U20": (21.6, OVERHANG + 12.8, True),     # bucks 1V1, 1V35
+    "U18": (25.5, OVERHANG + 4.0, True), "U21": (32.0, OVERHANG + 13.0, True),     # buck 3V3, LDO 2V5
+    "D1":  (5.0, CY, True), "U6": (5.0, OVERHANG + 4.0, True), "X2": (9.5, OVERHANG + 13.5, True),
+    "L4":  (9.8, OVERHANG + 4.5, True), "U22": (14.3, OVERHANG + 4.2, False),
+    "JP1": (11.0, OVERHANG + 14.6, True),
 }
 
 # the nets of the USB domain (and every net that ends in _U)
@@ -387,9 +383,10 @@ def fanout(board):
 
 
 def stitch_gnd(board):
-    """GND vias (V4, through) between the socket pins on the two long
-    edges.  They join the GND planes of L2 and L7.  No part and no routing
-    is in that strip."""
+    """GND vias (V4, through) along the two long board edges, at the x of
+    the gaps between the socket pins.  They join the GND planes of L2 and
+    L7.  They are at the outer edge of the overhang strips: the gaps
+    between the pins are for the tracks into the strips."""
     p1 = board.FindFootprintByReference("P1")
     gnd = board.GetNetsByName()["GND"]
     rows = collections.defaultdict(list)
@@ -398,6 +395,7 @@ def stitch_gnd(board):
     n = 0
     for y, xs in sorted(rows.items()):
         xs.sort()
+        y = EDGE + BURIED[0] / 2 + 0.05 if y < CY else BH - EDGE - BURIED[0] / 2 - 0.05
         for a, b in zip(xs, xs[1:]):
             if (a + b) / 2 < USB_X + ISO + 1.0:
                 continue      # the GND strip beside the USB area is too narrow
