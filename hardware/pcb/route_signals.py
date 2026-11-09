@@ -10,8 +10,10 @@ is build/unrouted.json: the dump of the board with the fixed fanout, the
 escape of U1 and the supply copper (make_pcb.py writes it).  The output is
 signals/signals.json (in git); make_pcb.py adds its tracks and vias.
 
-Layers: F.Cu, In2.Cu (L3), In3.Cu (L4) and B.Cu.  Vias: V4 (through,
-0.36/0.15 mm) outside the BGA areas, and V3 (buried L3-L4).
+Layers: F.Cu, In2.Cu to In5.Cu (L3 to L6, the core) and B.Cu.  Layer
+changes: V4 (through, 0.36/0.15 mm) outside the BGA areas, V3 (buried
+L3-L6, between two core layers), and a hop (V1, a stub on L2 or L7, V2)
+between F.Cu and L3 or between B.Cu and L6.
 
 Rules (the clearance of a track centre to other copper is the clearance
 plus the half width plus a raster margin):
@@ -50,8 +52,9 @@ BW, BH = 52.4, 17.34
 # channels between them are on grid lines
 OY = round((BH / 2) % RES, 4)
 NX, NY = int(round(BW / RES)) + 1, int(round((BH - OY) / RES)) + 1
-ALL = ["F", "I1", "I2", "I3", "I4", "B"]
-RL = ["F", "I2", "I3", "B"]                 # routing layers
+ALL = ["F", "I1", "I2", "I3", "I4", "I5", "I6", "B"]
+RL = ["F", "I2", "I3", "I4", "I5", "B"]     # routing layers (sigroute.c: NL)
+CORE = ("I2", "I3", "I4", "I5")             # the layers of a V3
 OUTER = {"F", "B"}
 MARGIN = 0.036                              # raster margin (half a diagonal step)
 W_BGA, C_BGA = 0.089, 0.089
@@ -72,6 +75,8 @@ HIST_ADD = float(os.environ.get("HIST_ADD", "1.0"))
 COST_V4 = float(os.environ.get("COST_V4", "3.0"))
 COST_V3 = float(os.environ.get("COST_V3", "2.0"))
 COST_HOP = float(os.environ.get("COST_HOP", "1.5"))
+# the cost factor of a track on F.Cu and B.Cu (the parts are there)
+COST_OUTER = float(os.environ.get("COST_OUTER", "1.3"))
 SUPPLY = {"GND", "GND_USB", "+3V3", "+3V3_USB", "+2V5", "+1V1", "+1V35", "DDR_VDD", "DDR_VDDQ",
           "+5V", "VBUS", "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"}
 # the nets of the USB side (as USB_NETS in make_pcb.py), and each net that ends in _U
@@ -82,7 +87,8 @@ USB_NETS = {"VBUS", "GND_USB", "+3V3_USB", "+1V1_USB", "+5V_EFUSE", "CC1", "CC2"
 # the isolation boundary of each layer (make_pcb.py: BOUNDARY, USB_X, ISO)
 ISO = 0.5
 CY, ROW, PIN_PAD = BH / 2, 7.62, 1.5
-USB_XB = {"F": 17.3 - ISO / 2, "B": 15.8 - ISO / 2, "I1": 16.35, "I2": 16.35, "I3": 16.35, "I4": 16.35}
+USB_XB = {"F": 17.3 - ISO / 2, "B": 15.8 - ISO / 2}
+USB_XB.update({L: 16.35 for L in ALL if L.startswith("I")})
 YY, XX = np.mgrid[0:NY, 0:NX] * RES
 YY += OY
 
@@ -142,11 +148,11 @@ class Items:
                      (min(t["x1"], t["x2"]) - hw, min(t["y1"], t["y2"]) - hw,
                       max(t["x1"], t["x2"]) + hw, max(t["y1"], t["y2"]) + hw))
         for z in d["zones"]:
-            if z["layer"] not in ("I2", "I3") or not z["pts"]:
+            if z["layer"] not in RL or not z["pts"]:
                 continue
             xs = [q[0] for q in z["pts"]]
             if max(xs) - min(xs) > 30:
-                continue                            # the +3V3 fill of L4: after the routing
+                continue                            # the +3V3 fill of L6: after the routing
             self.add([z["layer"]], z["net"], "poly", z["pts"],
                      (min(xs), min(q[1] for q in z["pts"]), max(xs), max(q[1] for q in z["pts"])))
 
@@ -295,7 +301,7 @@ def main():
         block.append(v)
     # the via sites
     # the holes near a via site: all holes for V4; for V3 only the holes
-    # that reach L3 or L4 (not the laser vias L1-L2 and L6-L5)
+    # that reach the core (not the laser vias L1-L2 and L8-L7)
     vr = V_LAND / 2
 
     def hole_mask(sel, land=V_LAND / 2):
@@ -310,7 +316,7 @@ def main():
             np.minimum(tgt[i0:i1, j0:j1], dd, out=tgt[i0:i1, j0:j1])
         return (holes < land + 0.2 + MARGIN) | (hole_l < land + 0.15 + MARGIN)
     hole_bad = hole_mask(lambda layers: True)
-    hole_bad3 = hole_mask(lambda layers: "I2" in layers or "I3" in layers)
+    hole_bad3 = hole_mask(lambda layers: any(L in layers for L in CORE))
     # a via of another net goes through a zone with a clearance hole: the
     # zones are no obstacle for a via
     near_v = nearest_two(items, netid, reach, zones=False)
@@ -320,15 +326,15 @@ def main():
         v4vals.append(encode(near_v[L], vr + np.where(bga, C_BGA, clr) + MARGIN))
     v4 = combine(v4vals)
     v4[hole_bad | keep4 | (XX < EDGE + vr) | (XX > BW - EDGE - vr) | (YY < EDGE + vr) | (YY > BH - EDGE - vr)] = -1
-    v3 = combine([encode(near_v[L], vr + np.where(bga, C_BGA, C_INNER) + MARGIN) for L in ("I2", "I3")])
+    v3 = combine([encode(near_v[L], vr + np.where(bga, C_BGA, C_INNER) + MARGIN) for L in CORE])
     v3[hole_bad3 | edge] = -1
-    # the hop sites: V1 at the cell (F-L2 or B-L5), a 0.089 mm stub on L2
-    # (L5), V2 at the cell + HOP[d] (L2-L3 or L5-L4)
+    # the hop sites: V1 at the cell (F-L2 or B-L7), a 0.089 mm stub on L2
+    # (L7), V2 at the cell + HOP[d] (L2-L3 or L7-L6)
     hole_bad_u = hole_mask(lambda layers: True, land=U_LAND / 2)
     hop_t = np.zeros((8, NY, NX), np.int32)
     hop_b = np.zeros((8, NY, NX), np.int32)
     ur = U_LAND / 2
-    for out_, outer, mid, inner in ((hop_t, "F", "I1", "I2"), (hop_b, "B", "I4", "I3")):
+    for out_, outer, mid, inner in ((hop_t, "F", "I1", "I2"), (hop_b, "B", "I6", "I5")):
         v1 = combine([encode(near_v[outer], ur + np.where(bga, C_BGA, C_OUTER) + MARGIN),
                       encode(near_v[mid], ur + np.where(bga, C_BGA, C_INNER) + MARGIN)])
         v2 = combine([encode(near_v[mid], ur + np.where(bga, C_BGA, C_INNER) + MARGIN),
@@ -433,10 +439,17 @@ def main():
             for li, L in enumerate(RL):
                 col = block[li][:, j] == 0
                 free.append(int(col.sum()) * RES)
-            pitch = [0.236 if L in ("I2", "I3") else 0.263 for L in RL]
+            pitch = [0.236 if L in CORE else 0.263 for L in RL]
             cap = sum(f / p for f, p in zip(free, pitch))
-            print("cut x=%2d: nets %3d; free mm F %.1f L3 %.1f L4 %.1f B %.1f; tracks about %.0f" % (
-                x, span[x], *free, cap))
+            print("cut x=%2d: nets %3d; free mm %s; tracks about %.0f" % (
+                x, span[x], " ".join("%s %.1f" % (L, f) for L, f in zip(RL, free)), cap))
+        return 0
+    if os.environ.get("ROUTE_SITES"):
+        # the fixed grids and the terminals, for an analysis
+        np.savez_compressed(os.path.join(BUILD, "sites.npz"), block=np.stack(block), v4=v4, v3=v3,
+                            hop_t=hop_t, hop_b=hop_b, bga=bga)
+        with open(os.path.join(BUILD, "jobs.json"), "w") as f:
+            json.dump([[n, dom, [list(map(int, c)) for c in cl]] for n, dom, cl in jobs], f)
         return 0
     if os.environ.get("ROUTE_DEBUG"):
         import scipy.ndimage as ndi
@@ -455,9 +468,10 @@ def main():
                 print("debug %s %s: component regions %s sizes %s" % (n, L, labs, sizes))
             use = [((block[li] == 0) | (block[li] == nid)) & (domain[L] == dom) for li, L in enumerate(RL)]
             v4ok = ((v4 == 0) | (v4 == nid)) & np.all([domain[L] == dom for L in RL], axis=0)
-            print("debug %s: V4 sites %d; with F and B free %d; with F and L4 free %d; v3 %d" % (
-                n, int(v4ok.sum()), int((v4ok & use[0] & use[3]).sum()), int((v4ok & use[0] & use[2]).sum()),
-                int((((v3 == 0) | (v3 == nid)) & use[1] & use[2]).sum())))
+            core = [RL.index(L) for L in CORE]
+            print("debug %s: V4 sites %d; with F and B free %d; V3 sites %d" % (
+                n, int(v4ok.sum()), int((v4ok & use[0] & use[-1]).sum()),
+                int((((v3 == 0) | (v3 == nid)) & np.all([use[li] for li in core], axis=0)).sum())))
             # flood with vias, in the search box of sigroute.c
             cs = [c % ncell for comp in cl for c in comp]
             xs_, ys_ = [c % NX for c in cs], [c // NX for c in cs]
@@ -475,9 +489,9 @@ def main():
                 anyr = np.any(reach, axis=0) & v4ok & bx
                 for li in range(len(RL)):
                     reach[li] |= anyr & use[li]
-                r3 = (reach[1] | reach[2]) & v3ok & bx
-                reach[1] |= r3 & use[1]
-                reach[2] |= r3 & use[2]
+                r3 = np.any([reach[li] for li in core], axis=0) & v3ok & bx
+                for li in core:
+                    reach[li] |= r3 & use[li]
                 if sum(int(r.sum()) for r in reach) == before:
                     break
             hit = [any(reach[c // ncell].flat[c % ncell] for c in comp) for comp in cl]
@@ -500,7 +514,7 @@ def main():
     blk = i32(np.stack(block))
     region = np.ascontiguousarray(bga, np.uint8)
     dom_arr = np.ascontiguousarray(np.stack([domain[L] for L in RL]), np.uint8)
-    lcost = np.array([1.3, 1.0, 1.0, 1.3], np.float32)       # parts on F and B
+    lcost = np.array([COST_OUTER if L in OUTER else 1.0 for L in RL], np.float32)
     cells = lambda mm: mm / RES                         # a radius in cells, not rounded
     r_tt, r_tv, r_vt, r_ut = [], [], [], []
     for g in (0, 1):
@@ -512,7 +526,8 @@ def main():
             r_vt.append(cells(V_LAND / 2 + c + w / 2 + MARGIN))
             r_ut.append(cells(U_LAND / 2 + c + w / 2 + MARGIN))
     r_vv = cells(max(V_LAND + C_OUTER, V_HOLE + 0.25) + MARGIN)
-    r_aux = cells(U_LAND + C_INNER + MARGIN)          # two hops on L2 (L5)
+    r_aux = cells(U_LAND + C_INNER + MARGIN)          # two hops on L2 (L7)
+    r_a4 = cells(U_LAND / 2 + V_LAND / 2 + C_INNER + MARGIN)     # a hop and a V4 on L2 (L7)
     r_uv = cells(U_LAND / 2 + V_LAND / 2 + C_OUTER + MARGIN)      # a hop land and a via
     r_uu = cells(U_LAND + C_OUTER + MARGIN)                       # two hop lands
     net_ids, net_dom, net_comp, comp_off, term = [], [], [0], [0], []
@@ -543,7 +558,8 @@ def main():
             ptr(region), ptr(dom_arr), ptr(lcost), ctypes.c_float(COST_V4), ctypes.c_float(COST_V3),
             ctypes.c_float(COST_HOP),
             ptr(keep["r_tt"]), ptr(keep["r_tv"]), ptr(keep["r_vt"]), ctypes.c_float(r_vv),
-            ptr(keep["r_ut"]), ctypes.c_float(r_aux), ctypes.c_float(r_uv), ctypes.c_float(r_uu),
+            ptr(keep["r_ut"]), ctypes.c_float(r_aux), ctypes.c_float(r_a4), ctypes.c_float(r_uv),
+            ctypes.c_float(r_uu),
             nn, ptr(keep["net_ids"]), ptr(keep["net_dom"]), ptr(keep["net_comp"]), ptr(keep["comp_off"]),
             ptr(keep["term"]),
             a.iterations, ctypes.c_float(PRES0), ctypes.c_float(PRES_MUL), ctypes.c_float(HIST_ADD),
@@ -551,7 +567,7 @@ def main():
             ptr(out), cap, ptr(out_off), ptr(fail), ptr(log), ptr(conf_out), 200000)
     lib.sr_route.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_float] + [P] * 5 + \
         [P, P, P, ctypes.c_float, ctypes.c_float, ctypes.c_float, P, P, P, ctypes.c_float, P, ctypes.c_float,
-         ctypes.c_float, ctypes.c_float,
+         ctypes.c_float, ctypes.c_float, ctypes.c_float,
          ctypes.c_int, P, P, P, P, P, ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_float,
          ctypes.c_float, P, ctypes.c_int, P, P, P, P, ctypes.c_int]
     t1 = time.time()
@@ -600,7 +616,8 @@ def main():
                     emit(tracks, n, seg, bga)
                     seg = [b_]
                 elif la != lb:                       # a hop: V1 on the outer layer
-                    (lv1, cv1), (lv2, cv2) = ((la, ca), (lb, cb)) if la in (0, 3) else ((lb, cb), (la, ca))
+                    outer = (0, len(RL) - 1)
+                    (lv1, cv1), (lv2, cv2) = ((la, ca), (lb, cb)) if la in outer else ((lb, cb), (la, ca))
                     hops.append(dict(net=n, side="F" if lv1 == 0 else "B",
                                      v1=(round((cv1 % NX) * RES, 4), round((cv1 // NX) * RES + OY, 4)),
                                      v2=(round((cv2 % NX) * RES, 4), round((cv2 // NX) * RES + OY, 4))))

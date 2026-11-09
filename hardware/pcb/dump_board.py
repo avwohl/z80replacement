@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 # Copyright (C) 2026 Aaron Wohl
 """Write the copper of a board to a JSON file, for the scripts that run in
-the system Python (escape_u1.py, power_route.py).
+the system Python (escape_bga.py, power_route.py, route_signals.py).
 
     python dump_board.py BOARD.kicad_pcb OUT.json
 
-Needs the KiCad Python (pcbnew).  Layer names in the file: F, I1, I2, I3,
-I4, B (F.Cu, In1.Cu to In4.Cu, B.Cu).  Units: mm.
+Needs the KiCad Python (pcbnew).  Layer names in the file: F, I1 to I6, B
+(F.Cu, In1.Cu to In6.Cu, B.Cu).  Units: mm.  A via has its top and bottom
+layer in the order of the stack (F first).
 """
 import json
 import sys
@@ -15,7 +16,7 @@ import pcbnew
 
 T = pcbnew.ToMM
 LN = {pcbnew.F_Cu: "F", pcbnew.In1_Cu: "I1", pcbnew.In2_Cu: "I2", pcbnew.In3_Cu: "I3",
-      pcbnew.In4_Cu: "I4", pcbnew.B_Cu: "B"}
+      pcbnew.In4_Cu: "I4", pcbnew.In5_Cu: "I5", pcbnew.In6_Cu: "I6", pcbnew.B_Cu: "B"}
 
 
 def dump(board):

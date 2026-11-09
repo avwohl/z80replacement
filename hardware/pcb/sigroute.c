@@ -3,18 +3,21 @@
  *
  * sigroute.c: the grid router of route_signals.py.
  *
- * A negotiated-congestion router (PathFinder) on a raster: 4 routing
- * layers (0 F.Cu, 1 In2.Cu, 2 In3.Cu, 3 B.Cu) of NX x NY cells.
+ * A negotiated-congestion router (PathFinder) on a raster: 6 routing
+ * layers (0 F.Cu, 1 to 4 In2.Cu to In5.Cu (the core), 5 B.Cu) of NX x NY
+ * cells.
  * route_signals.py makes the fixed obstacles (with exact geometry), the
  * via sites and the terminals of each net, and calls sr_route() through
  * ctypes.
  *
  * Layer changes:
- *   V4   through via, same cell, any two layers
- *   V3   buried via L3-L4 (layers 1 and 2), same cell
- *   hop  a staggered laser via pair: V1 at cell c (F-L2, or B-L5), a stub
- *        on L2 (L5) and V2 at c + offset (L2-L3, or L5-L4).  Layer 0 to 1
- *        (top hop) or layer 3 to 2 (bottom hop).  8 offsets of 0.35 mm.
+ *   V4   through via, same cell, an outer layer and any other layer.  It
+ *        goes through all layers, also L2 and L7.
+ *   V3   buried via L3-L6, same cell, two core layers.  It goes through
+ *        all four core layers.
+ *   hop  a staggered laser via pair: V1 at cell c (F-L2, or B-L7), a stub
+ *        on L2 (L7) and V2 at c + offset (L2-L3, or L7-L6).  Layer 0 to 1
+ *        (top hop) or layer 5 to 4 (bottom hop).  8 offsets of 0.35 mm.
  *
  * Cell value of the fixed grids (block, v4, v3, hop):
  *   0   free for each net
@@ -22,8 +25,10 @@
  *  -1   blocked
  *
  * A route of a net "claims" the cells near its tracks and vias for the
- * other nets (track_claim: for a track centre, via_claim: for a via or
- * hop land centre, aux_claim: the L2/L5 part of a hop).  A claimed cell is
+ * other nets (track_claim: for a track centre, via_claim: for a via
+ * centre, hop_claim: for a hop land centre, aux_claim and aux4_claim: on
+ * L2/L7, for a hop and for a V4).  A via claims on each layer that it
+ * goes through.  A claimed cell is
  * not blocked: it costs the present congestion factor for each claim.
  * After each iteration the claimed cells that a route uses get a history
  * cost.  The iterations stop when no route uses a cell that another net
@@ -40,7 +45,8 @@
 #define EXPORT
 #endif
 
-#define NL 4
+#define NL 6
+#define CORE(l) ((l) >= 1 && (l) <= NL - 2)
 static const int HDX[8] = {7, -7, 0, 0, 5, 5, -5, -5};
 static const int HDY[8] = {0, 0, 7, -7, 5, -5, 5, -5};
 
@@ -54,12 +60,13 @@ typedef struct {
     float res;
     float lcost[NL];
     float viacost4, viacost3, hopcost;
-    float r_tt[2][NL], r_tv[2][NL], r_vt[2][NL], r_vv, r_ut[2][NL], r_aux, r_uv, r_uu;
+    float r_tt[2][NL], r_tv[2][NL], r_vt[2][NL], r_vv, r_ut[2][NL], r_aux, r_a4, r_uv, r_uu;
     int32_t *track_claim, *via_claim;   /* NL * ncell */
     int32_t *hop_claim;                 /* NL * ncell: for a hop land centre */
-    int32_t *aux_claim;                 /* 2 * ncell: L2, L5 */
+    int32_t *aux_claim;                 /* 2 * ncell: L2, L7; for a hop land or stub */
+    int32_t *aux4_claim;                /* 2 * ncell: L2, L7; for a V4 centre */
     float *hist;                        /* NL * ncell */
-    int32_t *stamp, stampno;            /* (NL + 2) * ncell */
+    int32_t *stamp, stampno;            /* (NL + 4) * ncell */
     float *dist;
     int32_t *prev, *seen, searchno;
     uint8_t *target;                    /* NL * ncell: 1 target, 2 tree */
@@ -91,7 +98,8 @@ static HE hpop(void) {
 }
 
 /* ------------------------------------------------------------------ claims */
-/* grid layer gl of a claim grid; the stamp array has NL + 2 layers */
+/* grid layer gl of a claim grid; stamp layer sl: 0 .. NL-1 the routing
+ * layers, NL + 0/1 aux_claim, NL + 2/3 aux4_claim */
 static void claim_disc(R *r, int32_t *grid, int gl, int sl, int cx, int cy, float radf, int delta) {
     int rad = (int)radf;
     float r2 = radf * radf - 1e-4f;
@@ -127,8 +135,18 @@ static int kind(R *r, const int32_t *nodes, int n, int i, int *other) {
     return 0;
 }
 
+/* the layers lo .. hi of a via between layers la and lb: V3 between two
+ * core layers, else V4 */
+static void vspan(int la, int lb, int *lo, int *hi) {
+    if (CORE(la) && CORE(lb)) { *lo = 1; *hi = NL - 2; }
+    else { *lo = 0; *hi = NL - 1; }
+}
+
+/* the side of a hop node: 0 top (L2), 1 bottom (L7) */
+static inline int hop_aux(int l) { return (l == 0 || l == 1) ? 0 : 1; }
+
 static void claims(R *r, const int32_t *nodes, int n, int delta) {
-    /* three passes, each with its own stamp: track, via, aux claims */
+    /* four passes, each with its own stamp: track, via, aux, hop claims */
     for (int pass = 0; pass < 4; pass++) {
         r->stampno++;
         for (int i = 0; i < n; i++) {
@@ -136,21 +154,37 @@ static void claims(R *r, const int32_t *nodes, int n, int delta) {
             int l = nodes[i] / r->ncell, c = nodes[i] % r->ncell, x = c % r->nx, y = c / r->nx;
             int rg = r->region[c], other = -1;
             int kd = kind(r, nodes, n, i, &other);
+            int lo = l, hi = l;
+            if (kd == 1) vspan(l, other / r->ncell, &lo, &hi);
             if (pass == 0) {
-                float rad = kd == 1 ? r->r_vt[rg][l] : kd == 2 ? r->r_ut[rg][l] : r->r_tt[rg][l];
-                claim_disc(r, r->track_claim, l, l, x, y, rad, delta);
+                for (int q = lo; q <= hi; q++) {
+                    float rad = kd == 1 ? r->r_vt[rg][q] : kd == 2 ? r->r_ut[rg][q] : r->r_tt[rg][q];
+                    claim_disc(r, r->track_claim, q, q, x, y, rad, delta);
+                }
             } else if (pass == 1) {
                 float rad = kd == 0 ? r->r_tv[rg][l] : kd == 1 ? r->r_vv : r->r_uv;
-                claim_disc(r, r->via_claim, l, l, x, y, rad, delta);
+                for (int q = lo; q <= hi; q++)
+                    claim_disc(r, r->via_claim, q, q, x, y, rad, delta);
             } else if (pass == 2) {
                 if (kd == 2) {
-                    int aux = (l == 0 || l == 1) ? 0 : 1;
+                    /* the land and the middle of the stub */
+                    int aux = hop_aux(l), oc = other % r->ncell;
+                    int mx = (x + oc % r->nx) / 2, my = (y + oc / r->nx) / 2;
                     claim_disc(r, r->aux_claim, aux, NL + aux, x, y, r->r_aux, delta);
+                    claim_disc(r, r->aux_claim, aux, NL + aux, mx, my, r->r_aux, delta);
+                    claim_disc(r, r->aux4_claim, aux, NL + 2 + aux, x, y, r->r_a4, delta);
+                    claim_disc(r, r->aux4_claim, aux, NL + 2 + aux, mx, my, r->r_a4, delta);
+                } else if (kd == 1 && lo == 0) {
+                    /* a V4 goes through L2 and L7 */
+                    for (int aux = 0; aux < 2; aux++)
+                        claim_disc(r, r->aux_claim, aux, NL + aux, x, y, r->r_a4, delta);
                 }
             } else {
                 /* the claims for a hop land: a track r_ut, a via r_uv, a hop r_uu */
-                float rad = kd == 0 ? r->r_ut[rg][l] : kd == 1 ? r->r_uv : r->r_uu;
-                claim_disc(r, r->hop_claim, l, l, x, y, rad, delta);
+                for (int q = lo; q <= hi; q++) {
+                    float rad = kd == 0 ? r->r_ut[rg][q] : kd == 1 ? r->r_uv : r->r_uu;
+                    claim_disc(r, r->hop_claim, q, q, x, y, rad, delta);
+                }
             }
         }
     }
@@ -207,33 +241,35 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
             float cl = r->owner[nk] == r->cur ? 0 : pres * r->track_claim[nk];
             relax(r, k, nk, d + step * (1.0f + r->hist[nk] + cl));
         }
-        /* V4 and V3 */
+        /* V3 between two core layers, V4 between an outer layer and any
+         * other layer */
         int v4ok = site_ok(r->v4, c, net);
-        int v3ok = site_ok(r->v3, c, net) && (l == 1 || l == 2);
+        int v3ok = site_ok(r->v3, c, net) && CORE(l);
         if (v4ok || v3ok) {
             for (int nl = 0; nl < NL; nl++) {
                 if (nl == l) continue;
-                int is3 = v3ok && (nl == 1 || nl == 2);
-                if (!v4ok && !is3) continue;
+                int is3 = CORE(l) && CORE(nl);
+                if (is3 ? !v3ok : !v4ok) continue;
                 if (!usable(r, nl, c, net, dom)) continue;
-                if (!is3) {
-                    int all = 1;
-                    for (int q = 0; q < NL; q++)
-                        if (r->domain[(int64_t)q * r->ncell + c] != dom) { all = 0; break; }
-                    if (!all) continue;
-                }
+                int lo, hi;
+                vspan(l, nl, &lo, &hi);
+                int all = 1;
+                for (int q = lo; q <= hi; q++)
+                    if (r->domain[(int64_t)q * r->ncell + c] != dom) { all = 0; break; }
+                if (!all) continue;
                 float vc = 0;
-                int lo = is3 ? 1 : 0, hi = is3 ? 2 : NL - 1;
                 for (int q = lo; q <= hi; q++)
                     vc += r->via_claim[(int64_t)q * r->ncell + c] + r->hist[(int64_t)q * r->ncell + c];
+                if (!is3) vc += r->aux4_claim[c] + r->aux4_claim[r->ncell + c];
                 relax(r, k, (int64_t)nl * r->ncell + c, d + (is3 ? r->viacost3 : r->viacost4) * (1.0f + pres * vc));
             }
         }
-        /* hops: F (0) <-> L3 (1) with hop_t, B (3) <-> L4 (2) with hop_b */
+        /* hops: F (0) <-> L3 (1) with hop_t, B (NL-1) <-> L6 (NL-2) with hop_b */
+        if (!(l == 0 || l == 1 || l == NL - 2 || l == NL - 1)) continue;
         const int32_t *hs = (l == 0 || l == 1) ? r->hop_t : r->hop_b;
-        int far = (l == 0) ? 1 : (l == 1) ? 0 : (l == 3) ? 2 : 3;
-        int from_v1 = (l == 0 || l == 3);          /* this node is the V1 end */
-        int aux = (l == 0 || l == 1) ? 0 : 1;
+        int far = (l == 0) ? 1 : (l == 1) ? 0 : (l == NL - 1) ? NL - 2 : NL - 1;
+        int from_v1 = (l == 0 || l == NL - 1);     /* this node is the V1 end */
+        int aux = hop_aux(l);
         for (int dd = 0; dd < 8; dd++) {
             int sx = from_v1 ? HDX[dd] : -HDX[dd], sy = from_v1 ? HDY[dd] : -HDY[dd];
             int ox = x + sx, oy = y + sy;
@@ -242,8 +278,10 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
             int v1c = from_v1 ? c : oc;            /* the cell of V1 */
             if (!site_ok(hs, (int64_t)dd * r->ncell + v1c, net)) continue;
             if (!usable(r, far, oc, net, dom)) continue;
+            int mc = ((y + oy) / 2) * r->nx + (x + ox) / 2;    /* the middle of the stub */
             float vc = r->hop_claim[(int64_t)l * r->ncell + c] + r->hop_claim[(int64_t)far * r->ncell + oc]
                      + r->aux_claim[(int64_t)aux * r->ncell + c] + r->aux_claim[(int64_t)aux * r->ncell + oc]
+                     + r->aux_claim[(int64_t)aux * r->ncell + mc]
                      + r->hist[(int64_t)l * r->ncell + c] + r->hist[(int64_t)far * r->ncell + oc];
             relax(r, k, (int64_t)far * r->ncell + oc, d + r->hopcost * (1.0f + pres * vc));
         }
@@ -267,7 +305,7 @@ EXPORT int sr_route(int nx, int ny, float res,
                     const uint8_t *region, const uint8_t *domain,
                     const float *lcost, float viacost4, float viacost3, float hopcost,
                     const float *r_tt, const float *r_tv, const float *r_vt, float r_vv,
-                    const float *r_ut, float r_aux, float r_uv, float r_uu,
+                    const float *r_ut, float r_aux, float r_a4, float r_uv, float r_uu,
                     int nnets, const int32_t *net_id, const int32_t *net_dom, const int32_t *net_comp,
                     const int32_t *comp_off, const int32_t *term,
                     int maxit, float pres0, float pres_mul, float hist_add, float bbox_margin,
@@ -286,10 +324,11 @@ EXPORT int sr_route(int nx, int ny, float res,
             r->r_tt[g][l] = r_tt[g * NL + l]; r->r_tv[g][l] = r_tv[g * NL + l];
             r->r_vt[g][l] = r_vt[g * NL + l]; r->r_ut[g][l] = r_ut[g * NL + l];
         }
-    r->r_vv = r_vv; r->r_aux = r_aux; r->r_uv = r_uv; r->r_uu = r_uu;
+    r->r_vv = r_vv; r->r_aux = r_aux; r->r_a4 = r_a4; r->r_uv = r_uv; r->r_uu = r_uu;
     size_t N = (size_t)NL * r->ncell;
     r->track_claim = calloc(N, 4); r->via_claim = calloc(N, 4); r->hop_claim = calloc(N, 4); r->aux_claim = calloc(2 * (size_t)r->ncell, 4);
-    r->hist = calloc(N, 4); r->stamp = calloc(N + 2 * (size_t)r->ncell, 4);
+    r->aux4_claim = calloc(2 * (size_t)r->ncell, 4);
+    r->hist = calloc(N, 4); r->stamp = calloc(N + 4 * (size_t)r->ncell, 4);
     r->dist = calloc(N, 4); r->prev = calloc(N, 4); r->seen = calloc(N, 4);
     r->target = calloc(N, 1);
     r->owner = calloc(N, 4);
@@ -363,12 +402,21 @@ EXPORT int sr_route(int nx, int ny, float res,
             for (int a = 0; a < rlen[i]; a++) {
                 int32_t k = route[i][a];
                 if (k < 0 || r->owner[k] == i + 1) continue;     /* own terminal copper */
-                int l = k / r->ncell, c = k % r->ncell;
-                int kd = kind(r, route[i], rlen[i], a, NULL);
-                int bad = kd == 0 ? r->track_claim[k] > 0 :
-                          kd == 1 ? r->via_claim[k] > 0 :
-                          r->hop_claim[k] > 0 ||
-                          r->aux_claim[(int64_t)((l == 0 || l == 1) ? 0 : 1) * r->ncell + c] > 0;
+                int l = k / r->ncell, c = k % r->ncell, other = -1;
+                int kd = kind(r, route[i], rlen[i], a, &other);
+                int bad = 0;
+                if (kd == 0) bad = r->track_claim[k] > 0;
+                else if (kd == 1) {
+                    int lo, hi;
+                    vspan(l, other / r->ncell, &lo, &hi);
+                    for (int q = lo; q <= hi; q++) bad |= r->via_claim[(int64_t)q * r->ncell + c] > 0;
+                    if (lo == 0) bad |= r->aux4_claim[c] > 0 || r->aux4_claim[r->ncell + c] > 0;
+                } else {
+                    int aux = hop_aux(l), oc = other % r->ncell;
+                    int mc = ((c / r->nx + oc / r->nx) / 2) * r->nx + (c % r->nx + oc % r->nx) / 2;
+                    bad = r->hop_claim[k] > 0 || r->aux_claim[(int64_t)aux * r->ncell + c] > 0
+                          || r->aux_claim[(int64_t)aux * r->ncell + mc] > 0;
+                }
                 if (bad) {
                     conf[i]++; r->hist[k] += hist_add;
                     if (nco < conf_cap) { conf_out[3 * nco] = i; conf_out[3 * nco + 1] = k; conf_out[3 * nco + 2] = kd; nco++; }
@@ -392,7 +440,7 @@ EXPORT int sr_route(int nx, int ny, float res,
     out_net_off[nnets] = n;
     for (int i = 0; i < nnets; i++) free(route[i]);
     free(route); free(rlen); free(conf); free(tree); free(path);
-    free(r->track_claim); free(r->via_claim); free(r->hop_claim); free(r->aux_claim); free(r->hist); free(r->stamp);
+    free(r->track_claim); free(r->via_claim); free(r->hop_claim); free(r->aux_claim); free(r->aux4_claim); free(r->hist); free(r->stamp);
     free(r->dist); free(r->prev); free(r->seen); free(r->target); free(r->owner);
     return over ? -1 : conflicts;
 }

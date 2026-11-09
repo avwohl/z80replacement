@@ -152,7 +152,7 @@ def cpl(parts):
 def gerber():
     d = os.path.join(FAB, "gerber")
     os.makedirs(d, exist_ok=True)
-    layers = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,"
+    layers = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,"
               "F.Mask,B.Mask,Edge.Cuts")
     subprocess.run([KICAD_CLI, "pcb", "export", "gerbers", "--layers", layers,
                     "--subtract-soldermask", "--use-drill-file-origin", "-o", d + os.sep, BOARD],

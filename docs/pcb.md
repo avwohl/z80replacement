@@ -10,9 +10,9 @@ from the circuit model of the schematic, in the same way as the schematic
 |---|---|
 | Outline, layer count, design rules | Done |
 | Placement of all 186 parts | Done. The KiCad DRC has no violation. |
-| Planes | GND and GND_USB on L2 and L5. +3V3_USB on L4 (USB side). |
+| Planes | GND and GND_USB on L2 and L7. +3V3_USB on L6 (USB side). |
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
-| Escape of U1 and U5 | Done: all 115 signal balls of U1 and all 51 of U5 (`escape_bga.py`) |
+| Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
 | Signal routing | Not done: 239 connections. The router (`route_signals.py`) does not converge. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
@@ -25,8 +25,8 @@ from the circuit model of the schematic, in the same way as the schematic
 | `hardware/pcb/make_pcb.py` | Makes `z80r.kicad_pcb`, `z80r.kicad_pro` and `z80r.kicad_dru` from `hardware/schematic/model.json` and `parts.json`, and adds the copper of the data files below |
 | `hardware/pcb/dump_board.py` | Writes the copper of a board to JSON (`build/base.json`) |
 | `hardware/pcb/geom.py` | The board geometry that the scripts share: outline, isolation boundary, USB area |
-| `hardware/pcb/escape_bga.py` | The escape of the signal balls of a BGA (an integer linear program, scipy). Writes `escape/u1.json` and `escape/u5.json`. |
-| `hardware/pcb/power_route.py` | The hops of the supply pads and the rail tracks on L3 and L4 (a maze router on a 0.05 mm raster). Writes `power/power.json`. |
+| `hardware/pcb/escape_bga.py` | The escape of the signal balls of a BGA (an integer linear program, scipy). Writes `escape/u1.json`. |
+| `hardware/pcb/power_route.py` | The hops of the supply pads and the rail tracks on L3 and L6 (a maze router on a 0.05 mm raster). Writes `power/power.json`. |
 | `hardware/pcb/route_signals.py`, `sigroute.c` | The signal router: a negotiated-congestion grid router in C, called from Python. Writes `signals/signals.json`. |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
 | `hardware/pcb/make_fab.py` | Makes the PCBWay BOM, the placement file, and the Gerber and drill files in `hardware/pcb/fab/` |
@@ -37,8 +37,7 @@ To make the board again and check it (in `hardware/pcb`):
 ```
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 python escape_bga.py U1 build/base.json escape/u1.json
-python escape_bga.py U5 build/base.json escape/u5.json
-python power_route.py build/base.json escape/u1.json,escape/u5.json power/power.json
+python power_route.py build/base.json escape/u1.json power/power.json
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 python check_pcb.py
 python route_signals.py
@@ -93,7 +92,7 @@ that area.
 
 Thus the board is an HDI board. A study with four candidate structures and
 three judges (8 November 2026) selected the second-order staggered
-structure 1+1+2+1+1. PCBWay calls this structure "normal process". The
+structure 1+1+N+1+1. PCBWay calls this structure "normal process". The
 other candidates were:
 
 - 1+4+1: a supply ball of the FPGA cannot get to a plane. A buried via pad
@@ -102,16 +101,24 @@ other candidates were:
   at PCBWay, and not necessary.
 - The OrangeCrab method: not possible, see above.
 
-Layer stack (6 layers, 1.0 mm):
+The first board had 6 layers (1+1+2+1+1, two core layers). The signal
+router did not converge on 6 layers: the area under the DDR3L, with the
+six translators, had more nets than tracks (see [Routing](#routing)). The
+board now has 8 layers: 1+1+4+1+1, with four core layers.
+
+Layer stack (8 layers, 1.2 mm). For 8 layers, 1.2 mm is the minimum
+thickness of the PCBWay "normal process".
 
 | Layer | KiCad | Use |
 |---|---|---|
 | L1 | F.Cu | Parts. The escape of the BGA signals (approximately 105 of the 115 FPGA signals). |
 | L2 | In1.Cu | GND plane (GND and GND_USB). The escape of the other BGA signals. |
-| L3 | In2.Cu | The +1V1 area over the core of the FPGA. Supply and signal routing. |
-| L4 | In3.Cu | Signals (the level translators, the long Z80 bus runs, the signals under U1) and rail tracks. +3V3_USB plane on the USB side. After the routing, a +3V3 zone fills the free area. |
-| L5 | In4.Cu | GND plane (GND and GND_USB) |
-| L6 | B.Cu | Parts, signals |
+| L3 | In2.Cu | The +1V1 area over the core of the FPGA. Rail tracks and signals. |
+| L4 | In3.Cu | Signals |
+| L5 | In4.Cu | Signals |
+| L6 | In5.Cu | Signals and rail tracks. +3V3_USB plane on the USB side. After the routing, a +3V3 zone fills the free area. |
+| L7 | In6.Cu | GND plane (GND and GND_USB) |
+| L8 | B.Cu | Parts, signals |
 
 ## Fanout structure
 
@@ -119,10 +126,10 @@ Via types:
 
 | Name | Layers | Drill and land | Where |
 |---|---|---|---|
-| V1 | L1-L2, L6-L5 | 0.10 mm laser, 0.22 mm land, filled with copper | In the pad of a BGA ball or of a part |
-| V2 | L2-L3, L5-L4 | 0.10 mm laser, 0.22 mm land | At the centre of four balls, offset from its V1 by a short track. Never on a V1. |
-| V3 | L3-L4 | 0.15 mm mechanical, 0.36 mm pad (buried) | Away from the BGA ball pattern lands |
-| V4 | L1-L6 | 0.15 mm mechanical, 0.36 mm pad (through) | Only outside the two BGAs |
+| V1 | L1-L2, L8-L7 | 0.10 mm laser, 0.22 mm land, filled with copper | In the pad of a BGA ball or of a part |
+| V2 | L2-L3, L7-L6 | 0.10 mm laser, 0.22 mm land | At the centre of four balls, offset from its V1 by a short track. Never on a V1. |
+| V3 | L3-L6 | 0.15 mm mechanical, 0.36 mm pad (buried, through the core) | Away from the BGA ball pattern lands |
+| V4 | L1-L8 | 0.15 mm mechanical, 0.36 mm pad (through) | Only outside the two BGAs |
 
 The ball rings 4 to 8 of the FPGA (the core) have only GND and supply
 balls. All 115 signal balls are in the outer four rings.
@@ -135,28 +142,32 @@ balls. All 115 signal balls are in the outer four rings.
   toward the core, into the +1V1 area of L3. The other supply balls go
   outward. The corners of the +1V1 area are cut so that the other supply
   hops stay outside it.
-- On the DDR3L, the hops point away from the signal channel between the
+- On the DDR3L, the supply hops point away from the channel between the
   two ball groups.
+- Each signal ball of the DDR3L also gets V1 in its pad, a stub on L2 and
+  V2 at a free centre of four balls. The V2 is toward the channel. The router takes
+  the DDR3L signals from L3. An escape on L1 put all 51 signals on F.Cu
+  around the DDR3L, and the router did not converge.
 - Each GND pad of the other parts gets V1 in its pad, onto L2 (top side)
-  or L5 (bottom side). An exposed pad gets a grid of V1.
+  or L7 (bottom side). An exposed pad gets a grid of V1.
 
 Then the data files add this copper:
 
-- `escape_bga.py`: the escape of the signal balls of U1 (115) and U5
-  (51) to a border outside the outer balls (U1: 0.75 mm, U5: 0.8 mm). Most
-  balls use L1 only. About 10 balls of U1 and 4 of U5 use V1 in the pad,
-  an L2 track and a V1 back to L1. The program is an exact integer linear
+- `escape_bga.py`: the escape of the 115 signal balls of U1 to a border
+  0.75 mm outside the outer balls. Most balls use L1 only. About 10 balls
+  use V1 in the pad, an L2 track and a V1 back to L1. (The program can
+  also make an escape of U5, but the board does not use it.) The program is an exact integer linear
   program on a lattice of half the ball pitch: each track has 0.089 mm
   clearance to each ball pad and to the fanout copper of L2. The cost of
   the distance from the exit to the other pads of the net selects the side.
-- `power_route.py`: a hop (V1, a stub on L2 or L5, V2) for each supply
+- `power_route.py`: a hop (V1, a stub on L2 or L7, V2) for each supply
   pad of the other parts. Then a maze router on a 0.05 mm raster joins the
-  hops of each rail on L3 and L4, with V3 between the layers. The rail
+  hops of each rail on L3 and L6, with V3 between the layers. The rail
   tracks are 0.15 mm to 0.3 mm, and 0.089 mm clearance applies only inside
   the BGA areas (0.1016 mm outside).
 - `make_pcb.py` (the function `stitch_gnd`): GND vias (V4) between the
   socket pins on the two long edges, which join the GND planes of L2 and
-  L5. The narrow GND strip beside the USB area gets no via.
+  L7. The narrow GND strip beside the USB area gets no via.
 
 The signal connections are for the router.
 
@@ -175,13 +186,13 @@ Design rules (`z80r.kicad_pro` and `z80r.kicad_dru`):
 Put these items in the remarks of the order. PCBWay reviews the files
 before production and tells you if an item is not possible:
 
-1. HDI 1+1+2+1+1, staggered microvias, no stacked microvias. 6 layers,
-   1.0 mm, ENIG, 18 µm base copper on the outer layers.
+1. HDI 1+1+4+1+1, staggered microvias, no stacked microvias. 8 layers,
+   1.2 mm, ENIG, 18 µm base copper on the outer layers.
 2. Laser vias 0.10 mm with a 0.22 mm land, filled with copper and plated
    over, in the BGA pads (FPGA ball pad 0.23 mm).
 3. Local 3.5/3.5 mil (0.089 mm) track and space in the BGA areas, on the
    outer and the inner layers.
-4. Buried vias L3-L4: 0.15 mm drill, 0.36 mm pad.
+4. Buried vias L3-L6 (through the core): 0.15 mm drill, 0.36 mm pad.
 
 Item 3 is important. Without it on the outer layers, only approximately
 57 of the 115 FPGA signals escape on L1. The escape then needs a third
@@ -207,9 +218,15 @@ These values are from the PCBWay web pages, read on 8 November 2026
 | Inner layer track and space, 18 µm copper | 4/4 mil normal, 4/3.5 mil medium |
 | Outer layer track and space, 18 µm copper | 4/5 mil normal; 3.5/3.5 mil only in a BGA area |
 | Inner layer, hole to copper (6 layers) | 8 mil normal, 6.5 mil medium |
+| Inner layer, hole to copper (8 layers) | 9 mil normal, 7 mil medium |
+| Board thickness, 8 layers | 1.2 mm minimum normal, 1.0 mm medium |
+| Mechanical drill aspect ratio | 8:1 or less normal |
 | BGA pad, immersion gold | 11 mil normal, 8 mil medium |
 
 Thus 3.5 mil (0.089 mm) track and space is possible on the HDI board.
+The 0.15 mm mechanical drill is "medium difficulty" (less than 0.2 mm).
+In a 1.2 mm board its aspect ratio is 8:1. The hole to copper rule of the
+board is 0.2 mm (7.9 mil): "medium" for 8 layers.
 
 ## Placement
 
@@ -273,9 +290,11 @@ escape tracks.
 with the exact distance from each cell to the copper of the board, and
 calls `sigroute.c` (through ctypes):
 
-- Layers F.Cu, In2.Cu, In3.Cu and B.Cu. Layer changes: V4 (outside the
-  BGAs), V3 (L3-L4), and a "hop": V1, a stub on L2 (L5) and V2 at 0.35 mm,
-  between L1 and L3 (L6 and L4).
+- Layers F.Cu, In2.Cu to In5.Cu (L3 to L6) and B.Cu. Layer changes: V4
+  (outside the BGAs) between an outer layer and any other layer, V3
+  between two core layers (L3 to L6), and a "hop": V1, a stub on L2 (L7)
+  and V2 at 0.35 mm, between L1 and L3 (L8 and L6). A via claims the area
+  on each layer that it goes through.
 - Rules: 0.089/0.089 mm in a BGA area (the ball field + 1.5 mm). Outside
   it, 0.1/0.127 mm on the outer layers and 0.1/0.1 mm on the inner layers.
   Each rule has a raster margin of 0.036 mm.

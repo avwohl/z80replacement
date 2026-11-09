@@ -14,7 +14,7 @@ again before an order.
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
 | Parts | $114 | $110 | $45 | $44 |
-| PCB, 6-layer HDI | $98 | $11 | $98 | $11 |
+| PCB, HDI (6-layer quote; the board now has 8 layers) | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
 | **Total per board** | **about $235** | **about $133** | **about $166** | **about $67** |
 | **Total for the order** | **about $1,175** | **about $6,650** | **about $830** | **about $3,350** |
@@ -144,6 +144,10 @@ Quote from the PCBWay online form (Standard PCB, material "HDI
 | 10 | $494.45 | $49.45 |
 | 50 | $539.90 | $10.80 |
 | 100 | $596.69 | $5.97 |
+
+NOTE: This quote is for the first board, with 6 layers. The board now has
+8 layers, 1.2 mm thick (HDI 1+1+4+1+1, [pcb.md](pcb.md)). Get a new quote
+for 8 layers before the order.
 
 The form says that the price is for a 1+N+1 HDI structure, and that the
 final price comes after PCBWay reviews the files. The routing study shows

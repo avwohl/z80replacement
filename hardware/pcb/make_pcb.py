@@ -17,7 +17,7 @@ has their net, in the domain of their nets (USB or Z80, on each side of the
 isolation boundary), between the socket pin rows, with no courtyard
 overlap.
 
-Output: z80r.kicad_pcb, with the outline, 6 copper layers, the design
+Output: z80r.kicad_pcb, with the outline, 8 copper layers, the design
 rules, every footprint and the net of every pad.  The board has no tracks.
 """
 import collections
@@ -50,6 +50,7 @@ PIN_PAD = 1.5
 BOUNDARY = {False: 17.3, True: 15.8}       # top, bottom
 GAP = 0.6                      # no part of one domain within GAP of the boundary
 EDGE = 0.3                     # copper to board edge (PCBWay)
+THICKNESS = 1.2                # mm: the PCBWay "normal process" minimum for 8 layers
 SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
 
 # The large parts: ref -> (x, y, rotation, bottom).  (x, y) is the courtyard
@@ -204,9 +205,10 @@ def write_project(path):
 
 
 def design_rules(board):
-    """The HDI rules of docs/pcb.md (second-order staggered, 1+1+2+1+1)."""
-    board.SetCopperLayerCount(6)
+    """The HDI rules of docs/pcb.md (second-order staggered, 1+1+4+1+1)."""
+    board.SetCopperLayerCount(8)
     ds = board.GetDesignSettings()
+    ds.SetBoardThickness(MM(THICKNESS))
     ds.m_CopperEdgeClearance = MM(EDGE)
     ds.m_TrackMinWidth = MM(0.089)
     ds.m_MinClearance = MM(0.089)
@@ -251,16 +253,17 @@ def zone(board, netinfo, layer, net, pts, prio):
     return z
 
 
-# The vias of docs/pcb.md, "Fanout structure" (6 layers, second-order
-# staggered HDI 1+1+2+1+1):
-#   V1  laser, L1-L2 (F.Cu-In1) and L6-L5 (B.Cu-In4), in the pad, filled
-#   V2  laser, L2-L3 (In1-In2) and L5-L4 (In4-In3), offset from its V1
-#   V3  buried, L3-L4 (In2-In3), mechanical
+# The vias of docs/pcb.md, "Fanout structure" (8 layers, second-order
+# staggered HDI 1+1+4+1+1):
+#   V1  laser, L1-L2 (F.Cu-In1) and L8-L7 (B.Cu-In6), in the pad, filled
+#   V2  laser, L2-L3 (In1-In2) and L7-L6 (In6-In5), offset from its V1
+#   V3  buried, L3-L6 (In2-In5, through the core), mechanical
 #   V4  through, outside the BGAs
 UVIA = (0.22, 0.10)            # land, drill
 BURIED = (0.36, 0.15)
 STUB = 0.089
 SUPPLY = ("+1V1", "+1V35", "+2V5", "+3V3", "DDR_VDD", "DDR_VDDQ", "VREF_DDR")
+HOP_SIGNALS = ("U5",)          # BGAs whose signal balls also get a hop to L3
 
 
 def add_via(board, net, x, y, top, bot, kind=pcbnew.VIATYPE_MICROVIA, size=UVIA):
@@ -294,11 +297,12 @@ def fanout(board):
     centre of four balls, and V2 there onto L3.  On U1 the +1V1 balls hop
     toward the centre of the package (the +1V1 area of L3 covers the core),
     the other supply balls hop outward; on U5 the hops point away from the
-    signal channel between the two ball groups.  The signal balls are for
-    the router.
+    channel between the two ball groups.  The signal balls of U5
+    (HOP_SIGNALS) also get a hop, toward the channel: the router takes them
+    from L3.  The signal balls of U1 have their escape (escape_bga.py).
 
     Other parts: each GND or GND_USB pad gets V1 in the pad onto the GND
-    plane next to its side (L2 or L5); an exposed pad gets a grid of V1.
+    plane next to its side (L2 or L7); an exposed pad gets a grid of V1.
 
     Returns the L2-L3 hop points of U1: of its +1V1 balls (for the L3
     area), and of its other supply balls (which must stay outside it)."""
@@ -309,7 +313,9 @@ def fanout(board):
         cx, cy = TOMM(c.x), TOMM(c.y)
         half = 0.25 if ref == "U1" else 0.4
         taken = set()
-        for pad in fp.Pads():
+        supply = lambda n: n in SUPPLY and n != "VREF_DDR"
+        # the supply balls first: they get the preferred centres
+        for pad in sorted(fp.Pads(), key=lambda pd: not supply(pd.GetNetname())):
             n = pad.GetNetname()
             if not n:
                 continue
@@ -318,7 +324,7 @@ def fanout(board):
             if n == "GND":
                 add_via(board, pad.GetNet(), x, y, pcbnew.F_Cu, pcbnew.In1_Cu)
                 continue
-            if n not in SUPPLY or n == "VREF_DDR":
+            if not supply(n) and ref not in HOP_SIGNALS:
                 continue
             add_via(board, pad.GetNet(), x, y, pcbnew.F_Cu, pcbnew.In1_Cu)
             sx = 1 if x > cx else -1
@@ -330,6 +336,10 @@ def fanout(board):
             # the four diagonal centres, the preferred one first
             cands = [(sx, sy), (sx, -sy), (-sx, sy), (-sx, -sy)]
             if ref == "U5":
+                # supply: away from the channel between the ball groups;
+                # signal: toward the channel
+                if not supply(n):
+                    sy = -sy
                 cands = [(sx, sy), (-sx, sy), (sx, -sy), (-sx, -sy)]
             for dx, dy in cands:
                 h = (round(x + dx * half, 3), round(y + dy * half, 3))
@@ -354,7 +364,7 @@ def fanout(board):
         if fp.GetReference() in ("U1", "U5"):
             continue
         top = not fp.IsFlipped()
-        layers = (pcbnew.F_Cu, pcbnew.In1_Cu) if top else (pcbnew.B_Cu, pcbnew.In4_Cu)
+        layers = (pcbnew.F_Cu, pcbnew.In1_Cu) if top else (pcbnew.B_Cu, pcbnew.In6_Cu)
         for pad in fp.Pads():
             if pad.GetNetname() not in GROUNDS or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
                 continue
@@ -378,7 +388,7 @@ def fanout(board):
 
 def stitch_gnd(board):
     """GND vias (V4, through) between the socket pins on the two long
-    edges.  They join the GND planes of L2 and L5.  No part and no routing
+    edges.  They join the GND planes of L2 and L7.  No part and no routing
     is in that strip."""
     p1 = board.FindFootprintByReference("P1")
     gnd = board.GetNetsByName()["GND"]
@@ -429,20 +439,21 @@ def core_area(core, other, m=0.2, keep=0.25):
 
 
 def planes(board, netinfo, core=(), other=()):
-    """L2 (In1.Cu) and L5 (In4.Cu): GND and GND_USB.  L3 (In2.Cu): the
+    """L2 (In1.Cu) and L7 (In6.Cu): GND and GND_USB.  L3 (In2.Cu): the
     +1V1 area over the core of the FPGA, around the L2-L3 hops of its +1V1
-    balls (core); the rest of L3 is for the routing.  L4 (In3.Cu): the
-    +3V3_USB plane on the USB side; the rest of L4 is for the routing, and
+    balls (core); the rest of L3 is for the routing.  L6 (In5.Cu): the
+    +3V3_USB plane on the USB side; the rest of L6 is for the routing, and
     a +3V3 zone with a low priority fills the free area after the routing.
-    The rails get their tracks from power_route.py."""
+    L4 and L5 (In3.Cu, In4.Cu) are signal layers with no zone.  The rails
+    get their tracks from power_route.py."""
     ylo, yhi = USB_YLO, USB_YHI               # geom.py: the Z80-side channels at the edges
     usb = [(0, ylo), (USB_X, ylo), (USB_X, yhi), (0, yhi)]
     e = ISO
     z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
            (USB_X + e, ylo - e), (0, ylo - e)]
     for layer, gnd, usbnet in ((pcbnew.In1_Cu, "GND", "GND_USB"),
-                               (pcbnew.In4_Cu, "GND", "GND_USB"),
-                               (pcbnew.In3_Cu, "+3V3", "+3V3_USB")):
+                               (pcbnew.In6_Cu, "GND", "GND_USB"),
+                               (pcbnew.In5_Cu, "+3V3", "+3V3_USB")):
         zone(board, netinfo, layer, usbnet, usb, 1)
         zone(board, netinfo, layer, gnd, z80, 0)
     if core:
@@ -450,9 +461,12 @@ def planes(board, netinfo, core=(), other=()):
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
-ESCAPE = ("U1", "U5")          # the BGAs with an escape from escape_bga.py
+# The BGAs with an escape from escape_bga.py.  The signal balls of U5 have
+# hops to L3 (fanout(), HOP_SIGNALS): an escape on L1 put all 51 DDR3L
+# signals on F.Cu around U5, and the router did not converge.
+ESCAPE = ("U1",)
 LAYER = {"F": pcbnew.F_Cu, "I1": pcbnew.In1_Cu, "I2": pcbnew.In2_Cu, "I3": pcbnew.In3_Cu,
-         "I4": pcbnew.In4_Cu, "B": pcbnew.B_Cu}
+         "I4": pcbnew.In4_Cu, "I5": pcbnew.In5_Cu, "I6": pcbnew.In6_Cu, "B": pcbnew.B_Cu}
 
 
 def base_hash(path):
@@ -460,19 +474,9 @@ def base_hash(path):
         return hashlib.sha256(f.read()).hexdigest()[:16]
 
 
-def copper_hash():
-    """The hash of the copper that make_pcb.py makes: the board dump and the
-    data of escape_u1.py and power_route.py.  route.py writes it."""
-    h = hashlib.sha256()
-    for p in (("build", "base.json"), ("escape", "u1.json"), ("power", "power.json")):
-        with open(os.path.join(HERE, *p), "rb") as f:
-            h.update(f.read())
-    return h.hexdigest()[:16]
-
-
 def load_data(path, base):
-    """The data file of escape_u1.py or power_route.py, if it was made from
-    this board (the hash of build/base.json); else None."""
+    """The data file of escape_bga.py, power_route.py or route_signals.py,
+    if it was made from this board (the hash of build/base.json); else None."""
     if not os.path.exists(path):
         print("make_pcb: %s is missing" % os.path.relpath(path, HERE))
         return None
@@ -486,7 +490,7 @@ def load_data(path, base):
 
 
 def add_escape(board, d):
-    """The escape of U1 (escape_u1.py): 0.089 mm tracks on L1 or L2; an L2
+    """The escape of a BGA (escape_bga.py): 0.089 mm tracks on L1 or L2; an L2
     escape has V1 at its start (in the ball pad) and at its end."""
     nets = board.GetNetsByName()
     nt = nv = 0
@@ -513,22 +517,15 @@ def add_escape(board, d):
 
 def add_power(board, d):
     """The supply copper (power_route.py): the hops of the pads (V1, a stub
-    on L2 or L5, V2) and the rail tracks on L3 and L4 with V3."""
+    on L2 or L7, V2) and the rail tracks on L3 and L6 with V3."""
     nets = board.GetNetsByName()
     for h in d["hops"]:
-        net = nets[h["net"]]
-        if h["bot"]:
-            a, stub, v2 = (pcbnew.B_Cu, pcbnew.In4_Cu), pcbnew.In4_Cu, (pcbnew.In4_Cu, pcbnew.In3_Cu)
-        else:
-            a, stub, v2 = (pcbnew.F_Cu, pcbnew.In1_Cu), pcbnew.In1_Cu, (pcbnew.In1_Cu, pcbnew.In2_Cu)
-        add_via(board, net, h["pad"][0], h["pad"][1], *a)
-        add_track(board, net, h["pad"], h["hop"], stub)
-        add_via(board, net, h["hop"][0], h["hop"][1], *v2)
+        add_hop(board, nets[h["net"]], h["pad"], h["hop"], h["bot"])
     nt = nv = 0
     for n, items in sorted(d["rails"].items()):
         for it in items:
             if it["layer"] == "V3":
-                add_via(board, nets[n], it["a"][0], it["a"][1], pcbnew.In2_Cu, pcbnew.In3_Cu,
+                add_via(board, nets[n], it["a"][0], it["a"][1], pcbnew.In2_Cu, pcbnew.In5_Cu,
                         kind=pcbnew.VIATYPE_BURIED, size=BURIED)
                 nv += 1
             else:
@@ -537,20 +534,38 @@ def add_power(board, d):
     return len(d["hops"]), nt, nv
 
 
+def add_hop(board, net, v1, v2, bot):
+    """A hop: V1 at v1 (L1-L2 or L8-L7), a stub on L2 (L7) and V2 at v2
+    (L2-L3 or L7-L6)."""
+    if bot:
+        a, stub, b = (pcbnew.B_Cu, pcbnew.In6_Cu), pcbnew.In6_Cu, (pcbnew.In6_Cu, pcbnew.In5_Cu)
+    else:
+        a, stub, b = (pcbnew.F_Cu, pcbnew.In1_Cu), pcbnew.In1_Cu, (pcbnew.In1_Cu, pcbnew.In2_Cu)
+    add_via(board, net, v1[0], v1[1], *a)
+    add_track(board, net, v1, v2, stub)
+    add_via(board, net, v2[0], v2[1], *b)
+
+
+CORE = ("I2", "I3", "I4", "I5")    # the layers of a V3 (L3-L6)
+
+
 def add_signals(board, d):
-    """The signal tracks and vias of route_signals.py."""
+    """The signal tracks, vias and hops of route_signals.py.  A via
+    between two core layers is a V3 (buried L3-L6), each other via is a V4
+    (through)."""
     nets = board.GetNetsByName()
     for tr in d["tracks"]:
         add_track(board, nets[tr["net"]], tr["a"], tr["b"], LAYER[tr["layer"]], w=tr["w"])
     for v in d["vias"]:
-        top, bot = LAYER[v["top"]], LAYER[v["bot"]]
-        # the router uses V3 between L3 and L4, and V4 for each other pair
-        through = (v["top"], v["bot"]) != ("I2", "I3")
-        if through:
-            top, bot = pcbnew.F_Cu, pcbnew.B_Cu
-        add_via(board, nets[v["net"]], v["x"], v["y"], top, bot,
-                kind=pcbnew.VIATYPE_THROUGH if through else pcbnew.VIATYPE_BURIED, size=BURIED)
-    return len(d["tracks"]), len(d["vias"])
+        if v["top"] in CORE and v["bot"] in CORE:
+            add_via(board, nets[v["net"]], v["x"], v["y"], pcbnew.In2_Cu, pcbnew.In5_Cu,
+                    kind=pcbnew.VIATYPE_BURIED, size=BURIED)
+        else:
+            add_via(board, nets[v["net"]], v["x"], v["y"], pcbnew.F_Cu, pcbnew.B_Cu,
+                    kind=pcbnew.VIATYPE_THROUGH, size=BURIED)
+    for h in d["hops"]:
+        add_hop(board, nets[h["net"]], h["v1"], h["v2"], h["side"] == "B")
+    return len(d["tracks"]), len(d["vias"]), len(d["hops"])
 
 
 def main():
@@ -754,7 +769,7 @@ def main():
     core, other = fanout(board)
     print("make_pcb: %d GND stitching vias" % stitch_gnd(board))
     planes(board, netinfo, core, other)
-    # the dump of the board for escape_u1.py and power_route.py (system
+    # the dump of the board for escape_bga.py and power_route.py (system
     # Python); their data files have the hash of the dump that they used
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
     base_json = os.path.join(HERE, "build", "base.json")
@@ -776,7 +791,7 @@ def main():
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     out = os.path.join(HERE, "z80r.kicad_pcb")
     board.Save(out)
-    # the board before the signal routing: route.py routes it
+    # the board before the signal routing: route_signals.py routes it
     board.Save(os.path.join(HERE, "build", "unrouted.kicad_pcb"))
     unrouted = os.path.join(HERE, "build", "unrouted.json")
     with open(unrouted, "w", encoding="utf-8", newline="\n") as f:
@@ -785,14 +800,14 @@ def main():
     if not stale:
         sig = load_data(os.path.join(HERE, "signals", "signals.json"), base_hash(unrouted))
         if sig:
-            print("make_pcb: signals: %d tracks, %d vias, open nets: %s" % (
+            print("make_pcb: signals: %d tracks, %d vias, %d hops, open nets: %s" % (
                 add_signals(board, sig) + (" ".join(sig["failed"]) or "none",)))
             pcbnew.ZONE_FILLER(board).Fill(board.Zones())
             board.Save(out)
         else:
             stale += 1
-    # the rules of the project also for build/unrouted.kicad_pcb: the
-    # Specctra export of route.py takes the net class rules from them
+    # the rules of the project also for build/unrouted.kicad_pcb, for a DRC
+    # of the board before the signal routing
     for name in (os.path.join(HERE, "z80r"), os.path.join(HERE, "build", "unrouted")):
         write_project(name + ".kicad_pro")
         with open(name + ".kicad_dru", "w", encoding="utf-8", newline="\n") as f:
