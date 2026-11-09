@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 169 of the 189 signal nets have a legal route, 20 are open (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | Not done. 176 of the 189 signal nets have a legal route, 13 are open (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -419,6 +419,29 @@ Results:
   DDR_CLK_P and DDR_CLK_N. Their escape exits have no hop
   (`fanout_bga.py`), and the hops of the other exits enclose them on
   F.Cu.
+- Translator placement on the wide board (9 November 2026). U11 and U12
+  are in a row near the north pin row, turned so that the Z80 side
+  (pins 3 to 10) faces north. U10 and U15 are in a row near the south pin
+  row, with the Z80 side to the south. U13 and U14 are in a column at the
+  east end, with the Z80 side to the east. The pin swap ran again for this
+  placement (49 FPGA balls change). Result: 176 nets have a legal route,
+  13 are open. The conflict cells before the final pass went from 287 to
+  48. On the narrow board, the same placement gave 65 to 68 open nets:
+  there, the Z80-side tracks had no space outside the pin rows. The same
+  placement with U13 and U14 turned 180° gave 18 open nets.
+- 11 of the 13 open nets are escape exits with no hop: A7, A4, A2,
+  DDR_DQS_P1, DDR_DQ0, DDR_DQ6, DDR_BA0, DDR_CLK_P, DDR_A1, DDR_A4 and
+  DDR_A8. The other two are DDR_DQ14 and D6.
+- Fan-out tests (9 November 2026), not used:
+  - A ring of 7 lattice steps (not 5): 21 open nets, and the DRC found
+    shorts.
+  - The ILP of `fanout_bga.py` stops at its time limit (30 min) with a path
+    for 101 of the 115 exits. With the exits fixed, the same ILP solves in
+    seconds: 112 exits can have a path. CFG0, FLASH_CS_N and PROGRAMN
+    cannot. But with a path for all 112 exits, only 57 exits have a hop,
+    and 55 go on F.Cu to the edge of the ring. Then 41 nets are open:
+    the F.Cu tracks fill the area around U1. A hop is thus better than a
+    path on F.Cu.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result

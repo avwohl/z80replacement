@@ -72,10 +72,12 @@ PLACE = {
     # the USB end
     "U3":  (15.8, CY - 2.85, 180, True),
     "U4":  (15.8, CY + 2.85, 180, True),
-    # bottom, under the DDR3L: the translators
-    "U11": (37.2 + U5_SHIFT, CY - 3.2, 0, True), "U12": (41.5 + U5_SHIFT, CY - 3.2, 0, True),
-    "U13": (45.8 + U5_SHIFT, CY - 3.2, 0, True), "U10": (37.2 + U5_SHIFT, CY + 3.2, 0, True),
-    "U15": (41.5 + U5_SHIFT, CY + 3.2, 0, True), "U14": (45.8 + U5_SHIFT, CY + 3.2, 0, True),
+    # bottom: the translators.  The Z80 side (pins 3-10) of U11/U12 faces the
+    # north pin row, of U10/U15 the south pin row, of U13/U14 the board end
+    # (docs/pcb.md, "Routing").
+    "U11": (38.6, OVERHANG + 4.3, 270, True), "U12": (44.8, OVERHANG + 4.3, 270, True),
+    "U10": (38.6, OVERHANG + 13.0, 90, True), "U15": (44.8, OVERHANG + 13.0, 90, True),
+    "U13": (50.0, OVERHANG + 5.3, 0, True), "U14": (50.0, OVERHANG + 11.95, 0, True),
 }
 # Parts that the program places, with a start point: ref -> (x, y, bottom).
 # They are placed first, in this order.

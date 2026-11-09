@@ -106,9 +106,9 @@ The FPGA turns 90° on the board (270° in KiCad):
 
 | Bank | Side of the package | Signals |
 |---|---|---|
-| 2 | row A, low y | A8–A15, D0–D3, D6, /MREQ, /IORQ, ADIR, /AOE, DDIR, /DOE, /COE |
-| 7 | row A, high y | A0–A5, D7, /RD, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /NMI, /BUSREQ, /SOE |
-| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A6, A7, D4, D5, /WR, /INT |
+| 2 | row A, low y | A8–A15, D0–D2, D4, D5, D7, /MREQ, /IORQ, ADIR, DDIR, /DOE, /COE |
+| 7 | row A, high y | A2–A7, D6, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ, /SOE |
+| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A0, A1, D3, /RD, /WR, /AOE |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
 | 3 | low y | DDR3L byte lane 0 in the DQS group of F2, byte lane 1 in the DQS group of K2, RESET# |
 | 6 | high y | DDR3L address, bank address, command, CKE, ODT and CK (G18/H17) |

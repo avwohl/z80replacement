@@ -134,20 +134,20 @@ def build():
     # the board edge (hardware/pcb/pin_swap.py): the nets to the top edge
     # (pins 1 to 20) on the first channels, the nets to the bottom edge on
     # the last channels.  Thus the nets from the A side to P1 do not cross.
-    lvc("U10", ["Z_A7", "Z_A6", "Z_A5", "Z_A4",
-                "Z_A3", "Z_A2", "Z_A1", "Z_A0"],
-        ["A7", "A6", "A5", "A4",
-         "A3", "A2", "A1", "A0"],
+    lvc("U10", ["Z_A0", "Z_A1", "Z_A2", "Z_A3",
+                "Z_A4", "Z_A5", "Z_A6", "Z_A7"],
+        ["A0", "A1", "A2", "A3",
+         "A4", "A5", "A6", "A7"],
         "ADIR", "AOE_N", "A0-A7")
-    lvc("U11", ["Z_A15", "Z_A14", "Z_A13", "Z_A12",
-                "Z_A11", "Z_A10", "Z_A9", "Z_A8"],
-        ["A15", "A14", "A13", "A12",
-         "A11", "A10", "A9", "A8"],
+    lvc("U11", ["Z_A8", "Z_A9", "Z_A10", "Z_A11",
+                "Z_A12", "Z_A13", "Z_A14", "Z_A15"],
+        ["A8", "A9", "A10", "A11",
+         "A12", "A13", "A14", "A15"],
         "ADIR", "AOE_N", "A8-A15")
-    lvc("U12", ["Z_D1", "Z_D0", "Z_D7", "Z_D2",
-                "Z_D6", "Z_D5", "Z_D3", "Z_D4"],
-        ["D1", "D0", "D7", "D2",
-         "D6", "D5", "D3", "D4"],
+    lvc("U12", ["Z_D4", "Z_D3", "Z_D5", "Z_D6",
+                "Z_D2", "Z_D7", "Z_D0", "Z_D1"],
+        ["D4", "D3", "D5", "D6",
+         "D2", "D7", "D0", "D1"],
         "DDIR", "DOE_N", "D0-D7")
     # the outputs: DIR low (B to A); the spare B inputs to GND
     lvc("U13", ["Z_IORQ_N", "Z_MREQ_N", NC, NC,
@@ -161,10 +161,10 @@ def build():
          "GND", "RFSH_N", "M1_N", "BUSAK_N"],
         "GND", "SOE_N", "/M1 /RFSH /HALT /BUSACK")
     # the inputs: DIR high (A to B), always on; the spare A inputs to GND
-    lvc("U15", ["Z_NMI_N", "Z_INT_N", "GND", "GND",
-                "GND", "Z_RESET_N", "Z_BUSRQ_N", "Z_WAIT_N"],
-        ["NMI_N", "INT_N", NC, NC,
-         NC, "RESET_N", "BUSRQ_N", "WAIT_N"],
+    lvc("U15", ["Z_WAIT_N", "Z_BUSRQ_N", "Z_RESET_N", "GND",
+                "GND", "GND", "Z_INT_N", "Z_NMI_N"],
+        ["WAIT_N", "BUSRQ_N", "RESET_N", NC,
+         NC, NC, "INT_N", "NMI_N"],
         "+5V", "GND", "/RESET /WAIT /INT /NMI /BUSREQ")
     m.add("bus", "U16", "74xGxx", "74LVC1G17", "74LVC1G17", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
           {"1": NC, "2": "Z_CLK", "3": "GND", "4": "CLK", "5": "+3V3"}, "CLK, Schmitt trigger")
