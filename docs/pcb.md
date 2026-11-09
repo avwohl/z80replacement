@@ -236,6 +236,35 @@ the full design on the 85F (`mingw32-make report-85k MEM2=1` in
 16.6 MHz to 14.1 MHz to 15.2 MHz ([memory.md](memory.md), "Size and
 speed").
 
+## Routing on DeepPCB
+
+DeepPCB (deeppcb.ai) is a paid routing service. `make_deeppcb.py` makes
+the board for a routing run there. Run the script with the KiCad Python,
+after `make_pcb.py`:
+
+```
+"%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_deeppcb.py
+```
+
+The output is `build/deeppcb/z80r_deeppcb.kicad_pcb`, with its
+`.kicad_pro` and `.kicad_dru` files. Upload the three files.
+
+- Locked: the parts, the planes, the escape of U1, the hops of U5, the
+  GND stitching vias and the supply copper. DeepPCB does not do the
+  fan-out of a fine-pitch BGA. A routing run can remove each item that is
+  not locked.
+- Not locked: the fan-out of U1 (the F.Cu tracks from the escape exits and
+  the 94 hops). DeepPCB can move these items. 11 of the 13 open nets of
+  `route_signals.py` are exits that other hops enclose.
+- No signal tracks. DeepPCB routes all 239 signal connections.
+
+The KiCad DRC of the file has no violations (9 November 2026). DeepPCB
+does not say that it reads the custom rules of `z80r.kicad_dru` (0.089 mm
+in the BGA areas). DeepPCB also does not say that it uses laser
+microvias. Thus do a KiCad DRC (`check_pcb.py --routed`) on the result.
+DeepPCB does not do DDR length matching. Measure the DDR3L lengths
+before you accept the result.
+
 ## Notes for the PCBWay order
 
 Put these items in the remarks of the order. PCBWay reviews the files
