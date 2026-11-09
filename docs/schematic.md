@@ -1,7 +1,7 @@
 # The schematic
 
 `hardware/schematic` holds the KiCad 10 schematic of the full version
-(LFE5U-85F and DDR3L). A Python program writes the schematic from a model of
+(LFE5U-85F and a 2 MB SRAM). A Python program writes the schematic from a model of
 the circuit. Do not edit the `.kicad_sch` files by hand: change the model in
 `make_sch.py`, and write the files again.
 
@@ -14,8 +14,8 @@ below against the data sheets. No layout exists yet.
 
 | File | Function |
 |---|---|
-| `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, and the power symbols of the rails |
-| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study), and of the TPS259470 (TI RPW0010A) |
+| `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, the IS62WV20488FBLL (SRAM, ball map `SRAM_BALLS`), and the power symbols of the rails |
+| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study), of the TPS259470 (TI RPW0010A), and of the SRAM (`ISSI_miniBGA-48_6x8mm_P0.75mm`) |
 | `make_sch.py` | Writes the project, the root sheet and five sheets, and `model.json` |
 | `check_sch.py` | Runs ERC and compares the netlist with the model and with the other sources |
 | `ecp5_csfbga285.csv` | The 285 balls of the csfBGA285: function, bank, dual function, pair. Made from the Lattice pinout file. |
@@ -60,10 +60,10 @@ nets on the USB side of the isolators end with `_U`, for example
 
 | Sheet | Contents |
 |---|---|
-| Power | The three buck converters (3.3 V, 1.1 V, 1.35 V), the 2.5 V LDO, the PWR_FLAGs |
+| Power | The two buck converters (3.3 V and 1.1 V), the 2.5 V LDO, the PWR_FLAGs |
 | Bus interface | The 40 socket pins, the six 74LVC4245A, the CLK buffer, the pull-ups |
 | FPGA | The nine units of the ECP5, the configuration flash, the 25 MHz oscillator, the LEDs, the decoupling |
-| DDR3L | The DDR3L part, VREF, ZQ, the CK termination, the decoupling |
+| SRAM | U5 (IS62WV20488FBLL-45BLI), the two pull-ups, the decoupling |
 | USB side | The USB-C connector, the RP2354A, the 12 MHz oscillator, the isolators, the eFuse and the jumpers of the USB power option |
 
 ## Decisions in the model
@@ -74,23 +74,20 @@ nets on the USB side of the isolators end with `_U`, for example
   are on GND.
 - **Configuration.** CFG[2:0] = 010 (master SPI), with 10 kΩ resistors.
   PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
-- **DDR3L.** The support parts follow the OrangeCrab r0.2.1
-  (orangecrab-hardware, `DRAM.sch`), an ECP5 board with DDR3L:
-  - VREF from two 1 kΩ 1 % resistors from 1.35 V, with 100 nF and 1 µF
-    (VREFCA, VREFDQ and the VREF ball J1 of bank 3)
-  - ZQ: 240 Ω 1 % to GND
-  - CK and /CK: 51 Ω each to a 100 nF capacitor
-  - VDD and VDDQ: each through a 600 Ω ferrite bead from 1.35 V. VDD and
-    VDDQ each have 2 × 100 nF and 2 × 1 µF after the bead. The 1.35 V side
-    of the beads has 2 × 22 µF and 2 × 1 µF.
-
-  The model also has 10 kΩ pull-downs on RESET# and CKE. Ball T7 (A14)
-  has no connection on a 2 Gbit part.
+- **SRAM.** U5 is the ISSI IS62WV20488FBLL-45BLI (LCSC C1352595): 2M x 8,
+  3.3 V, 45 ns, 48-ball mini BGA. The model connects these parts:
+  - A0 to A20 and I/O0 to I/O7 to the 32 SRAM balls of the FPGA
+    (SRAM_A0 to SRAM_A20, SRAM_D0 to SRAM_D7)
+  - CS1# (SRAM_CE_N), OE# (SRAM_OE_N) and WE# (SRAM_WE_N) to the FPGA
+  - CS2 to +3V3
+  - 10 kΩ pull-ups to +3V3 on SRAM_CE_N and SRAM_WE_N. The pull-ups hold
+    the SRAM off while the FPGA configures.
+  - decoupling: 2 × 100 nF and 1 µF on +3V3
 - **ECP5 decoupling.** As on the OrangeCrab (`DECOUPLING.sch`): pairs of
-  10 nF and 100 nF, five on VCC, two on VCCAUX, two on the 1.35 V banks,
-  and five on the 3.3 V banks, and one bulk capacitor on each rail.
+  10 nF and 100 nF. Five pairs are on VCC and two are on VCCAUX. One pair
+  is on each of the seven 3.3 V banks. Each rail has one bulk capacitor.
 - **Supplies.** The TLV62569 has a 0.6 V reference: 453 kΩ / 100 kΩ gives
-  3.32 V, 100 kΩ / 120 kΩ gives 1.10 V, 100 kΩ / 80.6 kΩ gives 1.344 V.
+  3.32 V, 100 kΩ / 120 kΩ gives 1.10 V.
 - **RP2354A.** The GPIOs of [board_pins.md](board_pins.md). CC1 and CC2
   go to GPIO 26 and 27 (ADC). GPIO 12 enables the eFuse, and GPIO 13
   reads its fault output. USB D+ and D- have 27 Ω series resistors.
@@ -136,20 +133,56 @@ Check these items against the data sheets before the layout:
 6. **Buck converters.** The TLV62569 data sheet (SLVSDG1C) agrees with the
    model: 2.2 µH, 10 µF at the input, 6.8 pF across the upper feedback
    resistor, and from table 4 two 22 µF on the 1.1 V output and one 22 µF
-   on the 1.35 V and 3.3 V outputs. Check the saturation current of the
+   on the 3.3 V output. Check the saturation current of the
    2016 inductors against the load of each rail.
-7. **DDR3L.** The support parts copy the OrangeCrab r0.2.1, which has a
-   1 Gbit part. Check them against the data sheet of the selected 2 Gbit
-   part.
-8. **Inductor footprints.** L1 to L4 use `L_Murata_DFE201610P` (KiCad),
-   the 2.0 × 1.6 mm body of the Murata DFE201610E (L1 to L3) and of the
+7. **SRAM ball map and footprint.** The ball map in `make_lib.py`
+   (`SRAM_BALLS`) comes from the ISSI IS62/65WV20488 data sheet as read
+   through a text extract (Rev A5, ball G2 = A20). CAUTION: compare the
+   ball map with the official PDF before the PCB order. Also compare the
+   footprint `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm` (0.35 mm round pads,
+   `make_fp.py`) with the package drawing. Find the stock before the
+   order: the LCSC page showed no stock figure, and Digikey showed 0 in
+   stock. The IS61WV20488FBLL (10 ns) has the same package and is the
+   fallback.
+8. **Inductor footprints.** L1, L2 and L4 use `L_Murata_DFE201610P` (KiCad),
+   the 2.0 × 1.6 mm body of the Murata DFE201610E (L1 and L2) and of the
    Abracon AOTA-B201610S3R3 (L4). Check the pads of the Abracon part
-   against its data sheet.
+   against its data sheet. L3 was the inductor of the 1.35 V buck. The schematic does not have it now.
 9. **The USB-C shield.** The shield connects to GND_USB with no filter.
+
+## History: the DDR3L (before 9 November 2026)
+
+On 9 November 2026 the user replaced the DDR3L with the SRAM ([memory.md](memory.md),
+[ddr3.md](ddr3.md)). The schematic had these DDR3L parts. All are removed:
+
+- the DDR3L U5 (IS43TR16128DL)
+- the 1.35 V buck U20 with L3, its divider, feed-forward and capacitors
+- the VREF divider R1/R2 and the ZQ resistor
+- the RESET and CKE pull-downs and the CK termination
+- the two ferrite beads FB1 and FB2
+- the DDR3L decoupling and the +1V35 decoupling of the FPGA
+
+The support parts followed the OrangeCrab r0.2.1
+(orangecrab-hardware, `DRAM.sch`):
+
+- VREF from two 1 kΩ 1 % resistors from 1.35 V, with 100 nF and 1 µF
+  (VREFCA, VREFDQ and the VREF ball J1 of bank 3)
+- ZQ: 240 Ω 1 % to GND
+- CK and /CK: 51 Ω each to a 100 nF capacitor
+- VDD and VDDQ: each through a 600 Ω ferrite bead from 1.35 V. VDD and
+  VDDQ each had 2 × 100 nF and 2 × 1 µF after the bead. The 1.35 V side
+  of the beads had 2 × 22 µF and 2 × 1 µF.
+- 10 kΩ pull-downs on RESET# and CKE. Ball T7 (A14) had no connection on
+  a 2 Gbit part.
+- ECP5 decoupling: two pairs on the 1.35 V banks. The 1.35 V divider was
+  100 kΩ / 80.6 kΩ (1.344 V).
+- The check list had the item "DDR3L. The support parts copy the
+  OrangeCrab r0.2.1, which has a 1 Gbit part. Check them against the data
+  sheet of the selected 2 Gbit part."
 
 ## Not in the schematic yet
 
-- The lite version (LFE5U-12F, no DDR3L).
+- The lite version (LFE5U-12F, no SRAM).
 - Mounting holes, fiducials and logos.
 - A connector for SWD. The RP2354A has test pads for SWCLK, SWDIO and RUN.
   BOOTSEL has the button SW1 ([recovery.md](recovery.md)).

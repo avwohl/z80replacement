@@ -55,16 +55,21 @@ uses D0 (U18), D1 (T18), D2 (R18), D3 (N18) and the chip select. CCLK
 (U16), PROGRAMN, INITN, DONE, CFG_0 to CFG_2 and the JTAG pins (TCK, TDI,
 TDO, TMS) are dedicated pins outside the 118.
 
-A full DDR3 byte lane (8 DQ, DM and a DQS pair) fits in only six DQS
-groups: one in bank 2, two in bank 3, two in bank 6 and one in bank 7.
+The design does not use the DQS groups or the VREF balls (J1 and H15)
+since the SRAM replaced the DDR3L on 9 November 2026. See "History" below.
 
 ## Bank split for this design
 
+All banks operate at 3.3 V.
+
 | Banks | VCCIO | Use | Balls | Needed |
 |---|---|---|---|---|
-| 3 and 6 | 1.35 V | DDR3L: both byte lanes in bank 3, address, command and CK in bank 6 | 54 | 49, plus VREF |
+| 3 and 6 | 3.3 V | SRAM (U5, 2M x 8): 8 data balls, 21 address balls and 3 control balls. Bank 3 holds 18 signals and bank 6 holds 14. | 54 | 32 |
 | 0, 1, 2, 7 | 3.3 V | Z80 bus, translator controls, UART link, oscillator, LEDs | 51 | 55 in total, with bank 8 |
 | 8 | 3.3 V | QSPI flash (5 balls), and 8 more balls for slow signals | 13 | |
+
+The 22 balls of banks 3 and 6 that the SRAM does not use are free. The
+SRAM balls are 32 of the 48 balls that the DDR3L used.
 
 Notes on this split:
 
@@ -74,13 +79,11 @@ Notes on this split:
   8. Use slow signals there, for example the LEDs, /RESET or the UART.
 - VCCIO8 must be 3.3 V, because the flash is on bank 8.
 - Banks 3 and 6 are on opposite sides of the package (ball columns 1 to 7
-  and 14 to 18). The DDR3L traces must reach both sides.
-- **VREF.** An SSTL input needs the VREF ball of its bank. In this split,
-  the DDR3L inputs (DQ and DQS) are all in bank 3, so only bank 3 needs
-  its VREF ball (J1). Bank 6 has only outputs. Then bank 3 has 27 usable
-  balls for 27 signals, and bank 6 has 26 balls for 22 signals. Confirm
-  this rule in the ECP5 sysIO usage guide before the schematic.
-- Banks 6 and 7 together have 44 I/O, which is too few for DDR3L.
+  and 14 to 18). The SRAM traces must reach both sides.
+- **No VREF.** The SRAM uses 3.3 V LVCMOS. No bank needs a reference
+  voltage, and the VREF balls J1 and H15 are free.
+- **No 1.35 V.** The board has no 1.35 V rail. VCCIO3 and VCCIO6 are on
+  3.3 V.
 
 ## Pin assignment
 
@@ -91,14 +94,14 @@ ball with the Lattice pinout file. The script checks these items:
 - the bank
 - the PCLK function of the clock inputs
 - the true ball of each differential pair
-- the DQS group of each byte lane
+- the bank of each SRAM ball (3 or 6)
 - the configuration function of the flash balls
 
 The assignment passes the check for the 12F and the 85F.
 
 The FPGA turns 90° on the board (270° in KiCad):
 
-- Row A faces the DDR3L and the translators (+x).
+- Row A faces the SRAM and the translators (+x).
 - Column 1 faces socket pins 1 to 20 (low y). Column 18 faces pins 21 to
   40 (high y).
 - The configuration balls, JTAG and bank 8 face the isolators and the
@@ -110,34 +113,32 @@ The FPGA turns 90° on the board (270° in KiCad):
 | 7 | row A, high y | A2–A7, D6, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ, /SOE |
 | 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A0, A1, D3, /RD, /WR, /AOE |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
-| 3 | low y | DDR3L byte lane 0 in the DQS group of F2, byte lane 1 in the DQS group of K2, RESET# |
-| 6 | high y | DDR3L address, bank address, command, CKE, ODT and CK (G18/H17) |
+| 3 | low y | SRAM data D0–D7 and address A0–A9 |
+| 6 | high y | SRAM address A10–A20, /CE, /OE and /WE |
 
 The assignment uses 100 signal balls. 14 balls stay free for later
 changes. No signal is deeper than the fourth ring of balls. The fourth
 ring has 10 signals. [routing_study.md](routing_study.md) uses these
 numbers.
 
-Inside a byte lane, the layout can swap DQ bits. The layout can also swap
-the byte lanes. The layout cannot swap address bits at the DDR3L, because
-the mode register writes use the address bits. But each address or command
-signal can go to each ball of the set in bank 6: the net still goes to the
-same pin of the DDR3L.
+The SRAM has no fixed function for a ball of the FPGA. Each of the 32 SRAM
+balls can carry each SRAM signal (data, address or control). The
+net of the signal goes to the pin of the SRAM that has that signal.
 
-The order of the balls inside each group comes from
+The order of the balls inside each pool comes from
 `hardware/pcb/pin_swap.py` (9 November 2026). The program keeps the set of
-balls of each group and changes only which signal goes to which ball.
+balls of each pool and changes only which signal goes to which ball.
 The goal is few crossings between the nets on the board ([pcb.md](pcb.md),
-"Pin swap"). These are the groups:
+"Pin swap"). The pin swap cut the straight-line crossings of the SRAM
+nets and the bus nets from 592 to 286. These are the pools:
 
 - the Z80 bus and the translator controls (banks 0, 1, 2 and 7, not CLK
   and CLK25)
-- the DQ and DM balls of each DQS group
-- the address and command balls of bank 6
+- the 32 SRAM balls of banks 3 and 6 (one pool)
 
-Thus each ball keeps its bank, its PCLK function, its pair and its DQS
-group. The result of the check above stays valid. A place and route of the
-full design on the 85F accepts the new balls.
+Thus each ball keeps its bank, its PCLK function and its pair. The result
+of the check above stays valid. A place and route of the full design on
+the 85F accepts the new balls.
 
 ## OrangeCrab, for comparison
 
@@ -148,11 +149,40 @@ Banks 0, 1, 3 and 8 operate at 3.3 V. That split leaves only 48 balls at
 ball from a 1 kΩ / 1 kΩ divider from 1.35 V. The OrangeCrab has no VTT
 regulator. The only termination is 51 Ω on CK to a capacitor, and 240 Ω
 for ZQ. It ties the
-unused balls of the DDR3L banks to 1.35 V or GND.
+unused balls of the DDR3L banks to 1.35 V or GND. This design has no
+DDR3L, and all its banks operate at 3.3 V.
+
+## History: the DDR3L bank split (before 9 November 2026)
+
+On 9 November 2026 the user replaced the DDR3L with a 2 MB SRAM, to make
+the PCB routable ([memory.md](memory.md), [ddr3.md](ddr3.md)). This
+section keeps the earlier bank plan.
+
+A full DDR3 byte lane (8 DQ, DM and a DQS pair) fits in only six DQS
+groups: one in bank 2, two in bank 3, two in bank 6 and one in bank 7.
+
+| Banks | VCCIO | Use | Balls | Needed |
+|---|---|---|---|---|
+| 3 and 6 | 1.35 V | DDR3L: both byte lanes in bank 3, address, command and CK in bank 6 | 54 | 49, plus VREF |
+
+- **VREF.** An SSTL input needs the VREF ball of its bank. In that split,
+  the DDR3L inputs (DQ and DQS) were all in bank 3, so only bank 3 needed
+  its VREF ball (J1). Bank 6 had only outputs. Then bank 3 had 27 usable
+  balls for 27 signals, and bank 6 had 26 balls for 22 signals.
+- Banks 6 and 7 together have 44 I/O, which is too few for DDR3L.
+- Bank 3 held DDR3L byte lane 0 in the DQS group of F2, byte lane 1 in the
+  DQS group of K2, and RESET#. Bank 6 held the address, bank address,
+  command, CKE, ODT and CK (G18/H17).
+- Inside a byte lane, the layout could swap DQ bits and the byte lanes. It
+  could not swap address bits at the DDR3L, because the mode register
+  writes use the address bits. But each address or command signal could go
+  to each ball of the set in bank 6.
+- The pin swap used three pools: the Z80 bus, the DQ and DM balls of each
+  DQS group, and the address and command balls of bank 6.
 
 ## Items still open
 
 - Read the ECP5 data sheet (FPGA-DS-02012) and the sysIO usage guide for
-  the VREF rule and the JTAG supply voltage.
+  the JTAG supply voltage.
 - Download the Lattice csfBGA285 migration file and compare it with this
   result.

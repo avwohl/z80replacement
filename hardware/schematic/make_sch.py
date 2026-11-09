@@ -31,10 +31,16 @@ sys.path.insert(0, os.path.join(ROOT, "gateware", "top"))
 import kisexp as S  # noqa: E402
 import kilib  # noqa: E402
 import make_lpf  # noqa: E402
+import make_lib  # noqa: E402
+
+
+def kilib_sram_balls():
+    m = make_lib.SRAM_BALLS.split()
+    return list(zip(m[0::2], m[1::2]))
 
 PROJECT = "z80r"
 ZLIB = os.path.join(HERE, "z80r.kicad_sym")
-POWER = {"+5V", "+3V3", "+2V5", "+1V1", "+1V35", "VREF_DDR", "DDR_VDD", "DDR_VDDQ", "VBUS", "+3V3_USB",
+POWER = {"+5V", "+3V3", "+2V5", "+1V1", "VBUS", "+3V3_USB",
          "+1V1_USB", "+5V_EFUSE", "GND", "GND_USB"}
 NC = None
 
@@ -189,24 +195,13 @@ def build():
     func_ball = {v[0]: k for k, v in balls.items()}
     fp = {}
     for sig, ball, bank, kind in make_lpf.PINS:
-        if sig.startswith("ddr_"):
-            continue                     # the DDR3L nets: below, with the pairs
         fp[ball] = net(sig)
-    for sig, ball, bank, kind in make_lpf.PINS:
-        if not sig.startswith("ddr_"):
-            continue
-        n = net(sig)
-        fp[ball] = n
-        if kind == "ddrd":               # the complement ball of the pair
-            other = balls[ball][3].split("_OF_")[1]
-            fp[func_ball[other]] = n.replace("_P", "_N")
-    fp["J1"] = "VREF_DDR"                # VREF1_3: bank 3 has the SSTL inputs
     cfg = {"CCLK": "FLASH_CLK", "PROGRAMN": "PROGRAMN", "INITN": "INITN", "DONE": "DONE",
            "CFG_0": "CFG0", "CFG_1": "CFG1", "CFG_2": "CFG2",
            "TCK": "JTAG_TCK", "TMS": "JTAG_TMS", "TDI": "JTAG_TDI", "TDO": "JTAG_TDO",
            "VCC": "+1V1", "VCCAUX": "+2V5", "VCCIO0": "+3V3", "VCCIO1": "+3V3",
-           "VCCIO2": "+3V3", "VCCIO7": "+3V3", "VCCIO8": "+3V3", "VCCIO3": "+1V35",
-           "VCCIO6": "+1V35", "GND": "GND", "RESERVED": NC}
+           "VCCIO2": "+3V3", "VCCIO7": "+3V3", "VCCIO8": "+3V3", "VCCIO3": "+3V3",
+           "VCCIO6": "+3V3", "GND": "GND", "RESERVED": NC}
     for ball, (func, bank, dual, diff) in balls.items():
         if ball in fp:
             continue
@@ -215,10 +210,9 @@ def build():
           "z80r:Lattice_csfBGA-285_10x10mm_P0.5mm", fp, "ECP5 FPGA")
     # decoupling, as on the OrangeCrab r0.2.1 (an LFE5U-25F in the same
     # package): pairs of 10 nF and 100 nF at the balls, 5 on VCC, 2 on
-    # VCCAUX, 2 on the 1.35 V banks, 3 on the 3.3 V banks (5 banks here: 5),
-    # and a bulk capacitor on each rail
-    for n, pairs, bulk in (("+1V1", 5, "10uF"), ("+2V5", 2, "4.7uF"), ("+1V35", 2, "4.7uF"),
-                           ("+3V3", 5, "10uF")):
+    # VCCAUX, one on each 3.3 V bank (7 banks), and a bulk capacitor on each
+    # rail
+    for n, pairs, bulk in (("+1V1", 5, "10uF"), ("+2V5", 2, "4.7uF"), ("+3V3", 7, "10uF")):
         m.c("fpga", bulk, n)
         for _ in range(pairs):
             m.c("fpga", "10nF", n)
@@ -254,63 +248,28 @@ def build():
         m.r("fpga", "1k", "LED%d" % i, mid)
         m.add("fpga", m.auto("D"), "Device", "LED_Small", "LED", FP_LED, {"1": "GND", "2": mid})
 
-    # ================================================================ DDR3L
-    ddr = {}
-    sym = kilib.load("Memory_RAM", "MT41K256M16LY")
-    for unit, num, name, kind, x, y, a in kilib.pins(sym):
-        nm = name.replace("~{", "").replace("}", "").replace("V_{", "V").replace("_{", "")
-        if nm.startswith("DQ") and nm[2:].isdigit():
-            ddr[num] = "DDR_DQ%s" % nm[2:]
-        elif nm == "VDD":
-            ddr[num] = "DDR_VDD"
-        elif nm == "VDDQ":
-            ddr[num] = "DDR_VDDQ"
-        elif nm in ("VSS", "VSSQ"):
-            ddr[num] = "GND"
-        elif nm in ("VREFDQ", "VREFCA"):
-            ddr[num] = "VREF_DDR"
-        elif nm == "NC" or num == "T7":          # T7 is A14: no A14 on a 2 Gbit part
-            ddr[num] = NC
+    # ================================================================ SRAM
+    # U5, the 2 MB SRAM of memory mode 2 (docs/memory.md): ISSI
+    # IS62WV20488FBLL, 2M x 8, 3.3 V.  CS2 is tied high: CS1# alone selects
+    # the part.  10k pull-ups hold CS1# and WE# high while the FPGA loads its
+    # bitstream (the balls float then).
+    sram_balls = kilib_sram_balls()
+    pins = {}
+    for ball, f in sram_balls:
+        if f.startswith("A") and f[1:].isdigit():
+            pins[ball] = "SRAM_A" + f[1:]
+        elif f.startswith("IO"):
+            pins[ball] = "SRAM_D" + f[2:]
         else:
-            ddr[num] = {
-                "LDQS": "DDR_DQS_P0", "LDQS": "DDR_DQS_P0", "UDQS": "DDR_DQS_P1",
-                "LDM": "DDR_DM0", "UDM": "DDR_DM1", "RAS": "DDR_RAS_N", "CAS": "DDR_CAS_N",
-                "WE": "DDR_WE_N", "CS": "DDR_CS_N", "CK": "DDR_CLK_P", "CKE": "DDR_CKE",
-                "ODT": "DDR_ODT", "RESET": "DDR_RESET_N", "ZQ": "DDR_ZQ", "BA0": "DDR_BA0",
-                "BA1": "DDR_BA1", "BA2": "DDR_BA2", "A10/AP": "DDR_A10", "A12/BC": "DDR_A12",
-            }.get(nm) or ("DDR_A%s" % nm[1:] if nm.startswith("A") and nm[1:].isdigit() else None)
-            if name == "~{LDQS}":
-                ddr[num] = "DDR_DQS_N0"
-            elif name == "~{UDQS}":
-                ddr[num] = "DDR_DQS_N1"
-            elif name == "~{CK}":
-                ddr[num] = "DDR_CLK_N"
-            if ddr[num] is None:
-                raise SystemExit("make_sch: DDR3L pin %s %s has no net" % (num, name))
-    m.add("ddr", "U5", "Memory_RAM", "MT41K256M16TW", "IS43TR16128DL-125KBLI",
-          "Package_BGA:Micron_FBGA-96_8x14mm_Layout9x16_P0.8mm", ddr,
-          "DDR3L, 2 Gbit x16 (the 96-ball map of the MT41K256M16TW; A14 not connected)")
-    m.r("ddr", "240 1%", "DDR_ZQ", "GND")
-    m.r("ddr", "1k 1%", "+1V35", "VREF_DDR", ref="R1")
-    m.r("ddr", "1k 1%", "VREF_DDR", "GND", ref="R2")
-    m.c("ddr", "100nF", "VREF_DDR")
-    m.c("ddr", "1uF", "VREF_DDR")
-    m.r("ddr", "10k", "DDR_RESET_N", "GND")         # reset and CKE low at power-up
-    m.r("ddr", "10k", "DDR_CKE", "GND")
-    m.r("ddr", "51", "DDR_CLK_P", "DDR_CK_T")       # CK: 51 R each side to a capacitor
-    m.r("ddr", "51", "DDR_CLK_N", "DDR_CK_T")
-    m.c("ddr", "100nF", "DDR_CK_T")
-    # VDD and VDDQ each through a 600 R ferrite bead from 1.35 V, with the
-    # decoupling of the OrangeCrab r0.2.1: the bulk capacitors on the 1.35 V
-    # side, 2 x 100 nF and 2 x 1 uF behind each bead
-    m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
-          "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDD"}, "VDD of the DDR3L")
-    m.add("ddr", m.auto("FB"), "Device", "FerriteBead_Small", "600R@100MHz",
-          "Inductor_SMD:L_0603_1608Metric", {"1": "+1V35", "2": "DDR_VDDQ"}, "VDDQ of the DDR3L")
-    for v, n in (("22uF", "+1V35"), ("22uF", "+1V35"), ("1uF", "+1V35"), ("1uF", "+1V35"),
-                 ("100nF", "DDR_VDD"), ("100nF", "DDR_VDD"), ("1uF", "DDR_VDD"), ("1uF", "DDR_VDD"),
-                 ("100nF", "DDR_VDDQ"), ("100nF", "DDR_VDDQ"), ("1uF", "DDR_VDDQ"), ("1uF", "DDR_VDDQ")):
-        m.c("ddr", v, n)
+            pins[ball] = {"CS1": "SRAM_CE_N", "CS2": "+3V3", "OE": "SRAM_OE_N", "WE": "SRAM_WE_N",
+                          "VDD": "+3V3", "GND": "GND", "NC": NC}[f]
+    m.add("sram", "U5", "z80r", "IS62WV20488FBLL", "IS62WV20488FBLL-45BLI",
+          "z80r:ISSI_miniBGA-48_6x8mm_P0.75mm", pins, "SRAM, 2 MB (2M x 8), 45 ns")
+    m.r("sram", "10k", "+3V3", "SRAM_CE_N")
+    m.r("sram", "10k", "+3V3", "SRAM_WE_N")
+    m.c("sram", "100nF", "+3V3")
+    m.c("sram", "100nF", "+3V3")
+    m.c("sram", "1uF", "+3V3")
 
     # ================================================================ power
     def buck(ref, lref, out, rtop, rbot, desc, couts=1):
@@ -330,7 +289,6 @@ def build():
             m.c("power", "22uF", out)
     buck("U18", "L1", "+3V3", "453k", "100k", "3.3 V: 0.6 * (1 + 453/100) = 3.32 V")
     buck("U19", "L2", "+1V1", "100k", "120k", "1.1 V: 0.6 * (1 + 100/120) = 1.10 V", couts=2)
-    buck("U20", "L3", "+1V35", "100k", "80.6k", "1.35 V: 0.6 * (1 + 100/80.6) = 1.344 V")
     m.add("power", "U21", "Regulator_Linear", "TLV75525PDRV", "TLV75525PDRVR",
           "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
           {"1": "+2V5", "2": NC, "3": "GND", "4": "+3V3", "5": NC, "6": "+3V3", "7": "GND"},
@@ -441,8 +399,7 @@ def build():
 
 # PWR_FLAG: the rails that no power output pin drives.  Each flag goes on the
 # first power symbol (or label) of its net.
-FLAGS = ("+5V", "GND", "+3V3", "+1V1", "+1V35", "VREF_DDR", "VBUS", "GND_USB", "+1V1_USB",
-         "VREG_AVDD", "DDR_VDD", "DDR_VDDQ")
+FLAGS = ("+5V", "GND", "+3V3", "+1V1", "VBUS", "GND_USB", "+1V1_USB", "VREG_AVDD")
 
 
 # --------------------------------------------------------------------- writing
@@ -461,7 +418,7 @@ def g(v):
 
 
 SHEETS = [("power", "Power"), ("bus", "Bus interface"), ("fpga", "FPGA"),
-          ("ddr", "DDR3L"), ("usb", "USB side")]
+          ("sram", "SRAM"), ("usb", "USB side")]
 
 
 class Sheet:

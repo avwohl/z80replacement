@@ -149,8 +149,8 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "94c62654-498a-572f-9195-41693cf85aa0")
-		(property "Sheetname" "DDR3L"
+		(uuid "a68da2b8-2b23-5fb2-bb60-67755f56d1a5")
+		(property "Sheetname" "SRAM"
 			(at 40 119.2 0)
 			(effects
 				(font
@@ -159,7 +159,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "z80r_ddr.kicad_sch"
+		(property "Sheetfile" "z80r_sram.kicad_sch"
 			(at 40 165.6 0)
 			(effects
 				(font

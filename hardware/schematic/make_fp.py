@@ -17,6 +17,10 @@ The geometry is the geometry of hardware/placement_study/make_study.py:
 
   TI_VQFN-HR-10_2x2mm_P0.5mm          the TPS259470 (TI RPW0010A, drawing
                                       4225183/A)
+  ISSI_miniBGA-48_6x8mm_P0.75mm       the SRAM IS62WV20488FBLL: 6 x 8 balls
+                                      at 0.75 mm, 0.35 mm round pads (KiCad
+                                      has the ball pattern only with a
+                                      6 x 10 mm body)
 
 docs/schematic.md lists the footprints that a person must check against the
 manufacturer drawings before the layout.
@@ -141,6 +145,19 @@ def jumper2():
                      "smd", items, 2.0, 1.5)
 
 
+def minibga48():
+    """ISSI 48-ball mini BGA, 6 x 8 mm body, 6 columns (x) by 8 rows (y) at
+    0.75 mm, ball 0.30 mm to 0.40 mm: a 0.35 mm round pad."""
+    items = []
+    for i, r in enumerate("ABCDEFGH"):
+        for c in range(6):
+            items.append(smd("%s%d" % (r, c + 1), (c - 2.5) * 0.75, (i - 3.5) * 0.75, 0.35, 0.35,
+                             "circle"))
+    return footprint("ISSI_miniBGA-48_6x8mm_P0.75mm",
+                     "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS62WV20488FBLL)", "smd",
+                     items, 6.5, 8.5)
+
+
 def testpad():
     """A 0.8 mm round test pad, no paste: for a probe or a wire.  The KiCad
     TestPoint_Pad_D1.0mm has a 2.1 mm courtyard; this one has 1.2 mm."""
@@ -151,7 +168,8 @@ def testpad():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10(), jumper2(), testpad()):
+    for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10(), jumper2(), testpad(),
+               minibga48()):
         with open(os.path.join(OUT, fp[1] + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as f:
             f.write(S.dump(fp) + "\n")
         print("%s/%s.kicad_mod" % (OUT, fp[1]))

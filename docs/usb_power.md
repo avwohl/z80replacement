@@ -6,7 +6,7 @@ The module has two power domains with a digital isolator between them.
 
 | Domain | Supply | Contents |
 |---|---|---|
-| Z80 side | +5V from DIP pin 11, GND from DIP pin 29 | Level translators, FPGA, DDR3L, flash, regulators, the Z80 side of the isolator |
+| Z80 side | +5V from DIP pin 11, GND from DIP pin 29 | Level translators, FPGA, SRAM, flash, regulators, the Z80 side of the isolator |
 | USB side | VBUS and GND of the USB-C connector | USB-C connector, ESD protection, 3.3 V LDO, USB microcontroller, the USB side of the isolator |
 
 By default, no copper connects the two domains (R8). A computer on the
@@ -191,10 +191,11 @@ the TAP state changes. At TCK 10 MHz, the debug port gives approximately
 | Data | Size | Time on the debug port |
 |---|---|---|
 | RomWBW ROM image | 512 KB | 1 to 2 s |
-| All DDR3L (full version) | 256 MB | 5 to 10 minutes |
+| All SRAM (full version) | 2 MB | 4 to 8 s |
 
-A load of all DDR3L is usually a one-time RAM disk image, so 10 minutes is
-acceptable. If a faster load is necessary, the loader can use a wider
+History: until 9 November 2026 the full version had 256 MB of DDR3L, and a load
+of all the DDR3L took 5 to 10 minutes. With the 2 MB of SRAM, a load of all
+the memory is short. If a faster load is necessary, the loader can use a wider
 register on ER2, so that one scan moves 4 bytes or more. Measure the times
 on the first board and put the values in this file.
 
@@ -218,12 +219,19 @@ on the first board and put the values in this file.
 | Rail | Source | Loads |
 |---|---|---|
 | 5 V | DIP pin 11 | Translator A ports, input of the regulators |
-| 3.3 V | Buck converter from 5 V | FPGA VCCIO of the bus banks, flash, translator B ports, Z80 side of the isolator |
-| 1.35 V | Buck converter from 5 V (full version) | DDR3L VDD and VDDQ, FPGA VCCIO of the DDR3L banks |
-| 0.675 V | VREF divider or DDR termination regulator (full version) | DDR3L VREF. Decide if the short traces need VTT termination. |
+| 3.3 V | Buck converter from 5 V | FPGA VCCIO of all banks, including banks 3 and 6 (the SRAM balls), the SRAM U5 (VDD), flash, translator B ports, Z80 side of the isolator |
 | 2.5 V | LDO from 3.3 V | ECP5 VCCAUX |
 | 1.1 V | Buck converter from 5 V | ECP5 core (VCC) |
-| Oscillator | 25 MHz (X1), 2.0 mm × 1.6 mm | DDR3L controller and housekeeping logic |
+| Oscillator | 25 MHz (X1), 2.0 mm × 1.6 mm | SRAM controller (clock clk25, no PLL) and housekeeping logic |
+
+The board has no 1.35 V rail and no 0.675 V rail since 9 November 2026. Until
+then, a 1.35 V buck converter (U20 with L3) supplied the DDR3L VDD and VDDQ and
+the FPGA VCCIO of the DDR3L banks. A VREF divider made 0.675 V for the DDR3L
+VREF. The SRAM (VDD 2.2 V to 3.6 V) uses the 3.3 V rail. Banks 3 and 6 are
+now 3.3 V banks. The design uses no VREF ball. Thus the board has one buck
+converter less (U20) and its load is gone from the 5 V input. Estimate the
+loads again with the Lattice power calculator for the new design, and then
+measure on the first board.
 
 Before the schematic, read the Lattice ECP5 hardware checklist for the
 power-up order, the decoupling and the VCCAUX requirements.

@@ -35,7 +35,7 @@ separate works, and the module only connects the two.
 
 The CERN-OHL-S-2.0 excludes "Available Components" (section 1.7). These
 are parts that anyone can buy and use, for example the ECP5 FPGA, the
-DDR3L, the SN74LVC4245A and the RP2354A. The design files must include
+SRAM, the SN74LVC4245A and the RP2354A. The design files must include
 enough information to buy and use each part. The part number in the bill
 of materials and the data sheet reference give this information.
 

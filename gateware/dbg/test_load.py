@@ -245,7 +245,7 @@ def overlay():
         transport.close()
 
 
-# The program for memory mode 2, at 0100h in ROM bank 0 (in the DRAM):
+# The program for memory mode 2, at 0100h in ROM bank 0 (in the SRAM):
 # 0100 3A 00 80    LD A,(8000h)    common RAM (bank 8Fh)
 # 0103 32 00 81    LD (8100h),A
 # 0106 3E 99       LD A,99h

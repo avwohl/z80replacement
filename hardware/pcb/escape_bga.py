@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 # Copyright (C) 2026 Aaron Wohl
-"""The signal escape of a BGA (U1, the FPGA; U5, the DDR3L): an exact
+"""The signal escape of a BGA (U1, the FPGA; U5, the SRAM): an exact
 solution with an integer linear program (ILP).
 
     python escape_bga.py REF build/base.json escape/REF.json
@@ -66,7 +66,7 @@ GROUPS = ("N", "S", "E", "W")
 
 
 def is_signal(net):
-    return bool(net) and net != "GND" and not net.startswith("+") and not net.startswith("DDR_VDD")
+    return bool(net) and net != "GND" and not net.startswith("+")
 
 
 def segdist(p, a, b):

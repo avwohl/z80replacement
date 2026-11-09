@@ -1,0 +1,148 @@
+; The program of tb_mem2.sv, for memory mode 2 (the banked memory in the
+; DRAM).  The bench puts this image in ROM bank 0, a marker in ROM bank 1,
+; and zeros in the RAM.  The program runs from ROM bank 0 (0000h to 7FFFh),
+; with the stack in the common bank 8Fh (8000h to FFFFh).  Each result goes
+; to I/O port 40h on the bus, where the bench takes it; port 41h ends a
+; test (the value is the test number).
+;
+;   test 1  ROM: read 5Ah, write A5h to it, read 5Ah again
+;   test 2  common RAM: write and read back 3 bytes
+;   test 3  from a routine in common RAM: ROM bank 1 (marker C3h at 0123h),
+;           RAM bank 80h and 81h at 0100h (11h and 22h, each read back after
+;           the other bank was written), then ROM bank 0 again
+;   test 4  RAM bank 82h: write 64 bytes 512 apart (i XOR 5Ah), bank 83h:
+;           write the same addresses (i XOR A5h), then read back bank 82h
+;           and bank 83h; the result is the count of good bytes (2 x 64)
+;   end     port 41h = FFh, then HALT
+
+RES      equ 40h
+TEST     equ 41h
+MPCL_RAM equ 78h
+MPCL_ROM equ 7Ch
+HISUB    equ 0C000h
+
+         org 0000h
+         ld sp,0FFF0h
+         ; ---- test 1: the ROM
+         ld a,(romb)
+         out (RES),a
+         ld a,0A5h
+         ld (romb),a
+         ld a,(romb)
+         out (RES),a
+         ld a,1
+         out (TEST),a
+         ; ---- test 2: common RAM
+         ld hl,8100h
+         ld (hl),12h
+         inc hl
+         ld (hl),34h
+         inc hl
+         ld (hl),56h
+         ld a,(8100h)
+         out (RES),a
+         ld a,(8101h)
+         out (RES),a
+         ld a,(8102h)
+         out (RES),a
+         ld a,2
+         out (TEST),a
+         ; ---- test 3: copy the bank routine to common RAM and call it
+         ld hl,hsub
+         ld de,HISUB
+         ld bc,hsub_end-hsub
+         ldir
+         call HISUB
+         ld a,3
+         out (TEST),a
+         ; ---- test 4: two RAM banks on the same cache lines
+         call HISUB+(fill-hsub)
+         ld a,4
+         out (TEST),a
+         ld a,0FFh
+         out (TEST),a
+         halt
+
+romb:    db 5Ah
+
+; ---- runs at HISUB, in the common bank: the low 32 KB changes under it
+hsub:    ld a,01h               ; ROM bank 1
+         out (MPCL_ROM),a
+         ld a,(0123h)
+         out (RES),a
+         ld a,80h               ; RAM bank 80h
+         out (MPCL_RAM),a
+         ld a,11h
+         ld (0100h),a
+         ld a,81h               ; RAM bank 81h
+         out (MPCL_RAM),a
+         ld a,22h
+         ld (0100h),a
+         ld a,80h
+         out (MPCL_RAM),a
+         ld a,(0100h)
+         out (RES),a            ; 11h
+         ld a,81h
+         out (MPCL_RAM),a
+         ld a,(0100h)
+         out (RES),a            ; 22h
+         xor a                  ; ROM bank 0 again
+         out (MPCL_ROM),a
+         ret
+
+; fill: bank 82h and 83h, 64 bytes 512 apart, then count the good ones
+fill:    ld a,82h
+         out (MPCL_RAM),a
+         ld c,5Ah
+         call HISUB+(wr64-hsub)
+         ld a,83h
+         out (MPCL_RAM),a
+         ld c,0A5h
+         call HISUB+(wr64-hsub)
+         ld a,82h
+         out (MPCL_RAM),a
+         ld c,5Ah
+         call HISUB+(rd64-hsub)
+         out (RES),a            ; 64
+         ld a,83h
+         out (MPCL_RAM),a
+         ld c,0A5h
+         call HISUB+(rd64-hsub)
+         out (RES),a            ; 64
+         xor a
+         out (MPCL_ROM),a
+         ret
+
+; wr64: (0000h + 512 i) = i XOR C, i = 0 to 63
+wr64:    ld hl,0000h
+         ld b,0
+wr1:     ld a,b
+         xor c
+         ld (hl),a
+         inc h
+         inc h
+         inc b
+         ld a,b
+         cp 64
+         jr nz,wr1
+         ret
+
+; rd64: A = the count of i with (0000h + 512 i) = i XOR C
+rd64:    ld hl,0000h
+         ld b,0
+         ld d,0
+rd1:     ld a,b
+         xor c
+         cp (hl)
+         jr nz,rd2
+         inc d
+rd2:     inc h
+         inc h
+         inc b
+         ld a,b
+         cp 64
+         jr nz,rd1
+         ld a,d
+         ret
+hsub_end:
+         end

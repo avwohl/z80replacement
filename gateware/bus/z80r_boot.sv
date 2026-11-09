@@ -4,8 +4,8 @@
 // The boot copy (docs/memory.md, "The boot copy"): after the configuration,
 // read a ROM image and its settings from the configuration flash, and write
 // the image into the block RAM of the overlay (memory mode 1, z80r_ovl.sv
-// port B), or into the ROM of memory mode 2 in the DRAM (through a FIFO; the
-// copy waits for `go`, the end of the DRAM init, and stops SCK while `hold`).
+// port B), or into the ROM of memory mode 2 in the SRAM (through a FIFO; the
+// copy waits for `go`, `ready` of the SRAM side, and stops SCK while `hold`).
 // The core stays in reset until `done`.
 //
 // The flash from OFS on (tools/z80r_romimg.py makes the files):

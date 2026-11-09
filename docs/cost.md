@@ -24,13 +24,23 @@ The largest costs:
 1. The FPGA: $69.63 for the LFE5U-85F, $23.02 for the LFE5U-12F.
 2. For 5 boards, the PCB: $488.77 for all 5. The setup cost, not the board
    area, sets that price. 50 boards cost only $539.90.
-3. For the full version, the DDR3L: $22.36.
+3. For the full version, the DDR3L was $22.36. The SRAM that replaced the DDR3L
+   on 9 November 2026 costs about $8.60 to $13.40 (see the notes on the parts).
 
 The 40 socket pins cost less than $1 a board. Two Mill-Max headers cost
 $29.72 (see the notes on the parts).
 
 The order totals do not include shipping. PCBWay gave $26.55 for DHL to the
 USA for 5 bare PCBs.
+
+NOTE (9 November 2026): On this date the user replaced the DDR3L with a 2 MB
+SRAM (U5, ISSI IS62WV20488FBLL-45BLI), to make the PCB routable. The totals in
+this file are estimates from before this change. Do them again with the new
+part list: the SRAM is about $14 to $22 cheaper than the DDR3L. These parts are no
+longer on the board: the 1.35 V buck converter U20 with L3, the DDR3L
+passives, the VREF parts and the two ferrite beads FB1 and FB2. The board has
+158 footprints (it had 185).
+The lines for the removed parts stay in the tables below as history.
 
 ## Parts, full version
 
@@ -41,7 +51,8 @@ a price break. Where it shows no break, both columns have the same price.
 | Ref | Part (MPN) | Qty | 5 boards | 50 boards | Source and stock |
 |---|---|---|---|---|---|
 | U1 | Lattice LFE5U-85F-6MG285C | 1 | $69.63 | $66.44 | Digi-Key, 150 in stock, 40 weeks from the factory |
-| U5 | ISSI IS43TR16128DL-125KBLI, DDR3L 2 Gbit x16 | 1 | $22.36 | $22.36 | Digi-Key, 157 in stock |
+| U5 | ISSI IS62WV20488FBLL-45BLI, SRAM 16 Mbit (2M x 8), 3.3 V, 45 ns, 48-ball mini BGA (LCSC C1352595) | 1 | about $8.60 to $13.40 | about $8.60 to $13.40 | LCSC page: no stock figure. Digi-Key: 0 in stock, 480-piece tray, about $13.40. Another seller: about $8.60. Find stock before the order. Fallback: IS61WV20488FBLL (10 ns), same package. |
+| U5 (history, until 9 November 2026) | ISSI IS43TR16128DL-125KBLI, DDR3L 2 Gbit x16 | 1 | $22.36 | $22.36 | Digi-Key, 157 in stock |
 | U2 | Raspberry Pi RP2354A (SC1511-A4) | 1 | $1.15 | $1.15 | Digi-Key, 9,008 in stock |
 | U17 | Winbond W25Q128JVPIQ, 128 Mbit QSPI | 1 | $1.81 | $1.81 | aggregator, Digi-Key price |
 | U3 | Skyworks Si8641BA-B-IU, 3 forward + 1 reverse | 1 | $3.52 | $3.52 | Digi-Key |
@@ -50,21 +61,27 @@ a price break. Where it shows no break, both columns have the same price.
 | U16 | Nexperia 74LVC1G17GW | 1 | $0.14 | $0.14 | Digi-Key |
 | U6 | TI TLV75533PDBVR, 3.3 V LDO | 1 | $0.13 | $0.11 | LCSC |
 | D1 | ST USBLC6-2SC6, USB ESD | 1 | $0.13 | $0.13 | LCSC |
-| U18–U20 | TI TLV62569DRLR, buck converter | 3 | $0.24 | $0.24 | Digi-Key |
+| U18, U19 | TI TLV62569DRLR, buck converter | 2 | $0.24 | $0.24 | Digi-Key |
+| U20 (history, removed 9 November 2026) | TI TLV62569DRLR, 1.35 V buck converter for the DDR3L, with L3 | 1 | $0.24 | $0.24 | Digi-Key |
 | U21 | TI TLV75525PDRVR, 2.5 V LDO | 1 | $0.15 | $0.15 | LCSC |
 | X1 | SiTime SiT8008BI-72-33E-25.000000, 25 MHz | 1 | $2.30 | $1.81 | Digi-Key, 15,714 at the factory |
 | U22 | TI TPS259470ARPWR, eFuse for the USB power option | 1 | $1.48 | $1.48 | Digi-Key |
 | X2 | SiTime SiT8008BI-72-33E-12.000000, 12 MHz oscillator, 2.0 × 1.6 mm | 1 | $1.26 | $1.26 | LCSC, price for AI grade, no stock |
 | J1 | GCT USB4105-GF-A, USB-C | 1 | $0.73 | $0.44 | Digi-Key, Rutronik |
-| L1–L3 | Murata DFE201610E-2R2M, 2.2 µH | 3 | $0.11 | $0.11 | LCSC |
+| L1, L2 | Murata DFE201610E-2R2M, 2.2 µH | 2 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
-| C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs | | | | LCSC, about $0.65 a board |
-| | **Total per board** | | **$113.89** | **$109.68** | |
+| C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change: fewer now) | | | | LCSC, about $0.65 a board |
+| | **Total per board** (estimate from before the SRAM change, do again) | | **$113.89** | **$109.68** | |
 
 Notes on the parts:
 
-- **DDR3L, not DDR3.** In the ISSI names, "DL" is the 1.35 V DDR3L part.
+- **SRAM (since 9 November 2026).** The IS62WV20488FBLL-45BLI works from
+  2.2 V to 3.6 V. The board supplies 3.3 V. The ball map is in
+  `hardware/schematic/make_lib.py`. It comes from a text extract of the ISSI
+  data sheet. Compare it with the official PDF before the PCB
+  order.
+- **DDR3L, not DDR3 (history, until 9 November 2026).** In the ISSI names, "DL" is the 1.35 V DDR3L part.
   The IS43TR16128D without the L is a 1.5 V DDR3 part. Do not order it. The
   IS43TR16128DL-107MBLI (744 in stock, same price) is also correct.
 - **Isolators.** Digi-Key has no TI ISO7741DBQR or ISO7742DBQR in stock
@@ -115,8 +132,11 @@ Notes on the parts:
 
 ## Parts, lite version
 
-The lite version uses the LFE5U-12F and does not fit the DDR3L, the 1.35 V
-buck converter and the DDR3L capacitors.
+The lite version uses the LFE5U-12F and does not fit the memory part (the
+DDR3L until 9 November 2026, the SRAM since then). The table is from the
+time of the DDR3L, with the 1.35 V buck converter and the DDR3L capacitors.
+The 1.35 V buck converter is not on the board any more, so do the table
+again.
 
 | Change from the full version | 5 boards | 50 boards |
 |---|---|---|
@@ -182,7 +202,7 @@ change these prices.
 
 PCBWay can buy all the parts (turnkey), take parts from the customer
 (consigned), or do both (combo). Turnkey is the easier choice for the
-common parts. For the FPGA, the DDR3L and the RP2354A, check the stock
+common parts. For the FPGA, the SRAM and the RP2354A, check the stock
 first. If PCBWay cannot get one of them, buy that part from Digi-Key and
 send it to PCBWay in its sealed moisture barrier bag.
 
@@ -198,7 +218,8 @@ send it to PCBWay in its sealed moisture barrier bag.
 - [Digi-Key, LFE5U-85F-6MG285C](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LFE5U-85F-6MG285C/6173839)
 - [Digi-Key, LFE5U-12F-6MG285C](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LFE5U-12F-6MG285C/6173821)
 - [Digi-Key, LFE5U-25F-6MG285C](https://www.digikey.com/en/products/detail/lattice-semiconductor-corporation/LFE5U-25F-6MG285C/6173827)
-- [Digi-Key, search IS43TR16128DL](https://www.digikey.com/en/products/result?keywords=IS43TR16128DL)
+- [Digi-Key, search IS62WV20488FBLL](https://www.digikey.com/en/products/result?keywords=IS62WV20488FBLL)
+- [Digi-Key, search IS43TR16128DL, history](https://www.digikey.com/en/products/result?keywords=IS43TR16128DL)
 - [Digi-Key, search RP2354A](https://www.digikey.com/en/products/result?keywords=RP2354A)
 - [Digi-Key, search 74LVC4245ABQ](https://www.digikey.com/en/products/result?keywords=74LVC4245ABQ)
 - [Digi-Key, ISO7742DBQR](https://www.digikey.com/en/products/detail/texas-instruments/ISO7742DBQR/7794739)

@@ -143,8 +143,10 @@ This method has these properties:
 - The timing of each output follows CLK, not an internal oscillator. The
   delay from the CLK pin to an output pin has three parts: U16, the FPGA
   clock network and output, and the translator.
-- The DDR3L controller uses a separate oscillator, because DRAM refresh
-  must continue when CLK stops.
+- The SRAM controller uses the separate 25 MHz oscillator (clk25), so
+  that the SRAM timing does not depend on CLK. The SRAM needs no refresh.
+  History: the DDR3L controller used a separate oscillator, because DRAM
+  refresh must continue when CLK stops.
 
 ### Edges to reproduce
 

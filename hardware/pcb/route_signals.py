@@ -76,7 +76,7 @@ COST_V3 = float(os.environ.get("COST_V3", "2.0"))
 COST_HOP = float(os.environ.get("COST_HOP", "1.5"))
 # the cost factor of a track on F.Cu and B.Cu (the parts are there)
 COST_OUTER = float(os.environ.get("COST_OUTER", "1.3"))
-SUPPLY = {"GND", "GND_USB", "+3V3", "+3V3_USB", "+2V5", "+1V1", "+1V35", "DDR_VDD", "DDR_VDDQ",
+SUPPLY = {"GND", "GND_USB", "+3V3", "+3V3_USB", "+2V5", "+1V1",
           "+5V", "VBUS", "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"}
 # the nets of the USB side (as USB_NETS in make_pcb.py), and each net that ends in _U
 USB_NETS = {"VBUS", "GND_USB", "+3V3_USB", "+1V1_USB", "+5V_EFUSE", "CC1", "CC2",

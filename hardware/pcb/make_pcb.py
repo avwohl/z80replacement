@@ -65,8 +65,8 @@ PLACE = {
     "X1":  (19.4, OVERHANG + 10.5, 0, False),          # 25 MHz
     "U16": (19.4, OVERHANG + 13.6, 0, False),          # CLK buffer
     "U1":  (29.1, CY, 270, False),          # ECP5, the routing study orientation
-    # DDR3L: 1.5 mm east of the middle of the free length, for a wider
-    # routing gap between U1 and U5 (route_signals.py)
+    # the SRAM (memory mode 2): at the place of the old DDR3L, 1.5 mm east
+    # of the middle of the free length (route_signals.py)
     "U5":  (42.85 + U5_SHIFT, CY, 90, False),
     # bottom: the isolators straddle the boundary, side 1 (pins 1-8) toward
     # the USB end
@@ -86,7 +86,7 @@ PLACE = {
 TOP_ONLY = {"SW1"}
 HINT = {
     "SW1": (10.8, OVERHANG + 4.2, False),                                # BOOTSEL button
-    "U19": (21.6, OVERHANG + 4.5, True), "U20": (21.6, OVERHANG + 12.8, True),     # bucks 1V1, 1V35
+    "U19": (21.6, OVERHANG + 4.5, True),                                 # buck 1V1
     "U18": (25.5, OVERHANG + 4.0, True), "U21": (32.0, OVERHANG + 13.0, True),     # buck 3V3, LDO 2V5
     "D1":  (5.0, CY, True), "U6": (5.0, OVERHANG + 4.0, True), "X2": (9.5, OVERHANG + 13.5, True),
     "L4":  (9.8, OVERHANG + 4.5, True), "U22": (14.3, OVERHANG + 4.2, False),
@@ -231,7 +231,6 @@ def design_rules(board):
 # pads (they are Z80 nets), and up to the boundary between the RP2354A
 # (top) and the isolators (bottom).  The Z80 planes keep ISO from it.
 ISO = 0.5
-U5_LAND = 0.40                 # the DDR3L ball pads
 USB_X = 16.35
 
 
@@ -260,7 +259,7 @@ def zone(board, netinfo, layer, net, pts, prio):
 UVIA = (0.22, 0.10)            # land, drill
 BURIED = (0.36, 0.15)
 STUB = 0.089
-SUPPLY = ("+1V1", "+1V35", "+2V5", "+3V3", "DDR_VDD", "DDR_VDDQ", "VREF_DDR")
+SUPPLY = ("+1V1", "+2V5", "+3V3")
 HOP_SIGNALS = ("U5",)          # BGAs whose signal balls also get a hop to L3
 
 
@@ -287,17 +286,51 @@ def add_track(board, net, a, b, layer, w=STUB):
     return t
 
 
+def u5_centres(fp, cx, cy, half):
+    """The hop centre of each connected non-GND ball of U5: a maximum
+    matching of the balls to their four diagonal centres (Kuhn), each ball
+    tries the centres away from the middle of the package first."""
+    balls = {}
+    for pad in fp.Pads():
+        n = pad.GetNetname()
+        if not n or n == "GND":
+            continue
+        p = pad.GetPosition()
+        x, y = TOMM(p.x), TOMM(p.y)
+        sx = 1 if x > cx else -1
+        sy = 1 if y > cy else -1
+        balls[pad.GetNumber()] = [(round(x + dx * half, 3), round(y + dy * half, 3))
+                                  for dx, dy in ((sx, sy), (sx, -sy), (-sx, sy), (-sx, -sy))]
+    owner = {}
+
+    def take(b, seen):
+        for h in balls[b]:
+            if h in seen:
+                continue
+            seen.add(h)
+            if h not in owner or take(owner[h], seen):
+                owner[h] = b
+                return True
+        return False
+    for b in sorted(balls):
+        if not take(b, set()):
+            raise SystemExit("make_pcb: no free hop for U5 %s" % b)
+    return {b: h for h, b in owner.items()}
+
+
 def fanout(board):
     """The deterministic part of the fanout.
 
-    BGA balls (U1, 0.5 mm; U5, 0.8 mm): a GND ball gets V1 in its pad onto
-    the L2 GND plane.  A supply ball gets V1 in its pad, a stub on L2 to the
-    centre of four balls, and V2 there onto L3.  On U1 the +1V1 balls hop
-    toward the centre of the package (the +1V1 area of L3 covers the core),
-    the other supply balls hop outward; on U5 the hops point away from the
-    channel between the two ball groups.  The signal balls of U5
-    (HOP_SIGNALS) also get a hop, toward the channel: the router takes them
-    from L3.  The signal balls of U1 have their escape (escape_bga.py).
+    BGA balls (U1, 0.5 mm; U5, the SRAM, 0.75 mm): a GND ball gets V1 in its
+    pad onto the L2 GND plane.  A supply ball gets V1 in its pad, a stub on L2
+    to the centre of four balls, and V2 there onto L3.  On U1 the +1V1 balls
+    hop toward the centre of the package (the +1V1 area of L3 covers the
+    core), the other supply balls hop outward.  The signal balls of U5
+    (HOP_SIGNALS) also get a hop: the router takes them from L3.  The 6 x 8
+    array of U5 has a hop for 35 of its 37 connected balls, so the centres
+    come from a matching (each ball one of its four diagonal centres, the
+    outward ones first).  The signal balls of U1 have their escape
+    (escape_bga.py).
 
     Other parts: each GND or GND_USB pad gets V1 in the pad onto the GND
     plane next to its side (L2 or L7); an exposed pad gets a grid of V1.
@@ -309,9 +342,11 @@ def fanout(board):
         fp = board.FindFootprintByReference(ref)
         c = fp.GetPosition()
         cx, cy = TOMM(c.x), TOMM(c.y)
-        half = 0.25 if ref == "U1" else 0.4
+        half = 0.25 if ref == "U1" else 0.375
         taken = set()
-        supply = lambda n: n in SUPPLY and n != "VREF_DDR"
+        supply = lambda n: n in SUPPLY
+        if ref == "U5":
+            centre = u5_centres(fp, cx, cy, half)
         # the supply balls first: they get the preferred centres
         for pad in sorted(fp.Pads(), key=lambda pd: not supply(pd.GetNetname())):
             n = pad.GetNetname()
@@ -334,17 +369,14 @@ def fanout(board):
             # the four diagonal centres, the preferred one first
             cands = [(sx, sy), (sx, -sy), (-sx, sy), (-sx, -sy)]
             if ref == "U5":
-                # supply: away from the channel between the ball groups;
-                # signal: toward the channel
-                if not supply(n):
-                    sy = -sy
-                cands = [(sx, sy), (-sx, sy), (sx, -sy), (-sx, -sy)]
-            for dx, dy in cands:
-                h = (round(x + dx * half, 3), round(y + dy * half, 3))
-                if h not in taken:
-                    break
+                h = centre[pad.GetNumber()]
             else:
-                raise SystemExit("make_pcb: no free hop for %s %s" % (ref, pad.GetNumber()))
+                for dx, dy in cands:
+                    h = (round(x + dx * half, 3), round(y + dy * half, 3))
+                    if h not in taken:
+                        break
+                else:
+                    raise SystemExit("make_pcb: no free hop for %s %s" % (ref, pad.GetNumber()))
             taken.add(h)
             add_track(board, pad.GetNet(), (x, y), h, pcbnew.In1_Cu)
             add_via(board, pad.GetNet(), h[0], h[1], pcbnew.In1_Cu, pcbnew.In2_Cu)
@@ -461,9 +493,8 @@ def planes(board, netinfo, core=(), other=()):
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
-# The BGAs with an escape from escape_bga.py.  The signal balls of U5 have
-# hops to L3 (fanout(), HOP_SIGNALS): an escape on L1 put all 51 DDR3L
-# signals on F.Cu around U5, and the router did not converge.
+# The BGAs with an escape from escape_bga.py.  The signal balls of U5 (the
+# SRAM) have hops to L3 (fanout(), HOP_SIGNALS).
 ESCAPE = ("U1",)
 LAYER = {"F": pcbnew.F_Cu, "I1": pcbnew.In1_Cu, "I2": pcbnew.In2_Cu, "I3": pcbnew.In3_Cu,
          "I4": pcbnew.In4_Cu, "I5": pcbnew.In5_Cu, "I6": pcbnew.In6_Cu, "B": pcbnew.B_Cu}
@@ -655,12 +686,6 @@ def main():
             add(load_fp(p["footprint"]), ref, p["value"], x, y, rot, bot, centre=True)
         else:
             loose.append(p)
-
-    # The DDR3L land: 0.40 mm pads, the IPC-7351 land for 0.45 mm balls at
-    # 0.8 mm pitch.  The KiCad footprint has 0.52 mm pads: the gap of 0.28 mm
-    # then holds a 0.089 mm track with only 6 um to spare.
-    for pad in board.FindFootprintByReference("U5").Pads():
-        pad.SetSize(pcbnew.VECTOR2I(MM(U5_LAND), MM(U5_LAND)))
 
     # the space beside U1 on the top side is for the fan-out of its escape
     # (route_signals.py): no small part there

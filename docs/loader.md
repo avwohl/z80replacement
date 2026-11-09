@@ -136,7 +136,7 @@ scans of the firmware. The test examines these items:
    into the internal pages, with no cycle on the bus, and a program that
    runs from the internal ROM.
 7. On the cosim with memory mode 2 (`tb_dbg_cosim_mem2.vvp`, with the
-   LiteDRAM simulation core): a program into ROM bank 0 and data into the
+   model of the SRAM from `gateware/sram`. Until 9 November 2026, this was the LiteDRAM simulation core): a program into ROM bank 0 and data into the
    common RAM, and different data into RAM banks 80H and 81H at the same
    address with `--bank`. The test reads each bank back, runs the program
    from ROM bank 0, and examines that the write of the program to ROM has

@@ -22,9 +22,9 @@ only changes which net goes to which ball.
    its escape) to its other pads, plus a small cost for the length.
 
 The pools: the Z80 bus and the translator controls (3.3 V, banks 0, 1, 2
-and 7, not the clock balls); the DQ and DM balls of each DQS group of bank
-3; the address and command balls of bank 6.  The two byte lanes can swap as
-a unit (the DQS group of the FPGA to the other byte of the DDR3L).
+and 7, not the clock balls); the 32 balls of the SRAM (banks 3 and 6): each
+of them can carry each SRAM signal (address, data, CE, OE, WE), because the
+FPGA is the only user of the SRAM.
 
 The result (build/pin_swap.json) has the new ball of each FPGA signal and
 the new channel lists of the translators.  The pin table in
@@ -99,15 +99,25 @@ def renet(old_base, files):
         if on[b] in m and m[on[b]] != nn[b]:
             sys.exit("pin_swap: net %s goes to two nets" % on[b])
         m[on[b]] = nn[b]
+    dropped = 0
     for fn in files:
         d = load(fn)
-        for e in d.get("escape", []) + d.get("hops", []):
-            e["net"] = m[e["net"]]
-        d["missing"] = [m[n] for n in d.get("missing", [])]
+        for key in ("escape", "hops"):
+            keep = []
+            for e in d.get(key, []):
+                e["net"] = m[e["net"]]
+                if e["net"]:
+                    keep.append(e)
+                else:
+                    dropped += 1          # the ball has no net now: no escape
+            if key in d:
+                d[key] = keep
+        d["missing"] = [m[n] for n in d.get("missing", []) if m[n]]
         d["base"] = h
         with open(os.path.join(HERE, fn), "w", encoding="utf-8", newline="\n") as f:
             json.dump(d, f, indent=1)
-    print("pin_swap: %d nets of U1 change; %s" % (sum(1 for k, v in m.items() if k != v), " ".join(files)))
+    print("pin_swap: %d nets of U1 change, %d escape items of balls with no net dropped; %s"
+          % (sum(1 for k, v in m.items() if k != v), dropped, " ".join(files)))
 
 
 def main():
@@ -213,15 +223,9 @@ def main():
     # --- 2. the pools of balls
     pins = {sig: (ball, bank, kind) for sig, ball, bank, kind in make_lpf.PINS}
     bus = [b for s, (b, bank, k) in pins.items() if k in ("in", "out", "io") and bank in (0, 1, 2, 7)]
-    lane = [[pins["ddr_dq[%d]" % (8 * L + i)][0] for i in range(8)] + [pins["ddr_dm[%d]" % L][0]]
-            for L in (0, 1)]
-    ac = [b for s, (b, bank, k) in pins.items() if bank == 6 and k == "ddr"]
-    pools = [bus, lane[0], lane[1], ac]
-    # the DQS pairs: they move only with their lane
-    dqs = [[pins["ddr_dqs_p[%d]" % L][0]] for L in (0, 1)]
-    for L in (0, 1):
-        comp = [b for b, n in ball_net.items() if n == ball_net[dqs[L][0]].replace("_P", "_N")]
-        dqs[L] += comp
+    sram = [b for s, (b, bank, k) in pins.items() if s.startswith("sram_")]
+    pools = [bus, sram]
+    dqs = []
 
     nets_moving = {ball_net[b] for pl in pools + dqs for b in pl}
     # the fixed nets of U1 with a far end: they take part in the crossings
@@ -304,19 +308,16 @@ def main():
 
     def run(swap_lanes):
         assign = {b: ball_net[b] for pl in pools + dqs for b in pl}
-        if swap_lanes:
-            for b0, b1 in zip(lane[0] + dqs[0], lane[1] + dqs[1]):
-                assign[b0], assign[b1] = ball_net[b1], ball_net[b0]
         c0 = cost_all(assign)
         assign = anneal(assign)
         c1 = cost_all(assign)
         return assign, c0, c1
 
     results = []
-    for sw in (False, True):
+    for sw in (False,):
         assign, c0, c1 = run(sw)
-        print("pin_swap: lanes %s: crossings %d, length %.0f mm -> crossings %d, length %.0f mm"
-              % ("swapped" if sw else "as now", c0[0], c0[1], c1[0], c1[1]))
+        print("pin_swap: crossings %d, length %.0f mm -> crossings %d, length %.0f mm"
+              % (c0[0], c0[1], c1[0], c1[1]))
         results.append((c1[0] + LEN_COST * c1[1], sw, assign, c1))
     results.sort(key=lambda r: r[0])
     _, sw, assign, c1 = results[0]

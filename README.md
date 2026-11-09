@@ -6,7 +6,7 @@ MADE AND TESTED A FEW SAMPLE MODULES BEFORE YOU BUILD ONE.**
 An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
 socket. The module has the length of a DIP-40 Z80 and is 8 mm wider
 (25.34 mm, see [mechanical.md](docs/mechanical.md)). It contains
-a Lattice ECP5 FPGA, 5 V bus transceivers, optional 256 MB DDR3L RAM and an
+a Lattice ECP5 FPGA, 5 V bus transceivers, optional 2 MB SRAM and an
 isolated USB-C port. The USB-C port loads the FPGA, the ROM images and the
 RAM.
 
@@ -26,7 +26,7 @@ The project has a plan and no hardware yet.
   SingleStepTests suite with a cycle-by-cycle bus trace.
 - FPGA: Lattice ECP5 in the 10 mm csfBGA285 package. The lite version
   uses the LFE5U-12F and has no external RAM. The full version uses the
-  LFE5U-85F and has 256 MB of DDR3L RAM.
+  LFE5U-85F and has 2 MB of SRAM.
 - Bus: SN74LVC4245A transceivers with TTL-level inputs and 5 V outputs.
   The external CLK clocks the bus logic, so external bus cycles have
   Z80 timing, from DC to 10 MHz, with 20 MHz as a goal.
@@ -47,8 +47,9 @@ The project has a plan and no hardware yet.
 - [docs/pin_stage.md](docs/pin_stage.md) - the pin stage that makes the Z80 bus edges, and its test bench
 - [docs/fpga_pinout.md](docs/fpga_pinout.md) - the csfBGA285 pinout check, the bank split and the pin assignment
 - [docs/routing_study.md](docs/routing_study.md) - PCB technology, route lengths and timing on the real balls
-- [docs/memory.md](docs/memory.md) - DDR3L, flash and the memory modes
-- [docs/ddr3.md](docs/ddr3.md) - the LiteDRAM DDR3L controller, its fit test and its open items
+- [docs/memory.md](docs/memory.md) - the SRAM, flash and the memory modes
+- [docs/sram.md](docs/sram.md) - the 2 MB SRAM: part, FPGA balls, controller, timing, tests, board
+- [docs/ddr3.md](docs/ddr3.md) - HISTORY: the LiteDRAM DDR3L controller that the SRAM replaced on 9 November 2026
 - [docs/clock_speeds.md](docs/clock_speeds.md) - Z80 speed grades, the clocks of common systems, and the clock range of the module
 - [docs/usb_power.md](docs/usb_power.md) - USB-C, isolation and the power rails
 - [docs/board_pins.md](docs/board_pins.md) - the RP2354A GPIOs, the isolator channels and the ECP5 balls, for the schematic

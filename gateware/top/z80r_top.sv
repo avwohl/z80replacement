@@ -3,9 +3,7 @@
 //
 // The top level of the module, as far as it exists: the core and the pin
 // stage (z80r_bus) on the balls of z80r_mg285.lpf.  The FPGA side of the data
-// translator U12 is one bidirectional pin per bit.  The DDR3L controller comes
-// later; its balls are in the LPF already, so nextpnr reports them as
-// unmatched constraints.
+// translator U12 is one bidirectional pin per bit.
 //
 // DEBUG = 1 adds the debug unit (docs/debugger.md) on the user register ER1
 // of the JTAGG primitive.  The TAP pins of the ECP5 are dedicated balls, so
@@ -30,12 +28,12 @@
 // with its link to the RP2354A on uart_rx and uart_tx at 115200 baud, on the
 // 25 MHz clock.  ACIA = 0 for a system with a serial board at that address.
 //
-// MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): the LiteDRAM core
-// (gateware/ddr, litedram_core.v, with its own PLL from clk25) on the ddr_
-// ports, and the DRAM side of mode 2 (z80r_mem2_dram.sv) on its system clock.
-// INIT_PROG is the program of the init sequencer (make_init.py).  With
-// MEM2 = 0 the DDR3L part stays in reset with CKE low.  MEM2 and BOOT copy the
-// ROM image of the selected flash slot into the ROM of mode 2.
+// MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): the SRAM side of mode 2
+// (gateware/sram/z80r_mem2_sram.sv) on clk25, for the 2 MB asynchronous SRAM
+// (ISSI IS62WV20488FBLL-45BLI) on the sram_ ports.  CS2 of the part is tied
+// to 3.3 V on the board.  With MEM2 = 0 the SRAM stays deselected (CE#, OE#
+// and /WE high).  MEM2 and BOOT copy the ROM image of the selected flash slot
+// into the ROM of mode 2.
 
 module z80r_top #(
     parameter bit DEBUG = 1'b1,
@@ -47,8 +45,7 @@ module z80r_top #(
     parameter bit          ACIA    = 1'b1,
     parameter logic [7:0]  ACIA_BASE = 8'h80,
     parameter bit          MEM2    = 1'b0,
-    parameter int          MEM2_LINES = 2048,
-    parameter              INIT_PROG = "../ddr/build/init_hw.memh"
+    parameter int          MEM2_LINES = 2048
 ) (
     input  logic        clk,          // bus CLK, through U16
     input  logic        reset_n,
@@ -79,20 +76,12 @@ module z80r_top #(
     input  logic        core_rst_n,   // /CORE_RESET, from the isolator
     inout  wire   [3:0] flash_d,      // the configuration flash, bank 8
     output logic        flash_cs_n,
-    // the DDR3L part (memory mode 2), banks 3 and 6
-    output logic [13:0] ddr_a,
-    output logic  [2:0] ddr_ba,
-    output logic        ddr_ras_n,
-    output logic        ddr_cas_n,
-    output logic        ddr_we_n,
-    output logic        ddr_cs_n,
-    output logic        ddr_cke,
-    output logic        ddr_odt,
-    output logic        ddr_reset_n,
-    output logic        ddr_clk_p,
-    output logic  [1:0] ddr_dm,
-    inout  wire  [15:0] ddr_dq,
-    inout  wire   [1:0] ddr_dqs_p
+    // the SRAM (memory mode 2)
+    output logic [20:0] sram_a,
+    inout  wire   [7:0] sram_d,
+    output logic        sram_ce_n,
+    output logic        sram_oe_n,
+    output logic        sram_we_n
 );
 
   logic [7:0] d_out;
@@ -115,11 +104,11 @@ module z80r_top #(
 
   logic fl_cs_n, fl_sck, fl_mosi;     // the boot copy (BOOT = 1)
 
-  // memory mode 2: the DRAM side, on the system clock of the LiteDRAM core
+  // memory mode 2: the SRAM side, on clk25
   logic         dclk, drst, m2_req_valid, m2_req_pop, m2_line_t, m2_ready;
   logic  [28:0] m2_req_data;
   logic [127:0] m2_line_data;
-  logic         b2_we, b2_full;               // the boot copy into the DRAM
+  logic         b2_we, b2_full;               // the boot copy into the SRAM
   logic  [19:0] b2_addr;
   logic   [7:0] b2_data;
 
@@ -161,54 +150,27 @@ module z80r_top #(
 
   generate
     if (MEM2) begin : g_dram
-      logic         wb_cyc, wb_stb, wb_we, wb_ack, wb_err;
-      logic  [29:0] wb_adr;
-      logic  [31:0] wb_dw, wb_dr;
-      logic         cvalid, cwe, cready, wvalid, wready, rvalid, init_done, init_error, locked;
-      logic  [23:0] caddr;
-      logic [127:0] wdat, rdat;
-      logic  [15:0] wwe;
-      litedram_core u_dram (
-          .clk (clk25), .rst (1'b0),
-          .ddram_a (ddr_a), .ddram_ba (ddr_ba), .ddram_cas_n (ddr_cas_n),
-          .ddram_cke (ddr_cke), .ddram_clk_n (1'b0), .ddram_clk_p (ddr_clk_p),
-          .ddram_cs_n (ddr_cs_n), .ddram_dm (ddr_dm), .ddram_dq (ddr_dq),
-          .ddram_dqs_n (2'b00), .ddram_dqs_p (ddr_dqs_p), .ddram_odt (ddr_odt),
-          .ddram_ras_n (ddr_ras_n), .ddram_reset_n (ddr_reset_n), .ddram_we_n (ddr_we_n),
-          .init_done (init_done), .init_error (init_error), .pll_locked (locked),
-          .user_clk (dclk), .user_rst (drst),
-          .user_port_z80_cmd_addr (caddr), .user_port_z80_cmd_ready (cready),
-          .user_port_z80_cmd_valid (cvalid), .user_port_z80_cmd_we (cwe),
-          .user_port_z80_rdata_data (rdat), .user_port_z80_rdata_ready (1'b1),
-          .user_port_z80_rdata_valid (rvalid),
-          .user_port_z80_wdata_data (wdat), .user_port_z80_wdata_ready (wready),
-          .user_port_z80_wdata_valid (wvalid), .user_port_z80_wdata_we (wwe),
-          .wb_ctrl_ack (wb_ack), .wb_ctrl_adr (wb_adr), .wb_ctrl_bte (2'b00),
-          .wb_ctrl_cti (3'b000), .wb_ctrl_cyc (wb_cyc), .wb_ctrl_dat_r (wb_dr),
-          .wb_ctrl_dat_w (wb_dw), .wb_ctrl_err (wb_err), .wb_ctrl_sel (4'hF),
-          .wb_ctrl_stb (wb_stb), .wb_ctrl_we (wb_we)
-      );
-      z80r_mem2_dram #(.PROG (INIT_PROG), .NSTEPS (64)) u_side (
+      // The reset of the SRAM side: set after the configuration, released
+      // after three clocks of clk25 (synchronous: no async flip-flops)
+      logic [2:0] rs = 3'b111;
+      always_ff @(posedge clk25) rs <= {rs[1:0], 1'b0};
+      assign dclk = clk25;
+      assign drst = rs[2];
+      z80r_mem2_sram u_side (
           .clk (dclk), .rst (drst),
           .req_data (m2_req_data), .req_valid (m2_req_valid), .req_pop (m2_req_pop),
           .line_data (m2_line_data), .line_t (m2_line_t), .ready (m2_ready), .error (),
           .bclk (clk25), .b_we (b2_we), .b_addr (b2_addr), .b_data (b2_data), .b_full (b2_full),
-          .wb_cyc (wb_cyc), .wb_stb (wb_stb), .wb_we (wb_we), .wb_adr (wb_adr),
-          .wb_dat_w (wb_dw), .wb_ack (wb_ack), .wb_dat_r (wb_dr),
-          .cmd_valid (cvalid), .cmd_we (cwe), .cmd_addr (caddr), .cmd_ready (cready),
-          .wdata_valid (wvalid), .wdata (wdat), .wdata_we (wwe), .wdata_ready (wready),
-          .rdata_valid (rvalid), .rdata (rdat), .lvl_result ()
+          .sram_a (sram_a), .sram_d (sram_d), .sram_ce_n (sram_ce_n),
+          .sram_oe_n (sram_oe_n), .sram_we_n (sram_we_n), .stall (1'b0)
       );
     end else begin : g_nodram
       assign dclk = 1'b0;  assign drst = 1'b1;
       assign m2_req_pop = 1'b0;  assign m2_line_data = '0;
       assign m2_line_t = 1'b0;  assign m2_ready = 1'b0;  assign b2_full = 1'b0;
-      // the DDR3L part in reset, CKE low
-      assign ddr_a = '0;  assign ddr_ba = '0;
-      assign ddr_ras_n = 1'b1;  assign ddr_cas_n = 1'b1;  assign ddr_we_n = 1'b1;
-      assign ddr_cs_n = 1'b1;  assign ddr_cke = 1'b0;  assign ddr_odt = 1'b0;
-      assign ddr_reset_n = 1'b0;  assign ddr_clk_p = 1'b0;  assign ddr_dm = '0;
-      assign ddr_dq = 16'hzzzz;  assign ddr_dqs_p = 2'bzz;
+      // the SRAM deselected
+      assign sram_a = '0;  assign sram_d = 8'hzz;
+      assign sram_ce_n = 1'b1;  assign sram_oe_n = 1'b1;  assign sram_we_n = 1'b1;
     end
   endgenerate
 

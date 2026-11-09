@@ -30,9 +30,9 @@
 // block RAM, read-only pages OVL_RO).  The bus memory of the internal pages
 // then holds 76H, so a read that goes to the bus shows.
 //
-// MEM2 = 1 builds the module with memory mode 2 (z80r_mem2.sv): the DRAM side
-// (gateware/ddr/z80r_mem2_dram.sv, the init program with short delays) and
-// the LiteDRAM simulation core, all of the DRAM filled with 00H.  The B
+// MEM2 = 1 builds the module with memory mode 2 (z80r_mem2.sv): the SRAM side
+// (gateware/sram/z80r_mem2_sram.sv, on a 25 MHz clock) and the model of the
+// SRAM (gateware/sram/sram_model.sv), all of the SRAM filled with 00H.  The B
 // command then counts as a fault each /MREQ on the bus that is not a refresh.
 //
 // The bridge starts vvp in the z80fpga folder, so the build gives the folder
@@ -78,62 +78,36 @@ module tb_dbg_cosim #(
   wire        b_rd_n   = coe_n ? 1'b1 : rd_n;
   wire        b_wr_n   = coe_n ? 1'b1 : wr_n;
 
-  // memory mode 2: the DRAM side and the DRAM model
+  // memory mode 2: the SRAM side and the SRAM model
   logic        dclk, drst, m2_ready, m2_req_valid, m2_req_pop, m2_line_t;
   logic [28:0] m2_req_data;
   logic [127:0] m2_line_data;
   generate
     if (MEM2) begin : g_dram
-      logic sclk = 1'b0;
-      always #10.4 sclk = ~sclk;          // 48 MHz
-      logic        wb_cyc, wb_stb, wb_we, wb_ack, wb_err, cvalid, cwe, cready;
-      logic        wvalid, wready, rvalid, init_done, init_error;
-      logic [29:0] wb_adr;
-      logic [31:0] wb_dw, wb_dr;
-      logic [23:0] caddr;
-      logic [127:0] wdat, rdat;
-      logic [15:0] wwe;
-      z80r_mem2_dram #(.PROG ({`DBG_DIR, "/../ddr/build/init_sim_fast.memh"}), .NSTEPS (64)) u_side (
+      initial dclk = 1'b0;
+      always #20 dclk = ~dclk;            // 25 MHz
+      initial begin
+        drst = 1'b1;
+        repeat (4) @(posedge dclk);
+        drst <= 1'b0;
+      end
+      wire [20:0] sram_a;
+      wire  [7:0] sram_d;
+      wire        sram_ce_n, sram_oe_n, sram_we_n;
+      z80r_mem2_sram u_side (
           .clk (dclk), .rst (drst), .req_data (m2_req_data), .req_valid (m2_req_valid),
           .req_pop (m2_req_pop), .line_data (m2_line_data), .line_t (m2_line_t),
           .ready (m2_ready), .error (),
           .bclk (1'b0), .b_we (1'b0), .b_addr (20'h0), .b_data (8'h00), .b_full (),
-          .wb_cyc (wb_cyc), .wb_stb (wb_stb), .wb_we (wb_we), .wb_adr (wb_adr),
-          .wb_dat_w (wb_dw), .wb_ack (wb_ack), .wb_dat_r (wb_dr),
-          .cmd_valid (cvalid), .cmd_we (cwe), .cmd_addr (caddr), .cmd_ready (cready),
-          .wdata_valid (wvalid), .wdata (wdat), .wdata_we (wwe), .wdata_ready (wready),
-          .rdata_valid (rvalid), .rdata (rdat), .lvl_result ()
+          .sram_a (sram_a), .sram_d (sram_d), .sram_ce_n (sram_ce_n),
+          .sram_oe_n (sram_oe_n), .sram_we_n (sram_we_n), .stall (1'b0)
       );
-      litedram_sim u_ram (
-          .clk (sclk), .init_done (init_done), .init_error (init_error), .sim_trace (1'b0),
-          .user_clk (dclk), .user_rst (drst),
-          .user_port_z80_cmd_addr (caddr), .user_port_z80_cmd_ready (cready),
-          .user_port_z80_cmd_valid (cvalid), .user_port_z80_cmd_we (cwe),
-          .user_port_z80_rdata_data (rdat), .user_port_z80_rdata_ready (1'b1),
-          .user_port_z80_rdata_valid (rvalid),
-          .user_port_z80_wdata_data (wdat), .user_port_z80_wdata_ready (wready),
-          .user_port_z80_wdata_valid (wvalid), .user_port_z80_wdata_we (wwe),
-          .wb_ctrl_ack (wb_ack), .wb_ctrl_adr (wb_adr), .wb_ctrl_bte (2'b00), .wb_ctrl_cti (3'b000),
-          .wb_ctrl_cyc (wb_cyc), .wb_ctrl_dat_r (wb_dr), .wb_ctrl_dat_w (wb_dw),
-          .wb_ctrl_err (wb_err), .wb_ctrl_sel (4'hF), .wb_ctrl_stb (wb_stb), .wb_ctrl_we (wb_we)
-      );
-      // the DRAM: 00H everywhere (the 1 MB of mode 2 is native words 0 to FFFFh)
+      sram_model u_ram (.a (sram_a), .d (sram_d), .ce_n (sram_ce_n), .oe_n (sram_oe_n),
+                        .we_n (sram_we_n), .fpga_drv (u_side.d_oe));
+      // the SRAM: 00H everywhere (the 1 MB of mode 2 is 00000h to FFFFFh)
       initial begin
         #1;
-        for (int w = 0; w < 65536; w++) begin
-          logic [15:0] i;
-          i = {w[16:10], w[6:0]};
-          case (w[9:7])
-            3'd0: u_ram.mem[i]   = '0;
-            3'd1: u_ram.mem_1[i] = '0;
-            3'd2: u_ram.mem_2[i] = '0;
-            3'd3: u_ram.mem_3[i] = '0;
-            3'd4: u_ram.mem_4[i] = '0;
-            3'd5: u_ram.mem_5[i] = '0;
-            3'd6: u_ram.mem_6[i] = '0;
-            3'd7: u_ram.mem_7[i] = '0;
-          endcase
-        end
+        for (int i = 0; i < 1048576; i++) u_ram.mem[i] = 8'h00;
       end
     end else begin : g_nodram
       assign dclk = 1'b0;  assign drst = 1'b1;  assign m2_ready = 1'b0;

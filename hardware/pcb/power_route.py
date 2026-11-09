@@ -42,10 +42,9 @@ RES = 0.05
 NX, NY = int(BW / RES) + 1, int(BH / RES) + 1
 # The order of the rails.  The +3V3 balls of U1 come before the long +3V3
 # tree; "NET@NAME" routes only the terminals over the area NAME (ZONE_MARGIN
-# around the ball field of U1 or U5) first.  The +1V35 terminals near U5
-# come before the rails that pass north of U5 (DDR_VDD): else the rails
-# close in the hop of C55.
-ORDER = ["+2V5", "+1V35@U5", "+1V1", "+1V35", "+3V3", "+3V3_USB", "DDR_VDD", "DDR_VDDQ", "+5V", "VBUS",
+# around the ball field of U1 or U5) first.  The +3V3 terminals of the
+# SRAM (U5) come first: its hops are in a full ball array.
+ORDER = ["+2V5", "+3V3@U5", "+1V1", "+3V3", "+3V3_USB", "+5V", "VBUS",
          "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"]
 # L6 is also a signal layer; +3V3_USB is a plane on the USB side.  +3V3 is
 # a tree.  After the routing, a +3V3 zone fills the free area of L6
@@ -55,7 +54,7 @@ AREA = {"+1V1": 0}               # the layer of the area of the rail
 # parts whose signal pins also get a hop, like a supply pad (none: the
 # signal router makes the hops of the translators)
 HOP_ALL = ()     # the signal router makes the hops of the translators (bottom hops)
-WIDTH = {"+1V1": 0.25, "+1V35": 0.2, "+2V5": 0.15, "DDR_VDD": 0.15, "DDR_VDDQ": 0.15,
+WIDTH = {"+1V1": 0.25, "+2V5": 0.15,
          "+5V": 0.2, "VBUS": 0.3, "+1V1_USB": 0.15, "+5V_EFUSE": 0.2, "VREG_AVDD": 0.15,
          "+3V3": 0.15, "+3V3_USB": 0.15}
 BGA = ("U1", "U5")

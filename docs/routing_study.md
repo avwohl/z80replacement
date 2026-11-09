@@ -10,6 +10,11 @@ swap of 9 November 2026 ([pcb.md](pcb.md), "Pin swap"). The new balls
 change the lengths from the FPGA to the translators and to the DDR3L. The
 lengths from the translators to the socket pins stay the same.
 
+NOTE (9 November 2026): The DDR3L is not on the board any more. The user
+replaced the DDR3L with a 2 MB SRAM (U5, 48-ball mini BGA), because the
+DDR3L escape of the FPGA could not be routed. The DDR3L parts of this
+file are history: they stay as a record of the study.
+
 ## Files
 
 | File | Function |
@@ -28,7 +33,7 @@ with KiCad:
 
 ## PCB technology: the OrangeCrab method
 
-The OrangeCrab r0.2.1 has the same FPGA package and a DDR3L. Its KiCad
+The OrangeCrab r0.2.1 has the same FPGA package and a DDR3L (this module has an SRAM since 9 November 2026). Its KiCad
 board shows how it connects the balls:
 
 - 6 copper layers: signals on F.Cu, In2 and B.Cu, ground planes on In1
@@ -97,7 +102,7 @@ The translators are in two rows on the bottom side, under the DDR3L:
 - high y, next to socket pins 21 to 40: U10 (A0–A7), U15 (the inputs), U14
   (the status outputs)
 
-### DDR3L
+### DDR3L (history, until 9 November 2026)
 
 The FPGA ball to DDR3L ball distances use the JEDEC x16 ball map of the
 96-ball FBGA (Micron MT41K128M16). Check the map against the data sheet
@@ -230,5 +235,6 @@ results of the bench do not change.
    bottom side has room. Otherwise route the 5 V address lines on an inner
    layer along the board edges.
 3. Route the escape of the FPGA with the OrangeCrab method, and the DDR3L
-   byte lanes. These are the most difficult routes.
+   byte lanes (history: the SRAM replaced the DDR3L on 9 November 2026, and
+   the SRAM routes are in [pcb.md](pcb.md)). These were the most difficult routes.
 4. Get the PCBWay answer about the 3.5 mil and 0.15 mm via rules.

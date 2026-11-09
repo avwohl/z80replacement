@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Aaron Wohl
 //
 // Memory mode 2, the banked memory (docs/memory.md): the ROM and the RAM of a
-// RomWBW SBC system, in the DDR3L part, with a cache in block RAM.  Every
+// RomWBW SBC system, in the SRAM, with a cache in block RAM.  Every
 // memory cycle on the pins is internal: the pin stage keeps it off the bus
 // (o_hit), as for the overlay.  The refresh still goes to the bus.
 //
@@ -13,20 +13,20 @@
 // the RAM at 80000h-FFFFFh.  A core write to a ROM bank is dropped; a write
 // of the debug memory port (x_cyc) goes through, to load a ROM image.
 //
-// The cache: LINES lines of 16 bytes (one native word of the DRAM), direct
+// The cache: LINES lines of 16 bytes (16 bytes of the SRAM), direct
 // mapped, in block RAM.  The data and the tags are read on each rising edge,
 // from the address on the pins, as the overlay reads its block RAM: the
 // address of T1 gives the line in T2.  `hit` compares the tag in T2, and
 // a read that misses lowers the internal /WAIT (o_wait_n) before the falling
 // edge of T2, where the pin stage samples /WAIT.  The miss sends a line
-// request to the DRAM side, and the wait ends when the line is in the cache.
+// request to the SRAM side, and the wait ends when the line is in the cache.
 // Writes go through: a write updates the line if the line is in the cache,
-// and always goes to the DRAM side.  One FIFO carries the writes and the line
+// and always goes to the SRAM side.  One FIFO carries the writes and the line
 // requests, so that a read never passes an earlier write.  A write waits only
 // if the FIFO is full.
 //
-// The DRAM side (gateware/ddr/z80r_mem2_dram.sv) runs on the clock of the
-// DRAM controller (dclk).  The FIFO crosses to it; the line comes back with a
+// The SRAM side (gateware/sram/z80r_mem2_sram.sv) runs on its own clock
+// (dclk, clk25).  The FIFO crosses to it; the line comes back with a
 // toggle and a two-register synchronizer (one request at a time).
 //
 // FIFO entry: {we, addr[19:0], data[7:0]}.  A read (we 0) asks for the line
@@ -50,7 +50,7 @@ module z80r_mem2 #(
     input  logic         bank_ovr_en,
     input  logic   [7:0] bank_ovr,
     output logic   [7:0] cur_bank,
-    // the DRAM side
+    // the SRAM side
     input  logic         dclk,
     input  logic         drst,
     output logic  [28:0] req_data,      // the FIFO, read side, on dclk
@@ -176,7 +176,7 @@ module z80r_mem2 #(
     if (got) busy <= 1'b0;
   end
   assign fill_we   = got;
-  assign fill_data = line_data;          // steady: the DRAM side changed it before the toggle
+  assign fill_data = line_data;          // steady: the SRAM side changed it before the toggle
   assign f_idx     = req_line[IW-1:0];
   assign byte_we   = wr_end && !rom_w && inline;
   assign byte_n    = pa[3:0];

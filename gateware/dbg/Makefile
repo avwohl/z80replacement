@@ -71,16 +71,14 @@ build/tb_dbg_cosim_ovl.vvp: tb_dbg_cosim.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -Ptb_dbg_cosim.OVL_MAP=7168 \
 	    -Ptb_dbg_cosim.OVL_RO=3072 -o $@ tb_dbg_cosim.sv $(SRC)
 
-# The same cosim with memory mode 2: the DRAM side and the LiteDRAM simulation
-# core from ../ddr (its build makes them; litedram_gen must be installed)
-DDR     := ../ddr
-DDR_SIM := $(DDR)/build/litedram_sim_small.v $(DDR)/build/init_sim_fast.memh
-$(DDR_SIM):
-	$(MAKE) -C $(DDR) build/litedram_sim_small.v build/init_sim_fast.memh
-build/tb_dbg_cosim_mem2.vvp: tb_dbg_cosim.sv $(SRC) $(DDR_SIM) $(DDR)/z80r_mem2_dram.sv $(DDR)/z80r_dram_init.sv | check-z80fpga $(MEMS)
+# The same cosim with memory mode 2: the SRAM side and the model of the SRAM
+# from ../sram
+SRAM    := ../sram
+SRAM_SRC := $(SRAM)/z80r_mem2_sram.sv $(SRAM)/sram_model.sv
+build/tb_dbg_cosim_mem2.vvp: tb_dbg_cosim.sv $(SRC) $(SRAM_SRC) | check-z80fpga $(MEMS)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -Ptb_dbg_cosim.MEM2=1 -o $@ tb_dbg_cosim.sv \
-	    $(SRC) $(DDR)/z80r_mem2_dram.sv $(DDR)/z80r_dram_init.sv $(DDR)/build/litedram_sim_small.v
+	    $(SRC) $(SRAM_SRC)
 
 # GDB remote protocol through the bridge, against the cosim
 cosim: build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp build/tb_dbg_cosim_mem2.vvp build/dbg_prog.hex $(MEMS)

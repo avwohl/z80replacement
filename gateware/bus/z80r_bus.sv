@@ -42,13 +42,13 @@
 // parameters.
 //
 // MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): every memory cycle goes to the
-// banked ROM and RAM in the DDR3L part, through a cache in block RAM, and the
-// bank ports 78h and 7Ch are internal.  The DRAM side (dclk and the m2_ ports)
-// is gateware/ddr/z80r_mem2_dram.sv, outside this module.  The core stays in
-// reset until m2_ready (the DRAM init is done).  MEM2 takes the place of the
+// banked ROM and RAM in the SRAM, through a cache in block RAM, and the
+// bank ports 78h and 7Ch are internal.  The SRAM side (dclk and the m2_ ports)
+// is gateware/sram/z80r_mem2_sram.sv, outside this module.  The core stays in
+// reset until m2_ready (the SRAM side is ready).  MEM2 takes the place of the
 // overlay.  With BOOT = 1 the boot copy writes the ROM image (MEM2_ROM_KB)
-// into the ROM of mode 2, through the b2_ ports and a FIFO of the DRAM side,
-// after the DRAM init; the header of the image gives the echo and the ACIA.
+// into the ROM of mode 2, through the b2_ ports and a FIFO of the SRAM side,
+// after `ready`; the header of the image gives the echo and the ACIA.
 //
 // ACIA = 1 adds the console UART (z80r_acia.sv): a 68B50 at ports ACIA_BASE
 // and ACIA_BASE+1, whose cycles the bus does not see either, and a serial
@@ -125,7 +125,7 @@ module z80r_bus #(
     output logic        fl_mosi,
     input  logic        fl_miso,
     output logic        boot_ok,      // the copy found an image (clk25 domain)
-    // memory mode 2 (MEM2 = 1): the DRAM side, on dclk
+    // memory mode 2 (MEM2 = 1): the SRAM side, on dclk
     input  logic        dclk,
     input  logic        drst,
     output logic [28:0] m2_req_data,
@@ -133,9 +133,9 @@ module z80r_bus #(
     input  logic        m2_req_pop,
     input  logic [127:0] m2_line_data,
     input  logic        m2_line_t,
-    input  logic        m2_ready,     // the DRAM init is done (dclk domain)
+    input  logic        m2_ready,     // the SRAM side is ready (dclk domain)
     // the boot copy in mode 2 (MEM2 = 1, BOOT = 1): the ROM image bytes, on
-    // clk25, into a FIFO of the DRAM side; b2_full stops the copy
+    // clk25, into a FIFO of the SRAM side; b2_full stops the copy
     output logic        b2_we,
     output logic [19:0] b2_addr,
     output logic  [7:0] b2_data,
@@ -309,8 +309,8 @@ module z80r_bus #(
       assign boot_ok = s_ok;
       assign b2_we = 1'b0;  assign b2_addr = '0;  assign b2_data = '0;
     end else if (BOOT && MEM2) begin : g_boot2
-      // mode 2: the ROM image goes to the DRAM side; the copy starts when the
-      // DRAM init is done
+      // mode 2: the ROM image goes to the SRAM side; the copy starts when the
+      // SRAM side is ready
       logic done;
       logic [1:0] done_s = 2'b00;      // to the bus clock
       logic [1:0] rdy25 = 2'b00;       // m2_ready to clk25

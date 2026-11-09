@@ -2,50 +2,40 @@
 
 ## Amount of RAM
 
-The full version has 256 MB (2 Gbit) of RAM, if the parts fit on the
-board (R10). The fallback is 32 MB (256 Mbit) of SDR SDRAM.
+The full version has 2 MB (16 Mbit) of asynchronous SRAM (R10). The
+decision of 9 November 2026 replaced the 256 MB DDR3L RAM with the SRAM.
+The DDR3L escape of the FPGA was the main routing block of the PCB, and the
+SRAM makes the PCB routable.
 
 The Z80 addresses 64 KB. A RomWBW system uses 512 KB of ROM and 512 KB of
-RAM. The rest of the 256 MB can hold RAM disks and ROM images.
+RAM. Memory mode 2 uses 1 MB of the 2 MB: the physical address has 20 bits,
+the ROM is at 00000H to 7FFFFH, and the RAM is at 80000H to FFFFFH. The
+FPGA drives A20 low. The upper 1 MB is not used.
 
-## Why DDR3L
+## Why an SRAM
 
-The largest SDR SDRAM chip is 512 Mbit (64 MB). Thus 256 MB of SDR SDRAM
-needs four chips, and four chips do not fit. The ECP5 does not support DDR4.
-DDR3L is the only memory type that gives 256 MB in one chip on an ECP5.
+The SRAM has no refresh, no calibration, no controller IP and no 1.35 V
+rail. The FPGA pins of the SRAM are in 3.3 V banks.
+[sram.md](sram.md) describes the part, the controller and the board.
 
 | Item | Selection |
 |---|---|
-| Type | DDR3L, 1.35 V, 16-bit, 2 Gbit (128M × 16) |
-| Candidates | ISSI IS43TR16128, Micron MT41K128M16, Nanya, Alliance. Check each for stock and status. |
-| Package | 96-ball FBGA, about 8 mm × 14 mm |
-| FPGA pins | about 49, in the DDR-capable banks |
-| Controller | LiteDRAM (BSD-2-Clause), which runs on the ECP5 with yosys and nextpnr |
-| Precedent | The OrangeCrab board has an LFE5U-25F in csfBGA285 with 128 MB of DDR3L and LiteDRAM. |
+| Part | ISSI IS62WV20488FBLL-45BLI (LCSC C1352595) |
+| Size | 16 Mbit, 2M × 8 |
+| Supply | 2.2 V to 3.6 V (3.3 V on the module) |
+| Access time | 45 ns |
+| Package | 48-ball mini BGA, 6 mm × 8 mm, 0.75 mm pitch |
+| FPGA pins | 32 balls in banks 3 and 6: 8 data, 21 address, CE#, WE# and OE# |
+| Controller | `gateware/sram/z80r_mem2_sram.sv`, 164 LUT4 and 383 flip-flops |
 
-A 4 Gbit (512 MB) part has the same package. The module uses 2 Gbit
-because the Z80 cannot use more.
+CAUTION: Find the stock of the part before the PCB order. The
+IS61WV20488FBLL (10 ns) has the same package and is the fallback. Compare
+the ball map in `make_lib.py` with the official data sheet before the order
+([sram.md](sram.md), "The ball map").
 
-## Problems that DDR3L adds
-
-- **Supply rails.** DDR3L needs 1.35 V for VDD and VDDQ, and a VREF of
-  half of VDDQ. The ECP5 banks for DDR3L also operate at 1.35 V. See
-  [usb_power.md](usb_power.md).
-- **Pins.** The DDR3L banks operate at 1.35 V, so their unused pins cannot
-  connect to the 3.3 V translators. Count the pins in each csfBGA285 bank.
-  The 3.3 V banks must hold about 55 pins: the bus, the translator controls,
-  the flash and the UART.
-- **Layout.** DDR3L needs length-matched traces and controlled impedance.
-  The traces are short on a board of this size, which helps.
-- **Supply life.** Samsung stopped DDR3 production in 2024, and SK hynix
-  stopped at the end of 2023. Micron, Nanya and ISSI continue to make
-  DDR3. Before the schematic, find two sources of the selected part.
-- **Area.** The 96-ball FBGA is larger than a 54-ball SDRAM. See
-  [mechanical.md](mechanical.md).
-
-If the placement study or the pin count fails, the full version uses
-256 Mbit SDR SDRAM (ISSI IS42S16160J, Winbond W9825G6KH or Alliance
-AS4C16M16SA) and a 3.3 V bank.
+The DDR3L design is history. [ddr3.md](ddr3.md) keeps the DDR3L text that
+was in this file: the reasons for DDR3L, the problems that DDR3L added, and
+the SDR SDRAM fallback.
 
 ## Memory modes
 
@@ -282,8 +272,8 @@ change only while the core is in reset.
 ## Mode 2 in the gateware
 
 STATUS: SIMULATION ONLY. `gateware/bus/z80r_mem2.sv` has the bank decode
-and the cache. `gateware/ddr/z80r_mem2_dram.sv` connects the cache to the
-DDR3L controller ([ddr3.md](ddr3.md)). No board test is done yet.
+and the cache. `gateware/sram/z80r_mem2_sram.sv` connects the cache to the
+SRAM ([sram.md](sram.md)). No board test is done yet.
 
 ### Settings
 
@@ -293,10 +283,9 @@ DDR3L controller ([ddr3.md](ddr3.md)). No board test is done yet.
 | `MEM2_LINES` | 2048 | The lines of the cache. A line is 16 bytes, so 2048 lines are 32 KB. |
 | `BOOT` | 0 | 1: the boot copy writes the ROM image of the flash slot into the ROM of mode 2 (see "The boot copy in mode 2") |
 | `MEM2_ROM_KB` | 512 | The size of the ROM image of the boot copy |
-| `INIT_PROG` | `../ddr/build/init_hw.memh` | The program of the DRAM init sequencer (`z80r_top` only) |
 
 Mode 2 is only for the full version (the 85F), because the lite version has
-no DDR3L part.
+no SRAM.
 
 ### Banks
 
@@ -307,8 +296,8 @@ The bank scheme is the scheme of `z80_mmu.sv` in z80fpga:
   32 KB is always bank 8FH.
 - After a reset, the low 32 KB is ROM bank 0.
 
-The DRAM holds the ROM at physical address 00000H to 7FFFFH and the RAM at
-80000H to FFFFFH. The CPU cannot write a ROM bank. The memory port of the
+The SRAM holds the ROM at physical address 00000H to 7FFFFH and the RAM at
+80000H to FFFFFH. The physical address has 20 bits, and A20 is low. The CPU cannot write a ROM bank. The memory port of the
 debug unit can write a ROM bank. Thus the RAM loader
 ([loader.md](loader.md)) can load a ROM image in mode 2 too.
 `test_load.py` tests the loader and the debug unit on a cosim with mode 2.
@@ -325,13 +314,14 @@ debug unit can write a ROM bank. Thus the RAM loader
 ### The cache
 
 The cache is direct mapped, with lines of 16 bytes, in block RAM. A line is
-one 128-bit word of the DRAM controller. A read finds its line in T2. If the
-line is not in the cache, the read waits until the DRAM side gives the line.
+16 bytes of the SRAM. A read finds its line in T2. If the
+line is not in the cache, the read waits until the SRAM side gives the line.
 A write updates the line if the line is in the cache, and always goes to
-the DRAM (write-through). One FIFO carries the writes and the line requests
-to the DRAM side. Thus a read never passes an earlier write.
+the SRAM (write-through). One FIFO carries the writes and the line requests
+to the SRAM side. Thus a read never passes an earlier write.
 
-The core stays in reset until the DRAM init is done.
+The SRAM needs no init sequence. The core stays in reset until the reset
+delay of the SRAM controller ends (`ready`).
 
 ### The boot copy in mode 2
 
@@ -339,10 +329,10 @@ With `MEM2` and `BOOT` at 1, the boot copy reads the selected slot of the
 flash, as in mode 1 (see "The boot copy"). The copy writes the image into
 the ROM of mode 2, from physical address 00000H. The steps:
 
-1. The DRAM init ends.
+1. The `ready` signal of the SRAM controller goes high.
 2. The copy reads the selector and the header. The header gives the echo
    and the ACIA settings. The map and the read-only pages have no effect.
-3. The copy writes each byte through a FIFO to the DRAM side. If the FIFO
+3. The copy writes each byte through a FIFO to the SRAM side. If the FIFO
    is full, the copy stops SCK until the FIFO has space.
 4. The core starts when the copy ends.
 
@@ -354,59 +344,46 @@ python3 tools/z80r_romimg.py --mode2 SBC_std.rom --slot 0 -o slot0.bin
 
 ### Tests
 
-`mingw32-make test` in `gateware/ddr` runs `tb_mem2.sv`. The bench has the
-core, the cache, the DRAM side and the LiteDRAM simulation core. The bench
-runs at 10 MHz, 4 MHz and 20 MHz, and with a cache of 64 lines (1 KB). The program `mem2_prog.z80`
-runs from ROM bank 0 in the DRAM. The program reads and writes ROM, common
-RAM, ROM bank 1, and RAM banks 80H to 83H. The banks 82H and 83H use the
-same cache lines. The bench examines these items:
+`mingw32-make test` in `gateware/sram` runs `tb_sram.sv` (the controller
+alone) and `tb_mem2.sv`. The bench `tb_mem2.sv` has the core, the cache, the
+SRAM side and a model of the SRAM (`sram_model.sv`) that checks the timing
+of the SRAM. The bench runs at 10 MHz, 4 MHz and 20 MHz, and with a cache of
+64 lines (1 KB). The program `mem2_prog.z80` runs from ROM bank 0 in the
+SRAM. The program reads and writes ROM, common RAM, ROM bank 1, and RAM
+banks 80H to 83H. The banks 82H and 83H use the same cache lines. The bench
+examines these items:
 
 1. The results of the program.
 2. No /MREQ on the bus except for a refresh, and no bank port on the bus.
 3. No /RD or /WR on the bus without /MREQ or /IORQ, except the /RD of an
    opcode fetch.
 4. Each line request comes from T2 of a read, for the line on the pins.
-5. The core does not start before the DRAM init is done.
+5. The core does not start before `ready`.
 
-A fifth run loads the program with the boot copy, from a 4 KB slot in a
-model of the flash. ROM bank 0 in the DRAM holds 76H (HALT) before the
-copy. The DRAM init lasts longer than the start wait of the copy. The
-bench also stops the DRAM port for 20 µs during the copy, so that the FIFO
-fills. The bench examines that the copy waits for the DRAM init, that the
-FIFO was full, and that the program runs from the copy.
-
-Each of 8 deliberately broken versions of the mode 2 logic fails the
-bench.
+A run with the boot copy loads the program from a 4 KB slot in a model of
+the flash. ROM bank 0 holds 76H (HALT) before the copy. The bench examines
+that the copy waits for `ready`, and that the program runs from the copy.
+A run with `RD_CYC` at 1 must fail. The model of the SRAM then reports a
+read that is too early. [sram.md](sram.md), "Tests", has the full list.
 
 ### Size and speed
 
 The full design has the debug unit, the ACIA, mode 2, the boot copy and
-the DDR3L controller. Place and route on the 85F, seeds 1 to 3 (8 November
-2026): 11407 LUT4, 3286 flip-flops, 18 block RAMs, 1 PLL and 2 DQSBUFM.
-The highest bus clock is 17.6 MHz to 18.3 MHz.
+the SRAM controller. Place and route on the 85F, seed 1, with `MEM2` at 1:
+8251 TRELLIS_COMB, 1872 flip-flops, 18 block RAMs and 87 I/O. The 25 MHz
+clock reaches 111 MHz. The highest bus clock is 16.86 MHz. A bus clock of
+20 MHz fails. The same design with `MEM2` at 0 also fails at 18.06 MHz, so
+the SRAM does not cause the limit. The controller alone uses 164 LUT4 and
+383 flip-flops. The design has no PLL.
 
-On 9 November 2026 the same build on the same balls gave a highest bus
-clock of only 15.8 MHz to 16.6 MHz (seeds 1 to 3). The cause of the
-difference is not known. The pin swap of the PCB ([pcb.md](pcb.md), "Pin
-swap") then gave 14.1 MHz to 15.2 MHz. The system clock of the controller
-reached 55.3 MHz, 58.4 MHz and 51.7 MHz on the new balls. The critical
-path of the bus clock is inside the FPGA (from /WAIT through the debug unit
-to the address register), not at a pin. The new balls change only the
-placement of the logic.
-
-The system clock of the controller is 48 MHz (47.92 MHz from the PLL). The
-clock reaches 52.2 MHz, 52.7 MHz and 49.2 MHz on the three seeds. The
-critical path of that clock is in LiteDRAM. With a system clock of 50 MHz,
-one of three seeds did not meet the timing (49.8 MHz). Thus the design uses
-48 MHz: a DDR3L clock of 96 MHz in place of 100 MHz, with no change to
-LiteDRAM.
-
-CAUTION: The smallest margin is 2.6 % (seed 3). Examine the timing again
-after each change to the design.
+The history of the DDR3L builds (bus clock, system clock and margin) is in
+[ddr3.md](ddr3.md).
 
 ### Not done yet
 
 - A bus master on /BUSREQ cannot reach the memory of mode 2.
+- A constraint or an I/O register on the SRAM pins in nextpnr. The
+  simulation examines the margins only.
 - A board test.
 
 ## Access time
@@ -423,27 +400,30 @@ data read:
 | 20 MHz | about 75 ns |
 
 Mode 1 gives the data in time at all of these clocks. In mode 2, a read of
-the DRAM through LiteDRAM takes 12 to 14 system clocks (250 ns to 290 ns at
-48 MHz), plus the clock crossing in each direction. That is longer than a
-fetch, so mode 2 has a cache: a cache hit gives the data in time, and a
-miss inserts wait states. Two parts make a miss shorter:
+a line from the SRAM takes 1360 ns, plus the clock crossing in each
+direction (see [sram.md](sram.md), "Timing"). That is longer than a fetch,
+so mode 2 has a cache: a cache hit gives the data in time, and a miss
+inserts wait states. Two parts make a miss shorter:
 
-- The reply of the DRAM side crosses into the bus clock with one register
+- The reply of the SRAM side crosses into the bus clock with one register
   on the falling edge and one on the rising edge.
 - On the edge of the fill, the line also goes into a bypass register, so
   the read does not wait for one more read of the block RAM.
 
-`tb_mem2.sv` measures the wait states of a miss (8 November 2026):
+`tb_mem2.sv` measures the wait states of a miss (9 November 2026). The
+values are for each line request, and include the FIFO and the
+synchronizer crossings. The DDR3L values are for comparison.
 
-| Bus clock | Wait states for each miss | Time | Before the two parts |
+| Bus clock | Wait states for each miss | Time | DDR3L (history) |
 |---|---|---|---|
-| 4 MHz | 5.1 | 1.28 µs | 6.2 |
-| 10 MHz | 8.8 | 0.88 µs | 10.0 |
-| 20 MHz | 12.3 | 615 ns | 12.5 |
+| 4 MHz | 9.0 | 2.25 µs | 5.1 |
+| 10 MHz | 18.0 | 1.8 µs | 8.8 |
+| 20 MHz | 32.2 | 1.61 µs | 12.3 |
 
-At 20 MHz, the DRAM read takes most of the time. The speed of a real
-program depends on the hit rate of the cache. Measure the hit rate with
-RomWBW.
+The SRAM line fill is slower than the DDR3L line fill. The SRAM has an
+8-bit data bus, and the controller reads 16 bytes one after the other.
+The speed of a real program depends on the hit rate of the cache. Measure
+the hit rate with RomWBW.
 
 ## Configuration flash
 

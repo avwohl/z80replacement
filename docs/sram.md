@@ -1,0 +1,160 @@
+# The SRAM
+
+Memory mode 2 ([memory.md](memory.md)) keeps the banked ROM and RAM of a
+RomWBW system in a 2 MB asynchronous SRAM (U5). This file describes the
+part, the FPGA balls, the controller, the timing, the tests and the place
+of the part on the board.
+
+On 9 November 2026 the SRAM replaced the DDR3L (ISSI IS43TR16128DL, 2 Gbit,
+256 MB). The DDR3L escape of the FPGA (U1) was the main routing block of the
+PCB. 13 to 15 nets stayed open, and most of them were DDR3L nets or exits of
+U1 next to them. DeepPCB, a 4 mm overhang and many fan-out tests did not fix
+the routing.
+
+The user decided to use the SRAM so that the PCB is routable. Requirement
+R10 was 256 MB of RAM if the parts fit. R10 is now 2 MB of SRAM.
+[ddr3.md](ddr3.md) keeps the DDR3L design as history.
+
+STATUS: SIMULATION AND FIT TEST ONLY. No board test is done yet.
+
+## The part
+
+| Item | Value |
+|---|---|
+| Part | ISSI IS62WV20488FBLL-45BLI (LCSC C1352595) |
+| Size | 16 Mbit, 2M × 8 |
+| Supply | VDD 2.2 V to 3.6 V (3.3 V on the module) |
+| Access time | 45 ns |
+| Package | 48-ball mini BGA, 6 mm × 8 mm, 0.75 mm pitch |
+| Pins | A0 to A20, I/O0 to I/O7, CS1#, CS2, OE#, WE#, 2 VDD, 2 GND, 11 NC |
+| Fallback | IS61WV20488FBLL (10 ns), same package |
+
+CAUTION: The stock is not known. The LCSC page showed no stock figure.
+Digikey showed 0 in stock (a tray of 480 pieces, about 13.4 USD, and
+another seller at about 8.6 USD). Find the stock before the PCB order.
+
+### The ball map
+
+The ball map is in `hardware/schematic/make_lib.py` (`SRAM_BALLS`). The map
+comes from the ISSI IS62/65WV20488 data sheet, read through a text extract
+(Rev A5, G2 = A20).
+
+CAUTION: A text extract can give wrong ball positions. Compare the ball map
+with the official PDF before the PCB order.
+
+## The FPGA balls
+
+- The SRAM uses 32 balls of U1 in banks 3 and 6: 8 data, 21 address, CE#,
+  WE# and OE#.
+- Banks 3 and 6 are now 3.3 V (VCCIO3 and VCCIO6 on +3V3). The module has
+  no 1.35 V rail.
+- The 32 balls are 32 of the 48 balls that the DDR3L used. The 16 other
+  balls are free. Their DDR3L exits had no hop: the crowded group south of
+  U1 next to socket pin 29, and the north exits.
+- No VREF ball is used. The balls J1 and H15 are free.
+- Each SRAM ball can carry each SRAM signal. `hardware/pcb/pin_swap.py` has
+  one pool of the 32 balls. The pin swap cut the straight-line crossings
+  from 592 to 286.
+- The pin table is in `gateware/top/make_lpf.py`.
+
+## The board
+
+- U5 is at the place of the old DDR3L: top side, east of U1.
+- The footprint is `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm`, made by
+  `make_fp.py`, with round pads of 0.35 mm.
+- The symbol is `z80r:IS62WV20488FBLL`, made by `make_lib.py`.
+- Each connected ball of U5 that is not GND (35 balls) gets a hop: a via in
+  the pad (V1), a stub on L2, and a via to L3 (V2). A matching picks the hop
+  centres (`u5_centres` in `make_pcb.py`).
+- CS2 is tied to +3V3.
+- Two 10k pull-up resistors hold CS1# (net SRAM_CE_N) and WE# (net
+  SRAM_WE_N) high while the FPGA configures.
+- The decoupling is 2 × 100 nF and 1 µF.
+
+### Parts that the SRAM removed
+
+- The DDR3L (old U5), the 1.35 V buck converter U20 with L3, its divider,
+  its feed-forward capacitor and its capacitors.
+- The VREF divider R1 and R2 with its capacitors, and the ZQ resistor.
+- The RESET and CKE pull-down resistors, and the CK termination.
+- The ferrite beads FB1 and FB2.
+- The decoupling of the DDR3L and the +1V35 decoupling of the FPGA.
+- The rails +1V35, VREF_DDR, DDR_VDD and DDR_VDDQ.
+
+The board has 158 footprints (it had 185). The reference numbers of the
+later R and C parts, which the tools number automatically, shift.
+[pcb.md](pcb.md) and [schematic.md](schematic.md) describe the board.
+
+## The controller
+
+`gateware/sram/z80r_mem2_sram.sv` replaces LiteDRAM, `z80r_mem2_dram.sv`
+and `z80r_dram_init.sv` in memory mode 2 (`MEM2` at 1). LiteX,
+`litedram_gen` and the LiteX venv are no longer necessary to build a
+bitstream.
+
+- The interface is the interface of `z80r_mem2.sv`: lines of 16 bytes,
+  write-through, and one FIFO.
+- The clock is `clk25` (25 MHz, 40 ns). The design has no PLL.
+- All SRAM pins come from registers. CE# is low for a whole access.
+- The entries of the FIFO are a byte write (`{1, addr, data}`) and a line
+  read (`{0, addr, -}`). The boot copy writes through a second FIFO. Its
+  bytes go before the entries of the bus side.
+- The controller reads the 16 bytes of a line one after the other. A line
+  read changes only A3 to A0.
+- The data pins never drive while OE# is low.
+- The physical address `pa` has 20 bits. A20 is low.
+- The controller alone uses 164 LUT4 and 383 flip-flops.
+
+### Timing
+
+| Parameter | Value |
+|---|---|
+| `RD_CYC` | 2: the controller samples a byte 80 ns after its address |
+| `WR_CYC` | 4: /WE is low for 80 ns (tPWE is 35 ns) |
+| Write of one byte | 200 ns |
+| Fill of one line | 1360 ns |
+
+- A byte is valid 58 ns after the address: 45 ns for the SRAM, 8 ns for the
+  output pad delay and 5 ns for the input pad delay. The sample at 80 ns
+  leaves a margin of 22 ns.
+- The address holds for one clock after /WE rises.
+- `WR_CYC` is at least 3.
+
+Wait states of a cache miss, measured in `tb_mem2` for each line request.
+The values include the FIFO and the synchronizer crossings:
+
+| Bus clock | SRAM | DDR3L (history) |
+|---|---|---|
+| 4 MHz | 9.0 T | 5.1 T |
+| 10 MHz | 18.0 T | 8.8 T |
+| 20 MHz | 32.2 T | 12.3 T |
+
+### Size and speed
+
+Place and route, LFE5U-85F, seed 1, `MEM2` at 1: 8251 TRELLIS_COMB, 1872
+flip-flops, 18 DP16KD, 87 I/O. The 25 MHz clock reaches 111 MHz. The bus
+clock reaches 16.86 MHz. A bus clock of 20 MHz fails, and the same design
+with `MEM2` at 0 also fails at 18.06 MHz. The SRAM does not cause the
+limit.
+
+## Tests
+
+`cd gateware/sram && mingw32-make test` runs these benches:
+
+1. `tb_sram.sv`: the controller alone, with `sram_model.sv`. The model
+   checks the timing of the SRAM and has the pad delays.
+2. `tb_sram.sv` with `RD_CYC` at 1. This run must fail. The result shows
+   that the model finds a read that is too early.
+3. `tb_mem2.sv`: memory mode 2 with the Z80 core, at 10 MHz, 4 MHz and
+   20 MHz, with a cache of 64 lines, and with the boot copy (`BOOT` at 1).
+
+`mingw32-make synth` in the same folder runs yosys on the controller alone.
+
+## Open items
+
+- No I/O register and no timing constraint are on the SRAM pins in nextpnr.
+  The simulation checks the margins only.
+- The stock of the part (see "The part").
+- The comparison of the ball map with the official data sheet.
+- The measurement of the timing on the first board.
+- The bus clock of 20 MHz does not meet the timing (see "Size and speed").

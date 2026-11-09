@@ -1,6 +1,14 @@
 # The DDR3L controller
 
-Memory mode 2 ([memory.md](memory.md)) keeps the banked ROM and RAM of a
+HISTORY: The SRAM replaced the DDR3L on 9 November 2026. See
+[sram.md](sram.md). The DDR3L part (U5), the 1.35 V buck converter (U20)
+and the LiteDRAM controller are no longer in the design. This file and
+`gateware/ddr` stay in the repository as history. The text below describes
+the DDR3L design as it was. The DDR3L text that was in
+[memory.md](memory.md) is at the end of this file, in "History: text from
+memory.md".
+
+Memory mode 2 ([memory.md](memory.md)) kept the banked ROM and RAM of a
 RomWBW system in the DDR3L part. This file describes the controller:
 LiteDRAM, generated for the ECP5 DDR PHY.
 
@@ -159,3 +167,135 @@ controller uses about 10000 of the 83640 LUT4 of the 85F.
   refresher). Thus the system clock is 48 MHz. The full design then
   reaches 49.2 MHz to 52.7 MHz on three seeds, a margin of 2.6 % or more
   ([memory.md](memory.md), "Size and speed").
+
+## History: text from memory.md
+
+On 9 November 2026 the SRAM replaced the DDR3L. [memory.md](memory.md) now
+describes the SRAM. This section keeps the DDR3L text that was in
+memory.md. The text is not changed, and it describes the DDR3L design.
+
+### Amount of RAM (DDR3L design)
+
+The full version has 256 MB (2 Gbit) of RAM, if the parts fit on the
+board (R10). The fallback is 32 MB (256 Mbit) of SDR SDRAM.
+
+The Z80 addresses 64 KB. A RomWBW system uses 512 KB of ROM and 512 KB of
+RAM. The rest of the 256 MB can hold RAM disks and ROM images.
+
+### Why DDR3L
+
+The largest SDR SDRAM chip is 512 Mbit (64 MB). Thus 256 MB of SDR SDRAM
+needs four chips, and four chips do not fit. The ECP5 does not support DDR4.
+DDR3L is the only memory type that gives 256 MB in one chip on an ECP5.
+
+| Item | Selection |
+|---|---|
+| Type | DDR3L, 1.35 V, 16-bit, 2 Gbit (128M × 16) |
+| Candidates | ISSI IS43TR16128, Micron MT41K128M16, Nanya, Alliance. Check each for stock and status. |
+| Package | 96-ball FBGA, about 8 mm × 14 mm |
+| FPGA pins | about 49, in the DDR-capable banks |
+| Controller | LiteDRAM (BSD-2-Clause), which runs on the ECP5 with yosys and nextpnr |
+| Precedent | The OrangeCrab board has an LFE5U-25F in csfBGA285 with 128 MB of DDR3L and LiteDRAM. |
+
+A 4 Gbit (512 MB) part has the same package. The module uses 2 Gbit
+because the Z80 cannot use more.
+
+### Problems that DDR3L adds
+
+- **Supply rails.** DDR3L needs 1.35 V for VDD and VDDQ, and a VREF of
+  half of VDDQ. The ECP5 banks for DDR3L also operate at 1.35 V. See
+  [usb_power.md](usb_power.md).
+- **Pins.** The DDR3L banks operate at 1.35 V, so their unused pins cannot
+  connect to the 3.3 V translators. Count the pins in each csfBGA285 bank.
+  The 3.3 V banks must hold about 55 pins: the bus, the translator controls,
+  the flash and the UART.
+- **Layout.** DDR3L needs length-matched traces and controlled impedance.
+  The traces are short on a board of this size, which helps.
+- **Supply life.** Samsung stopped DDR3 production in 2024, and SK hynix
+  stopped at the end of 2023. Micron, Nanya and ISSI continue to make
+  DDR3. Before the schematic, find two sources of the selected part.
+- **Area.** The 96-ball FBGA is larger than a 54-ball SDRAM. See
+  [mechanical.md](mechanical.md).
+
+If the placement study or the pin count fails, the full version uses
+256 Mbit SDR SDRAM (ISSI IS42S16160J, Winbond W9825G6KH or Alliance
+AS4C16M16SA) and a 3.3 V bank.
+
+The routing of the DDR3L escape of the FPGA did not succeed (13 to 15 nets
+stayed open), and this is why the SRAM replaced the DDR3L.
+
+### Mode 2 with the DDR3L (gateware)
+
+`gateware/ddr/z80r_mem2_dram.sv` connected the cache to the DDR3L
+controller. The `z80r_top` parameter `INIT_PROG` (default
+`../ddr/build/init_hw.memh`) was the program of the DRAM init sequencer.
+Mode 2 was only for the full version (the 85F), because the lite version
+has no DDR3L part. The DRAM held the ROM at physical address 00000H to
+7FFFFH and the RAM at 80000H to FFFFFH. A cache line was one 128-bit word
+of the DRAM controller. The core stayed in reset until the DRAM init was
+done. The boot copy of mode 2 waited for the end of the DRAM init. The copy then
+wrote each byte through a FIFO to the DRAM side.
+
+`mingw32-make test` in `gateware/ddr` ran `tb_mem2.sv` with the core, the
+cache, the DRAM side and the LiteDRAM simulation core. The bench examined
+that the core does not start before the DRAM init is done. In the bench of the
+boot copy, the DRAM init lasted longer than the start wait of the copy.
+The bench also stopped the DRAM port for 20 µs so that the FIFO filled.
+
+### Size and speed (DDR3L design)
+
+The full design had the debug unit, the ACIA, mode 2, the boot copy and
+the DDR3L controller. Place and route on the 85F, seeds 1 to 3 (8 November
+2026): 11407 LUT4, 3286 flip-flops, 18 block RAMs, 1 PLL and 2 DQSBUFM.
+The highest bus clock was 17.6 MHz to 18.3 MHz.
+
+On 9 November 2026 the same build on the same balls gave a highest bus
+clock of only 15.8 MHz to 16.6 MHz (seeds 1 to 3). The cause of the
+difference is not known. The pin swap of the PCB ([pcb.md](pcb.md), "Pin
+swap") then gave 14.1 MHz to 15.2 MHz. The system clock of the controller
+reached 55.3 MHz, 58.4 MHz and 51.7 MHz on the new balls. The critical
+path of the bus clock is inside the FPGA (from /WAIT through the debug unit
+to the address register), not at a pin. The new balls change only the
+placement of the logic.
+
+The system clock of the controller was 48 MHz (47.92 MHz from the PLL). The
+clock reached 52.2 MHz, 52.7 MHz and 49.2 MHz on the three seeds. The
+critical path of that clock is in LiteDRAM. With a system clock of 50 MHz,
+one of three seeds did not meet the timing (49.8 MHz). Thus the design used
+48 MHz: a DDR3L clock of 96 MHz in place of 100 MHz, with no change to
+LiteDRAM. The smallest margin was 2.6 % (seed 3).
+
+### Access time (DDR3L design)
+
+A read of the DRAM through LiteDRAM took 12 to 14 system clocks (250 ns to
+290 ns at 48 MHz), plus the clock crossing in each direction. That is
+longer than an opcode fetch, so mode 2 had a cache.
+
+`tb_mem2.sv` measured the wait states of a miss (8 November 2026):
+
+| Bus clock | Wait states for each miss | Time | Before the two parts |
+|---|---|---|---|
+| 4 MHz | 5.1 | 1.28 µs | 6.2 |
+| 10 MHz | 8.8 | 0.88 µs | 10.0 |
+| 20 MHz | 12.3 | 615 ns | 12.5 |
+
+"The two parts" are the reply crossing into the bus clock with one
+register on the falling edge and one on the rising edge, and the bypass
+register on the edge of the fill. The SRAM design keeps both.
+
+At 20 MHz, the DRAM read took most of the time. The speed of a real
+program depends on the hit rate of the cache. Measure the hit rate with
+RomWBW.
+
+### Tests of mode 2 (DDR3L design, text moved from memory.md)
+
+The bench `tb_mem2.sv` also had a fifth run. This run loaded the program
+with the boot copy, from a 4 KB slot in a model of the flash. ROM bank 0 in
+the DRAM held 76H (HALT) before the copy. The DRAM init lasted longer than
+the start wait of the copy. The bench also stopped the DRAM port for 20 µs
+during the copy, so that the FIFO filled. The bench examined that the copy
+waited for the DRAM init, that the FIFO was full, and that the program ran
+from the copy.
+
+Each of 8 deliberately broken versions of the mode 2 logic failed the
+bench.

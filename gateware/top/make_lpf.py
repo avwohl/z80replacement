@@ -11,7 +11,7 @@ The table below is the pin assignment.  docs/fpga_pinout.md explains the
 choices.  The balls are the same on the LFE5U-12F, -25F, -45F and -85F, so
 the LPF uses ball names, never PIO names.
 
-Orientation on the board (hardware/placement_study): row A faces the DDR3L
+Orientation on the board (hardware/placement_study): row A faces the SRAM
 and the translators (+x), row V faces the isolators (-x), column 1 faces
 socket pins 1 to 20 (low y) and column 18 faces pins 21 to 40 (high y).
 This is the footprint turned 90 degrees on the top side.
@@ -21,9 +21,8 @@ import os
 import sys
 
 # signal, ball, bank, kind.  kind: in, out, io (3.3 V LVCMOS), clk (3.3 V
-# clock input on a PCLK ball), ddr (SSTL135), ddrd (SSTL135 differential,
-# true ball; the complement ball is implied), flash (bank 8 configuration
-# ball, used by the design after configuration too).
+# clock input on a PCLK ball), flash (bank 8 configuration ball, used by the
+# design after configuration too).  All banks are at 3.3 V.
 PINS = [
     # --- Z80 bus, through the translators -------------------------------
     # The order of the balls comes from hardware/pcb/pin_swap.py: few
@@ -32,32 +31,32 @@ PINS = [
     # of these signals, but CLK and CLK25 must stay on their PCLK balls.
     # bank 2, rows A to D, the low-y corner
     ("d[2]",   "A2",   2, "io"), ("a[13]",  "A3",   2, "out"),
-    ("a[9]",   "A4",   2, "out"), ("doe_n",  "A6",   2, "out"),
+    ("a[8]",   "A4",   2, "out"), ("d[3]",   "A6",   2, "io"),
     ("a[10]",  "A7",   2, "out"), ("d[7]",   "B1",   2, "io"),
-    ("d[1]",   "B2",   2, "io"), ("a[15]",  "B4",   2, "out"),
-    ("a[11]",  "B6",   2, "out"), ("adir",   "B7",   2, "out"),
+    ("mreq_n", "B2",   2, "out"), ("doe_n",  "B4",   2, "out"),
+    ("a[11]",  "B6",   2, "out"), ("aoe_n",  "B7",   2, "out"),
     ("coe_n",  "C1",   2, "out"), ("ddir",   "C2",   2, "out"),
     ("d[4]",   "C3",   2, "io"), ("a[14]",  "C4",   2, "out"),
-    ("a[12]",  "C6",   2, "out"), ("a[8]",   "C7",   2, "out"),
-    ("iorq_n", "D1",   2, "out"), ("mreq_n", "D2",   2, "out"),
+    ("a[12]",  "C6",   2, "out"), ("a[9]",   "C7",   2, "out"),
+    ("d[1]",   "D1",   2, "io"), ("iorq_n", "D2",   2, "out"),
     ("d[0]",   "D3",   2, "io"), ("d[5]",   "D4",   2, "io"),
     # bank 7, rows A to D, the high-y corner
-    ("a[2]",   "A12",  7, "out"), ("a[4]",   "A13",  7, "out"),
-    ("nmi_n",  "A15",  7, "in"), ("int_n",  "A16",  7, "in"),
-    ("busrq_n", "A17",  7, "in"), ("soe_n",  "B12",  7, "out"),
+    ("rd_n",   "A12",  7, "out"), ("adir",   "A13",  7, "out"),
+    ("a[4]",   "A15",  7, "out"), ("a[3]",   "A16",  7, "out"),
+    ("reset_n", "A17",  7, "in"), ("a[2]",   "B12",  7, "out"),
     ("a[5]",   "B13",  7, "out"), ("a[6]",   "B15",  7, "out"),
-    ("reset_n", "B17",  7, "in"), ("rfsh_n", "B18",  7, "out"),
-    ("a[3]",   "C12",  7, "out"), ("a[7]",   "C13",  7, "out"),
-    ("halt_n", "C15",  7, "out"), ("m1_n",   "C16",  7, "out"),
-    ("wait_n", "C17",  7, "in"), ("d[6]",   "D13",  7, "io"),
+    ("int_n",  "B17",  7, "in"), ("rfsh_n", "B18",  7, "out"),
+    ("a[1]",   "C12",  7, "out"), ("a[7]",   "C13",  7, "out"),
+    ("nmi_n",  "C15",  7, "in"), ("m1_n",   "C16",  7, "out"),
+    ("busrq_n", "C17",  7, "in"), ("d[6]",   "D13",  7, "io"),
     ("busak_n", "D15",  7, "out"),
     # banks 0 and 1, the middle of row A, and the 25 MHz oscillator
-    ("rd_n",   "A8",   1, "out"),
+    ("halt_n", "A8",   1, "out"),
     ("clk25",  "A9",   1, "clk"),  # PCLKT1_0, from X1
-    ("wr_n",   "A10",  0, "out"), ("a[1]",   "A11",  0, "out"),
+    ("wr_n",   "A10",  0, "out"), ("a[0]",   "A11",  0, "out"),
     ("clk",    "B10",  0, "clk"),  # PCLKT0_0, from the CLK buffer U16
-    ("a[0]",   "B11",  0, "out"), ("d[3]",   "C10",  0, "io"),
-    ("aoe_n",  "C11",  0, "out"),
+    ("wait_n", "B11",  0, "in"), ("soe_n",  "C10",  0, "out"),
+    ("a[15]",  "C11",  0, "out"),
     # --- bank 8: the configuration flash, and slow signals ---------------
     ("flash_d[0]", "U18", 8, "flash"), ("flash_d[1]", "T18", 8, "flash"),
     ("flash_d[2]", "R18", 8, "flash"), ("flash_d[3]", "N18", 8, "flash"),
@@ -69,47 +68,38 @@ PINS = [
     ("core_rst_n", "N17", 8, "in"),   # U4 B2 (forward), from RP2354A GPIO 9
     ("led[0]",     "M18", 8, "out"),
     ("led[1]",     "R16", 8, "out"),
-    # --- DDR3L, banks 3 and 6 at 1.35 V ----------------------------------
-    # bank 3, columns 1 to 4 (low y): both byte lanes.  Each lane is in the
-    # DQS group of its DQS pair: DQS32 (F2/G1) and DQS44 (K2/L1).
-    ("ddr_dqs_p[0]", "F2", 3, "ddrd"),
-    ("ddr_dq[0]", "J2", 3, "ddr"), ("ddr_dq[1]", "J3", 3, "ddr"),
-    ("ddr_dq[2]", "H3", 3, "ddr"), ("ddr_dq[3]", "H1", 3, "ddr"),
-    ("ddr_dq[4]", "F4", 3, "ddr"), ("ddr_dq[5]", "G3", 3, "ddr"),
-    ("ddr_dq[6]", "F1", 3, "ddr"), ("ddr_dq[7]", "H2", 3, "ddr"),
-    ("ddr_dm[0]", "F3", 3, "ddr"),
-    ("ddr_dqs_p[1]", "K2", 3, "ddrd"),
-    ("ddr_dq[8]",  "M2", 3, "ddr"), ("ddr_dq[9]",  "M3", 3, "ddr"),
-    ("ddr_dq[10]", "M1", 3, "ddr"), ("ddr_dq[11]", "N3", 3, "ddr"),
-    ("ddr_dq[12]", "K1", 3, "ddr"), ("ddr_dq[13]", "K3", 3, "ddr"),
-    ("ddr_dq[14]", "N1", 3, "ddr"), ("ddr_dq[15]", "L3", 3, "ddr"),
-    ("ddr_dm[1]",  "N2", 3, "ddr"),
-    ("ddr_reset_n", "G4", 3, "ddr"),
-    # bank 6, columns 15 to 18 (high y): address, command and CK
-    ("ddr_clk_p", "G18", 6, "ddrd"),
-    ("ddr_a[0]",  "M16", 6, "ddr"), ("ddr_a[1]",  "H16", 6, "ddr"),
-    ("ddr_a[2]",  "J18", 6, "ddr"), ("ddr_a[3]",  "F17", 6, "ddr"),
-    ("ddr_a[4]",  "L18", 6, "ddr"), ("ddr_a[5]",  "F16", 6, "ddr"),
-    ("ddr_a[6]",  "K17", 6, "ddr"), ("ddr_a[7]",  "G15", 6, "ddr"),
-    ("ddr_a[8]",  "K18", 6, "ddr"), ("ddr_a[9]",  "J16", 6, "ddr"),
-    ("ddr_a[10]", "L16", 6, "ddr"), ("ddr_a[11]", "C18", 6, "ddr"),
-    ("ddr_a[12]", "H18", 6, "ddr"), ("ddr_a[13]", "D17", 6, "ddr"),
-    ("ddr_ba[0]", "F18", 6, "ddr"), ("ddr_ba[1]", "F15", 6, "ddr"),
-    ("ddr_ba[2]", "M17", 6, "ddr"),
-    ("ddr_ras_n", "K15", 6, "ddr"), ("ddr_cas_n", "K16", 6, "ddr"),
-    ("ddr_we_n",  "J17", 6, "ddr"),
-    ("ddr_cs_n",  "G16", 6, "ddr"), ("ddr_cke",   "L15", 6, "ddr"),
-    ("ddr_odt",   "D18", 6, "ddr"),
+    # --- SRAM (U5, 2M x 8, 3.3 V), banks 3 and 6 at 3.3 V ------------------
+    # The SRAM uses 32 of the balls that the DDR3L used (docs/memory.md).
+    # The balls of the DDR3L exits that had no hop are free now.  Each
+    # address ball can carry each address bit and each data ball each
+    # data bit: the order comes from hardware/pcb/pin_swap.py.
+    # bank 3, columns 1 to 4 (low y)
+    ("sram_d[0]", "C18", 3, "io"), ("sram_d[1]", "M16", 3, "io"),
+    ("sram_d[2]", "M17", 3, "io"), ("sram_d[3]", "D18", 3, "io"),
+    ("sram_d[4]", "H2", 3, "io"), ("sram_d[5]", "F3", 3, "io"),
+    ("sram_d[6]", "J3", 3, "io"), ("sram_d[7]", "G3", 3, "io"),
+    ("sram_a[0]", "F15", 3, "out"), ("sram_a[1]", "H3", 3, "out"),
+    ("sram_a[2]", "K1", 3, "out"), ("sram_a[3]", "L15", 3, "out"),
+    ("sram_a[4]", "K3", 3, "out"), ("sram_a[5]", "G4", 3, "out"),
+    ("sram_a[6]", "L3", 3, "out"), ("sram_a[7]", "N3", 3, "out"),
+    ("sram_a[8]", "F16", 3, "out"), ("sram_a[9]", "G16", 3, "out"),
+    # bank 6, columns 15 to 18 (high y)
+    ("sram_a[10]", "M1", 6, "out"), ("sram_a[11]", "H1", 6, "out"),
+    ("sram_a[12]", "K16", 6, "out"), ("sram_a[13]", "M2", 6, "out"),
+    ("sram_a[14]", "K15", 6, "out"), ("sram_a[15]", "N1", 6, "out"),
+    ("sram_a[16]", "N2", 6, "out"), ("sram_a[17]", "L16", 6, "out"),
+    ("sram_a[18]", "G15", 6, "out"), ("sram_a[19]", "G1", 6, "out"),
+    ("sram_a[20]", "D17", 6, "out"), ("sram_ce_n", "M3", 6, "out"),
+    ("sram_oe_n", "K17", 6, "out"), ("sram_we_n", "F2", 6, "out"),
 ]
 
 # The balls that the design leaves free, so that a later change has room.
-# VREF balls: bank 3 uses J1 (VREF1_3) for the DQ inputs; bank 6 has only
-# outputs and leaves H15 (VREF1_6) free.
-VREF = {"J1": 3}
+# The VREF balls J1 (VREF1_3) and H15 (VREF1_6) are free: no bank uses a
+# reference voltage since the SRAM replaced the DDR3L.
+VREF = {}
 
 IOTYPE = {"in": "LVCMOS33", "out": "LVCMOS33", "io": "LVCMOS33",
-          "clk": "LVCMOS33", "flash": "LVCMOS33",
-          "ddr": "SSTL135_I", "ddrd": "SSTL135D_I"}
+          "clk": "LVCMOS33", "flash": "LVCMOS33"}
 
 ROWS = "ABCDEFGHJKLMNPRTUV"
 
@@ -134,7 +124,6 @@ def check(path):
                     balls[d["CSFBGA285"]] = d
     err = []
     seen = {}
-    dqs_group = {}
     for sig, ball, bank, kind in PINS:
         d = balls.get(ball)
         if d is None:
@@ -150,44 +139,16 @@ def check(path):
             err.append(f"{sig}: {ball} is {fn}, not a user I/O")
         if kind == "clk" and "PCLK" not in d["Dual Function"]:
             err.append(f"{sig}: {ball} is not a PCLK ball")
-        if kind == "ddrd" and not d["Differential"].startswith("True_OF"):
-            err.append(f"{sig}: {ball} is not the true ball of a pair")
-        if kind in ("ddr", "ddrd") and bank not in (3, 6):
-            err.append(f"{sig}: DDR3L signal outside banks 3 and 6")
-        if kind not in ("ddr", "ddrd") and bank in (3, 6):
-            err.append(f"{sig}: 3.3 V signal in a 1.35 V bank")
         if ball in VREF:
             err.append(f"{sig}: {ball} is the VREF ball of its bank")
         if d["Dual Function"].endswith("_IN") and "GPLL" in d["Dual Function"]:
             pass   # PLL inputs on all densities; plain I/O is fine
-        if sig.startswith(("ddr_dq[", "ddr_dm[", "ddr_dqs_p[")):
-            lane = (int(sig.split("[")[1].rstrip("]")) // 8
-                    if sig.startswith("ddr_dq[") else int(sig.split("[")[1].rstrip("]")))
-            grp = d["DQS"].replace("RDQSN", "").replace("RDQS", "").replace("RDQ", "")
-            dqs_group.setdefault(lane, set()).add(grp)
-    for lane, g in dqs_group.items():
-        if len(g) != 1:
-            err.append(f"byte lane {lane} uses DQS groups {sorted(g)}")
-    # the complement of each differential pair must be free
-    for sig, ball, bank, kind in PINS:
-        if kind == "ddrd":
-            comp = None
-            pio = balls[ball]["Differential"].split("True_OF_")[1]
-            for b, d in balls.items():
-                if d["Pin/Ball Function"] == pio:
-                    comp = b
-            if comp in seen:
-                err.append(f"{sig}: complement ball {comp} has {seen[comp]}")
     flash = {"flash_d[0]": "D0/MOSI", "flash_d[1]": "D1/MISO", "flash_d[2]": "D2",
              "flash_d[3]": "D3", "flash_cs_n": "SN/CSN"}
     for sig, ball, bank, kind in PINS:
         if sig in flash and not balls[ball]["Dual Function"].startswith(flash[sig]):
             err.append(f"{sig}: {ball} is {balls[ball]['Dual Function']}")
     used = set(seen) | set(VREF)
-    for sig, ball, bank, kind in PINS:          # the implied complement balls
-        if kind == "ddrd":
-            pio = balls[ball]["Differential"].split("True_OF_")[1]
-            used |= {b for b, d in balls.items() if d["Pin/Ball Function"] == pio}
     def user_io(fn):
         return fn[:2] in ("PL", "PR", "PT", "PB") and fn[2:3].isdigit()
     free = sorted((b for b, d in balls.items()

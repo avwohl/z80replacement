@@ -17,7 +17,7 @@ the core alone:
 | iCE40 | 4641 LUT4 | 338 | 3 SB_RAM40_4K |
 | ECP5 (LFE5U-25F) | 5303 LUT4 + 261 CCU2C (5825 LUT4 positions) | 335 | 1 DP16KD |
 
-The module also needs a bus interface, a DDR3L controller (full version),
+The module also needs a bus interface, an SRAM controller (full version),
 a JTAG or UART link to the USB side, and the memory map logic.
 
 The module needs these I/O pins:
@@ -26,15 +26,20 @@ The module needs these I/O pins:
 |---|---|
 | Z80 bus signals | 38 |
 | Level translator controls (DIR, OE) | 5 to 8 |
-| DDR3L, 16-bit (full version), in 1.35 V banks | about 49 |
+| SRAM, 2M x 8 (full version): 8 data, 21 address, 3 control | 32 |
 | Configuration flash (shared with the configuration pins) | 4 to 6 |
 | Link to the USB side (UART and control) | 3 to 4 |
 | Oscillator, LEDs | 3 |
-| Total | about 105 of the 118 pins |
+| Total | about 88 of the 118 pins |
 
-The DDR3L pins must be in the banks that have DQS groups, and those banks
-operate at 1.35 V. The other pins need 3.3 V banks. Check the bank sizes
-of the csfBGA285 package before the schematic.
+All pins operate at 3.3 V, and all banks are on 3.3 V. The SRAM pins are
+in banks 3 and 6 ([fpga_pinout.md](fpga_pinout.md)).
+
+History: before 9 November 2026 the plan had a 16-bit DDR3L with about 49
+pins. The DDR3L pins had to be in the banks that have DQS groups.
+Those banks operated at 1.35 V. The total was about 105 of the 118 pins.
+The user replaced the DDR3L with the SRAM to make the PCB routable
+([ddr3.md](ddr3.md)).
 
 ## Candidates
 
@@ -71,8 +76,8 @@ pads with fill and plating over the fill (VIPPO). PCBWay offers this technology.
 | FPGA | LFE5U-12F-6MG285C | LFE5U-85F-6MG285C |
 | LUT4 | about 12,000 (see the note below the table) | about 84,000 |
 | Block RAM | 32 EBR, 576 Kbit (72 KB) | 208 EBR, 3744 Kbit (468 KB) |
-| RAM | not fitted | 2 Gbit DDR3L (256 MB) |
-| Internal memory | up to 64 KB in block RAM | 256 MB DDR3L, and up to about 440 KB in block RAM |
+| RAM | not fitted | 16 Mbit asynchronous SRAM (2 MB), IS62WV20488FBLL-45BLI |
+| Internal memory | up to 64 KB in block RAM | 2 MB SRAM (memory mode 2 uses 1 MB), and up to about 440 KB in block RAM |
 | Price of the FPGA | US$23.02 (Digi-Key) | US$69.63 (Digi-Key). LCSC listed US$41.54 for one part. |
 
 The LFE5U-12F uses the same die as the LFE5U-25F. nextpnr thus permits
@@ -92,9 +97,9 @@ part with 32 KB of ROM and 64 KB of RAM in block RAM.
 
 1. Compare the csfBGA285 pinout files of the 12F and the 85F from Lattice.
    Use only balls that have the same function on all densities.
-2. Count the pins of each bank in this package. The DDR3L banks operate at
-   1.35 V. The other banks that the design uses operate at 3.3 V. The
-   OrangeCrab board uses DDR3L on an LFE5U-25F in this package.
+2. Count the pins of each bank in this package. All banks that the design
+   uses operate at 3.3 V. (The OrangeCrab board uses DDR3L on an LFE5U-25F
+   in this package. This design does not use DDR3L.)
 3. Get current prices and stock for the 12F, 25F and 85F from two
    distributors and from the PCBWay parts service.
 4. Build the z80fpga core with the bus interface for the LFE5U-12F at

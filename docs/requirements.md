@@ -24,10 +24,14 @@ When the remaining stock is gone, these kits need a different CPU.
 | R7 | A USB-C connector loads the FPGA configuration, ROM images and RAM contents. |
 | R8 | By default, the USB-C connector is electrically isolated from the Z80 power and ground. |
 | R9 | As an option, the USB-C connector can supply power to the Z80 system. |
-| R10 | The full version has 256 MB of RAM if the parts fit. If 256 MB does not fit, the full version has 32 MB. See [memory.md](memory.md). |
+| R10 | The full version has 2 MB of asynchronous SRAM. Memory mode 2 uses 1 MB of the 2 MB (512 KB ROM and 512 KB RAM, as RomWBW needs). See [memory.md](memory.md). |
 | R11 | All design tools are open source: schematic and PCB, FPGA synthesis, place and route, bitstream, and loader. No Vivado, no vendor IDE. |
 | R12 | The schematic and PCB use KiCad, unless a better open-source tool exists. See [toolchain.md](toolchain.md). |
 | R13 | PCBWay makes and assembles the boards. The design must not need hand soldering of surface-mount parts. |
 | R14 | The FPGA family has a long remaining production life. |
 | R15 | If the large FPGA is expensive, there are two versions: a lite version with the smallest FPGA that fits and little or no RAM, and a full version with the largest FPGA in the family and all of the RAM. |
 | R16 | The documents are written for a public repository. |
+
+## History of R10
+
+Until 9 November 2026, R10 was: "The full version has 256 MB of RAM if the parts fit. If 256 MB does not fit, the full version has 32 MB." The RAM was a DDR3L part. On 9 November 2026 the user changed R10 to 2 MB of SRAM, to make the PCB routable: the DDR3L escape of the FPGA was the main routing block. The DDR3L material is in [ddr3.md](ddr3.md).

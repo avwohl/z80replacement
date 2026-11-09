@@ -17,7 +17,8 @@ November 2026; the first overhang was 3 mm). The strip outside each pin row hold
 the translators to the socket pins. Without this strip, these tracks went
 along the inner side of the pin rows. There they had to cross the escape
 of the FPGA and the DDR3L tracks, and the router could not complete the
-board ([pcb.md](pcb.md), "Routing").
+board (the DDR3L is no longer on the board since the same date: the SRAM U5
+replaced the DDR3L, which freed the escape area of the FPGA) ([pcb.md](pcb.md), "Routing").
 
 The overhang strips have tracks and GND vias, but no parts on either side.
 Solder mask covers the tracks on the bottom side. A 600 mil socket body
@@ -107,14 +108,14 @@ These are first estimates, with space around each part for routing.
 | Part | Package | Area (mm²) |
 |---|---|---|
 | ECP5 | csfBGA285, 10 × 10 | 144 |
-| DDR3L | 96-ball FBGA, about 8 × 14 | 140 |
+| SRAM U5 (the DDR3L until 9 November 2026, 140 mm²) | 48-ball mini BGA, 6 × 8 | 48 |
 | QSPI flash | WSON-8, 6 × 5 | 40 |
 | Translators U10–U15 | DHVQFN24, 3.5 × 5.5, six parts | 150 |
 | CLK buffer U16 | SOT-363 or smaller | 5 |
 | USB-C receptacle | about 9 × 7.5 | 68 |
 | RP2354A and 12 MHz oscillator | QFN-60, 7 × 7 | 60 |
 | Isolators | 2 × SSOP-16 | 60 |
-| Regulators and inductors | 4 rails and VREF on the Z80 side, 1 on the USB side | 95 |
+| Regulators and inductors | 3 rails on the Z80 side (3.3 V, 1.1 V, 2.5 V), 1 on the USB side. Until 9 November 2026: 4 rails and VREF, 95 mm² | 75 |
 | Oscillator, LEDs, jumpers | | 20 |
 | Total, without decoupling capacitors | | about 780 |
 
@@ -126,7 +127,7 @@ study below gives the measured result.
 | Choice | Description | Advantages | Problems |
 |---|---|---|---|
 | A, one board, parts on two sides | 6-layer HDI board. Tall parts on the top. Thin parts (translators, capacitors) on the bottom, between the pin rows. | One board, no board-to-board connector. | The bottom parts must clear the socket. Some sockets have a plastic bar between the rows. |
-| B, two boards | The lower board has the pins, the translators and the 5 V input. The upper board has the FPGA, DDR3L, flash, USB and isolator. A board-to-board connector joins them. | Each board is simpler. The lower board can be a 4-layer board with no HDI. | Two boards, a connector with about 60 contacts, more height. |
+| B, two boards | The lower board has the pins, the translators and the 5 V input. The upper board has the FPGA, SRAM, flash, USB and isolator. A board-to-board connector joins them. | Each board is simpler. The lower board can be a 4-layer board with no HDI. | Two boards, a connector with about 60 contacts, more height. |
 
 Choice A is the first choice. The placement study below shows that the
 parts fit with choice A. Before the final decision, measure the space
@@ -148,8 +149,8 @@ kicad-cli pcb drc --severity-all -o drc.rpt placement_study.kicad_pcb
 The study is not a layout. It has no nets and no tracks. KiCad has no
 footprint for the csfBGA285 or the DHVQFN24, so the script makes them. The
 csfBGA285 footprint has the real 18 × 18 ball grid with its 39 empty
-positions. The FPGA turns so that row A faces the DDR3L and the
-translators, as the pin assignment needs ([fpga_pinout.md](fpga_pinout.md)).
+positions. The FPGA turns so that row A faces the memory part (the DDR3L at
+the time of the study) and the translators, as the pin assignment needs ([fpga_pinout.md](fpga_pinout.md)).
 The DHVQFN24 footprint has the correct body size and pitch.
 
 ### Result
@@ -159,12 +160,12 @@ All parts fit, on two sides, with no courtyard overlap (KiCad 10.0.7 DRC,
 
 | Side | Parts | Courtyard area |
 |---|---|---|
-| Top | USB-C, USB LDO, ESD diodes, 12 MHz oscillator, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider | 520 mm² of 709 mm² |
+| Top | USB-C, USB LDO, ESD diodes, 12 MHz oscillator, the two isolators, ECP5, DDR3L, DDR3L capacitors, VREF divider (the study is from before 9 November 2026: the SRAM replaced these three DDR3L items) | 520 mm² of 709 mm² |
 | Bottom | RP2354A, QSPI flash, 25 MHz oscillator, three buck converters, 2.5 V LDO, six translators, CLK buffer, FPGA capacitors, eFuse U22, solder jumpers JP1 and JP2 | 339 mm² of 709 mm² |
 
 The area is the strip between the pin courtyards, over the full length.
 The top side is almost full along the length: USB-C, isolators, ECP5 and
-DDR3L take 51 mm of the 52.4 mm. Thus the RP2354A and four of the five
+DDR3L (at the time of the study) take 51 mm of the 52.4 mm. Thus the RP2354A and four of the five
 regulators are on the bottom side.
 
 The eFuse U22 for the USB power option (R9) is on the bottom side, in the
@@ -178,7 +179,7 @@ for them.
 
 ### What the study does not prove
 
-- **Routing.** The ECP5 and the DDR3L need fanout with microvias, and the
+- **Routing.** The ECP5 and the DDR3L (the SRAM since 9 November 2026) need fanout with microvias, and the
   40 pins connect to translators that are on the bottom side. A routing
   study on the real layer stack is necessary before the schematic is
   final.
@@ -224,7 +225,8 @@ For each version, PCBWay needs:
 
 KiCad writes all three. A KiCad plugin can write them in the PCBWay format.
 The bill of materials for the two versions differs: the lite version does
-not fit the DDR3L or its regulators, and uses the LFE5U-12F.
+not fit the memory part (the SRAM, or the DDR3L and its regulators before 9
+November 2026), and uses the LFE5U-12F.
 
 Order a small first batch. Check each board with the bring-up steps in
 [plan.md](plan.md) before a larger order.

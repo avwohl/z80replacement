@@ -4,7 +4,7 @@
 #   mingw32-make lpf          -> write z80r_mg285.lpf from make_lpf.py
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #   mingw32-make report OVL_MAP=49155 OVL_KB=16 BOOT=1
-#   mingw32-make report-85k MEM2=1 -> memory mode 2 with the DDR3L controller
+#   mingw32-make report-85k MEM2=1 -> memory mode 2 with the SRAM controller
 #                             -> the same with memory mode 1 (OVL_MAP and
 #                                OVL_RO in decimal: 49155 is C003H)
 #
@@ -50,29 +50,23 @@ OVL_MAP ?= 0
 OVL_RO  ?= 0
 OVL_KB  ?= 16
 BOOT    ?= 0
-# Memory mode 2 (MEM2=1, the 85F only): the LiteDRAM core and the init
-# program from ../ddr (mingw32-make core there needs litedram_gen).  The
-# DRAM side reads its program with $readmemh, so yosys reads it with -defer,
-# after chparam.
+# Memory mode 2 (MEM2=1, the 85F only): the SRAM side from ../sram.
 MEM2    ?= 0
-DDR     := ../ddr
-DDR_V   := $(DDR)/build/litedram/gateware/litedram_core.v
-DDR_SRC := $(DDR)/z80r_mem2_dram.sv $(DDR)/z80r_dram_init.sv
+SRAM    := ../sram
+SRAM_SRC := $(SRAM)/z80r_mem2_sram.sv
 ifeq ($(MEM2),1)
-DDR_DEPS := $(DDR_V) $(DDR)/build/init_hw.memh $(DDR_SRC)
-DDR_READ := read_verilog $(DDR_V); read_verilog -defer -sv $(DDR_SRC);
+SRAM_DEPS := $(SRAM_SRC)
+SRAM_READ := read_verilog -defer -sv $(SRAM_SRC);
 endif
-$(DDR_V) $(DDR)/build/init_hw.memh:
-	$(MAKE) -C $(DDR) build/litedram/gateware/litedram_core.v build/init_hw.memh
 TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB)-$(BOOT)-$(MEM2).json
-build/top-%.json: $(SRC) $(MEMS) $(DDR_DEPS)
+build/top-%.json: $(SRC) $(MEMS) $(SRAM_DEPS)
 	mkdir -p build
-	yosys -q -p "$(DDR_READ) read_verilog -defer -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) -set MEM2 $(MEM2) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
+	yosys -q -p "$(SRAM_READ) read_verilog -defer -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) -set MEM2 $(MEM2) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
 
 report: report-12k report-85k
 
-# The LPF has the balls of later functions (DDR3L, UART), which the top
-# level does not have yet; nextpnr warns about them.
+# The LPF can have balls that the top level does not use; nextpnr warns
+# about them.
 report-%: $(TOP) $(LPF)
 	@for s in $(SEEDS); do \
 	  nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) \

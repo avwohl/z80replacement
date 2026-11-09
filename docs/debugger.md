@@ -174,7 +174,7 @@ The module needs a memory port for the unit with two paths:
   of the Z84C00 and obeys /WAIT. The pin stage makes the edges, as for the
   core.
 - **The memory of the FPGA.** In memory modes 1 and 2, the port reads and
-  writes the block RAM or the DDR3L, as the core does.
+  writes the block RAM or the SRAM (the DDR3L until 9 November 2026), as the core does.
 
 In mode 1, the address selects the path, as for the core.
 
@@ -182,8 +182,9 @@ In mode 1, the address selects the path, as for the core.
 of the port goes through the decode of the overlay in the pin stage
 (`gateware/bus/z80r_ovl.sv`). A cycle to an internal page uses the block
 RAM, and the bus does not see the cycle ([memory.md](memory.md), "Mode 1
-in the gateware"). Mode 2 does not exist yet, so the path to the DDR3L
-does not exist yet. Add the path together with mode 2.
+in the gateware"). Mode 2 does not exist yet in this part of the design, so the path to the SRAM
+(the DDR3L until 9 November 2026) does not exist yet. Add the path together
+with mode 2.
 
 ### 6. The bank of the Z80 system
 

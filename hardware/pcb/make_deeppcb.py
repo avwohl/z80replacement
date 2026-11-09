@@ -30,7 +30,7 @@ schematic (a no-connect pin has its own "unconnected-" net).  Thus the
 board and the schematic agree (kicad-cli pcb drc --schematic-parity).
 
 Locked: each footprint, each zone (the planes), the escape of U1, the hops
-of U5, the GND stitching vias and the supply copper.  DeepPCB does not do
+of U5 (the SRAM), the GND stitching vias and the supply copper.  DeepPCB does not do
 the fan-out of a fine-pitch BGA, and a routing run may remove each item
 that is not locked.
 

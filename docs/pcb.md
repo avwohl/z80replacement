@@ -9,12 +9,12 @@ from the circuit model of the schematic, in the same way as the schematic
 | Step | Status |
 |---|---|
 | Outline, layer count, design rules | Done. 52.4 mm × 25.34 mm: the DIP-40 outline and a 4 mm overhang on each long side ([mechanical.md](mechanical.md)). |
-| Placement of all 186 parts | Done. The KiCad DRC has no violation. |
+| Placement of all 158 parts | Done. The KiCad DRC has no violation. |
 | Planes | GND and GND_USB on L2 and L7. +3V3_USB on L6 (USB side). |
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
-| Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
+| Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 174 of the 189 signal nets have a legal route, 15 are open (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | Not done. 166 of the 168 signal nets have a legal route, 2 are open: CLK and SRAM_WE_N (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -145,12 +145,15 @@ balls. All 115 signal balls are in the outer four rings.
   toward the core, into the +1V1 area of L3. The other supply balls go
   outward. The corners of the +1V1 area are cut so that the other supply
   hops stay outside it.
-- On the DDR3L, the supply hops point away from the channel between the
-  two ball groups.
-- Each signal ball of the DDR3L also gets V1 in its pad, a stub on L2 and
-  V2 at a free centre of four balls. The V2 is toward the channel. The router takes
-  the DDR3L signals from L3. An escape on L1 put all 51 signals on F.Cu
-  around the DDR3L, and the router did not converge.
+- Each connected ball of the SRAM (U5) that is not GND gets a hop: V1
+  in its pad, a stub on L2 and V2 at a centre of four balls. The 6 x 8
+  array has 35 hops. A matching gives each ball one of its four diagonal centres
+  (`u5_centres` in `make_pcb.py`). It tries the outward centres first. The router takes
+  the SRAM signals from L3.
+- History: until 9 November 2026 the board had a DDR3L. Its supply hops
+  pointed away from the channel between the two ball groups. Each signal
+  ball had a hop toward the channel. An escape on L1 put all 51 DDR3L signals
+  on F.Cu around the DDR3L, and the router did not converge.
 - Each GND pad of the other parts gets V1 in its pad, onto L2 (top side)
   or L7 (bottom side). An exposed pad gets a grid of V1.
 
@@ -278,8 +281,8 @@ are warnings (9 November 2026).
 
 DeepPCB does not say that it uses laser microvias. Thus copy the result
 to `hardware/pcb/z80r.kicad_pcb` and run `check_pcb.py --routed`. That
-DRC uses `z80r.kicad_dru`. DeepPCB does not do DDR length matching.
-Measure the DDR3L lengths before you accept the result.
+DRC uses `z80r.kicad_dru`. (The DeepPCB run of 9 November 2026 was on
+the DDR3L board: 104 of 793 connections stayed open after 45 minutes.)
 
 ## Notes for the PCBWay order
 
@@ -338,9 +341,9 @@ part stays on the side of the isolation boundary of its nets.
 |---|---|---|
 | USB end, x = 0 mm to 17 mm | J1, the RP2354A (U2), the eFuse (U22) | The 3.3 V regulator (U6), the ESD part (D1), the 12 MHz oscillator (X2), the RP2354A capacitors |
 | Isolation boundary | | The isolators U3 and U4 |
-| x = 17 mm to 24 mm | The QSPI flash (U17), the 25 MHz oscillator (X1), the CLK buffer (U16) | The buck regulators U19 and U20 |
+| x = 17 mm to 24 mm | The QSPI flash (U17), the 25 MHz oscillator (X1), the CLK buffer (U16) | The 1.1 V buck regulator U19 |
 | Under the FPGA | The FPGA (U1) | The FPGA capacitors and resistors, the 3.3 V buck (U18), the 2.5 V LDO (U21) |
-| Under the DDR3L | The DDR3L (U5) and its capacitors | The six translators U10 to U15 |
+| East of U1 | The SRAM (U5) and its capacitors | The six translators U10 to U15 |
 
 The isolation boundary is at x = 17.3 mm on the top side and at
 x = 15.8 mm on the bottom side. The RP2354A is on the top side, beside J1.
@@ -365,11 +368,11 @@ To get all parts on the board, these changes were necessary:
   so that SW1 and U22 fit above it. U22 has a 0.1 mm courtyard margin.
   EFUSE_FLT_N has no pull-up resistor: the firmware turns on the pull-up of
   GPIO 13 ([board_pins.md](board_pins.md)).
-- The DDR3L pads are 0.40 mm (the IPC-7351 land for 0.45 mm balls at
-  0.8 mm pitch), not the 0.52 mm of the KiCad footprint. One track then
-  fits between two balls.
-- The DDR3L and the six translators are 1.5 mm east of the middle of the
-  free length: a wider gap between U1 and U5.
+- The SRAM pads are 0.35 mm round, on 0.75 mm pitch
+  (`z80r:ISSI_miniBGA-48_6x8mm_P0.75mm`). (History: the DDR3L pads were
+  0.40 mm, the IPC-7351 land for 0.45 mm balls at 0.8 mm pitch.)
+- The SRAM is at the place of the old DDR3L, 1.5 mm east of the middle of
+  the free length: a wider gap between U1 and U5.
 - No small part is on the top side beside U1 or between U1 and U5: that
   space is for the fan-out of the escape.
 
@@ -381,7 +384,7 @@ is off: the Gerber plot removes the silkscreen in the solder mask openings.
 
 ## Routing
 
-The board has the supply copper and the escape of U1 and U5. The 239
+The board has the supply copper and the escape of U1 and U5. The 208
 signal connections are not routed. The DRC (`check_pcb.py`) has no
 violation. Without `--routed` it does not count the open ends of the
 escape tracks.
@@ -497,6 +500,17 @@ Results:
   than the 3 mm overhang (13 open): the limit is the space between U1 and
   the socket pin rows, and the pin rows do not move. 12 of the 15 open
   nets are DDR3L nets or exits with no hop near U1.
+- The SRAM replaces the DDR3L (9 November 2026, [sram.md](sram.md)): 166
+  of the 168 signal nets have a legal route, 2 are open (CLK and
+  SRAM_WE_N). The conflict cells before the final pass went from 115 to
+  14, all on L3 north of U1. The SRAM uses 32 of the 48 DDR3L balls of
+  U1. The 16 balls whose exits had no hop are free. Among them is the
+  whole group south of U1 next to socket pin 29. Each SRAM ball can carry
+  each SRAM signal, so the pin swap has one pool of 32 balls. The
+  straight-line crossings went from 592 to 286. The fan-out ILP now
+  reaches its optimum (20 minutes): 90 of 98 exits have a hop.
+- The decoupling capacitor C39 (+3V3 of U1, west of U1) has no site for
+  its supply hop (`power_route.py`). The fix is an open item.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
