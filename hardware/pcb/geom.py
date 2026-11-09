@@ -3,10 +3,10 @@
 """The geometry of the board that make_pcb.py, power_route.py and
 route_signals.py share (mm, KiCad coordinates: y down)."""
 
-# The board is 3 mm wider than the DIP-40 outline on each long side
+# The board is 4 mm wider than the DIP-40 outline on each long side
 # (docs/mechanical.md): the strip outside each socket pin row is for the
 # long Z80-side tracks.  No part is in these strips.
-OVERHANG = 3.0
+OVERHANG = 4.0
 BW, BH = 52.4, 17.34 + 2 * OVERHANG
 CY = BH / 2
 ROW = 7.62                     # the socket pin rows at CY +/- ROW

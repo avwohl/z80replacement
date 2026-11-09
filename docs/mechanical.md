@@ -9,19 +9,20 @@ exact limits from the Zilog package drawing before the PCB layout.
 | Item | Value |
 |---|---|
 | Board length | 52.5 mm maximum |
-| Board width | 23.34 mm: 15.24 mm between the rows, a 1.5 mm pin pad, 0.3 mm from pad to edge, and a 3 mm overhang on each long side |
+| Board width | 25.34 mm: 15.24 mm between the rows, a 1.5 mm pin pad, 0.3 mm from pad to edge, and a 4 mm overhang on each long side |
 | Height above the socket | not limited by R2. Target 10 mm or less. |
 
-The board is 3 mm wider than the DIP-40 outline on each long side (9
-November 2026). The strip outside each pin row holds the long tracks from
+The board is 4 mm wider than the DIP-40 outline on each long side (9
+November 2026; the first overhang was 3 mm). The strip outside each pin row holds the long tracks from
 the translators to the socket pins. Without this strip, these tracks went
 along the inner side of the pin rows. There they had to cross the escape
 of the FPGA and the DDR3L tracks, and the router could not complete the
 board ([pcb.md](pcb.md), "Routing").
 
 The overhang strips have tracks and GND vias, but no parts on either side.
-Solder mask covers the tracks on the bottom side. A 600 mil socket body is about 17.5 mm to 18 mm wide, so
-each strip extends about 2.7 mm past the socket.
+Solder mask covers the tracks on the bottom side. A 600 mil socket body
+is about 17.5 mm to 18 mm wide, so each strip extends about 3.7 mm to
+3.9 mm past the socket.
 
 Chips and capacitors near the Z80 socket on the host board can touch the
 overhang. The header body holds the board 3.0 mm above the socket (see

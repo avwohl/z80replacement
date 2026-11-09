@@ -8,13 +8,13 @@ from the circuit model of the schematic, in the same way as the schematic
 
 | Step | Status |
 |---|---|
-| Outline, layer count, design rules | Done. 52.4 mm × 23.34 mm: the DIP-40 outline and a 3 mm overhang on each long side ([mechanical.md](mechanical.md)). |
+| Outline, layer count, design rules | Done. 52.4 mm × 25.34 mm: the DIP-40 outline and a 4 mm overhang on each long side ([mechanical.md](mechanical.md)). |
 | Placement of all 186 parts | Done. The KiCad DRC has no violation. |
 | Planes | GND and GND_USB on L2 and L7. +3V3_USB on L6 (USB side). |
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 176 of the 189 signal nets have a legal route, 13 are open (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | Not done. 174 of the 189 signal nets have a legal route, 15 are open (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -492,6 +492,11 @@ Results:
     enclosed exit needs about three to four hops fewer (the forced test
     above: 37 hops fewer for 11 more paths). The result stays at 13 open
     nets.
+- With a 4 mm overhang on each long side, 25.34 mm wide (9 November
+  2026): 174 nets have a legal route, 15 are open. This is not better
+  than the 3 mm overhang (13 open): the limit is the space between U1 and
+  the socket pin rows, and the pin rows do not move. 12 of the 15 open
+  nets are DDR3L nets or exits with no hop near U1.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
