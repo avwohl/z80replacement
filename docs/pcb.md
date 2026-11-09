@@ -487,6 +487,11 @@ Results:
     and 55 go on F.Cu to the edge of the ring. Then 41 nets are open:
     the F.Cu tracks fill the area around U1. A hop is thus better than a
     path on F.Cu.
+  - A second pass after the ILP that adds the exits with no path one at
+    a time, each with at most one hop fewer: no exit can be added. An
+    enclosed exit needs about three to four hops fewer (the forced test
+    above: 37 hops fewer for 11 more paths). The result stays at 13 open
+    nets.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
