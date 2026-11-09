@@ -72,6 +72,7 @@ typedef struct {
     uint8_t *target;                    /* NL * ncell: 1 target, 2 tree */
     int32_t *owner;                     /* NL * ncell: the net index + 1 of a terminal cell */
     int cur;                            /* the net index + 1 of the search */
+    int hard;                           /* 1: a claimed cell is blocked (the final pass) */
 } R;
 
 /* ------------------------------------------------------------------ heap */
@@ -238,7 +239,9 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
             int64_t nk = (int64_t)l * r->ncell + nc;
             float step = (dir < 4 ? 1.0f : 1.41421356f) * r->res * r->lcost[l];
             /* a terminal cell is copper of the net: no congestion there */
-            float cl = r->owner[nk] == r->cur ? 0 : pres * r->track_claim[nk];
+            int own = r->owner[nk] == r->cur;
+            if (r->hard && !own && r->track_claim[nk] > 0) continue;
+            float cl = own ? 0 : pres * r->track_claim[nk];
             relax(r, k, nk, d + step * (1.0f + r->hist[nk] + cl));
         }
         /* V3 between two core layers, V4 between an outer layer and any
@@ -257,10 +260,14 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
                 for (int q = lo; q <= hi; q++)
                     if (r->domain[(int64_t)q * r->ncell + c] != dom) { all = 0; break; }
                 if (!all) continue;
-                float vc = 0;
-                for (int q = lo; q <= hi; q++)
-                    vc += r->via_claim[(int64_t)q * r->ncell + c] + r->hist[(int64_t)q * r->ncell + c];
+                float vc = 0, hc = 0;
+                for (int q = lo; q <= hi; q++) {
+                    vc += r->via_claim[(int64_t)q * r->ncell + c];
+                    hc += r->hist[(int64_t)q * r->ncell + c];
+                }
                 if (!is3) vc += r->aux4_claim[c] + r->aux4_claim[r->ncell + c];
+                if (r->hard && vc > 0) continue;
+                vc += hc;
                 relax(r, k, (int64_t)nl * r->ncell + c, d + (is3 ? r->viacost3 : r->viacost4) * (1.0f + pres * vc));
             }
         }
@@ -281,12 +288,67 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
             int mc = ((y + oy) / 2) * r->nx + (x + ox) / 2;    /* the middle of the stub */
             float vc = r->hop_claim[(int64_t)l * r->ncell + c] + r->hop_claim[(int64_t)far * r->ncell + oc]
                      + r->aux_claim[(int64_t)aux * r->ncell + c] + r->aux_claim[(int64_t)aux * r->ncell + oc]
-                     + r->aux_claim[(int64_t)aux * r->ncell + mc]
-                     + r->hist[(int64_t)l * r->ncell + c] + r->hist[(int64_t)far * r->ncell + oc];
+                     + r->aux_claim[(int64_t)aux * r->ncell + mc];
+            if (r->hard && vc > 0) continue;
+            vc += r->hist[(int64_t)l * r->ncell + c] + r->hist[(int64_t)far * r->ncell + oc];
             relax(r, k, (int64_t)far * r->ncell + oc, d + r->hopcost * (1.0f + pres * vc));
         }
     }
     return -1;
+}
+
+/* Route net i: a tree that joins its components.  The route (with -1
+ * between the paths) goes to *route, and its claims are made.  Returns 1 if
+ * all components are joined. */
+static int route_net(R *r, int i, const int32_t *net_id, const int32_t *net_dom, const int32_t *net_comp,
+                     const int32_t *comp_off, const int32_t *term, float pres, float bbox_margin,
+                     int32_t *tree, int32_t *path, int32_t **route, int *rlen) {
+    int nx = r->nx, ny = r->ny;
+    float res = r->res;
+    int net = net_id[i], dom = net_dom[i];
+    r->cur = i + 1;
+    int c0 = net_comp[i], c1 = net_comp[i + 1];
+    int x0 = nx, y0 = ny, x1 = -1, y1 = -1;
+    for (int j = comp_off[c0]; j < comp_off[c1]; j++) {
+        int c = term[j] % r->ncell, x = c % nx, y = c / nx;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    int m = (int)(bbox_margin / res);
+    x0 = x0 - m < 0 ? 0 : x0 - m; y0 = y0 - m < 0 ? 0 : y0 - m;
+    x1 = x1 + m >= nx ? nx - 1 : x1 + m; y1 = y1 + m >= ny ? ny - 1 : y1 + m;
+    int ntree = 0;
+    for (int j = comp_off[c0]; j < comp_off[c0 + 1]; j++) { tree[ntree++] = term[j]; r->target[term[j]] = 2; }
+    for (int cc = c0 + 1; cc < c1; cc++)
+        for (int j = comp_off[cc]; j < comp_off[cc + 1]; j++) if (r->target[term[j]] != 2) r->target[term[j]] = 1;
+    int npath = 0, left = c1 - c0 - 1, ok = 1;
+    while (left > 0) {
+        int end = search(r, net, dom, pres, x0, y0, x1, y1, tree, ntree);
+        if (end < 0) { ok = 0; break; }
+        int start = npath;
+        for (int32_t k = end; k >= 0; k = r->prev[k]) {
+            path[npath++] = k;
+            if (r->target[k] == 2) break;
+        }
+        for (int a = start, b = npath - 1; a < b; a++, b--) { int32_t t = path[a]; path[a] = path[b]; path[b] = t; }
+        path[npath++] = -1;
+        for (int a = start; a < npath - 1; a++) if (r->target[path[a]] != 2) { r->target[path[a]] = 2; tree[ntree++] = path[a]; }
+        for (int cc = c0 + 1; cc < c1; cc++) {
+            int hit = 0;
+            for (int j = comp_off[cc]; j < comp_off[cc + 1] && !hit; j++) if (term[j] == end) hit = 1;
+            if (!hit) continue;
+            for (int j = comp_off[cc]; j < comp_off[cc + 1]; j++)
+                if (r->target[term[j]] != 2) { r->target[term[j]] = 2; tree[ntree++] = term[j]; }
+            left--;
+        }
+    }
+    for (int j = 0; j < ntree; j++) r->target[tree[j]] = 0;
+    for (int j = comp_off[c0]; j < comp_off[c1]; j++) r->target[term[j]] = 0;
+    *route = NULL; *rlen = 0;
+    if (npath) {
+        *route = malloc(npath * 4); memcpy(*route, path, npath * 4); *rlen = npath;
+        claims(r, *route, npath, +1);
+    }
+    return ok;
 }
 
 /* ------------------------------------------------------------------ API */
@@ -347,50 +409,9 @@ EXPORT int sr_route(int nx, int ny, float res,
         for (int i = 0; i < nnets; i++) {
             /* PathFinder: each net, also a net without a conflict, so that it
              * can move out of the way */
-            int net = net_id[i], dom = net_dom[i];
-            r->cur = i + 1;
             if (route[i]) { claims(r, route[i], rlen[i], -1); free(route[i]); route[i] = NULL; rlen[i] = 0; }
-            int c0 = net_comp[i], c1 = net_comp[i + 1];
-            int x0 = nx, y0 = ny, x1 = -1, y1 = -1;
-            for (int j = comp_off[c0]; j < comp_off[c1]; j++) {
-                int c = term[j] % r->ncell, x = c % nx, y = c / nx;
-                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-            }
-            int m = (int)(bbox_margin / res);
-            x0 = x0 - m < 0 ? 0 : x0 - m; y0 = y0 - m < 0 ? 0 : y0 - m;
-            x1 = x1 + m >= nx ? nx - 1 : x1 + m; y1 = y1 + m >= ny ? ny - 1 : y1 + m;
-            int ntree = 0;
-            for (int j = comp_off[c0]; j < comp_off[c0 + 1]; j++) { tree[ntree++] = term[j]; r->target[term[j]] = 2; }
-            for (int cc = c0 + 1; cc < c1; cc++)
-                for (int j = comp_off[cc]; j < comp_off[cc + 1]; j++) if (r->target[term[j]] != 2) r->target[term[j]] = 1;
-            int npath = 0, left = c1 - c0 - 1, ok = 1;
-            while (left > 0) {
-                int end = search(r, net, dom, pres, x0, y0, x1, y1, tree, ntree);
-                if (end < 0) { ok = 0; break; }
-                int start = npath;
-                for (int32_t k = end; k >= 0; k = r->prev[k]) {
-                    path[npath++] = k;
-                    if (r->target[k] == 2) break;
-                }
-                for (int a = start, b = npath - 1; a < b; a++, b--) { int32_t t = path[a]; path[a] = path[b]; path[b] = t; }
-                path[npath++] = -1;
-                for (int a = start; a < npath - 1; a++) if (r->target[path[a]] != 2) { r->target[path[a]] = 2; tree[ntree++] = path[a]; }
-                for (int cc = c0 + 1; cc < c1; cc++) {
-                    int hit = 0;
-                    for (int j = comp_off[cc]; j < comp_off[cc + 1] && !hit; j++) if (term[j] == end) hit = 1;
-                    if (!hit) continue;
-                    for (int j = comp_off[cc]; j < comp_off[cc + 1]; j++)
-                        if (r->target[term[j]] != 2) { r->target[term[j]] = 2; tree[ntree++] = term[j]; }
-                    left--;
-                }
-            }
-            for (int j = 0; j < ntree; j++) r->target[tree[j]] = 0;
-            for (int j = comp_off[c0]; j < comp_off[c1]; j++) r->target[term[j]] = 0;
-            fail[i] = !ok;
-            if (npath) {
-                route[i] = malloc(npath * 4); memcpy(route[i], path, npath * 4); rlen[i] = npath;
-                claims(r, route[i], npath, +1);
-            }
+            fail[i] = !route_net(r, i, net_id, net_dom, net_comp, comp_off, term, pres, bbox_margin,
+                                 tree, path, &route[i], &rlen[i]);
         }
         /* conflicts: a route node that another net claims */
         conflicts = 0;
@@ -431,6 +452,23 @@ EXPORT int sr_route(int nx, int ny, float res,
         if (nco < conf_cap) conf_out[3 * nco] = -1;
         if (conflicts == 0 && nfail == 0) break;
         pres *= pres_mul;
+    }
+    /* The final pass: each net with a conflict again, with the cells that
+     * another net claims blocked.  A net then has a legal route, or it is
+     * open (fail). */
+    if (conflicts) {
+        for (int i = 0; i < nnets; i++)
+            if (conf[i] && route[i]) { claims(r, route[i], rlen[i], -1); free(route[i]); route[i] = NULL; rlen[i] = 0; }
+        r->hard = 1;
+        for (int i = 0; i < nnets; i++) {
+            if (!conf[i]) continue;
+            int ok = route_net(r, i, net_id, net_dom, net_comp, comp_off, term, pres, bbox_margin,
+                               tree, path, &route[i], &rlen[i]);
+            if (!ok && route[i]) { claims(r, route[i], rlen[i], -1); free(route[i]); route[i] = NULL; rlen[i] = 0; }
+            fail[i] = !ok;
+        }
+        r->hard = 0;
+        conflicts = 0;
     }
     int n = 0, over = 0;
     for (int i = 0; i < nnets; i++) {

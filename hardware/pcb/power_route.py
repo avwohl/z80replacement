@@ -3,7 +3,7 @@
 """The copper of the supply nets: the hops of the pads and the rail tracks
 on L3 (In2.Cu) and L6 (In5.Cu).
 
-    python power_route.py build/base.json escape/u1.json,escape/u5.json power/power.json
+    python power_route.py build/base.json escape/u1.json,escape/u1_fan.json power/power.json
 
 Needs the system Python with numpy, scipy and shapely.  The input is the
 dump of the board after the placement and the fixed fanout, and the
@@ -102,7 +102,7 @@ def seg_mask(m, a, b, r):
         disc_mask(m, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, r)
 
 
-def hops(d, esc, out):
+def hops(d, esc, out, sig_hops=()):
     """Step 1: the hop sites of the non-BGA supply pads."""
     items = {l: [] for l in ("I1", "I2", "I5", "I6")}
     for v in d["vias"]:
@@ -113,6 +113,10 @@ def hops(d, esc, out):
         if t["layer"] in items:
             items[t["layer"]].append((LineString([(t["x1"], t["y1"]), (t["x2"], t["y2"])])
                                       .buffer(t["w"] / 2), t["net"]))
+    for h in sig_hops:                          # the hops of the fan-out (fanout_bga.py)
+        items["I1"] += [(Point(*h["pad"]).buffer(R_UV), h["net"]), (Point(*h["hop"]).buffer(R_UV), h["net"]),
+                        (LineString([h["pad"], h["hop"]]).buffer(STUB / 2), h["net"])]
+        items["I2"].append((Point(*h["hop"]).buffer(R_UV), h["net"]))
     for e in esc:
         if e["layer"] == "I1":
             for x, y in (e["path"][0], e["path"][-1]):
@@ -480,19 +484,21 @@ class Router:
 def main(src, esc_file, dst):
     with open(src, encoding="utf-8") as f:
         d = json.load(f)
-    esc = []
-    for name in esc_file.split(","):            # escape/u1.json,escape/u5.json
+    esc, sig_hops = [], []
+    for name in esc_file.split(","):            # escape/u1.json,escape/u1_fan.json
         with open(name, encoding="utf-8") as f:
-            esc += json.load(f)["escape"]
+            e = json.load(f)
+        esc += e["escape"]
+        sig_hops += [dict(net=h["net"], bot=False, pad=h["v1"], hop=h["v2"]) for h in e.get("hops", [])]
     with open(src, "rb") as f:
         out = {"base": hashlib.sha256(f.read()).hexdigest()[:16], "by": "power_route.py"}
-    fail = hops(d, esc, out)
+    fail = hops(d, esc, out, sig_hops)
     print("power_route: %d hops, %d without a site %s" % (len(out["hops"]), len(fail), fail), flush=True)
     order = os.environ.get("POWER_ORDER", "").split(",") if os.environ.get("POWER_ORDER") else ORDER
     # if a rail has an open terminal, route it earlier (after the +3V3 area
     # under U1) and try again
     for attempt in range(6):
-        r = Router(d, out["hops"])
+        r = Router(d, out["hops"] + sig_hops)
         for item in order:
             net, _, part = item.partition("@")
             if r.terms[net]:

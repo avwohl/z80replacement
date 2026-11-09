@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 115 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 51 signal balls of U5 have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done: 239 connections. The router (`route_signals.py`) does not converge. See [Routing](#routing). |
+| Signal routing | Not done. 121 of the 189 signal nets have a legal route, 68 are open (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -26,6 +26,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | `hardware/pcb/dump_board.py` | Writes the copper of a board to JSON (`build/base.json`) |
 | `hardware/pcb/geom.py` | The board geometry that the scripts share: outline, isolation boundary, USB area |
 | `hardware/pcb/escape_bga.py` | The escape of the signal balls of a BGA (an integer linear program, scipy). Writes `escape/u1.json`. |
+| `hardware/pcb/fanout_bga.py` | The fan-out of the escape: from each exit a short F.Cu track to a hop (an integer linear program). Writes `escape/u1_fan.json`. |
 | `hardware/pcb/power_route.py` | The hops of the supply pads and the rail tracks on L3 and L6 (a maze router on a 0.05 mm raster). Writes `power/power.json`. |
 | `hardware/pcb/route_signals.py`, `sigroute.c` | The signal router: a negotiated-congestion grid router in C, called from Python. Writes `signals/signals.json`. |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
@@ -37,7 +38,8 @@ To make the board again and check it (in `hardware/pcb`):
 ```
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 python escape_bga.py U1 build/base.json escape/u1.json
-python power_route.py build/base.json escape/u1.json power/power.json
+python fanout_bga.py U1 build/base.json escape/u1.json escape/u1_fan.json
+python power_route.py build/base.json escape/u1.json,escape/u1_fan.json power/power.json
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_pcb.py
 python check_pcb.py
 python route_signals.py
@@ -165,6 +167,17 @@ Then the data files add this copper:
   hops of each rail on L3 and L6, with V3 between the layers. The rail
   tracks are 0.15 mm to 0.3 mm, and 0.089 mm clearance applies only inside
   the BGA areas (0.1016 mm outside).
+- `fanout_bga.py`: the exits of the U1 escape are 0.25 mm to 0.5 mm
+  apart, and a hop needs approximately 0.56 mm. The program connects each
+  exit to a hop in a ring 1.25 mm wide outside the escape border (an
+  integer linear program on the lattice of the escape). An exit with no
+  hop site goes to the outer edge of the ring on F.Cu. The V2 of each hop
+  is at 0.35 mm, in the first direction with clearance on L2 and L3.
+  Result: 94 hops, 7 exits to the edge of the ring, 14 exits with no
+  path (the solver stops at its time limit of 30 minutes).
+- `power_route.py` keeps the rails off L3 in a ring 2 mm wide around U1
+  (a cost of 6 for each mm of track): the V2 of the hops at the exits
+  land there.
 - `make_pcb.py` (the function `stitch_gnd`): GND vias (V4) between the
   socket pins on the two long edges, which join the GND planes of L2 and
   L7. The narrow GND strip beside the USB area gets no via.
@@ -295,7 +308,7 @@ calls `sigroute.c` (through ctypes):
   between two core layers (L3 to L6), and a "hop": V1, a stub on L2 (L7)
   and V2 at 0.35 mm, between L1 and L3 (L8 and L6). A via claims the area
   on each layer that it goes through.
-- Rules: 0.089/0.089 mm in a BGA area (the ball field + 1.5 mm). Outside
+- Rules: 0.089/0.089 mm in a BGA area (the ball field + 2.0 mm, which includes the fan-out of U1). Outside
   it, 0.1/0.127 mm on the outer layers and 0.1/0.1 mm on the inner layers.
   Each rule has a raster margin of 0.036 mm.
 - A net of the USB side stays in the USB area, a net of the Z80 side
@@ -305,15 +318,36 @@ calls `sigroute.c` (through ctypes):
   nets again. A claimed cell then costs more, and a cell with conflicts in
   the earlier iterations has a history cost.
 
-Results (8 November 2026): each net has a route, but about 160 of the 189
-nets keep a conflict with another net after 40 to 60 iterations. A set of
-40 random nets converges in 3 iterations. A set of 80 does not. The
-conflicts are at the escape exits of U5, under U5 on L4 and B.Cu (the six
-translators with about 100 pins at 0.5 mm pitch), and north of U1.
+Results:
 
-The first test used Freerouting 2.5.0: 12 passes routed about 90 of the 240
-connections and did not converge.
+- 6 layers (8 November 2026): each net has a route, but about 160 of the
+  189 nets keep a conflict with another net after 40 to 60 iterations.
+  The conflicts are at the escape exits of U5, under U5 on L4 and B.Cu
+  (the six translators with about 100 pins at 0.5 mm pitch), and north of
+  U1.
+- 8 layers, the same fanout: 147 nets keep a conflict after 80
+  iterations. Half of the conflict cells are on F.Cu, at the escape
+  exits. The core layers have free area there.
+- 8 layers, hops for the DDR3L signal balls: 129 nets with conflicts.
+- With the fan-out of the U1 exits (`fanout_bga.py`) and the L3 ring
+  without rails: 116 nets with conflicts after 100 iterations. The final
+  pass then routes each of these nets again, with the cells of the other
+  nets blocked: 121 of the 189 nets have a legal route, 68 are open.
+
+Parameter studies (a slower or a faster increase of the congestion cost,
+cheaper layer changes, a higher cost on F.Cu) did not change the result
+much: 126 to 145 nets with conflicts.
+
+The remaining conflicts are crossings: two nets that must change their
+order on a core layer. A change of layer in the core is a V3, which goes
+through all four core layers. The tracks fill each core layer evenly.
+Thus no place is free on all four layers. The cut through the board at
+x = 40 mm has 107 nets and space for approximately 175 tracks. Thus the
+area is sufficient, but the order of the nets is not.
+
+The first test used Freerouting 2.5.0 (6 layers): 12 passes routed about
+90 of the 240 connections and did not converge.
 
 `route_signals.py` writes a result with no conflict to
 `signals/signals.json`, and `make_pcb.py` adds it to the board. A result
-with conflicts goes to `build/signals_conflicts.json`.
+with open nets goes to `build/signals_conflicts.json`.

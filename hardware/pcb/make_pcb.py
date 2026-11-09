@@ -783,6 +783,16 @@ def main():
             print("make_pcb: escape of %s: %d tracks, %d V1" % ((ref,) + add_escape(board, esc)))
         else:
             stale += 1
+        # the fan-out of the escape (fanout_bga.py): F.Cu tracks to hops
+        fan = load_data(os.path.join(HERE, "escape", ref.lower() + "_fan.json"), base)
+        if fan:
+            nets = board.GetNetsByName()
+            for h in fan["hops"]:
+                add_hop(board, nets[h["net"]], h["v1"], h["v2"], False)
+            print("make_pcb: fan-out of %s: %d tracks, %d hops" % (ref, add_escape(board, fan)[0],
+                                                                    len(fan["hops"])))
+        else:
+            stale += 1
     pw = load_data(os.path.join(HERE, "power", "power.json"), base)
     if pw:
         print("make_pcb: supply copper: %d hops, %d tracks, %d V3" % add_power(board, pw))

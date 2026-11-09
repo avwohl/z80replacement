@@ -18,7 +18,7 @@ between F.Cu and L3 or between B.Cu and L6.
 Rules (the clearance of a track centre to other copper is the clearance
 plus the half width plus a raster margin):
 
-  - in a BGA area (the ball field + 1.5 mm): 0.089 mm track, 0.089 mm
+  - in a BGA area (the ball field + 2.0 mm): 0.089 mm track, 0.089 mm
     clearance (the PCBWay rule for a BGA area);
   - outside, outer layers: 0.1 mm track, 0.127 mm clearance (4/5 mil, the
     PCBWay normal rule);
@@ -64,7 +64,7 @@ U_LAND = 0.22                               # laser via land (V1, V2)
 # the hop offsets in cells (0.35 mm): the V2 of a hop is at the V1 + HOP[d]
 HOP = [(7, 0), (-7, 0), (0, 7), (0, -7), (5, 5), (5, -5), (-5, 5), (-5, -5)]
 EDGE = 0.3
-BGA_MARGIN = 1.5
+BGA_MARGIN = 2.0                            # the ball field + this: the fan-out ring of fanout_bga.py
 # PathFinder: the start congestion factor, its growth for each iteration,
 # the history cost of a cell for each conflict
 PRES0 = float(os.environ.get("PRES0", "0.5"))
@@ -589,7 +589,7 @@ def main():
         byl = collections.Counter(RL[k // ncell] for k in co[:, 1])
         where = collections.Counter((RL[k // ncell], int(((k % ncell) % NX) * RES), int(((k % ncell) // NX) * RES + OY))
                                     for k in co[:, 1])
-        print("route_signals: conflict nodes %d: %s %s" % (len(co), dict(byk), dict(byl)))
+        print("route_signals: conflict nodes before the final pass %d: %s %s" % (len(co), dict(byk), dict(byl)))
         print("route_signals: places (layer, x, y mm): %s" % where.most_common(12))
         np.save(os.path.join(BUILD, "conflicts.npy"), co)
     # the result: tracks and vias
