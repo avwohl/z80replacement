@@ -246,8 +246,12 @@ after `make_pcb.py`:
 "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" make_deeppcb.py
 ```
 
-The output is `build/deeppcb/z80r_deeppcb.kicad_pcb`, with its
-`.kicad_pro` and `.kicad_dru` files. Upload the three files.
+The output is in `build/deeppcb`: `z80r.kicad_pcb`, `z80r.kicad_pro` and
+the six `.kicad_sch` files of the schematic. Upload the board, the project
+and the schematic. If the upload form takes only one `.kicad_sch` file,
+use `z80r.kicad_sch` (the root sheet). The files keep the name `z80r`:
+the symbols of the schematic have their references for the project
+`z80r`.
 
 - Locked: the parts, the planes, the escape of U1, the hops of U5, the
   GND stitching vias and the supply copper. DeepPCB does not do the
@@ -257,13 +261,25 @@ The output is `build/deeppcb/z80r_deeppcb.kicad_pcb`, with its
   the 94 hops). DeepPCB can move these items. 11 of the 13 open nets of
   `route_signals.py` are exits that other hops enclose.
 - No signal tracks. DeepPCB routes all 239 signal connections.
+- `make_pcb.py` does not link the footprints to the symbols. The script
+  reads the netlist of the schematic and gives each footprint the path of
+  its symbol. Each no-connect pad gets the net of the schematic. The
+  schematic parity check of the KiCad DRC has no issues.
 
-The KiCad DRC of the file has no violations (9 November 2026). DeepPCB
-does not say that it reads the custom rules of `z80r.kicad_dru` (0.089 mm
-in the BGA areas). DeepPCB also does not say that it uses laser
-microvias. Thus do a KiCad DRC (`check_pcb.py --routed`) on the result.
-DeepPCB does not do DDR length matching. Measure the DDR3L lengths
-before you accept the result.
+DeepPCB reads the rules of `z80r.kicad_pro`: 0.089 mm track and space
+on the full board. DeepPCB does not read `z80r.kicad_dru`. That file
+relaxes the rules for the J1 pads and for the laser vias (annular width
+0.06 mm, hole clearance 0.15 mm).
+
+Thus the KiCad DRC of the upload has
+398 errors on the 199 laser vias. The laser vias are locked, and the
+stricter rules apply to the vias that DeepPCB adds. All other DRC items
+are warnings (9 November 2026).
+
+DeepPCB does not say that it uses laser microvias. Thus copy the result
+to `hardware/pcb/z80r.kicad_pcb` and run `check_pcb.py --routed`. That
+DRC uses `z80r.kicad_dru`. DeepPCB does not do DDR length matching.
+Measure the DDR3L lengths before you accept the result.
 
 ## Notes for the PCBWay order
 
