@@ -33,6 +33,37 @@ CAUTION: The stock is not known. The LCSC page showed no stock figure.
 Digikey showed 0 in stock (a tray of 480 pieces, about 13.4 USD, and
 another seller at about 8.6 USD). Find the stock before the PCB order.
 
+### Stock and replacements (10 November 2026)
+
+IS62WV20488FBLL-45BLI is not in stock at LCSC, Digikey, Mouser, Newark,
+Avnet or TME. Digikey sells only full trays of 480 (13.42 USD each) and
+does not accept backorders. Avnet gives 84 weeks for the reel of 2500.
+
+A drop-in replacement must have the same ball map in a 6 mm × 8 mm
+package. The FPGA can swap address lines and data lines among themselves.
+But a data line cannot move to a ball that is NC on the board. A check
+compared these parts ball by ball with the official data sheets:
+
+| Part | Ball map | Stock |
+|---|---|---|
+| IS62WV20488EBLL-45BLI, -55BLI (ISSI) | Same as the board | 0 (LCSC C2065932 and C2064025: pre-sale). Brokers only. |
+| AS6C1608B-45BIN, -45BINTR (Alliance Memory) | Same as the board. The ball pitch is not checked. | 0 at Digikey and Future (16 weeks). Avnet possibly 2112, tray of 480. |
+| IS61WV20488FBLL-10BLI (ISSI, 10 ns) | Not checked yet | Mouser possibly 548 (a cached page, not checked) |
+| IS61WV20488BLL-10MLI, IS62WV20488BLL-25MLI | Different: 9 mm × 11 mm, and 4 data balls on board NC balls | Not a replacement |
+| CY62167EV30LL-45BVXI (Infineon, 1M × 16 or 2M × 8) | Different: BYTE#, BHE#, BLE# and the upper data balls | Avnet 8850, Newark 4800, Rochester 2602 |
+
+Thus no drop-in replacement has confirmed stock for 5 to 10 parts. The
+possible paths are:
+
+1. Check the IS61WV20488FBLL-10BLI: the live Mouser stock, and the ball map
+   in the ISSI data sheet "IS61WV20488FALL / IS61/64WV20488FBLL". If both
+   agree, the part is a drop-in with stock.
+2. Ask PCBWay for a quote with broker stock of a drop-in part
+   (IS62WV20488FBLL, IS62WV20488EBLL or AS6C1608B). A broker part can
+   have a false label or an old date code.
+3. Change the board to the CY62167EV30LL-45BVXI. This needs a new symbol,
+   new nets on the same 6 mm × 8 mm footprint, and a new routing run.
+
 ### The ball map
 
 The ball map is in `hardware/schematic/make_lib.py` (`SRAM_BALLS`). Until

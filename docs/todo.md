@@ -21,6 +21,10 @@ the result.
    service of PCBWay. Digikey shows 0 (November 2026). If the part is
    not available, select a different 2 MB SRAM, change the schematic and
    route the board again.
+   Status (10 November 2026): no distributor has stock. No drop-in
+   replacement has confirmed stock. [sram.md](sram.md), "Stock and
+   replacements", gives the parts and three possible paths. The owner of
+   the project selects the path.
 3. Make sure that the Z80 control of the extra hardware (see
    [Z80 control of the extra hardware](#z80-control-of-the-extra-hardware))
    needs no change to the board. If the control of a part needs a pin, a
