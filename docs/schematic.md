@@ -137,9 +137,10 @@ Check these items against the data sheets before the layout:
    2016 inductors against the load of each rail.
 7. **SRAM ball map and footprint.** The ball map in `make_lib.py`
    (`SRAM_BALLS`) comes from the ISSI IS62/65WV20488 data sheet as read
-   through a text extract (Rev A5, ball G2 = A20). CAUTION: compare the
-   ball map with the official PDF before the PCB order. Also compare the
-   footprint `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm` (0.35 mm round pads,
+   through a text extract (Rev A5, ball G2 = A20). On 10 November 2026
+   the ball map and the footprint were compared with the official PDF
+   (May 2020), and they agree ([sram.md](sram.md), "The ball map"). Also
+   compare the footprint `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm` (0.35 mm round pads,
    `make_fp.py`) with the package drawing. Find the stock before the
    order: the LCSC page showed no stock figure, and Digikey showed 0 in
    stock. The IS61WV20488FBLL (10 ns) has the same package and is the

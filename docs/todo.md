@@ -14,6 +14,9 @@ the result.
    result, for example G2 = A20. If a ball is wrong, correct the symbol,
    do the pin swap again and route the board again
    ([pcb.md](pcb.md)).
+   Done (10 November 2026): all 48 balls and the footprint agree with the
+   official ISSI datasheet of May 2020 ([sram.md](sram.md), "The ball
+   map").
 2. Confirm the SRAM stock. Look at LCSC C1352595 and at the part
    service of PCBWay. Digikey shows 0 (November 2026). If the part is
    not available, select a different 2 MB SRAM, change the schematic and

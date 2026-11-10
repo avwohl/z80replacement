@@ -35,12 +35,18 @@ another seller at about 8.6 USD). Find the stock before the PCB order.
 
 ### The ball map
 
-The ball map is in `hardware/schematic/make_lib.py` (`SRAM_BALLS`). The map
-comes from the ISSI IS62/65WV20488 data sheet, read through a text extract
-(Rev A5, G2 = A20).
+The ball map is in `hardware/schematic/make_lib.py` (`SRAM_BALLS`). Until
+10 November 2026, the map came from the ISSI IS62/65WV20488 data sheet, read
+through a text extract (Rev A5, G2 = A20). A text extract can give wrong
+ball positions.
 
-CAUTION: A text extract can give wrong ball positions. Compare the ball map
-with the official PDF before the PCB order.
+On 10 November 2026, a check compared all 48 balls with the official ISSI
+data sheet "IS62WV20488FALL/BLL, IS65WV20488FALL/BLL" of May 2020 (page 2,
+"Pin configurations", in the LCSC copy lcsc.com/datasheet/C1352595.pdf). All
+48 balls agree. The footprint agrees with the package drawing (page 14,
+JEDEC MO-207): pitch 0.75 mm, ball 0.30 mm to 0.40 mm, D1 5.25 mm along
+rows A to H, E1 3.75 mm along columns 1 to 6. The order number
+IS62WV20488FBLL-45BLI is on page 13 (45 ns, 2.2 V to 3.6 V, lead-free).
 
 ## The FPGA balls
 
