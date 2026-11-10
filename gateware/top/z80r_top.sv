@@ -33,8 +33,8 @@
 //
 // MEM2 = 1 gives memory mode 2 (z80r_mem2.sv): the SRAM side of mode 2
 // (gateware/sram/z80r_mem2_sram.sv) on clk25, for the 2 MB asynchronous SRAM
-// (ISSI IS62WV20488FBLL-45BLI) on the sram_ ports.  CS2 of the part is tied
-// to 3.3 V on the board.  With MEM2 = 0 the SRAM stays deselected (CE#, OE#
+// (ISSI IS61WV20488FBLL-10BLI, one chip select; until 10 November 2026 the
+// IS62WV20488FBLL-45BLI with CS2 tied to 3.3 V) on the sram_ ports.  With MEM2 = 0 the SRAM stays deselected (CE#, OE#
 // and /WE high).  MEM2 and BOOT copy the ROM image of the selected flash slot
 // into the ROM of mode 2.
 

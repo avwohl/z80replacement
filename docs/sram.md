@@ -17,7 +17,66 @@ R10 was 256 MB of RAM if the parts fit. R10 is now 2 MB of SRAM.
 
 STATUS: SIMULATION AND FIT TEST ONLY. No board test is done yet.
 
-## The part
+## The IS61WV20488FBLL-10BLI (10 November 2026)
+
+U5 is now the ISSI IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI,
+548 in stock on 10 November 2026, $22.10 each). The owner chose this
+part because the IS62WV20488FBLL-45BLI has no stock (see "Stock and
+replacements (10 November 2026)" below). The ball map comes from the ISSI
+data sheet "IS61WV20488FALL, IS61/64WV20488FBLL" (August 2019), read in a
+browser.
+
+| Item | Value |
+|---|---|
+| Part | ISSI IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI) |
+| Size | 16 Mbit, 2M × 8 |
+| Supply | VDD 2.4 V to 3.6 V (3.3 V on the module) |
+| Access time | 10 ns |
+| Operating current | up to 90 mA |
+| Package | 48-ball mini BGA, 6 mm × 8 mm, 0.75 mm pitch, ball 0.30 mm to 0.40 mm: the same footprint as before |
+| Pins | A0 to A20, I/O0 to I/O7, CS#, OE#, WE#, 2 VDD, 2 GND. The -10BLI has one chip select (CS#). |
+
+The ball map (top view, rows A to H, columns 1 to 6):
+
+```
+A: NC   OE#  A0   A1   A2   NC
+B: NC   NC   A3   A4   CS#  I/O0
+C: NC   NC   A5   A6   I/O1 I/O2
+D: VSS  NC   A17  A7   I/O3 VDD
+E: VDD  NC   NC   A16  I/O4 VSS
+F: NC   NC   A14  A15  I/O5 I/O6
+G: NC   A19  A12  A13  WE#  I/O7
+H: A18  A8   A9   A10  A11  A20
+```
+
+The differences from the IS62WV20488FBLL map:
+
+- The data balls are B6, C5, C6, D5, E5, F5, F6 and G6 (I/O0 to I/O7).
+  Before, they were C1, D2, E2, F1, C6, D5, E5 and F6.
+- A19 is at G2 and A20 is at H6. Before, they were the other way round.
+- There is no CS2. Ball A6 is NC and has no connection. The tie of CS2 to
+  +3V3 is not in `make_sch.py` now. Ball B5 is CS# (net SRAM_CE_N).
+- The symbol is `z80r:IS61WV20488FBLL` (`make_lib.py`, `SRAM_BALLS`).
+  The BOM part number is IS61WV20488FBLL-10BLI, maker ISSI.
+
+The FPGA can carry each SRAM signal on each SRAM ball. `pin_swap.py` ran
+again, thus the nets of the 32 SRAM balls of the FPGA changed
+([pcb.md](pcb.md), "Pin swap"). The gateware controller (`gateware/sram`,
+RD_CYC 2 and WR_CYC 4 at 25 MHz) did not change: 10 ns is faster than
+45 ns, thus the timing margin is larger. The simulation passes again
+(`mingw32-make test` in `gateware/sram`).
+
+Current: the part takes up to 90 mA. The 3.3 V buck converter (TLV62569,
+2 A) supplies the FPGA banks, the flash, the oscillators, the translators
+and the 2.5 V LDO. 90 mA is 4.5 % of the 2 A limit. The capacitors of
+U5 stay at 2 × 100 nF and 1 µF on +3V3, close to the VDD balls. A fast
+SRAM has short current peaks, and these capacitors give the charge.
+
+History (until 10 November 2026): the text below describes the
+IS62WV20488FBLL-45BLI with two chip selects. It stays as the record of
+the first design.
+
+## The part (history until 10 November 2026: the IS62WV20488FBLL-45BLI)
 
 | Item | Value |
 |---|---|
@@ -99,12 +158,14 @@ IS62WV20488FBLL-45BLI is on page 13 (45 ns, 2.2 V to 3.6 V, lead-free).
 - U5 is at the place of the old DDR3L: top side, east of U1.
 - The footprint is `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm`, made by
   `make_fp.py`, with round pads of 0.35 mm.
-- The symbol is `z80r:IS62WV20488FBLL`, made by `make_lib.py`.
+- The symbol is `z80r:IS61WV20488FBLL`, made by `make_lib.py`. (History: until
+  10 November 2026 it was `z80r:IS62WV20488FBLL`.)
 - Each connected ball of U5 that is not GND (35 balls) gets a hop: a via in
   the pad (V1), a stub on L2, and a via to L3 (V2). A matching picks the hop
   centres (`u5_centres` in `make_pcb.py`).
-- CS2 is tied to +3V3.
-- Two 10k pull-up resistors hold CS1# (net SRAM_CE_N) and WE# (net
+- The IS61WV20488FBLL-10BLI has no CS2: ball A6 has no connection. (History:
+  the IS62WV20488FBLL had CS2 tied to +3V3.)
+- Two 10k pull-up resistors hold CS# (net SRAM_CE_N) and WE# (net
   SRAM_WE_N) high while the FPGA configures.
 - The decoupling is 2 × 100 nF and 1 µF.
 

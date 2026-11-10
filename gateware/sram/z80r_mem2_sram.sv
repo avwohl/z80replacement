@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Aaron Wohl
 //
 // The memory side of memory mode 2 (gateware/bus/z80r_mem2.sv) for the 2 MB
-// asynchronous SRAM (ISSI IS62WV20488FBLL-45BLI: 2M x 8, 45 ns).  It runs on
+// asynchronous SRAM (ISSI IS61WV20488FBLL-10BLI: 2M x 8, 10 ns; designed for
+// the IS62WV20488FBLL-45BLI, 45 ns, the part until 10 November 2026).  It runs on
 // the 25 MHz clock (40 ns) and takes the entries of the FIFO from the bus
 // side, one at a time:
 //
@@ -17,7 +18,8 @@
 // All pins come from registers.  CE# is low for a whole access.
 //
 // Read: the address goes out on an edge together with CE# and OE# low; the
-// data is sampled RD_CYC edges later (tAA is 45 ns, so RD_CYC = 2 gives 80
+// data is sampled RD_CYC edges later (tAA is 45 ns on the IS62 and 10 ns on
+// the IS61, so RD_CYC = 2 gives 80
 // ns).  A line read changes only A3-A0 and samples each byte on the edge that
 // launches the next address.  The bytes shift into `acc`; `line_data` takes
 // `acc` in one clock, and the clock after that line_t toggles.

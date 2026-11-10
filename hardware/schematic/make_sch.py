@@ -238,8 +238,9 @@ def build():
 
     # ================================================================ SRAM
     # U5, the 2 MB SRAM of memory mode 2 (docs/memory.md): ISSI
-    # IS62WV20488FBLL, 2M x 8, 3.3 V.  CS2 is tied high: CS1# alone selects
-    # the part.  10k pull-ups hold CS1# and WE# high while the FPGA loads its
+    # IS61WV20488FBLL-10BLI, 2M x 8, 3.3 V, 10 ns, single chip select (the
+    # IS62 of the first design had CS2 tied high; ball A6 is NC now).  10k
+    # pull-ups hold CS# and WE# high while the FPGA loads its
     # bitstream (the balls float then).
     sram_balls = kilib_sram_balls()
     pins = {}
@@ -249,10 +250,10 @@ def build():
         elif f.startswith("IO"):
             pins[ball] = "SRAM_D" + f[2:]
         else:
-            pins[ball] = {"CS1": "SRAM_CE_N", "CS2": "+3V3", "OE": "SRAM_OE_N", "WE": "SRAM_WE_N",
+            pins[ball] = {"CS": "SRAM_CE_N", "OE": "SRAM_OE_N", "WE": "SRAM_WE_N",
                           "VDD": "+3V3", "GND": "GND", "NC": NC}[f]
-    m.add("sram", "U5", "z80r", "IS62WV20488FBLL", "IS62WV20488FBLL-45BLI",
-          "z80r:ISSI_miniBGA-48_6x8mm_P0.75mm", pins, "SRAM, 2 MB (2M x 8), 45 ns")
+    m.add("sram", "U5", "z80r", "IS61WV20488FBLL", "IS61WV20488FBLL-10BLI",
+          "z80r:ISSI_miniBGA-48_6x8mm_P0.75mm", pins, "SRAM, 2 MB (2M x 8), 10 ns")
     m.r("sram", "10k", "+3V3", "SRAM_CE_N")
     m.r("sram", "10k", "+3V3", "SRAM_WE_N")
     m.c("sram", "100nF", "+3V3")

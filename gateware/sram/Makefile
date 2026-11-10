@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The SRAM side of memory mode 2: a 2 MB asynchronous SRAM (ISSI
-# IS62WV20488FBLL-45BLI, 2M x 8, 45 ns) on the pins sram_* of z80r_mg285.lpf.
+# IS61WV20488FBLL-10BLI, 2M x 8, 10 ns; until 10 November 2026 the
+# IS62WV20488FBLL-45BLI, 45 ns) on the pins sram_* of z80r_mg285.lpf.
 #
 #   mingw32-make test   -> tb_sram.sv (the controller alone, with the model of
 #                          the SRAM and its pad delays), then tb_sram with

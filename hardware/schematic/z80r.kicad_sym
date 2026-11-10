@@ -6204,7 +6204,7 @@
 			)
 		)
 	)
-	(symbol "IS62WV20488FBLL"
+	(symbol "IS61WV20488FBLL"
 		(pin_names
 			(offset 1.016)
 		)
@@ -6219,7 +6219,7 @@
 				)
 			)
 		)
-		(property "Value" "IS62WV20488FBLL-45BLI"
+		(property "Value" "IS61WV20488FBLL-10BLI"
 			(at 0 -31.75 0)
 			(effects
 				(font
@@ -6245,7 +6245,7 @@
 				)
 			)
 		)
-		(property "Description" "SRAM, 16 Mbit (2M x 8), 2.2 V to 3.6 V, 45 ns, 48-ball mini BGA"
+		(property "Description" "SRAM, 16 Mbit (2M x 8), 2.4 V to 3.6 V, 10 ns, 48-ball mini BGA"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -6254,7 +6254,7 @@
 				)
 			)
 		)
-		(symbol "IS62WV20488FBLL_1_1"
+		(symbol "IS61WV20488FBLL_1_1"
 			(rectangle
 				(start -7.62 27.94)
 				(end 7.62 -27.94)
@@ -6618,7 +6618,7 @@
 						)
 					)
 				)
-				(number "H6"
+				(number "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6636,7 +6636,7 @@
 						)
 					)
 				)
-				(number "G2"
+				(number "H6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6654,7 +6654,7 @@
 						)
 					)
 				)
-				(number "C1"
+				(number "B6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6672,7 +6672,7 @@
 						)
 					)
 				)
-				(number "D2"
+				(number "C5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6690,7 +6690,7 @@
 						)
 					)
 				)
-				(number "E2"
+				(number "C6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6708,7 +6708,7 @@
 						)
 					)
 				)
-				(number "F1"
+				(number "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6726,7 +6726,7 @@
 						)
 					)
 				)
-				(number "C6"
+				(number "E5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6744,7 +6744,7 @@
 						)
 					)
 				)
-				(number "D5"
+				(number "F5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6762,7 +6762,7 @@
 						)
 					)
 				)
-				(number "E5"
+				(number "F6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6780,7 +6780,7 @@
 						)
 					)
 				)
-				(number "F6"
+				(number "G6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6791,7 +6791,7 @@
 			(pin input line
 				(at 10.16 5.08 180)
 				(length 2.54)
-				(name "~{CS1}"
+				(name "~{CS}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6809,24 +6809,6 @@
 			(pin input line
 				(at 10.16 2.54 180)
 				(length 2.54)
-				(name "CS2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 10.16 0 180)
-				(length 2.54)
 				(name "~{OE}"
 					(effects
 						(font
@@ -6843,7 +6825,7 @@
 				)
 			)
 			(pin input line
-				(at 10.16 -2.54 180)
+				(at 10.16 0 180)
 				(length 2.54)
 				(name "~{WE}"
 					(effects
@@ -6861,7 +6843,7 @@
 				)
 			)
 			(pin power_in line
-				(at 10.16 -5.08 180)
+				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "VDD"
 					(effects
@@ -6879,7 +6861,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -5.08 180)
+				(at 10.16 -2.54 180)
 				(length 2.54)
 				(hide yes)
 				(name "VDD"
@@ -6898,7 +6880,7 @@
 				)
 			)
 			(pin power_in line
-				(at 10.16 -7.62 180)
+				(at 10.16 -5.08 180)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -6916,7 +6898,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -7.62 180)
+				(at 10.16 -5.08 180)
 				(length 2.54)
 				(hide yes)
 				(name "GND"
@@ -6935,7 +6917,7 @@
 				)
 			)
 			(pin no_connect line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(name "NC"
 					(effects
@@ -6953,7 +6935,26 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "A6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -6972,7 +6973,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -6991,7 +6992,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7001,7 +7002,7 @@
 						)
 					)
 				)
-				(number "B6"
+				(number "C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7010,7 +7011,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7029,7 +7030,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7039,7 +7040,7 @@
 						)
 					)
 				)
-				(number "C5"
+				(number "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7048,7 +7049,26 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "E2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7067,7 +7087,26 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "F1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7086,26 +7125,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -10.16 180)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "F5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 -10.16 180)
+				(at 10.16 -7.62 180)
 				(length 2.54)
 				(hide yes)
 				(name "NC"
@@ -7116,25 +7136,6 @@
 					)
 				)
 				(number "G1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 10.16 -10.16 180)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "G6"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -2,7 +2,10 @@
 // Copyright (C) 2026 Aaron Wohl
 //
 // A behavioural model of the ISSI IS62WV20488FBLL-45BLI (2M x 8, 45 ns) for
-// the test benches.  CS2 is high on the board, so the model has CE# only.
+// the test benches.  The board has the IS61WV20488FBLL-10BLI (10 ns, one
+// chip select) since 10 November 2026; the 45 ns timing of the model is the
+// slower case, so a test that passes here has margin on the IS61.  The model
+// has CE# only.
 //
 // Read: the data pins stay at the old value for tOHA after an address change,
 // then are X until tAA after the address change, tACE after CE# low and tDOE

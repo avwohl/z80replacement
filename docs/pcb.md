@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Done: the router routes all 168 signal nets (`route_signals.py`). The KiCad DRC of the routed board (`check_pcb.py --routed`) has no violation and no unconnected item (10 November 2026). The same is true after the correction of the pin numbers of P1 (10 November 2026, [History: the mirrored pin numbers](#history-the-mirrored-pin-numbers)). On 9 November 2026 the DRC found 134 violations and 48 unconnected items. See [Routing](#routing). |
+| Signal routing | Done: the router routes all 168 signal nets (`route_signals.py`). The KiCad DRC of the routed board (`check_pcb.py --routed`) has no violation and no unconnected item (10 November 2026). The same is true after the correction of the pin numbers of P1 (10 November 2026, [History: the mirrored pin numbers](#history-the-mirrored-pin-numbers)) and after the correction of the DHVQFN24 footprint (10 November 2026, [The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026)). On 9 November 2026 the DRC found 134 violations and 48 unconnected items. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -312,6 +312,142 @@ the correction used such a file. They gave "0 nets with conflicts", but
 the DRC found 29 to 37 violations of the hole spacing. Delete
 `build/sigroute.dll` or touch `sigroute.c`, and route again.
 
+## The DHVQFN24 footprint (10 November 2026)
+
+A check against the Nexperia data sheet of the 74LVC4245A (Rev. 15,
+29 November 2024, section 5.1) and the package information of the SOT815-1
+(17 August 2021) found that the footprint `DHVQFN-24-1EP_3.5x5.5mm_P0.5mm`
+was wrong. Both documents were read in a browser. The old footprint had:
+
+- pads 1 to 10 on the left side, 11 and 12 on the bottom, 13 to 22 on the
+  right side and 23 and 24 on the top. Thus each pad was one place off
+  around the edge of the package. In the package, pin 1 is on a short
+  side.
+- the short-side pads 0.5 mm apart. In the package, the two terminals of a
+  short side are 1.5 mm apart. Pins 1, 12, 13 and 24 had no solder joint,
+  thus VCC(A) had no connection on all six parts.
+- pads of 0.7 mm × 0.25 mm. The reflow pattern of the package drawing
+  has larger lands.
+
+The correct footprint (`make_fp.py`, `dhvqfn24()`), in the frame with the
+long axis vertical, seen from the top:
+
+- Pins 2 to 11 on the left side, at x = -1.8 mm, from the top down at
+  0.5 mm pitch. Pins 14 to 23 on the right side, at x = +1.8 mm, from the
+  bottom up. Their lands are 0.9 mm × 0.29 mm.
+- Pins 12 and 13 on the bottom side at x = -0.75 mm and +0.75 mm (y =
+  +2.8 mm). Pins 24 and 1 on the top side at x = +0.75 mm and -0.75 mm
+  (y = -2.8 mm). Their lands are 0.29 mm × 0.9 mm. Pin 1 is at the top
+  left.
+- The centre pad 25 is 2.0 mm × 4.0 mm. The pad is on GND. The paste
+  covers about 50 % of the pad (a paste margin of -29 %). The data sheet
+  says that the pad has no electrical requirement: when you solder the
+  pad, it floats or is on GND.
+- The courtyard is 4.8 mm × 6.8 mm (the occupied area of the package
+  drawing is 4.75 mm × 6.75 mm). A triangle on the fab layer and a
+  silkscreen dot beside pin 1 mark pin 1.
+
+The symbol (`make_lib.py`, `lvc4245()`) was right and did not change:
+1 VCC(A), 2 DIR, 3 to 10 A0 to A7, 11 to 13 GND, 14 to 21 B7 to B0, 22
+OE#, 23 and 24 VCC(B), 25 the exposed pad.
+
+The new footprint is larger. The lands reach 2.25 mm across and 3.25 mm
+along the long axis from the centre. The old courtyard was 4.1 mm × 6.1 mm.
+These changes were necessary:
+
+- The six translators all lie with the long axis along x, in two rows of
+  three. The north row (y = 8.725 mm) has U10, U15 and U13. The south row
+  (y = 16.625 mm) has U11, U12 and U14. Each row keeps the row of its
+  socket pins. Each row touches the strip of the header body (about
+  +-1.27 mm around the pin row), and 3.15 mm is free between the rows.
+  The 12.7 mm between the two strips cannot hold two translators with the
+  long axis along y.
+- The columns are at x = 34.3, 42.0 and 48.8 mm. Before, the translators
+  occupied x = 35.5 mm to 52.5 mm. Now the lands start at x = 31.0 mm,
+  under the east edge of U1. The lands of the last column are 0.35 mm from the board edge
+  (the rule is 0.3 mm). A gap of 0.9 mm between the first two columns holds the
+  5 V capacitor of the translator on the second column.
+- The supply end of each translator (pin 1 and pins 23 and 24) is at the
+  west end of the north row and at the east end of the south row. The
+  100 nF capacitor on 5 V is next to pin 1. For U12, U13 and U14, the
+  capacitor is on the top side, 0.3 mm from the pad. For U10, U11 and U15,
+  the capacitor is on the bottom side, 1.1 mm from the pad. The 100 nF
+  capacitor on 3.3 V is in the 3.2 mm strip in the middle, 1.1 mm from
+  pin 23. `HINT` of `make_pcb.py` has these places.
+- The other bottom parts moved. The capacitors of the FPGA had the space
+  between U1 and the translators. Two 1.1 V capacitors (C18 and C22) have
+  a hint. Without it, their hops on L6 and L7 blocked four +3V3 balls of
+  U1 (`power_route.py`: "no route").
+- The zone without parts on the top side around U1 is larger
+  (`make_pcb.py`): 0.7 mm more on the west side of the strips north and
+  south of U1, and 0.6 mm more in the strip west of U1. The fan-out of the
+  escape reaches 1.5 mm west of the balls. A pull-down resistor of the
+  configuration balls had moved into that area and touched a hop.
+
+The same change moved U5 to the IS61WV20488FBLL-10BLI ([sram.md](sram.md)).
+Then `pin_swap.py` ran in the full mode on the new geometry: 366 crossings of
+the straight lines before (the old order of the balls on the new positions),
+188 after, 65 balls with a new signal (seeds 1 to 5 gave 188 or 189). The
+order of the channels of the translators did not change. The result is in
+`gateware/top/make_lpf.py`. `lvc()` of `make_sch.py` needed no change.
+`pin_swap.py --renet` put the new nets in the escape files of U1.
+`escape_bga.py` on the new board stopped with a KeyError in the path
+trace, thus the old escape files stay.
+
+`power_route.py` made all rails. `route_signals.py` (100 iterations)
+routed all 168 nets in 1201 s: 5276 tracks, 222 vias, 226 hops, 0 nets
+with conflicts. The DRC (`check_pcb.py --routed`) has 0 violations and
+0 unconnected items.
+
+The checks of the final board (KiCad Python, `pcbnew`):
+
+- Each pad 1 to 25 of U10 to U15 (150 pads) is where the correct footprint
+  puts the pad for the position, side and rotation of the part. Each pad
+  has the net of its function. Pin 1 is on +5V. Pins 23 and 24 are on
+  +3V3. Pins 11, 12, 13 and 25 are on GND. Pin 2 is on the DIR net and
+  pin 22 is on the OE net. Pins 3 to 10 are on the Z80 nets (GND or no
+  net for a spare channel). Pins 14 to 21 are on the FPGA nets. 0 wrong
+  pads.
+- U5: each of the 48 balls has the net of the IS61WV20488FBLL map. A6 and
+  the 11 other NC balls have no net. B5 is SRAM_CE_N, A2 is SRAM_OE_N, G5 is
+  SRAM_WE_N, D1 and E6 are GND, D6 and E1 are +3V3. 0 wrong balls.
+- P1: pin 1 at the bottom left at the J1 end, the numbers counterclockwise,
+  each pad on the correct Z80 signal. 0 wrong pads of 40.
+- 1852 vias: 0 duplicates (net, x, y, span). 1552 laser vias: no pair of
+  vias of one net on a shared layer closer than 0.32 mm (the smallest
+  distance is 0.350 mm). The +3V3 fill of L6 has 3 pieces of 32.4, 55.2
+  and 198.0 mm2: no island below 30 mm2. A measure of the narrowest neck
+  gives 0.262 mm. The same measure on the board of the earlier version
+  gives 0.207 mm. The zone has a minimum width of 0.3 mm. The stack-up and `(copper_finish "ENIG")` are in the board file.
+- The vias: 51 through vias (V4), 249 V3, 497 + 525 V1, 259 + 271 V2.
+  (Before: 52 V4, 235 V3.)
+
+The place and route of the 85F (`make report-85k OVL_MAP=49155 OVL_RO=3
+OVL_KB=16 BOOT=1`, seeds 1 to 5) gives a highest bus clock of 16.4, 16.6,
+17.8, 17.2 and 17.8 MHz (mean 17.2 MHz) with the z80fpga tree of this
+computer. The highest 25 MHz clock is 88 to 106 MHz. `make safe` passes. The pad
+check of the safe bitstream has 39 balls (20 float, 19 high), on the 85F
+and the 12F.
+
+### History: the pin 1 table before the footprint fix
+
+Remark 11 of "Order remarks for PCBWay" had this table from the board of
+10 November 2026, after the correction of the socket pins and before the
+correction of the DHVQFN24 footprint. Remark 4 then gave 52 through vias.
+
+| Part | Side | Centre (x, y) | Rotation | Pin 1 or ball A1/A2 (x, y) |
+|---|---|---|---|---|
+| U1, LFE5U-85F (A2) | top | 29.10, 12.67 | -90 | 33.35, 8.92 |
+| U5, IS62WV20488FBLL (A1) | top | 44.35, 12.67 | 90 | 41.73, 14.54 |
+| U10, 74LVC4245ABQ | bottom | 38.60, 8.30 | -90 | 36.35, 6.70 |
+| U11, 74LVC4245ABQ | bottom | 38.60, 17.00 | 90 | 40.85, 18.60 |
+| U12, 74LVC4245ABQ | bottom | 44.80, 17.00 | 90 | 47.05, 18.60 |
+| U13, 74LVC4245ABQ | bottom | 50.00, 9.30 | 180 | 51.60, 7.05 |
+| U14, 74LVC4245ABQ | bottom | 50.00, 15.95 | 180 | 51.60, 13.70 |
+| U15, 74LVC4245ABQ | bottom | 44.80, 8.30 | -90 | 42.55, 6.70 |
+| U22, TPS259470ARPWR | top | 14.40, 8.00 | 0 | 13.50, 7.30 |
+| P1, socket pins (square pad) | top | 26.20, 12.67 | 0 | 2.07, 20.29 |
+
 ## Routing on DeepPCB
 
 DeepPCB (deeppcb.ai) is a paid routing service. `make_deeppcb.py` makes
@@ -424,8 +560,8 @@ in `hardware/pcb/fab/gerber/`.
 3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
    0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
    PCBWay.
-4. The aspect ratio of the 52 through vias (V4, 0.15 mm hole in the
-   1.2 mm board) is 8:1. PCBWay gives 8:1 or less as "normal".
+4. The aspect ratio of the 51 through vias (V4, 0.15 mm hole in the
+   1.2 mm board; until 10 November 2026 there were 52) is 8:1. PCBWay gives 8:1 or less as "normal".
 5. The buried vias L3-L6 (V3) have a 0.15 mm hole and a 0.36 mm land.
    They go from L3 to L6 (core, prepreg, core), with no laser via at
    their position.
@@ -449,20 +585,23 @@ in `hardware/pcb/fab/gerber/`.
     vias on other layers.
 11. Some ICs have no pin 1 mark on the silkscreen. Use the placement
     file and this table (board coordinates in mm, y down, from
-    `z80r.kicad_pcb` of 10 November 2026). U1 has no ball at A1. The
+    `z80r.kicad_pcb` of 10 November 2026, with the DHVQFN24 footprint of
+    the package drawing: the pin 1 of U10 to U15 is on a short side, at a
+    corner of the package). U10 to U15 also have a small dot on the
+    silkscreen beside pin 1. U1 has no ball at A1. The
     table gives the position of ball A2, which is next to the A1
     corner.
 
 | Part | Side | Centre (x, y) | Rotation | Pin 1 or ball A1/A2 (x, y) |
 |---|---|---|---|---|
 | U1, LFE5U-85F (A2) | top | 29.10, 12.67 | -90 | 33.35, 8.92 |
-| U5, IS62WV20488FBLL (A1) | top | 44.35, 12.67 | 90 | 41.73, 14.54 |
-| U10, 74LVC4245ABQ | bottom | 38.60, 8.30 | -90 | 36.35, 6.70 |
-| U11, 74LVC4245ABQ | bottom | 38.60, 17.00 | 90 | 40.85, 18.60 |
-| U12, 74LVC4245ABQ | bottom | 44.80, 17.00 | 90 | 47.05, 18.60 |
-| U13, 74LVC4245ABQ | bottom | 50.00, 9.30 | 180 | 51.60, 7.05 |
-| U14, 74LVC4245ABQ | bottom | 50.00, 15.95 | 180 | 51.60, 13.70 |
-| U15, 74LVC4245ABQ | bottom | 44.80, 8.30 | -90 | 42.55, 6.70 |
+| U5, IS61WV20488FBLL (A1) | top | 44.35, 12.67 | 90 | 41.73, 14.54 |
+| U10, 74LVC4245ABQ | bottom | 34.30, 8.72 | -90 | 31.50, 7.97 |
+| U11, 74LVC4245ABQ | bottom | 34.30, 16.62 | 90 | 37.10, 17.38 |
+| U12, 74LVC4245ABQ | bottom | 42.00, 16.62 | 90 | 44.80, 17.38 |
+| U13, 74LVC4245ABQ | bottom | 48.80, 8.72 | -90 | 46.00, 7.97 |
+| U14, 74LVC4245ABQ | bottom | 48.80, 16.62 | 90 | 51.60, 17.38 |
+| U15, 74LVC4245ABQ | bottom | 42.00, 8.72 | -90 | 39.20, 7.97 |
 | U22, TPS259470ARPWR | top | 14.40, 8.00 | 0 | 13.50, 7.30 |
 | P1, socket pins (square pad) | top | 26.20, 12.67 | 0 | 2.07, 20.29 |
 
@@ -547,8 +686,9 @@ placement file. The ICs, the connectors and the LEDs keep their outlines
 and pin 1 marks on the silkscreen.
 
 Correction (10 November 2026): the
-footprints of `make_fp.py` (U1, U5, U10 to U15, U22) have no pin 1 mark
-on the silkscreen. Remark 11 of "Order remarks for PCBWay" gives their
+footprints of `make_fp.py` (U1, U5, U22) have no pin 1 mark
+on the silkscreen. (U10 to U15 have a dot beside pin 1, see
+[The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026).) Remark 11 of "Order remarks for PCBWay" gives their
 pin 1 positions. The DRC check "silkscreen over copper"
 is off: the Gerber plot removes the silkscreen in the solder mask openings.
 

@@ -53,6 +53,8 @@ SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
 # The large parts: ref -> (x, y, rotation, bottom).  (x, y) is the courtyard
 # centre in mm, x from the USB-C end, y across the board (top view).
 U5_SHIFT = 1.5
+T_X = (34.3, 42.0, 48.8)       # the translator columns: a 0.9 mm gap for a capacitor after the first
+T_YN, T_YS = 8.725, 16.625     # the translator rows
 PLACE = {
     # top, USB domain: the receptacle front 0.5 mm past the board end (GCT
     # drawing); the RP2354A beside it, rotated so that its USB pins face J1
@@ -78,9 +80,16 @@ PLACE = {
     # U13/U14 the board end.  (Until 10 November 2026 the socket pin numbers
     # were mirrored, and U11/U12 were north and U10/U15 south.)
     # (docs/pcb.md, "Routing").
-    "U10": (38.6, OVERHANG + 4.3, 270, True), "U15": (44.8, OVERHANG + 4.3, 270, True),
-    "U11": (38.6, OVERHANG + 13.0, 90, True), "U12": (44.8, OVERHANG + 13.0, 90, True),
-    "U13": (50.0, OVERHANG + 5.3, 0, True), "U14": (50.0, OVERHANG + 11.95, 0, True),
+    # Since 10 November 2026 (the SOT815-1 footprint with the 0.9 mm lands of the
+    # package drawing, courtyard 4.8 x 6.8 mm) all six lie with the long axis
+    # along x, in two rows of three that touch the header body strips: the north
+    # row (y = 8.725) U10, U15, U13 and the south row (y = 16.625) U11, U12, U14.
+    # The Z80 side (pins 3-10) faces the pin row of the part, the 3.3 V side
+    # the 3.2 mm strip in the middle, where their capacitors are.
+    "U10": (T_X[0], T_YN, 270, True), "U15": (T_X[1], T_YN, 270, True),
+    "U13": (T_X[2], T_YN, 270, True),
+    "U11": (T_X[0], T_YS, 90, True), "U12": (T_X[1], T_YS, 90, True),
+    "U14": (T_X[2], T_YS, 90, True),
 }
 # Parts that the program places, with a start point: ref -> (x, y, bottom).
 # They are placed first, in this order.
@@ -94,6 +103,20 @@ HINT = {
     "D1":  (5.0, CY, True), "U6": (5.0, OVERHANG + 4.0, True), "X2": (9.5, OVERHANG + 13.5, True),
     "L4":  (9.8, OVERHANG + 4.5, True), "U22": (14.3, OVERHANG + 4.2, False),
     "JP1": (11.0, OVERHANG + 14.6, True),
+    # two +1V1 capacitors of U1 that stay out of the middle under U1: their
+    # hops on L6 and L7 blocked the V3 of four +3V3 balls (power_route.py)
+    "C18": (27.85, 16.42, True), "C22": (25.85, 14.17, True),
+    # the decoupling of the translators: the 5 V capacitor next to pin 1 (the
+    # short end with the supply pins: west for the north row, east for the
+    # south row), the 3.3 V capacitor in the 3.2 mm strip in the middle next
+    # to pin 23.  A 5 V capacitor over pin 1 goes on the top side where that
+    # is free (x > 39.8 mm and not under U5).
+    "C1": (T_X[0] - 3.1, T_YN - 0.75, True), "C2": (T_X[0] - 2.25, 11.55, True),
+    "C11": (T_X[1] - 3.85, T_YN - 0.75, True), "C12": (T_X[1] - 2.25, 11.55, True),
+    "C7": (T_X[2] - 2.8, T_YN - 0.75, False), "C8": (T_X[2] - 2.25, 11.55, True),
+    "C3": (T_X[0] + 3.85, T_YS + 0.75, True), "C4": (T_X[0] + 2.25, 13.8, True),
+    "C5": (T_X[1] + 2.8, T_YS + 0.75, False), "C6": (T_X[1] + 2.25, 13.8, True),
+    "C9": (T_X[2] + 2.8, T_YS + 0.75, False), "C10": (T_X[2] + 2.25, 13.8, True),
 }
 
 # the nets of the USB domain (and every net that ends in _U)
@@ -1059,13 +1082,14 @@ def main():
     u1 = board.FindFootprintByReference("U1")
     bx = [TOMM(p.GetPosition().x) for p in u1.Pads()]
     by = [TOMM(p.GetPosition().y) for p in u1.Pads()]
-    x0, x1, y0, y1 = min(bx) - 1.0, max(bx) + 1.0, min(by), max(by)
+    # (the fan-out of the escape reaches 1.5 mm west of the balls: x0)
+    x0, x1, y0, y1 = min(bx) - 1.7, max(bx) + 1.0, min(by), max(by)
     u5 = board.FindFootprintByReference("U5")
     u5x0 = min(TOMM(p.GetPosition().x) for p in u5.Pads()) - 0.3
     # west: the 2 mm of the escape border and the fan-out ring (a capacitor
     # there had no site for its supply hop)
     placed["top"] += [(x0, 0, x1, y0), (x0, y1, x1, BH), (max(bx), 0, u5x0, BH),
-                      (min(bx) - 2.0, y0, min(bx), y1)]
+                      (min(bx) - 2.6, y0, min(bx), y1)]
 
     # 2. the other parts, near their owner
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}

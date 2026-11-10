@@ -13,7 +13,7 @@
                       Nexperia DHVQFN24 has the same numbers, pad 25 is the
                       exposed pad)
   TPS259470ARPW       the eFuse of the USB power option (TI SLVSFC9C)
-  IS62WV20488FBLL     the 2 MB SRAM, 2M x 8 (ISSI), with the ball names of
+  IS61WV20488FBLL     the 2 MB SRAM, 2M x 8 (ISSI), with the ball names of
                       the 48-ball mini BGA as pin numbers
   power symbols       one for each rail of the module, as KiCad's +3V3 and
                       GND symbols
@@ -176,16 +176,18 @@ def tps259470():
                   [(1, left, right)])
 
 
-# the ball map of the IS62WV20488FBLL (top view); docs/memory.md
+# the ball map of the IS61WV20488FBLL-10BLI (top view, single chip select);
+# docs/sram.md.  Until 10 November 2026 the part was the IS62WV20488FBLL with
+# two chip selects and other ball places for the data and A19/A20.
 SRAM_BALLS = """
-A1 NC   A2 OE   A3 A0   A4 A1   A5 A2   A6 CS2
-B1 NC   B2 NC   B3 A3   B4 A4   B5 CS1  B6 NC
-C1 IO0  C2 NC   C3 A5   C4 A6   C5 NC   C6 IO4
-D1 GND  D2 IO1  D3 A17  D4 A7   D5 IO5  D6 VDD
-E1 VDD  E2 IO2  E3 NC   E4 A16  E5 IO6  E6 GND
-F1 IO3  F2 NC   F3 A14  F4 A15  F5 NC   F6 IO7
-G1 NC   G2 A20  G3 A12  G4 A13  G5 WE   G6 NC
-H1 A18  H2 A8   H3 A9   H4 A10  H5 A11  H6 A19
+A1 NC   A2 OE   A3 A0   A4 A1   A5 A2   A6 NC
+B1 NC   B2 NC   B3 A3   B4 A4   B5 CS   B6 IO0
+C1 NC   C2 NC   C3 A5   C4 A6   C5 IO1  C6 IO2
+D1 GND  D2 NC   D3 A17  D4 A7   D5 IO3  D6 VDD
+E1 VDD  E2 NC   E3 NC   E4 A16  E5 IO4  E6 GND
+F1 NC   F2 NC   F3 A14  F4 A15  F5 IO5  F6 IO6
+G1 NC   G2 A19  G3 A12  G4 A13  G5 WE   G6 IO7
+H1 A18  H2 A8   H3 A9   H4 A10  H5 A11  H6 A20
 """
 
 
@@ -195,14 +197,14 @@ def sram():
     nc = [b for b, f in zip(m[0::2], m[1::2]) if f == "NC"]
     left = [("input", "A%d" % i, ball["A%d" % i]) for i in range(21)]
     right = [("bidirectional", "I/O%d" % i, ball["IO%d" % i]) for i in range(8)] + \
-            [("input", "~{CS1}", ball["CS1"]), ("input", "CS2", ball["CS2"]),
+            [("input", "~{CS}", ball["CS"]),
              ("input", "~{OE}", ball["OE"]), ("input", "~{WE}", ball["WE"]),
              [("power_in", "VDD", "D6"), ("power_in", "VDD", "E1")],
              [("power_in", "GND", "D1"), ("power_in", "GND", "E6")],
              [("no_connect", "NC", b) for b in nc]]
-    return symbol("IS62WV20488FBLL", "U", "IS62WV20488FBLL-45BLI",
+    return symbol("IS61WV20488FBLL", "U", "IS61WV20488FBLL-10BLI",
                   "z80r:ISSI_miniBGA-48_6x8mm_P0.75mm",
-                  "SRAM, 16 Mbit (2M x 8), 2.2 V to 3.6 V, 45 ns, 48-ball mini BGA",
+                  "SRAM, 16 Mbit (2M x 8), 2.4 V to 3.6 V, 10 ns, 48-ball mini BGA",
                   [(1, left, right)])
 
 

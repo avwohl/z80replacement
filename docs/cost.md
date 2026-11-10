@@ -61,7 +61,8 @@ a price break. Where it shows no break, both columns have the same price.
 | Ref | Part (MPN) | Qty | 5 boards | 50 boards | Source and stock |
 |---|---|---|---|---|---|
 | U1 | Lattice LFE5U-85F-6MG285C | 1 | $69.63 | $66.44 | Digi-Key, 150 in stock, 40 weeks from the factory |
-| U5 | ISSI IS62WV20488FBLL-45BLI, SRAM 16 Mbit (2M x 8), 3.3 V, 45 ns, 48-ball mini BGA (LCSC C1352595) | 1 | about $8.60 to $13.40 | about $8.60 to $13.40 | LCSC page: no stock figure. Digi-Key: 0 in stock, 480-piece tray, about $13.40. Another seller: about $8.60. Find stock before the order. Fallback: IS61WV20488FBLL (10 ns), same package. |
+| U5 | ISSI IS61WV20488FBLL-10BLI, SRAM 16 Mbit (2M x 8), 3.3 V, 10 ns, 48-ball mini BGA (Mouser 870-61W20488FBLL10BI) | 1 | $22.10 | $22.10 | Mouser, 548 in stock (10 November 2026) |
+| U5 (history, until 10 November 2026) | ISSI IS62WV20488FBLL-45BLI, SRAM 16 Mbit (2M x 8), 3.3 V, 45 ns, 48-ball mini BGA (LCSC C1352595) | 1 | about $8.60 to $13.40 | about $8.60 to $13.40 | LCSC page: no stock figure. Digi-Key: 0 in stock, 480-piece tray, about $13.40. Another seller: about $8.60. Find stock before the order. Fallback: IS61WV20488FBLL (10 ns), same package. |
 | U5 (history, until 9 November 2026) | ISSI IS43TR16128DL-125KBLI, DDR3L 2 Gbit x16 | 1 | $22.36 | $22.36 | Digi-Key, 157 in stock |
 | U2 | Raspberry Pi RP2354A (SC1511-A4) | 1 | $1.15 | $1.15 | Digi-Key, 9,008 in stock |
 | U17 | Winbond W25Q128JVPIQ, 128 Mbit QSPI | 1 | $1.81 | $1.81 | aggregator, Digi-Key price |
@@ -83,11 +84,15 @@ a price break. Where it shows no break, both columns have the same price.
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
 | C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change: fewer now) | | | | LCSC, about $0.65 a board |
 | | **Total per board** (history: the estimate with the DDR3L, until 10 November 2026) | | **$113.89** | **$109.68** | |
-| | **Total per board** (with the SRAM, 10 November 2026: the DDR3L and U20 removed, the SRAM added at $8.60 to $13.40) | | **$99.89 to $104.69** | **$95.68 to $100.48** | |
+| | **Total per board** (10 November 2026, with the IS61WV20488FBLL-10BLI at $22.10) | | **$113.39** | **$109.18** | |
+| | Total per board (history, with the IS62WV20488FBLL-45BLI at $8.60 to $13.40) | | **$99.89 to $104.69** | **$95.68 to $100.48** | |
 
 Notes on the parts:
 
-- **SRAM (since 9 November 2026).** The IS62WV20488FBLL-45BLI works from
+- **SRAM (since 10 November 2026).** The IS61WV20488FBLL-10BLI (ISSI, 10 ns,
+  2.4 V to 3.6 V, up to 90 mA) is the part of U5. Mouser had 548 in stock
+  at $22.10. The ball map is in [sram.md](sram.md).
+- **SRAM (history, 9 November 2026).** The IS62WV20488FBLL-45BLI works from
   2.2 V to 3.6 V. The board supplies 3.3 V. The ball map is in
   `hardware/schematic/make_lib.py`. It comes from a text extract of the ISSI
   data sheet. Compare it with the official PDF before the PCB

@@ -2,7 +2,7 @@
 	(version 20241229)
 	(generator "make_fp")
 	(layer "F.Cu")
-	(descr "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS62WV20488FBLL)")
+	(descr "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS61WV20488FBLL, IS62WV20488FBLL)")
 	(property "Reference" "REF**"
 		(at 0 -5.25 0)
 		(layer "F.SilkS")

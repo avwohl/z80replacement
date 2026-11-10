@@ -7305,7 +7305,7 @@
 			)
 		)
 	)
-	(global_label "BUSAK_N"
+	(global_label "A7"
 		(shape passive)
 		(at 55.88 45.72 180)
 		(fields_autoplaced yes)
@@ -7347,7 +7347,7 @@
 			)
 		)
 	)
-	(global_label "D1"
+	(global_label "AOE_N"
 		(shape passive)
 		(at 55.88 50.8 180)
 		(fields_autoplaced yes)
@@ -7368,7 +7368,7 @@
 			)
 		)
 	)
-	(global_label "A15"
+	(global_label "A8"
 		(shape passive)
 		(at 55.88 53.34 180)
 		(fields_autoplaced yes)
@@ -7418,7 +7418,7 @@
 			)
 		)
 	)
-	(global_label "D0"
+	(global_label "D3"
 		(shape passive)
 		(at 106.68 48.26 0)
 		(fields_autoplaced yes)
@@ -7447,7 +7447,7 @@
 		(at 106.68 53.34)
 		(uuid "3b3a3559-c3d0-5c54-bf7c-699a74f9e205")
 	)
-	(global_label "RFSH_N"
+	(global_label "D6"
 		(shape passive)
 		(at 106.68 55.88 0)
 		(fields_autoplaced yes)
@@ -7468,7 +7468,7 @@
 			)
 		)
 	)
-	(global_label "M1_N"
+	(global_label "A1"
 		(shape passive)
 		(at 106.68 58.42 0)
 		(fields_autoplaced yes)
@@ -7613,7 +7613,7 @@
 			)
 		)
 	)
-	(global_label "IORQ_N"
+	(global_label "BUSAK_N"
 		(shape passive)
 		(at 158.75 45.72 180)
 		(fields_autoplaced yes)
@@ -7634,7 +7634,7 @@
 			)
 		)
 	)
-	(global_label "A2"
+	(global_label "M1_N"
 		(shape passive)
 		(at 158.75 48.26 180)
 		(fields_autoplaced yes)
@@ -7655,7 +7655,7 @@
 			)
 		)
 	)
-	(global_label "A7"
+	(global_label "RFSH_N"
 		(shape passive)
 		(at 158.75 50.8 180)
 		(fields_autoplaced yes)
@@ -7676,7 +7676,7 @@
 			)
 		)
 	)
-	(global_label "A6"
+	(global_label "A5"
 		(shape passive)
 		(at 158.75 53.34 180)
 		(fields_autoplaced yes)
@@ -7697,7 +7697,7 @@
 			)
 		)
 	)
-	(global_label "AOE_N"
+	(global_label "A6"
 		(shape passive)
 		(at 158.75 55.88 180)
 		(fields_autoplaced yes)
@@ -7718,7 +7718,7 @@
 			)
 		)
 	)
-	(global_label "RESET_N"
+	(global_label "WAIT_N"
 		(shape passive)
 		(at 158.75 58.42 180)
 		(fields_autoplaced yes)
@@ -7739,7 +7739,7 @@
 			)
 		)
 	)
-	(global_label "BUSRQ_N"
+	(global_label "RD_N"
 		(shape passive)
 		(at 158.75 60.96 180)
 		(fields_autoplaced yes)
@@ -7760,7 +7760,7 @@
 			)
 		)
 	)
-	(global_label "A0"
+	(global_label "INT_N"
 		(shape passive)
 		(at 158.75 63.5 180)
 		(fields_autoplaced yes)
@@ -7781,7 +7781,7 @@
 			)
 		)
 	)
-	(global_label "SOE_N"
+	(global_label "A0"
 		(shape passive)
 		(at 158.75 66.04 180)
 		(fields_autoplaced yes)
@@ -7823,7 +7823,7 @@
 			)
 		)
 	)
-	(global_label "WR_N"
+	(global_label "MREQ_N"
 		(shape passive)
 		(at 158.75 71.12 180)
 		(fields_autoplaced yes)
@@ -7844,7 +7844,7 @@
 			)
 		)
 	)
-	(global_label "RD_N"
+	(global_label "IORQ_N"
 		(shape passive)
 		(at 204.47 45.72 0)
 		(fields_autoplaced yes)
@@ -7865,7 +7865,7 @@
 			)
 		)
 	)
-	(global_label "NMI_N"
+	(global_label "RESET_N"
 		(shape passive)
 		(at 204.47 48.26 0)
 		(fields_autoplaced yes)
@@ -7886,7 +7886,7 @@
 			)
 		)
 	)
-	(global_label "A1"
+	(global_label "NMI_N"
 		(shape passive)
 		(at 204.47 50.8 0)
 		(fields_autoplaced yes)
@@ -7907,7 +7907,7 @@
 			)
 		)
 	)
-	(global_label "A5"
+	(global_label "A2"
 		(shape passive)
 		(at 204.47 53.34 0)
 		(fields_autoplaced yes)
@@ -7949,7 +7949,7 @@
 			)
 		)
 	)
-	(global_label "COE_N"
+	(global_label "BUSRQ_N"
 		(shape passive)
 		(at 204.47 58.42 0)
 		(fields_autoplaced yes)
@@ -7970,7 +7970,7 @@
 			)
 		)
 	)
-	(global_label "WAIT_N"
+	(global_label "WR_N"
 		(shape passive)
 		(at 204.47 60.96 0)
 		(fields_autoplaced yes)
@@ -7991,7 +7991,7 @@
 			)
 		)
 	)
-	(global_label "MREQ_N"
+	(global_label "COE_N"
 		(shape passive)
 		(at 204.47 63.5 0)
 		(fields_autoplaced yes)
@@ -8207,7 +8207,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D6"
+	(global_label "SRAM_D2"
 		(shape passive)
 		(at 256.54 50.8 180)
 		(fields_autoplaced yes)
@@ -8232,7 +8232,7 @@
 		(at 256.54 53.34)
 		(uuid "263bae9d-08e1-5bdf-9548-90e0e0c31ff8")
 	)
-	(global_label "SRAM_A19"
+	(global_label "SRAM_A20"
 		(shape passive)
 		(at 256.54 55.88 180)
 		(fields_autoplaced yes)
@@ -8253,7 +8253,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D4"
+	(global_label "SRAM_WE_N"
 		(shape passive)
 		(at 256.54 58.42 180)
 		(fields_autoplaced yes)
@@ -8274,7 +8274,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A17"
+	(global_label "SRAM_A4"
 		(shape passive)
 		(at 256.54 60.96 180)
 		(fields_autoplaced yes)
@@ -8295,7 +8295,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_WE_N"
+	(global_label "SRAM_A11"
 		(shape passive)
 		(at 256.54 63.5 180)
 		(fields_autoplaced yes)
@@ -8316,7 +8316,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A15"
+	(global_label "SRAM_D0"
 		(shape passive)
 		(at 256.54 66.04 180)
 		(fields_autoplaced yes)
@@ -8337,7 +8337,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A1"
+	(global_label "SRAM_A6"
 		(shape passive)
 		(at 256.54 68.58 180)
 		(fields_autoplaced yes)
@@ -8370,7 +8370,7 @@
 		(at 256.54 76.2)
 		(uuid "4cf2e9e7-bf2d-5547-ae7c-80a1594d2bbb")
 	)
-	(global_label "SRAM_CE_N"
+	(global_label "SRAM_D1"
 		(shape passive)
 		(at 256.54 78.74 180)
 		(fields_autoplaced yes)
@@ -8391,7 +8391,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D5"
+	(global_label "SRAM_D3"
 		(shape passive)
 		(at 302.26 45.72 0)
 		(fields_autoplaced yes)
@@ -8416,7 +8416,7 @@
 		(at 302.26 48.26)
 		(uuid "618a6f26-3985-5c34-a387-5ca75a08bc4f")
 	)
-	(global_label "SRAM_A4"
+	(global_label "SRAM_A7"
 		(shape passive)
 		(at 302.26 50.8 0)
 		(fields_autoplaced yes)
@@ -8445,7 +8445,7 @@
 		(at 302.26 55.88)
 		(uuid "427fbc94-d625-5142-825b-4f507090ce03")
 	)
-	(global_label "SRAM_A6"
+	(global_label "SRAM_A2"
 		(shape passive)
 		(at 302.26 58.42 0)
 		(fields_autoplaced yes)
@@ -8470,7 +8470,7 @@
 		(at 302.26 60.96)
 		(uuid "486112ac-1e63-52f6-8752-7ad0cafc27fa")
 	)
-	(global_label "SRAM_A10"
+	(global_label "SRAM_D5"
 		(shape passive)
 		(at 302.26 63.5 0)
 		(fields_autoplaced yes)
@@ -8491,7 +8491,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A13"
+	(global_label "SRAM_D4"
 		(shape passive)
 		(at 302.26 66.04 0)
 		(fields_autoplaced yes)
@@ -8512,7 +8512,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A2"
+	(global_label "SRAM_A16"
 		(shape passive)
 		(at 302.26 68.58 0)
 		(fields_autoplaced yes)
@@ -8533,7 +8533,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A11"
+	(global_label "SRAM_D6"
 		(shape passive)
 		(at 302.26 71.12 0)
 		(fields_autoplaced yes)
@@ -8554,7 +8554,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A16"
+	(global_label "SRAM_A15"
 		(shape passive)
 		(at 302.26 73.66 0)
 		(fields_autoplaced yes)
@@ -8575,7 +8575,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A7"
+	(global_label "SRAM_CE_N"
 		(shape passive)
 		(at 302.26 76.2 0)
 		(fields_autoplaced yes)
@@ -8739,7 +8739,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A20"
+	(global_label "SRAM_A9"
 		(shape passive)
 		(at 353.06 45.72 180)
 		(fields_autoplaced yes)
@@ -8760,7 +8760,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A8"
+	(global_label "SRAM_A19"
 		(shape passive)
 		(at 353.06 48.26 180)
 		(fields_autoplaced yes)
@@ -8781,7 +8781,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D3"
+	(global_label "SRAM_A18"
 		(shape passive)
 		(at 353.06 50.8 180)
 		(fields_autoplaced yes)
@@ -8802,7 +8802,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A0"
+	(global_label "SRAM_A1"
 		(shape passive)
 		(at 353.06 53.34 180)
 		(fields_autoplaced yes)
@@ -8823,7 +8823,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D0"
+	(global_label "SRAM_A14"
 		(shape passive)
 		(at 353.06 55.88 180)
 		(fields_autoplaced yes)
@@ -8852,7 +8852,7 @@
 		(at 353.06 60.96)
 		(uuid "fb597185-3a36-51ca-9de5-24590592b881")
 	)
-	(global_label "SRAM_A18"
+	(global_label "SRAM_A12"
 		(shape passive)
 		(at 353.06 63.5 180)
 		(fields_autoplaced yes)
@@ -8873,7 +8873,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A9"
+	(global_label "SRAM_A8"
 		(shape passive)
 		(at 353.06 66.04 180)
 		(fields_autoplaced yes)
@@ -8926,7 +8926,7 @@
 		(at 398.78 53.34)
 		(uuid "02a96b4c-a2c0-5fb2-848f-d6947af34e77")
 	)
-	(global_label "SRAM_OE_N"
+	(global_label "SRAM_A3"
 		(shape passive)
 		(at 398.78 55.88 0)
 		(fields_autoplaced yes)
@@ -8947,7 +8947,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A14"
+	(global_label "SRAM_A5"
 		(shape passive)
 		(at 398.78 58.42 0)
 		(fields_autoplaced yes)
@@ -8968,7 +8968,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A12"
+	(global_label "SRAM_A17"
 		(shape passive)
 		(at 398.78 60.96 0)
 		(fields_autoplaced yes)
@@ -8993,7 +8993,7 @@
 		(at 398.78 63.5)
 		(uuid "bf695751-fe55-56a3-a90a-bec42a763adb")
 	)
-	(global_label "SRAM_A3"
+	(global_label "SRAM_A0"
 		(shape passive)
 		(at 398.78 66.04 0)
 		(fields_autoplaced yes)
@@ -9014,7 +9014,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_A5"
+	(global_label "SRAM_A13"
 		(shape passive)
 		(at 398.78 68.58 0)
 		(fields_autoplaced yes)
@@ -9039,7 +9039,7 @@
 		(at 398.78 71.12)
 		(uuid "9b42f5a8-b817-5c55-815e-1762f9df9175")
 	)
-	(global_label "SRAM_D1"
+	(global_label "SRAM_A10"
 		(shape passive)
 		(at 398.78 73.66 0)
 		(fields_autoplaced yes)
@@ -9060,7 +9060,7 @@
 			)
 		)
 	)
-	(global_label "SRAM_D2"
+	(global_label "SRAM_OE_N"
 		(shape passive)
 		(at 398.78 76.2 0)
 		(fields_autoplaced yes)
@@ -9196,7 +9196,7 @@
 			)
 		)
 	)
-	(global_label "A13"
+	(global_label "A9"
 		(shape passive)
 		(at 450.85 45.72 180)
 		(fields_autoplaced yes)
@@ -9238,7 +9238,7 @@
 			)
 		)
 	)
-	(global_label "A11"
+	(global_label "A13"
 		(shape passive)
 		(at 450.85 50.8 180)
 		(fields_autoplaced yes)
@@ -9259,7 +9259,7 @@
 			)
 		)
 	)
-	(global_label "D3"
+	(global_label "D5"
 		(shape passive)
 		(at 450.85 53.34 180)
 		(fields_autoplaced yes)
@@ -9280,7 +9280,7 @@
 			)
 		)
 	)
-	(global_label "D2"
+	(global_label "D0"
 		(shape passive)
 		(at 450.85 55.88 180)
 		(fields_autoplaced yes)
@@ -9301,7 +9301,7 @@
 			)
 		)
 	)
-	(global_label "A12"
+	(global_label "A11"
 		(shape passive)
 		(at 450.85 58.42 180)
 		(fields_autoplaced yes)
@@ -9322,7 +9322,7 @@
 			)
 		)
 	)
-	(global_label "A9"
+	(global_label "A12"
 		(shape passive)
 		(at 450.85 60.96 180)
 		(fields_autoplaced yes)
@@ -9364,7 +9364,7 @@
 			)
 		)
 	)
-	(global_label "D6"
+	(global_label "D7"
 		(shape passive)
 		(at 450.85 66.04 180)
 		(fields_autoplaced yes)
@@ -9427,7 +9427,7 @@
 			)
 		)
 	)
-	(global_label "A8"
+	(global_label "A15"
 		(shape passive)
 		(at 496.57 50.8 0)
 		(fields_autoplaced yes)
@@ -9448,7 +9448,7 @@
 			)
 		)
 	)
-	(global_label "D5"
+	(global_label "D2"
 		(shape passive)
 		(at 496.57 53.34 0)
 		(fields_autoplaced yes)
@@ -9490,7 +9490,7 @@
 			)
 		)
 	)
-	(global_label "D7"
+	(global_label "D1"
 		(shape passive)
 		(at 496.57 58.42 0)
 		(fields_autoplaced yes)
@@ -9511,7 +9511,7 @@
 			)
 		)
 	)
-	(global_label "INT_N"
+	(global_label "SOE_N"
 		(shape passive)
 		(at 496.57 60.96 0)
 		(fields_autoplaced yes)

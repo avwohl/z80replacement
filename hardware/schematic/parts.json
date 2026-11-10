@@ -775,12 +775,12 @@
  },
  {
   "ref": "U5",
-  "value": "IS62WV20488FBLL-45BLI",
+  "value": "IS61WV20488FBLL-10BLI",
   "footprint": "z80r:ISSI_miniBGA-48_6x8mm_P0.75mm",
   "sheet": "sram",
-  "lib_id": "z80r:IS62WV20488FBLL",
+  "lib_id": "z80r:IS61WV20488FBLL",
   "owner": null,
-  "desc": "SRAM, 2 MB (2M x 8), 45 ns"
+  "desc": "SRAM, 2 MB (2M x 8), 10 ns"
  },
  {
   "ref": "R30",

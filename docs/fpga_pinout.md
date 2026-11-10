@@ -117,8 +117,18 @@ The FPGA turns 90° on the board (270° in KiCad):
 | 7 | row A, high y | A8–A14, D2–D7, /HALT, /INT, DDIR, /DOE |
 | 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A15, D0, D1, /M1, /RFSH, /BUSACK |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
-| 3 | low y | SRAM data D0–D7 and address A0–A9 |
-| 6 | high y | SRAM address A10–A20, /CE, /OE and /WE |
+| 3 | low y | SRAM A1, A2, A4, A6, A7, A10, A11, A13, A15, A16, A17, D1, D4–D7, /CE and /WE |
+| 6 | high y | SRAM A0, A3, A5, A8, A9, A12, A14, A18–A20, D0, D2, D3 and /OE |
+
+Banks 3 and 6 (10 November 2026, after the change to the IS61WV20488FBLL-10BLI,
+[sram.md](sram.md)): the pin swap ran again and moved the SRAM signals
+among the 32 balls of the two banks, with the new data balls of the part
+(65 balls of the FPGA have a new signal, the SRAM among them). The table
+rows for banks 3 and 6 are from that run. Older text of these two rows:
+bank 3 had the SRAM data D0–D7 and the address A0–A9, and bank 6 had the
+address A10–A20, /CE, /OE and /WE. The rows for the banks 0, 1, 2 and 7
+did not change, because each bank has the same set of signals; the
+balls inside the banks changed.
 
 The three rows above are the result of `pin_swap.py` of 10 November 2026, after the
 correction of the pin numbers of P1. Older text of these three rows (the

@@ -14,7 +14,7 @@ below against the data sheets. No layout exists yet.
 
 | File | Function |
 |---|---|
-| `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, the IS62WV20488FBLL (SRAM, ball map `SRAM_BALLS`), and the power symbols of the rails |
+| `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, the IS61WV20488FBLL (SRAM, ball map `SRAM_BALLS`), and the power symbols of the rails |
 | `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study; numbered counterclockwise seen from the F.Cu side, pin 1 at the bottom left at the J1 end, as on a DIP-40 seen from the top: [mechanical.md](mechanical.md), "Socket pins"), of the TPS259470 (TI RPW0010A), and of the SRAM (`ISSI_miniBGA-48_6x8mm_P0.75mm`) |
 | `make_sch.py` | Writes the project, the root sheet and five sheets, and `model.json` |
 | `check_sch.py` | Runs ERC and compares the netlist with the model and with the other sources |
@@ -63,7 +63,7 @@ nets on the USB side of the isolators end with `_U`, for example
 | Power | The two buck converters (3.3 V and 1.1 V), the 2.5 V LDO, the PWR_FLAGs |
 | Bus interface | The 40 socket pins, the six 74LVC4245A, the CLK buffer, the pull-ups |
 | FPGA | The nine units of the ECP5, the configuration flash, the 25 MHz oscillator, the LEDs, the decoupling |
-| SRAM | U5 (IS62WV20488FBLL-45BLI), the two pull-ups, the decoupling |
+| SRAM | U5 (IS61WV20488FBLL-10BLI), the two pull-ups, the decoupling |
 | USB side | The USB-C connector, the RP2354A, the 12 MHz oscillator, the isolators, the eFuse and the jumpers of the USB power option |
 
 ## Decisions in the model
@@ -74,12 +74,14 @@ nets on the USB side of the isolators end with `_U`, for example
   are on GND.
 - **Configuration.** CFG[2:0] = 010 (master SPI), with 10 kΩ resistors.
   PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
-- **SRAM.** U5 is the ISSI IS62WV20488FBLL-45BLI (LCSC C1352595): 2M x 8,
-  3.3 V, 45 ns, 48-ball mini BGA. The model connects these parts:
+- **SRAM.** U5 is the ISSI IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI):
+  2M x 8, 3.3 V, 10 ns, 48-ball mini BGA, one chip select. (History: until
+  10 November 2026 U5 was the IS62WV20488FBLL-45BLI with CS2 on +3V3.)
+  The model connects these parts:
   - A0 to A20 and I/O0 to I/O7 to the 32 SRAM balls of the FPGA
     (SRAM_A0 to SRAM_A20, SRAM_D0 to SRAM_D7)
-  - CS1# (SRAM_CE_N), OE# (SRAM_OE_N) and WE# (SRAM_WE_N) to the FPGA
-  - CS2 to +3V3
+  - CS# (SRAM_CE_N), OE# (SRAM_OE_N) and WE# (SRAM_WE_N) to the FPGA
+  - ball A6 has no connection (NC)
   - 10 kΩ pull-ups to +3V3 on SRAM_CE_N and SRAM_WE_N. The pull-ups hold
     the SRAM off while the FPGA configures.
   - decoupling: 2 × 100 nF and 1 µF on +3V3
@@ -113,6 +115,12 @@ Check these items against the data sheets before the layout:
    (SCAS375) for the 24-pin packages. Check them, and the footprint, against
    the Nexperia data sheet and the SOT815-1 drawing. TI marks pin 23 as "NC,
    VCCB". The model puts pin 23 on 3.3 V.
+   Done on 10 November 2026: the Nexperia data sheet (Rev. 15) and the
+   SOT815-1 drawing agree with the pin functions. They did not agree with
+   the footprint. `make_fp.py` now draws the land pattern of the package
+   drawing ([pcb.md](pcb.md), "The DHVQFN24 footprint (10 November 2026)").
+   Until then, every pad was one place off and the short-side pads were
+   0.5 mm apart.
 4. **TPS259470 footprint.** Done: `make_fp.py` draws
    `z80r:TI_VQFN-HR-10_2x2mm_P0.5mm` from the land pattern example of TI
    drawing 4225183/A (RPW0010A) in the TPS25947 data sheet (SLVSFC9C). The

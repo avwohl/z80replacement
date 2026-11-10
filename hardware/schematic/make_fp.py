@@ -20,7 +20,7 @@ The geometry is the geometry of hardware/placement_study/make_study.py:
 
   TI_VQFN-HR-10_2x2mm_P0.5mm          the TPS259470 (TI RPW0010A, drawing
                                       4225183/A)
-  ISSI_miniBGA-48_6x8mm_P0.75mm       the SRAM IS62WV20488FBLL: 6 x 8 balls
+  ISSI_miniBGA-48_6x8mm_P0.75mm       the SRAM IS61WV20488FBLL: 6 x 8 balls
                                       at 0.75 mm, 0.35 mm round pads (KiCad
                                       has the ball pattern only with a
                                       6 x 10 mm body)
@@ -82,18 +82,41 @@ def csfbga285():
 
 
 def dhvqfn24():
-    items, n = [], 1
+    """Nexperia SOT815-1 (DHVQFN24), 3.5 x 5.5 mm, long axis vertical, top view.
+    The lands are the reflow pattern of the package drawing: long-side lands
+    0.9 x 0.29 mm at 0.5 mm pitch, centres at x = +-1.8 mm; short-side lands
+    0.29 x 0.9 mm, centres at y = +-2.8 mm and 1.5 mm apart; centre land
+    2.0 x 4.0 mm.  Pin 1 is on the short side at the top left: pins 2 to 11 go
+    down the left side, 12 and 13 are on the bottom (left, right), 14 to 23 go
+    up the right side, 24 and 1 are on the top (right, left).  (Until
+    10 November 2026 the pads were one place off and the short-side pads
+    0.5 mm apart.)"""
+    items = []
+    items.append(smd("1", -0.75, -2.8, 0.29, 0.9))
     for k in range(10):
-        items.append(smd(str(n), -1.6, (k - 4.5) * 0.5, 0.7, 0.25)); n += 1
-    for k in range(2):
-        items.append(smd(str(n), (k - 0.5) * 0.5, 2.6, 0.25, 0.7)); n += 1
+        items.append(smd(str(k + 2), -1.8, (k - 4.5) * 0.5, 0.9, 0.29))
+    items.append(smd("12", -0.75, 2.8, 0.29, 0.9))
+    items.append(smd("13", 0.75, 2.8, 0.29, 0.9))
     for k in range(10):
-        items.append(smd(str(n), 1.6, (4.5 - k) * 0.5, 0.7, 0.25)); n += 1
-    for k in range(2):
-        items.append(smd(str(n), (0.5 - k) * 0.5, -2.6, 0.25, 0.7)); n += 1
-    items.append(smd("25", 0, 0, 2.0, 4.0))
+        items.append(smd(str(k + 14), 1.8, (4.5 - k) * 0.5, 0.9, 0.29))
+    items.append(smd("24", 0.75, -2.8, 0.29, 0.9))
+    # centre pad: the paste is reduced to about 50 % (margin ratio -0.29 on
+    # each side: 1.41 x 2.83 mm)
+    ep = ["pad", S.q("25"), "smd", "rect", ["at", 0, 0], ["size", 2.0, 4.0],
+          ["layers", S.q("F.Cu"), S.q("F.Paste"), S.q("F.Mask")],
+          ["solder_paste_margin_ratio", -0.29]]
+    items.append(ep)
+    # pin 1 mark on the fab layer: a triangle at the top left corner of the body
+    items.append(["fp_poly", ["pts", ["xy", -1.75, -2.75], ["xy", -1.25, -2.75], ["xy", -1.75, -2.25]],
+                  ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+                  ["layer", S.q("F.Fab")]])
+    # pin 1 dot on the silkscreen, outside the courtyard, beside pin 1 (the
+    # short end is too near the board edge for the parts at the east end)
+    items.append(["fp_circle", ["center", -2.7, -2.8], ["end", -2.6, -2.8],
+                  ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+                  ["layer", S.q("F.SilkS")]])
     return footprint("DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
-                     "Nexperia DHVQFN24 (SOT815-1), 3.5 x 5.5 mm, 0.5 mm pitch", "smd", items, 4.1, 6.1)
+                     "Nexperia DHVQFN24 (SOT815-1), 3.5 x 5.5 mm, 0.5 mm pitch", "smd", items, 4.7, 6.7)
 
 
 def socket_pins():
@@ -161,7 +184,7 @@ def minibga48():
             items.append(smd("%s%d" % (r, c + 1), (c - 2.5) * 0.75, (i - 3.5) * 0.75, 0.35, 0.35,
                              "circle"))
     return footprint("ISSI_miniBGA-48_6x8mm_P0.75mm",
-                     "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS62WV20488FBLL)", "smd",
+                     "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS61WV20488FBLL, IS62WV20488FBLL)", "smd",
                      items, 6.5, 8.5)
 
 

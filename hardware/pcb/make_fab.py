@@ -45,7 +45,7 @@ MPN = {
 # parts that PCBWay buys to a specification
 SPEC = {"D2": "LED, green, 0402, about 2 V at 1 mA", "D3": "LED, green, 0402, about 2 V at 1 mA"}
 MAKER = {"74LVC": "Nexperia", "LFE5U": "Lattice", "W25Q": "Winbond", "SiT8008": "SiTime",
-         "IS62WV": "ISSI", "TLV": "Texas Instruments", "TPS": "Texas Instruments",
+         "IS62WV": "ISSI", "IS61WV": "ISSI", "TLV": "Texas Instruments", "TPS": "Texas Instruments",
          "USB4105": "GCT", "USBLC6": "STMicroelectronics", "RP2354": "Raspberry Pi",
          "Si864": "Skyworks"}
 NOT_PARTS = ("JP", "TP")
