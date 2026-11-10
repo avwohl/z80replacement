@@ -11,7 +11,7 @@ BOOTSEL button, and the rules that keep each level available.
 | 0 | The RP2354A firmware (USB does not start) | The BOOTSEL button SW1 and the USB boot loader in the boot ROM | Hardware done |
 | 1 | An RP2354A firmware update | A/B firmware images with "try before you buy" (TBYB) | Firmware done, host test only |
 | 2 | The bitstream, the selector or a ROM slot in the flash U17 | JTAG through USB: openFPGALoader writes the flash | Works now (test on the board) |
-| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Firmware done, host test only. Gateware (the emergency bitstream) to do |
+| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Firmware done, host test only. Emergency bitstream done (simulation test and a check of the pads after place and route, no board test) |
 
 ## Level 0: the BOOTSEL button
 
@@ -127,8 +127,9 @@ bitstream to read a button. Thus the safe mode uses JTAG from the RP2354A:
 2. It erases the FPGA configuration through JTAG. The bus outputs go off
    immediately.
 3. It loads an emergency bitstream directly into the FPGA SRAM. This
-   bitstream does not come from the flash U17. It has a small monitor ROM
-   and the flash programming path.
+   bitstream does not come from the flash U17. It keeps the bus off and the
+   JTAG path alive, so the flash programming path of level 2 stays open
+   ([safe_bitstream.md](safe_bitstream.md)).
 
 ### How the firmware does it
 
@@ -170,9 +171,11 @@ makes the image from a compressed bitstream (`ecppack --compress`). The
 LFE5U-85F has a bitstream of about 2.4 MB without compression, so you
 must compress the emergency bitstream to fit in the 1 MB partition.
 
-Not done: the emergency bitstream itself (gateware). Also not done:
-the load of the image into the partition, and the test of the JTAG
-sequence on a real ECP5. The host test uses a model of the ECP5.
+The emergency bitstream is `gateware/top/z80r_safe.sv`
+([safe_bitstream.md](safe_bitstream.md)): it is 282 kB (281880 bytes) for the 85F, so it
+fits in the partition. Not done: the load of the image into the partition
+of a real module, and the test of the JTAG sequence on a real ECP5. The host
+test uses a model of the ECP5, and the gateware test is a simulation with a check of the pads after place and route.
 
 A first stage in the flash (a small bitstream at address 0 that only
 selects the main image or the emergency image and jumps to it, as on the
@@ -209,6 +212,12 @@ record.
 - Level 3 gave the trigger as "SW1 pushed for 5 s, or a USB command" with no
   firmware. The firmware has both triggers now. The USB command is a break
   on the console port.
+- 2026-11-10: Level 3 said that the emergency bitstream "has a small monitor
+  ROM and the flash programming path", and "Not done: the emergency bitstream
+  itself (gateware)". The bitstream has no monitor ROM and no Z80 core: level
+  2 does the flash programming through the SPI pass-through of the JTAG port,
+  and the bitstream keeps that path free. The bitstream is done (simulation
+  test only).
 - The summary table gave level 1 as "Firmware to do" and level 3 as
   "Gateware and firmware to do". The table now says what is done.
 
