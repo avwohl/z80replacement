@@ -92,6 +92,20 @@ the result.
      Fixed in [pcb.md](pcb.md), "Order remarks for PCBWay", remark 2.
 
    After the fix, do this review again.
+
+   Second review (10 November 2026), on the corrected board: no blocker.
+   - A check of each Z80 signal found the correct path from the socket
+     pin through one translator to the FPGA ball, the LPF and the port of
+     `z80r_top.sv` (38 signals, +5V on pin 11, GND on pin 29). The
+     translator directions, the OE nets and the IO types agree.
+   - The ERC has only the 12 known warnings. The schematic and the board
+     have the same nets. Each power pin of a translator has a capacitor
+     within 1.3 mm.
+   - Fixed: the order remarks now give 52 through vias (not 54), and
+     remark 11 gives the pin 1 position of each IC with no silkscreen
+     mark.
+   - Accepted: some 0201 parts and the pads of JP2 are up to 0.1 mm under
+     the edge of the header body. Check the fit with a sample header.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
@@ -165,7 +179,12 @@ These items do not stop the order of the boards:
   "try before you buy" ([recovery.md](recovery.md)). The firmware is done
   (10 November 2026, 194 host test checks). Still to do: the emergency
   bitstream for the flash partition `safe_bitstream`, and tests of the
-  safe mode and of an A/B update on the real board.
+  safe mode and of an A/B update on the real board. The emergency
+  bitstream is done (10 November 2026, [safe_bitstream.md](safe_bitstream.md)):
+  `make safe` in `gateware/top` makes the images for the 85F (281892
+  bytes) and the 12F, and a check of the routed pads makes sure that
+  the bus pins float or stay high. Still to do: the tests on the real
+  board.
 - Gateware: the bus clock is 16.7 MHz. The target is 20 MHz. After the
   Z80 control port and the new pin assignment (10 November 2026), the mean
   of five seeds is 17.6 MHz.
