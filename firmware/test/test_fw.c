@@ -14,6 +14,12 @@
 //      a command in two parts; no ER1 scan while DirtyJTAG is active, and
 //      the debug port again after the idle time
 //   5. DONE low: no ER1 scans until DONE is high
+//   6. the pull-up of GPIO 13 (EFUSE_FLT_N)
+//   7. the safe mode: the SW1 and USB trigger, the image check, the JTAG
+//      sequence on the model (erase, load, DONE), the bad cases
+//   8. TBYB: the buy decision
+//   9. the last IDCODE probe (the TBYB self-test input), and its age
+//  10. the decode of the partition location word
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +28,8 @@
 #include "../src/djtag.h"
 #include "../src/er1.h"
 #include "../src/hal.h"
+#include "../src/safe.h"
+#include "../src/tbyb.h"
 #include "../src/tap.h"
 #include "model.h"
 
@@ -252,6 +260,335 @@ static void test_core_reset(void)
     test_echo(100, "echo after a /CORE_RESET pulse");
 }
 
+// ------------------------------------------------------- the pull-up of GPIO 13
+static void test_board(void)
+{
+    CHECK(!model.flt_pullup, "pull-up on before hal_board_init");
+    hal_board_init();
+    CHECK(model.flt_pullup, "hal_board_init did not turn on the pull-up of GPIO 13");
+    CHECK(PIN_EFUSE_FLT_N == 13 && PIN_EFUSE_EN == 12, "eFuse GPIO numbers");
+    model.flt_pin_low = false;
+    CHECK(!hal_efuse_fault(), "fault reported with the pin high");
+    model.flt_pin_low = true;
+    CHECK(hal_efuse_fault(), "no fault reported with the pin low");
+    model.flt_pin_low = false;
+}
+
+// ------------------------------------------------------------- the safe mode
+static void test_safe_trigger(void)
+{
+    safe_trig_t t;
+    uint64_t now = 1000000;
+
+    // SW1 pushed at the start: release first
+    safe_trig_init(&t);
+    CHECK(!safe_trig_update(&t, now, true, false), "start with SW1 down");
+    CHECK(!safe_trig_update(&t, now + 2 * SAFE_HOLD_US, true, false),
+          "SW1 held from the start gave a start");
+    safe_trig_update(&t, now + 3 * SAFE_HOLD_US, false, false);
+
+    // a push of exactly SAFE_HOLD_US
+    now += 10000000;
+    CHECK(!safe_trig_update(&t, now, true, false), "start of the push");
+    CHECK(!safe_trig_update(&t, now + SAFE_HOLD_US - 1, true, false),
+          "start 1 us early");
+    CHECK(safe_trig_update(&t, now + SAFE_HOLD_US, true, false),
+          "no start after SAFE_HOLD_US");
+    // one push, one start
+    CHECK(!safe_trig_update(&t, now + 3 * SAFE_HOLD_US, true, false),
+          "second start with no release");
+    // a release restarts the time
+    now += 20000000;
+    safe_trig_update(&t, now, false, false);
+    safe_trig_update(&t, now + 10, true, false);
+    safe_trig_update(&t, now + 4000000, true, false);
+    safe_trig_update(&t, now + 4000010, false, false);     // release at 4 s
+    safe_trig_update(&t, now + 4000020, true, false);      // push again
+    CHECK(!safe_trig_update(&t, now + 4000020 + SAFE_HOLD_US - 1, true, false),
+          "the time did not restart after a release");
+    CHECK(safe_trig_update(&t, now + 4000020 + SAFE_HOLD_US, true, false),
+          "no start after the second push");
+    // the USB command starts at once, with SW1 up or down
+    CHECK(safe_trig_update(&t, now, false, true), "no start for the USB command");
+    CHECK(safe_trig_update(&t, now, true, true), "no start for the USB command (SW1 down)");
+}
+
+static uint8_t simg[SAFE_HDR_LEN + 20000];
+
+static void put_le32(uint8_t *p, uint32_t v)
+{
+    for (int i = 0; i < 4; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
+}
+
+static size_t make_image(size_t n)
+{
+    uint32_t x = 7;
+    for (size_t i = 0; i < n; i++) {
+        x = x * 1664525u + 1013904223u;
+        simg[SAFE_HDR_LEN + i] = (uint8_t)(x >> 24);
+    }
+    memcpy(simg, "Z80E", 4);
+    put_le32(simg + 4, (uint32_t)n);
+    put_le32(simg + 8, safe_crc32(simg + SAFE_HDR_LEN, n));
+    return SAFE_HDR_LEN + n;
+}
+
+static int yields;
+static void yield_cb(void) { yields++; }
+
+static void test_safe_image(void)
+{
+    CHECK(safe_crc32((const uint8_t *)"123456789", 9) == 0xCBF43926u, "CRC-32 check value");
+    size_t total = make_image(10000);
+    const uint8_t *d;
+    size_t len;
+    CHECK(safe_image_check(simg, total, &d, &len) && len == 10000 &&
+          d == simg + SAFE_HDR_LEN, "good image rejected");
+    CHECK(safe_image_check(simg, total + 5000, &d, &len), "good image in a larger partition");
+    CHECK(!safe_image_check(NULL, 100, &d, &len), "NULL image");
+    CHECK(!safe_image_check(simg, 8, &d, &len), "short image");
+    CHECK(!safe_image_check(simg, total - 1, &d, &len), "truncated image");
+    simg[100] ^= 1;
+    CHECK(!safe_image_check(simg, total, &d, &len), "bad CRC accepted");
+    simg[100] ^= 1;
+    simg[0] = 'X';
+    CHECK(!safe_image_check(simg, total, &d, &len), "bad magic accepted");
+    simg[0] = 'Z';
+    put_le32(simg + 4, 0);
+    CHECK(!safe_image_check(simg, total, &d, &len), "length 0 accepted");
+}
+
+static void test_safe_run(void)
+{
+    size_t total = make_image(10000);
+    uint32_t crc = safe_crc32(simg + SAFE_HDR_LEN, 10000);
+
+    // good image: erase, load, DONE, the bus outputs on again
+    model_reset();
+    model.accept_len = 10000;
+    model.accept_crc = crc;
+    yields = 0;
+    uint64_t t0 = model_now_ns();
+    safe_result_t r = safe_run(simg, total, yield_cb);
+    CHECK(r == SAFE_OK, "safe_run result %d, not OK", r);
+    CHECK(model.erases == 1, "erase count %u", (unsigned)model.erases);
+    CHECK(model.load_bytes == 10000, "loaded %llu bytes", (unsigned long long)model.load_bytes);
+    CHECK(model.load_crc == crc, "CRC of the loaded stream differs");
+    CHECK(model.done && model.bus_on, "FPGA does not run after the load");
+    CHECK(!model.isc_enabled, "ISC mode left on");
+    CHECK(yields == 3, "yield called %d times, expected 3", yields);
+    CHECK(model_now_ns() > t0, "no time passed");
+
+    // the erase waits for the busy flag
+    model_reset();
+    model.accept_len = 10000;
+    model.accept_crc = crc;
+    model.erase_busy_polls = 50;
+    CHECK(safe_run(simg, total, NULL) == SAFE_OK, "slow erase failed");
+
+    // no power: nothing done
+    model_reset();
+    model.powered = false;
+    CHECK(safe_run(simg, total, NULL) == SAFE_NO_POWER, "no power not reported");
+    CHECK(model.erases == 0, "erase with no power");
+
+    // bad image: the FPGA is not touched and runs as before
+    model_reset();
+    simg[SAFE_HDR_LEN + 5] ^= 0x10;
+    uint64_t tck0 = model_now_ns();
+    r = safe_run(simg, total, NULL);
+    simg[SAFE_HDR_LEN + 5] ^= 0x10;
+    CHECK(r == SAFE_BAD_IMAGE, "bad image result %d", r);
+    CHECK(model.erases == 0 && model.done && model.bus_on && !model.isc_enabled,
+          "FPGA touched by a bad image");
+    CHECK(model.load_bytes == 0, "bytes loaded from a bad image");
+    CHECK(model_now_ns() == tck0, "JTAG used for a bad image");
+
+    // bad magic and bad length: the same
+    model_reset();
+    simg[0] = 'X';
+    r = safe_run(simg, total, NULL);
+    simg[0] = 'Z';
+    CHECK(r == SAFE_BAD_IMAGE && model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched by an image with bad magic");
+    model_reset();
+    CHECK(safe_run(simg, SAFE_HDR_LEN + 100, NULL) == SAFE_BAD_IMAGE &&
+          model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched by a truncated image");
+
+    // no partition at all
+    model_reset();
+    CHECK(safe_run(NULL, 0, NULL) == SAFE_BAD_IMAGE, "NULL image result");
+    CHECK(model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched with no image");
+
+    // the FPGA does not start (the model wants another stream)
+    model_reset();
+    model.accept_len = 9999;
+    model.accept_crc = crc;
+    CHECK(safe_run(simg, total, NULL) == SAFE_LOAD_FAILED, "failed load not reported");
+    CHECK(!model.done && !model.bus_on, "FPGA runs after a failed load");
+
+    // the debug port works again after the safe mode
+    model_reset();
+    model.accept_len = 10000;
+    model.accept_crc = crc;
+    er1_init(&io);
+    CHECK(safe_run(simg, total, NULL) == SAFE_OK, "safe run before echo");
+    er1_init(&io);
+    run_us(3000);
+    CHECK(er1_ready(), "ER1 not ready after the safe mode");
+    test_echo(100, "echo after the safe mode");
+}
+
+// ----------------------------------------------------------------------- TBYB
+static void test_tbyb(void)
+{
+    tbyb_t t;
+    uint64_t now = 500000;
+
+    tbyb_init(&t);
+    // USB only: no buy
+    for (int i = 0; i < 30; i++, now += 100000)
+        CHECK(tbyb_update(&t, now, true, false) == TBYB_WAIT, "buy with no IDCODE");
+    // IDCODE only: no buy
+    for (int i = 0; i < 30; i++, now += 100000)
+        CHECK(tbyb_update(&t, now, false, true) == TBYB_WAIT, "buy with no USB");
+    // both: buy after TBYB_HOLD_US
+    CHECK(tbyb_update(&t, now, true, true) == TBYB_WAIT, "buy at once");
+    CHECK(tbyb_update(&t, now + TBYB_HOLD_US - 1, true, true) == TBYB_WAIT,
+          "buy 1 us early");
+    // a loss in between restarts the time
+    CHECK(tbyb_update(&t, now + TBYB_HOLD_US, true, false) == TBYB_WAIT, "loss ignored");
+    CHECK(tbyb_update(&t, now + TBYB_HOLD_US + 10, true, true) == TBYB_WAIT, "restart");
+    now += TBYB_HOLD_US + 10;
+    CHECK(tbyb_update(&t, now + TBYB_HOLD_US - 1, true, true) == TBYB_WAIT,
+          "time did not restart");
+    CHECK(tbyb_update(&t, now + TBYB_HOLD_US, true, true) == TBYB_BUY, "no buy");
+    tbyb_result(&t, 0);
+    CHECK(tbyb_update(&t, now + 10 * TBYB_HOLD_US, true, true) == TBYB_DONE, "not done");
+    CHECK(tbyb_update(&t, now + 11 * TBYB_HOLD_US, false, false) == TBYB_DONE,
+          "done state lost");
+
+    // a failing explicit_buy: TBYB_MAX_TRIES tries, then wait for the reset
+    tbyb_init(&t);
+    now = 0;
+    int buys = 0;
+    for (int i = 0; i < 100; i++, now += TBYB_HOLD_US / 2) {
+        if (tbyb_update(&t, now, true, true) == TBYB_BUY) {
+            buys++;
+            tbyb_result(&t, -1);
+        }
+    }
+    CHECK(buys == TBYB_MAX_TRIES, "%d buy tries, expected %d", buys, TBYB_MAX_TRIES);
+    CHECK(tbyb_update(&t, now, true, true) == TBYB_FAILED, "no FAILED state");
+
+    // hal_explicit_buy goes to the ROM call
+    model.buys = 0;
+    model.buy_rc = 0;
+    CHECK(hal_explicit_buy() == 0 && model.buys == 1, "hal_explicit_buy");
+}
+
+static void test_idcode_ok(void)
+{
+    model_reset();
+    er1_init(&io);
+    CHECK(!er1_idcode_ok(), "IDCODE ok before the first probe");
+    run_us(3000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok with power");
+    model.powered = false;
+    run_us(3000000);
+    CHECK(!er1_idcode_ok(), "IDCODE ok with no power");
+    model.powered = true;
+    run_us(3000000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok after power returns");
+}
+
+// The location word of a partition from the boot ROM (boot/picobin.h):
+// FIRST_SECTOR bits 0 to 12, LAST_SECTOR bits 13 to 25, permissions 26 to 31.
+static void test_part_decode(void)
+{
+    uint32_t first, n;
+    CHECK(safe_part_decode(0x00000000u, &first, &n) && first == 0 && n == 1,
+          "location 0");
+    // first 0x123, last 0x1a5, permissions bits set
+    uint32_t w = 0x123u | (0x1a5u << 13) | (0x3fu << 26);
+    CHECK(safe_part_decode(w, &first, &n) && first == 0x123 && n == 0x1a5 - 0x123 + 1,
+          "location %08x: first %x count %x", (unsigned)w, (unsigned)first, (unsigned)n);
+    // a 1 MB partition at 4 MB: sectors 1024 to 1279
+    w = 1024u | (1279u << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 1024 && n == 256,
+          "1 MB partition: first %u count %u", (unsigned)first, (unsigned)n);
+    // the largest values
+    w = 0x1fffu | (0x1fffu << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 0x1fff && n == 1, "largest sectors");
+    // last before first
+    w = 10u | (9u << 13);
+    CHECK(!safe_part_decode(w, &first, &n), "last before first accepted");
+    // the old wrong decode (16-bit halves) would give other numbers here
+    w = 5u | (6u << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 5 && n == 2, "5..6");
+}
+
+// The buy decision reads a fresh IDCODE.
+static void test_idcode_fresh(void)
+{
+    // data streams without a gap and the power goes away: the old value of
+    // id_ok must not stay
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok at the start");
+    model.powered = false;
+    uint64_t end = hal_time_us() + 3000000;
+    while (hal_time_us() < end) {
+        if (h_out_pos == h_out_n)
+            h_out_pos = h_out_n = 0;
+        while (h_out_n + 32 <= sizeof(h_out))
+            h_out[h_out_n++] = 0x11;
+        er1_task();
+        model_advance_ns(10000);
+    }
+    CHECK(er1_idcode_ok() == false, "stale IDCODE ok while data streams");
+    h_out_n = h_out_pos = h_in_n = 0;
+
+    // the same, and the buy decision: no buy
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    tbyb_t t;
+    tbyb_init(&t);
+    uint64_t now = hal_time_us();
+    CHECK(tbyb_update(&t, now, true, er1_idcode_ok()) == TBYB_WAIT, "first");
+    model.powered = false;
+    end = now + 3 * TBYB_HOLD_US;
+    int buys = 0;
+    while (hal_time_us() < end) {
+        if (h_out_pos == h_out_n)
+            h_out_pos = h_out_n = 0;
+        while (h_out_n + 32 <= sizeof(h_out))
+            h_out[h_out_n++] = 0x11;
+        er1_task();
+        model_advance_ns(10000);
+        if (tbyb_update(&t, hal_time_us(), true, er1_idcode_ok()) == TBYB_BUY)
+            buys++;
+    }
+    CHECK(buys == 0, "%d buys with no IDCODE while data streams", buys);
+    h_out_n = h_out_pos = h_in_n = 0;
+
+    // DirtyJTAG has the pins: no IDCODE ok
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok before DirtyJTAG");
+    dj_tms(0x1F, 5);
+    CHECK(djtag_active(), "DirtyJTAG not active");
+    CHECK(!er1_idcode_ok(), "IDCODE ok while DirtyJTAG is active");
+    run_us(DJTAG_IDLE_US + 600000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok after DirtyJTAG");
+}
+
 int main(void)
 {
     srand(12345);
@@ -275,6 +612,14 @@ int main(void)
     test_done();
     test_djtag();
     test_core_reset();
+    test_board();
+    test_safe_trigger();
+    test_safe_image();
+    test_safe_run();
+    test_tbyb();
+    test_idcode_ok();
+    test_part_decode();
+    test_idcode_fresh();
 
     printf("test_fw: %d checks, %d failures\n", checks, fails);
     printf("%s\n", fails ? "FAIL" : "PASS");

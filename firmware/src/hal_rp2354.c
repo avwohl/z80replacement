@@ -5,12 +5,25 @@
 
 #include "hal.h"
 #include "board.h"
+#include "safe.h"
 #include "hardware/clocks.h"
 #include "hardware/gpio.h"
 #include "hardware/sync.h"
+#include "hardware/structs/ioqspi.h"
+#include "hardware/structs/sio.h"
+#include "hardware/regs/addressmap.h"
+#include "pico/bootrom.h"
 #include "pico/time.h"
+#include "boot/picobin.h"
 
 static uint32_t half_cycles;
+
+// safe_part_decode() must use the layout of the SDK.
+_Static_assert(SAFE_LOC_SECTOR_MASK == PICOBIN_PARTITION_LOCATION_FIRST_SECTOR_BITS &&
+               SAFE_LOC_LAST_LSB == PICOBIN_PARTITION_LOCATION_LAST_SECTOR_LSB &&
+               (SAFE_LOC_SECTOR_MASK << SAFE_LOC_LAST_LSB) ==
+                   PICOBIN_PARTITION_LOCATION_LAST_SECTOR_BITS,
+               "partition location layout differs from boot/picobin.h");
 
 void hal_jtag_init(void)
 {
@@ -55,6 +68,69 @@ uint32_t hal_set_tck_khz(uint32_t khz)
 void hal_half_period(void)
 {
     busy_wait_at_least_cycles(half_cycles);
+}
+
+void hal_board_init(void)
+{
+    // EFUSE_FLT_N is open-drain and the board has no pull-up for it.
+    gpio_init(PIN_EFUSE_FLT_N);
+    gpio_set_dir(PIN_EFUSE_FLT_N, GPIO_IN);
+    gpio_pull_up(PIN_EFUSE_FLT_N);
+}
+
+bool hal_efuse_fault(void)
+{
+    return !gpio_get(PIN_EFUSE_FLT_N);
+}
+
+// SW1 pulls QSPI_SS to ground through 1 kOhm.  The pin is the chip select of
+// the flash, so the code overrides the output enable for a short time, in RAM
+// with the interrupts off (the method of pico-examples picoboard/button).
+bool __no_inline_not_in_flash_func(hal_sw1_down)(void)
+{
+    const uint cs = 1;
+    uint32_t flags = save_and_disable_interrupts();
+    hw_write_masked(&ioqspi_hw->io[cs].ctrl,
+                    GPIO_OVERRIDE_LOW << IO_QSPI_GPIO_QSPI_SS_CTRL_OEOVER_LSB,
+                    IO_QSPI_GPIO_QSPI_SS_CTRL_OEOVER_BITS);
+    for (volatile int i = 0; i < 1000; ++i)
+        ;
+    bool down = !(sio_hw->gpio_hi_in & SIO_GPIO_HI_IN_QSPI_CSN_BITS);
+    hw_write_masked(&ioqspi_hw->io[cs].ctrl,
+                    GPIO_OVERRIDE_NORMAL << IO_QSPI_GPIO_QSPI_SS_CTRL_OEOVER_LSB,
+                    IO_QSPI_GPIO_QSPI_SS_CTRL_OEOVER_BITS);
+    restore_interrupts(flags);
+    return down;
+}
+
+void hal_delay_us(uint32_t us)
+{
+    busy_wait_us(us);
+}
+
+bool hal_safe_image(const uint8_t **p, uint32_t *max)
+{
+    uint32_t info[8];
+    int n = rom_get_partition_table_info(
+        info, 8,
+        PT_INFO_PARTITION_LOCATION_AND_FLAGS | PT_INFO_SINGLE_PARTITION |
+            ((uint32_t)SAFE_PART_ID << 24));
+    if (n < 3)
+        return false;
+    // info[0] = the flags that the ROM supplied, info[1] = the location word
+    // (first and last sector, 4 kB each), info[2] = the flags of the partition
+    uint32_t first, count;
+    if (!safe_part_decode(info[1], &first, &count))
+        return false;
+    *p = (const uint8_t *)(XIP_BASE + first * 4096u);
+    *max = count * 4096u;
+    return true;
+}
+
+int hal_explicit_buy(void)
+{
+    static uint8_t scratch[4096] __attribute__((aligned(4)));
+    return rom_explicit_buy(scratch, sizeof(scratch));
 }
 
 uint64_t hal_time_us(void)

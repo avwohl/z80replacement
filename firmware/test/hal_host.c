@@ -29,6 +29,26 @@ static const uint8_t next_state[16][2] = {
 };
 
 #define IR_IDCODE 0xE0
+#define IR_ISC_ENABLE  0xC6
+#define IR_ISC_DISABLE 0x26
+#define IR_ISC_ERASE   0x0E
+#define IR_INIT_ADDR   0x46
+#define IR_BURST       0x7A
+#define IR_CHECK_BUSY  0xF0
+
+static int busy_left;
+static bool inited;
+static uint32_t crc_run;
+static uint8_t burst_byte;
+static int burst_bits;
+
+static uint32_t crc_update(uint32_t c, uint8_t b)
+{
+    c ^= b;
+    for (int i = 0; i < 8; i++)
+        c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1u)));
+    return c;
+}
 
 static int state;
 static uint8_t ir, ir_sr;
@@ -52,6 +72,20 @@ void model_reset(void)
     model.done = true;
     model.take_ppm = 300000;
     model.er1_scans = model.rejects = model.tap_resets = 0;
+    model.core_resets = 0;
+    model.flt_pullup = model.flt_pin_low = model.sw1_down = false;
+    model.bus_on = true;
+    model.isc_enabled = false;
+    model.erases = 0;
+    model.erase_busy_polls = 3;
+    model.load_bytes = 0;
+    model.load_crc = 0;
+    model.accept_len = 0;
+    model.accept_crc = 0;
+    model.buys = 0;
+    model.buy_rc = 0;
+    busy_left = 0;
+    inited = false;
     state = TLR;
     ir = IR_IDCODE;
     host_full = sticky = rj_cap = fv_cap = fpga_full = false;
@@ -99,8 +133,10 @@ static void dr_select(void)
         dr_len = 10;
     else if (ir == IR_IDCODE)
         dr_len = 32;
+    else if (ir == IR_ISC_ENABLE || ir == IR_ISC_ERASE || ir == IR_INIT_ADDR)
+        dr_len = 8;
     else
-        dr_len = 1;     // BYPASS
+        dr_len = 1;     // BYPASS, CHECK_BUSY
 }
 
 static void rising_edge(void)
@@ -121,14 +157,46 @@ static void rising_edge(void)
                     (fv_cap ? fpga_byte : 0x00);
         } else if (ir == IR_IDCODE) {
             dr_sr = MODEL_IDCODE;
+        } else if (ir == IR_CHECK_BUSY) {
+            dr_sr = busy_left > 0;
+            if (busy_left > 0)
+                busy_left--;
         } else {
             dr_sr = 0;
         }
         break;
     case SH_DR:
+        if (ir == IR_BURST) {
+            // the stream: bytes with the most significant bit first
+            if (inited && model.isc_enabled) {
+                burst_byte = (uint8_t)((burst_byte << 1) | pin_tdi);
+                if (++burst_bits == 8) {
+                    crc_run = crc_update(crc_run, burst_byte);
+                    model.load_bytes++;
+                    burst_bits = 0;
+                }
+            }
+            break;
+        }
         dr_sr = (dr_sr >> 1) | ((uint64_t)pin_tdi << (dr_len - 1));
         break;
     case UPD_DR:
+        if (ir == IR_ISC_ERASE) {
+            if (model.isc_enabled && (dr_sr & 0xFF) == 0x01) {
+                model.erases++;
+                model.done = false;
+                model.bus_on = false;
+                busy_left = (int)model.erase_busy_polls;
+                inited = false;
+            }
+        } else if (ir == IR_INIT_ADDR) {
+            inited = model.isc_enabled && !model.done;
+            model.load_bytes = 0;
+            crc_run = 0xFFFFFFFFu;
+            burst_bits = 0;
+        } else if (ir == IR_BURST) {
+            model.load_crc = ~crc_run;
+        }
         if (ir == ECP5_IR_ER1) {
             model.er1_scans++;
             bool hv = (dr_sr >> 8) & 1;
@@ -156,6 +224,18 @@ static void rising_edge(void)
         break;
     case UPD_IR:
         ir = ir_sr;
+        if (ir == IR_ISC_ENABLE) {
+            model.isc_enabled = true;
+        } else if (ir == IR_ISC_DISABLE) {
+            model.isc_enabled = false;
+            // the FPGA starts when it has the whole stream, and only that
+            if (inited && model.load_bytes == model.accept_len &&
+                model.load_crc == model.accept_crc && model.accept_len) {
+                model.done = true;
+                model.bus_on = true;
+            }
+            inited = false;
+        }
         break;
     }
     int before = state;
@@ -173,6 +253,13 @@ static void falling_edge(void)
 }
 
 void hal_jtag_init(void) {}
+
+void hal_board_init(void) { model.flt_pullup = true; }
+bool hal_efuse_fault(void) { return model.flt_pin_low; }
+bool hal_sw1_down(void) { return model.sw1_down; }
+void hal_delay_us(uint32_t us) { model_advance_ns((uint64_t)us * 1000); }
+bool hal_safe_image(const uint8_t **p, uint32_t *max) { (void)p; (void)max; return false; }
+int hal_explicit_buy(void) { model.buys++; return model.buy_rc; }
 
 void hal_tck(bool v)
 {

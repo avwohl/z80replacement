@@ -23,6 +23,13 @@ void tap_reset_to_idle(void);
 void tap_ir_scan(uint64_t in, int n, uint64_t *out);
 void tap_dr_scan(uint64_t in, int n, uint64_t *out);
 
+// From Run-Test/Idle, shift n bytes through DR with the most significant bit
+// of each byte first (the order of the ECP5 bitstream).  Call it with
+// last = false for each part and with last = true for the last part: the last
+// bit then leaves Shift-DR, and the TAP goes through Update to Run-Test/Idle.
+// The first call enters Shift-DR.
+void tap_dr_stream(const uint8_t *buf, uint32_t n, bool first, bool last);
+
 // The IDCODE: a TAP reset makes IDCODE the data register of the ECP5.
 uint32_t tap_read_idcode(void);
 

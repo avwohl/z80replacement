@@ -46,4 +46,8 @@ void er1_task(void);
 // For tests and status: true when ER1 is loaded and the scans run.
 bool er1_ready(void);
 
+// True when the last probe read a valid IDCODE (the JTAG path to the FPGA
+// works).  The TBYB self-test uses it.
+bool er1_idcode_ok(void);
+
 #endif

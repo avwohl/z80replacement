@@ -25,6 +25,8 @@ add_executable(z80r_usb
     src/tap.c
     src/djtag.c
     src/er1.c
+    src/safe.c
+    src/tbyb.c
     src/console.c
     src/usb_descriptors.c
 )
@@ -34,9 +36,19 @@ target_link_libraries(z80r_usb
     pico_stdlib
     pico_unique_id
     pico_bootrom
+    pico_flash
+    hardware_flash
     hardware_uart
     tinyusb_device
 )
+# A/B images with try before you buy (docs/recovery.md, level 1).  The
+# partition table is in the first 4 kB of the flash.  -DZ80R_TBYB=ON marks the
+# image as TBYB: use it for the update image that goes into the other partition.
+pico_embed_pt_in_binary(z80r_usb ${CMAKE_CURRENT_LIST_DIR}/partition_table.json)
+option(Z80R_TBYB "mark the image as try before you buy" OFF)
+if (Z80R_TBYB)
+    target_compile_definitions(z80r_usb PRIVATE PICO_CRT0_IMAGE_TYPE_TBYB=1)
+endif()
 pico_enable_stdio_usb(z80r_usb 0)
 pico_enable_stdio_uart(z80r_usb 0)
 pico_add_extra_outputs(z80r_usb)
