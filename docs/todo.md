@@ -67,6 +67,9 @@ the result.
    schematic, the power, the footprints and the fab files. A second
    reviewer checks each problem that a review finds.
 6. Update the totals in [cost.md](cost.md).
+   Status (10 November 2026): the parts total and the summary have the
+   SRAM, with a price range. Do the item again when the SRAM part is
+   selected and the 8-layer PCB quote is available.
 7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
    HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
    The owner of the project sends the quote form and the order.

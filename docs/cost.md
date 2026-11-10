@@ -13,11 +13,18 @@ again before an order.
 
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
-| Parts | $114 | $110 | $45 | $44 |
+| Parts | about $100 to $105 | about $96 to $100 | $45 | $44 |
 | PCB, HDI (6-layer quote; the board now has 8 layers) | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $235** | **about $133** | **about $166** | **about $67** |
-| **Total for the order** | **about $1,175** | **about $6,650** | **about $830** | **about $3,350** |
+| **Total per board** | **about $225** | **about $121** | **about $166** | **about $67** |
+| **Total for the order** | **about $1,125** | **about $6,050** | **about $830** | **about $3,350** |
+
+The parts line of the full version has a range, because the SRAM price
+is not known: the SRAM has no stock ([sram.md](sram.md), "Stock and
+replacements"). The PCB line is still the 6-layer quote. Get an 8-layer
+HDI quote before the order. Until 10 November 2026, the summary had the
+estimate from before the SRAM change: full version $114 and $110 for the
+parts, about $235 and $133 a board, about $1,175 and $6,650 for the order.
 
 The largest costs:
 
@@ -41,6 +48,8 @@ longer on the board: the 1.35 V buck converter U20 with L3, the DDR3L
 passives, the VREF parts and the two ferrite beads FB1 and FB2. The board has
 158 footprints (it had 185).
 The lines for the removed parts stay in the tables below as history.
+On 10 November 2026 the summary and the parts total of the full version
+got the new values. The lite table and the PCB quote are not done again.
 
 ## Parts, full version
 
@@ -72,7 +81,8 @@ a price break. Where it shows no break, both columns have the same price.
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
 | C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change: fewer now) | | | | LCSC, about $0.65 a board |
-| | **Total per board** (estimate from before the SRAM change, do again) | | **$113.89** | **$109.68** | |
+| | **Total per board** (history: the estimate with the DDR3L, until 10 November 2026) | | **$113.89** | **$109.68** | |
+| | **Total per board** (with the SRAM, 10 November 2026: the DDR3L and U20 removed, the SRAM added at $8.60 to $13.40) | | **$99.89 to $104.69** | **$95.68 to $100.48** | |
 
 Notes on the parts:
 
@@ -80,7 +90,8 @@ Notes on the parts:
   2.2 V to 3.6 V. The board supplies 3.3 V. The ball map is in
   `hardware/schematic/make_lib.py`. It comes from a text extract of the ISSI
   data sheet. Compare it with the official PDF before the PCB
-  order.
+  order. Done on 10 November 2026: the ball map agrees with the official
+  PDF ([sram.md](sram.md), "The ball map"). No distributor has stock.
 - **DDR3L, not DDR3 (history, until 9 November 2026).** In the ISSI names, "DL" is the 1.35 V DDR3L part.
   The IS43TR16128D without the L is a 1.5 V DDR3 part. Do not order it. The
   IS43TR16128DL-107MBLI (744 in stock, same price) is also correct.
