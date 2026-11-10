@@ -25,6 +25,8 @@ SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(BUS)/z80r_pins.sv $(BUS)/z80
            $(SOC)/z80_mmu.sv $(BUS)/z80r_bus.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
            $(DBG)/z80r_er1.sv $(DBG)/z80r_dbg_mem.sv z80r_top.sv
+SYNTH   ?=
+PNR     ?=
 PACKAGE := CSFBGA285
 SPEED   := 6
 SEEDS   ?= 1 2 3
@@ -61,7 +63,7 @@ endif
 TOP     := build/top-$(OVL_MAP)-$(OVL_RO)-$(OVL_KB)-$(BOOT)-$(MEM2).json
 build/top-%.json: $(SRC) $(MEMS) $(SRAM_DEPS)
 	mkdir -p build
-	yosys -q -p "$(SRAM_READ) read_verilog -defer -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) -set MEM2 $(MEM2) z80r_top; synth_ecp5 -top z80r_top -json $@" -l build/yosys-$*.log
+	yosys -q -p "$(SRAM_READ) read_verilog -defer -sv -I $(CORE) $(SRC); chparam -set OVL_MAP $(OVL_MAP) -set OVL_RO $(OVL_RO) -set OVL_KB $(OVL_KB) -set BOOT $(BOOT) -set MEM2 $(MEM2) z80r_top; synth_ecp5 $(SYNTH) -top z80r_top -json $@" -l build/yosys-$*.log
 
 report: report-12k report-85k
 
@@ -71,7 +73,7 @@ report-%: $(TOP) $(LPF)
 	@for s in $(SEEDS); do \
 	  nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) \
 	    --json $(TOP) --lpf $(LPF) \
-	    --seed $$s --timing-allow-fail \
+	    --seed $$s $(PNR) --timing-allow-fail \
 	    --report build/report-$*-$$s.json \
 	    -l build/nextpnr-$*-$$s.log >/dev/null 2>&1; \
 	  echo "== $* seed $$s"; \

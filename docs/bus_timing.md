@@ -238,3 +238,50 @@ increment R.
 
 [pin_stage.md](pin_stage.md) describes the pin stage and its test bench.
 The test bench compares each pin with the edge table above.
+
+## The /WAIT path and 20 MHz (10 November 2026)
+
+Measurement: `make report-85k OVL_MAP=49155 OVL_RO=3 OVL_KB=16 BOOT=1` in
+`gateware/top`, seeds 1 to 5, z80fpga 0.2.1. The highest bus clock was
+17.84, 18.38, 17.12, 17.53 and 17.32 MHz (mean 17.64 MHz, 7532 TRELLIS_COMB).
+
+The path that limits the bus clock is a half-cycle path. The register
+`wait_f` (falling edge) goes through `waiting`, `cyc_done` and `stall`. Then
+it goes through the choice of the next micro-op to the registers of the core
+(`rPC`, `rWZ`, `abus`). The next rising edge ends the path. The path takes
+28 ns to 29 ns. The pin
+stage cannot make this path shorter. A register in the pin stage adds one
+T-state of latency, and this is not correct (the core must see /WAIT at the
+rising edge after the T-state that samples it).
+
+A change in the z80fpga core makes the path short. While `waiting` is high,
+the core only holds: it does not count `tcnt`, it does not latch, and it
+does not run an action. So the core can compute its next state as if
+`waiting` was low, and use `waiting` only as a hold (clock enable) of the
+registers. The file `gateware/top/z80fpga-wait-hold.patch` does this
+(`cyc_done_n`, `latch_now_n`, `stall_n`, `clk_go_n`). The real `cyc_done`
+and `stall` stay for `bus_float`, `/BUSACK` and `bus_last`. The bus timing
+does not change: the pins see the same cycles.
+
+The patch is not yet in z80fpga. Apply the patch to a copy of z80fpga and
+set `Z80FPGA`. Result with the patch:
+
+- Highest bus clock, seeds 1 to 5: 21.50, 20.41, 21.20, 19.87 and 19.70 MHz
+  (mean 20.54, minimum 19.70). TRELLIS_COMB 7752.
+- The limit is now a second half-cycle path: the byte of a late read
+  (`c_din_late`, falling edge) goes through `rwz_v` and the address adders to
+  `rPC`, `rWZ` or `abus`. The path takes about 25 ns. A change of the same
+  kind is possible for this path, but it needs a bigger change of the core.
+- `make report-85k MEM2=1`: 18.07, 17.90, 18.00, 19.03 and 18.14 MHz
+  (mean 18.23) without the patch, 26.39, 24.08, 25.63, 27.44 and 24.83 MHz
+  (mean 25.67) with the patch.
+- Tests with the patched core: `make test` in `gateware/bus`, `gateware/sram`
+  and `gateware/dbg` pass. The SingleStepTests with 20 vectors per opcode
+  (`run_sst.py --all -n 20 --cycles`, normal and `LATE_READ` core) pass with 0
+  failures. Run `make test-full` and the RomWBW build in z80fpga before you
+  take the patch into z80fpga.
+
+Things that did not help: `synth_ecp5 -abc9` and `-noabc9` (same result),
+`-noccu2` (17.56 MHz on seed 1), nextpnr `--tmg-ripup` (no change) and
+router2 with `--tmg-ripup` (mean 18.56 MHz). The Makefile in `gateware/top`
+has the variables `SYNTH` and `PNR` for such options.

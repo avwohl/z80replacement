@@ -1,0 +1,135 @@
+--- a/rtl/core/z80_core.sv	2026-11-10 10:14:57.422731100 -0500
++++ b/rtl/core/z80_core.sv	2026-11-10 10:14:57.485743000 -0500
+@@ -214,8 +214,8 @@
+   logic  [7:0] rdin_v;   // DIN as the action edge sees it
+   logic [15:0] rwz_v;    // WZ likewise, before wz_x adds the DD CB case
+ 
+-  logic        clk_go;   // clk_en, unless BUSRQ holds the core at this edge
+-  logic        stall, hold;
++  logic        clk_go, clk_go_n;   // clk_en, unless BUSRQ holds the core at this edge
++  logic        stall, hold, stall_n;
+ 
+ 
+   assign uw_cur = urom[upc];
+@@ -394,7 +394,7 @@
+                   : (REAL_ACK && phase == PH_NMIA) ? 4'd2
+                   : (is_io || phase == PH_ACK || phase == PH_NMIA) ? 4'd3 : 4'd2;
+ 
+-  logic waiting, latch_now, cyc_done, has_bus;
++  logic waiting, latch_now, cyc_done, has_bus, cyc_done_n, latch_now_n;
+   logic late_cyc;
+   logic [3:0] latch_t;
+   assign has_bus   = (tlen != 4'd0);
+@@ -409,19 +409,21 @@
+                      ((phase == PH_XD) || (phase == PH_XOP) ||
+                       (in_exec && (cur_bus == BUS_MR || cur_bus == BUS_IOR)));
+   assign latch_t   = late_cyc ? strobe_t + 4'd1 : strobe_t;
+-  assign latch_now = clk_go && has_bus && !waiting && (tcnt == latch_t) &&
++  assign latch_now_n = clk_go_n && has_bus && (tcnt == latch_t) &&
+                      is_read && (!in_exec || cur_bus == BUS_MR ||
+                                  cur_bus == BUS_IOR);
+-  assign cyc_done  = !has_bus || ((tcnt >= tlen) && !waiting);
++  assign latch_now = latch_now_n && !waiting;
++  assign cyc_done_n = !has_bus || (tcnt >= tlen);
++  assign cyc_done  = cyc_done_n && !(has_bus && waiting);
+ 
+   // A late read that ends its M-cycle hands its byte to the action on the
+   // same edge.  late_cyc is in the term so that an opcode fetch, whose byte
+   // the action never sees on that edge, keeps the plain register.
+   logic        pd_late;
+   logic  [4:0] pd_sel;
+-  assign pd_late = LATE_READ && latch_now && in_exec;
++  assign pd_late = LATE_READ && latch_now_n && in_exec;
+   always_comb pd_sel = resolve(`UF(uw_cur, PD));          // as alu_b
+-  assign rdin_v  = (LATE_READ && latch_now && late_cyc) ? din_late : rDIN;
++  assign rdin_v  = (LATE_READ && latch_now_n && late_cyc) ? din_late : rDIN;
+   assign rwz_v   = !pd_late             ? rWZ
+                  : (pd_sel == DAT_Z)    ? {rWZ[15:8], din_late}
+                  : (pd_sel == DAT_W)    ? {din_late, rWZ[7:0]}
+@@ -450,14 +452,17 @@
+         end
+       end
+       assign stall      = cyc_done && !busrq_s;
++      assign stall_n    = cyc_done_n && !busrq_s;
+       assign bus_resume = hold && busrq_s;
+     end else begin : g_nobusrq
+       assign stall      = 1'b0;
++      assign stall_n    = 1'b0;
+       assign hold       = 1'b0;
+       assign bus_resume = 1'b0;
+     end
+   endgenerate
+   assign clk_go    = clk_en && !stall;
++  assign clk_go_n  = clk_en && !stall_n;
+   assign bus_float = hold;
+ 
+   // ======================================================================
+@@ -676,16 +681,16 @@
+   always_comb nx_go = nx_ok(`UF(uw_cur, NX), blk_rep);
+   // True through the T-state in which a micro-op's action will be applied,
+   // so the combinational views above switch to the micro-op being entered.
+-  assign do_enter  = cyc_done && (phase != PH_XD) &&
++  assign do_enter  = cyc_done_n && (phase != PH_XD) &&
+                      !(is_m1 && (is_prefix_byte || starts_ddcb)) &&
+                      !(in_exec && !nx_go);
+-  assign ir_x      = ((is_m1 || phase == PH_XOP || phase == PH_ACK) && cyc_done)
++  assign ir_x      = ((is_m1 || phase == PH_XOP || phase == PH_ACK) && cyc_done_n)
+                      ? opcode : ir;
+-  assign pc_x      = (cyc_done && ((is_m1 && !halted) || phase == PH_XD ||
++  assign pc_x      = (cyc_done_n && ((is_m1 && !halted) || phase == PH_XD ||
+                                    phase == PH_XOP)) ? rPC + 16'd1 : rPC;
+-  assign wz_x      = (cyc_done && phase == PH_XOP) ? ddcb_addr : rwz_v;
+-  assign q_x       = (cyc_done && is_m1) ? rQ : qPrev;
+-  assign r_x       = (cyc_done && is_m1) ? {rR[7], rR[6:0] + 7'd1} : rR;
++  assign wz_x      = (cyc_done_n && phase == PH_XOP) ? ddcb_addr : rwz_v;
++  assign q_x       = (cyc_done_n && is_m1) ? rQ : qPrev;
++  assign r_x       = (cyc_done_n && is_m1) ? {rR[7], rR[6:0] + 7'd1} : rR;
+   // OUTI/OUTD put the *decremented* B on the port address
+   assign bc_x      = {(do_enter && (`UF(uw_ent, EOP) == EOP_DEC_B)) ? b_dec : rB,
+                       rC};
+@@ -806,7 +811,7 @@
+       wr8_en  = 1'b1;
+       wr8_sel = dbg_wr_dat;
+       wr8_val = dbg_wr_data;
+-    end else if (!LATE_READ && latch_now && in_exec) begin
++    end else if (!LATE_READ && latch_now_n && in_exec) begin
+       wr8_en  = 1'b1;
+       wr8_sel = pd_sel;
+     end else if (do_enter && (`UF(uw_ent, DD) != DAT_NONE)) begin
+@@ -1096,19 +1101,19 @@
+       // land on the same edge as the action's.  It comes first, so that the
+       // action wins if both name one register, as it did when the byte came
+       // a T-state earlier.
+-      if (pd_late) wreg(pd_sel, din_late);
++      if (pd_late && !waiting) wreg(pd_sel, din_late);
+       if (DEBUG_UNIT) begin
+-        if (wr8_en && (clk_go || dbg_wr_go)) wreg(wr8_sel, wr8_val);
++        if (wr8_en && ((clk_go_n && !waiting) || dbg_wr_go)) wreg(wr8_sel, wr8_val);
+       end
+ 
+-      if (clk_go) begin
++      if (clk_go_n && !waiting) begin
+         // The refresh address stays on the pins through any internal cycle
+         // that follows the fetch, which is what the bus traces show.
+-        if (is_m1 && (tcnt == strobe_t) && !waiting) abus <= {rI, rR};
++        if (is_m1 && (tcnt == strobe_t)) abus <= {rI, rR};
+         if (REAL_ACK && (phase == PH_ACK || phase == PH_NMIA) &&
+-            (tcnt == strobe_t) && !waiting) abus <= {rI, rR};
++            (tcnt == strobe_t)) abus <= {rI, rR};
+ 
+-        if (latch_now) begin
++        if (latch_now_n) begin
+           rDIN <= late_cyc ? din_late : din;
+           if (phase == PH_XD) rWZ[7:0] <= din_x;
+         end
+@@ -1116,8 +1121,8 @@
+           if (wr8_en) wreg(wr8_sel, wr8_val);
+         end
+ 
+-        if (!cyc_done) begin
+-          if (!waiting) tcnt <= tcnt + 4'd1;
++        if (!cyc_done_n) begin
++          tcnt <= tcnt + 4'd1;
+         end else begin
+           tcnt <= 4'd1;
+ 
