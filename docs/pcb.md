@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 167 of the 168 signal nets have a legal route, 1 is open: SRAM_A14 (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | The router routes all 168 signal nets (`route_signals.py`, 9 November 2026). The KiCad DRC of the routed board (`check_pcb.py --routed`) is not clean yet: 134 violations and 48 unconnected items. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -529,6 +529,14 @@ Results:
   legal route, 1 is open (SRAM_A14). Its conflicts are on L3 at about
   (27, 18) and on B.Cu at about (36, 19), not at the exits of U1. A2 and
   A3 have no free site for a ball hop: L2 escapes pass near them.
+- A lower cost for a V3 (`COST_V3` 1.5, not 2.0): the router routes all
+  168 nets in 15 minutes, with no conflicts. With 1.1 for the outer
+  layers, or with 60 iterations, 1 net stays open.
+- The KiCad DRC of the routed board finds: 48 unconnected items and 17
+  narrow connections (route ends at the socket pins on inner layers and
+  at small pads), 18 hole-to-hole and 9 co-located holes (a V3 next to or
+  on a laser via of the same net), 5 hole clearances (tracks near the
+  peg holes of J1), and 85 dangling tracks and vias. These are open items.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result

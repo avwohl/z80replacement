@@ -72,7 +72,7 @@ HIST_ADD = float(os.environ.get("HIST_ADD", "1.0"))
 # the cost of a layer change, in mm of track: a via blocks space on several
 # layers
 COST_V4 = float(os.environ.get("COST_V4", "3.0"))
-COST_V3 = float(os.environ.get("COST_V3", "2.0"))
+COST_V3 = float(os.environ.get("COST_V3", "1.5"))
 COST_HOP = float(os.environ.get("COST_HOP", "1.5"))
 # the cost factor of a track on F.Cu and B.Cu (the parts are there)
 COST_OUTER = float(os.environ.get("COST_OUTER", "1.3"))
