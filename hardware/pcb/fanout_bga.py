@@ -58,10 +58,14 @@ RING = 5                    # lattice steps outside the border
 BORDER = 3                  # the border of escape_bga.py (lattice steps)
 HOP_D = 0.35                # V1 to V2
 EDGE = 0.3
-from geom import BH, BW  # noqa: E402
+from geom import BALL_HOPS, BH, BW  # noqa: E402
 DIRS = ((1, 0), (0, 1), (1, 1), (1, -1), (-1, 0), (0, -1), (-1, -1), (-1, 1))
 NOHOP = 200.0               # the cost of an exit with no path (an edge costs 1)
 OUTCOST = 60.0              # the cost of an exit that ends at the edge of the ring, not at a hop
+# exits that must have a path (to a hop or to the edge of the ring): CLK
+# comes out in the middle of the full east side of U1 and has no other way
+# out (docs/pcb.md, "Routing")
+MUST = {"CLK"}
 
 
 def shape(kind, par):
@@ -118,6 +122,8 @@ def main(ref, src, esc_file, dst):
             l2.append((g, t["net"]))
     exits = {}
     for e in esc["escape"]:
+        if e["ball"] in BALL_HOPS:
+            continue                # a hop in the ball pad (make_pcb.py), no escape
         g = shape("seg", (e["path"], W / 2))
         if e["layer"] == "F":
             fcu.append((g, e["net"]))
@@ -268,8 +274,12 @@ def main(ref, src, esc_file, dst):
     A = coo_matrix((vals, (rows, cols)), shape=(len(lo), nv)).tocsr()
     print("fanout_bga %s: %d variables, %d rows" % (ref, nv, len(lo)), flush=True)
     t0 = time.time()
+    lb = np.zeros(nv)
+    for n, v in sv.items():
+        if exits[n] in MUST:
+            lb[v] = 1
     res = milp(cost, constraints=LinearConstraint(A, lo, hi), integrality=np.ones(nv),
-               bounds=Bounds(0, 1), options=dict(time_limit=1800, mip_rel_gap=0.005))
+               bounds=Bounds(lb, 1), options=dict(time_limit=1800, mip_rel_gap=0.005))
     print("fanout_bga %s: %s (%.0f s)" % (ref, res.message, time.time() - t0), flush=True)
     if res.x is None:
         raise SystemExit("fanout_bga %s: no solution" % ref)

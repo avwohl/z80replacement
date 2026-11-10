@@ -23,13 +23,14 @@ rules, every footprint and the net of every pad.  The board has no tracks.
 import collections
 import hashlib
 import json
+import math
 import os
 import sys
 
 import pcbnew
 
 import dump_board
-from geom import BH, BW, CY, OVERHANG, PIN_PAD, ROW, USB_YHI, USB_YLO
+from geom import BALL_HOPS, BH, BW, CY, OVERHANG, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCH = os.path.join(os.path.dirname(HERE), "schematic")
@@ -318,6 +319,126 @@ def u5_centres(fp, cx, cy, half):
     return {b: h for h, b in owner.items()}
 
 
+BALL_CLR = 0.1                 # clearance of a ball hop on L2 and L3 (CLR_IN)
+BALL_R = UVIA[0] / 2
+BALL_STUB = STUB / 2
+
+
+def _pt_seg(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = 0 if ll == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ll))
+    return ((p[0] - a[0] - t * dx) ** 2 + (p[1] - a[1] - t * dy) ** 2) ** 0.5
+
+
+def _seg_seg(a, b, c, d):
+    def ori(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    if ori(a, b, c) * ori(a, b, d) < 0 and ori(c, d, a) * ori(c, d, b) < 0:
+        return 0.0
+    return min(_pt_seg(a, c, d), _pt_seg(b, c, d), _pt_seg(c, a, b), _pt_seg(d, a, b))
+
+
+def ball_hops(board):
+    """Hops for the U1 balls in BALL_HOPS (geom.py): V1 in the ball pad, a
+    stub on L2 and V2 outward (+x) at 0.35 to 0.75 mm, at the first free
+    site.  add_escape() and fanout_bga.py skip the escape of these balls;
+    route_signals.py takes the net from the V2 on L3."""
+    fp = board.FindFootprintByReference("U1")
+    l2c, l2s, l3c = [], [], []     # L2 circles (x, y, r, net), L2 segments, L3 circles
+    for t in board.GetTracks():
+        net = t.GetNetname()
+        if t.Type() == pcbnew.PCB_VIA_T:
+            p = t.GetPosition()
+            c = (TOMM(p.x), TOMM(p.y), TOMM(t.GetWidth(pcbnew.F_Cu)) / 2, net)
+            if t.IsOnLayer(pcbnew.In1_Cu):
+                l2c.append(c)
+            if t.IsOnLayer(pcbnew.In2_Cu):
+                l3c.append(c)
+        elif t.GetLayer() == pcbnew.In1_Cu:
+            a, b = t.GetStart(), t.GetEnd()
+            l2s.append(((TOMM(a.x), TOMM(a.y)), (TOMM(b.x), TOMM(b.y)), TOMM(t.GetWidth()) / 2, net))
+    # the L2 escapes of U1 that stay (the raw file: fanout() runs before the
+    # hash of the board exists; make_pcb.py checks the hash when it adds the
+    # escape)
+    path = os.path.join(HERE, "escape", "u1.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for e in json.load(f)["escape"]:
+                if e["ball"] in BALL_HOPS:
+                    continue
+                if e["layer"] == "I1":
+                    pts = e["path"]
+                    for a, b in zip(pts, pts[1:]):
+                        l2s.append((tuple(a), tuple(b), 0.0445, e["net"]))
+                    for q in (pts[0], pts[-1]):
+                        l2c.append((q[0], q[1], BALL_R, e["net"]))
+    balls = []
+    for pad in fp.Pads():
+        n = pad.GetNetname()
+        num = pad.GetNumber()
+        if not n or n == "GND" or n in SUPPLY:
+            continue
+        if num in BALL_HOPS:
+            balls.append((num, pad))
+    balls.sort(key=lambda b: (b[0][0], int(b[0][1:])))
+    done = []
+    for num, pad in balls:
+        net = pad.GetNetname()
+        p = pad.GetPosition()
+        x, y = TOMM(p.x), TOMM(p.y)
+        v1 = (x, y)
+        cands = []
+        for r in [0.35 + 0.05 * k for k in range(9)]:
+            for ang in range(0, 91, 15):
+                for s in ((1, -1) if ang else (1,)):
+                    a = math.radians(ang * s)
+                    cands.append((round(r, 2), ang, (round(x + r * math.cos(a), 3), round(y + r * math.sin(a), 3))))
+        cands.sort(key=lambda c: (c[0], c[1]))
+        pick = None
+        for r, ang, v2 in cands:
+            ok = True
+            for cx, cy, cr, cn in l2c:
+                if cn == net:
+                    continue
+                if math.hypot(cx - v2[0], cy - v2[1]) < cr + BALL_R + BALL_CLR or \
+                        _pt_seg((cx, cy), v1, v2) < cr + BALL_STUB + BALL_CLR - 0.01:
+                    ok = False
+                    break
+            if not ok:
+                continue
+            for a, b, hw, sn in l2s:
+                if sn == net:
+                    continue
+                if _pt_seg(v2, a, b) < hw + BALL_R + BALL_CLR or \
+                        _seg_seg(v1, v2, a, b) < hw + BALL_STUB + BALL_CLR - 0.01:
+                    ok = False
+                    break
+            if not ok:
+                continue
+            for cx, cy, cr, cn in l3c:
+                if cn != net and math.hypot(cx - v2[0], cy - v2[1]) < cr + BALL_R + BALL_CLR:
+                    ok = False
+                    break
+            if not ok:
+                continue
+            if any(math.hypot(o[0] - v2[0], o[1] - v2[1]) < 0.5 for o in done):
+                continue
+            pick = v2
+            break
+        if pick is None:
+            raise SystemExit("make_pcb: no ball hop site for U1 %s" % num)
+        done.append(pick)
+        print("make_pcb: ball hop U1 %s %s V2 (%.3f, %.3f) d=%.2f" % (
+            num, net, pick[0], pick[1], math.hypot(pick[0] - x, pick[1] - y)))
+        add_hop(board, pad.GetNet(), v1, pick, False)
+        # later balls see this hop
+        l2c += [(x, y, BALL_R, net), (pick[0], pick[1], BALL_R, net)]
+        l2s.append((v1, pick, BALL_STUB, net))
+        l3c.append((pick[0], pick[1], BALL_R, net))
+    return [h for h in done]
+
+
 def fanout(board):
     """The deterministic part of the fanout.
 
@@ -382,6 +503,7 @@ def fanout(board):
             add_via(board, pad.GetNet(), h[0], h[1], pcbnew.In1_Cu, pcbnew.In2_Cu)
             if ref == "U1":
                 (core if n == "+1V1" else other).append(h)
+    ball_hops(board)
     done = set()          # two pads at one point (J1) get one via
 
     def pad_via(net, x, y, layers):
@@ -526,6 +648,8 @@ def add_escape(board, d):
     nets = board.GetNetsByName()
     nt = nv = 0
     for e in d["escape"]:
+        if e.get("ball") in BALL_HOPS:
+            continue                # a hop in the ball pad instead (ball_hops)
         net = nets[e["net"]]
         pts = e["path"]
         # merge the collinear lattice steps
@@ -695,7 +819,10 @@ def main():
     x0, x1, y0, y1 = min(bx) - 1.0, max(bx) + 1.0, min(by), max(by)
     u5 = board.FindFootprintByReference("U5")
     u5x0 = min(TOMM(p.GetPosition().x) for p in u5.Pads()) - 0.3
-    placed["top"] += [(x0, 0, x1, y0), (x0, y1, x1, BH), (max(bx), 0, u5x0, BH)]
+    # west: the 2 mm of the escape border and the fan-out ring (a capacitor
+    # there had no site for its supply hop)
+    placed["top"] += [(x0, 0, x1, y0), (x0, y1, x1, BH), (max(bx), 0, u5x0, BH),
+                      (min(bx) - 2.0, y0, min(bx), y1)]
 
     # 2. the other parts, near their owner
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}

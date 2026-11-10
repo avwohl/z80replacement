@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Not done. 166 of the 168 signal nets have a legal route, 2 are open: CLK and SRAM_WE_N (`route_signals.py`). See [Routing](#routing). |
+| Signal routing | Not done. 167 of the 168 signal nets have a legal route, 1 is open: SRAM_A14 (`route_signals.py`). See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -509,8 +509,26 @@ Results:
   each SRAM signal, so the pin swap has one pool of 32 balls. The
   straight-line crossings went from 592 to 286. The fan-out ILP now
   reaches its optimum (20 minutes): 90 of 98 exits have a hop.
-- The decoupling capacitor C39 (+3V3 of U1, west of U1) has no site for
-  its supply hop (`power_route.py`). The fix is an open item.
+- The decoupling capacitor C39 (+3V3 of U1) was on the top side west of
+  U1, in the fan-out ring, and had no site for its supply hop. Now no
+  small part is on the top side within 2 mm west of the balls of U1
+  (`make_pcb.py`), and each supply pad has a hop.
+- The open nets were U1 exits with no fan-out path: the hops of the
+  neighbouring exits enclosed them on F.Cu. Most of these exits were on
+  row A of U1 (the east edge). Tests (9 November 2026):
+  - CLK must have a path (`MUST` in `fanout_bga.py`): 1 open net (ADIR).
+    More nets in `MUST`: 3 open nets. The ILP then moves the problem to
+    other exits.
+  - A high cost (2000) for an exit with no path: only 75 exits get a hop
+    and 23 go to the edge of the ring. Then 10 nets are open.
+  - 150 router iterations and a lower hop cost: 1 open net (ADIR).
+- Ball hops (`BALL_HOPS` in `geom.py`): the signal balls A6 to A13 and
+  A15 of U1 get a hop in the ball pad: V1 in the pad, a stub on L2 and V2
+  0.35 mm outward (+x). They have no escape on F.Cu. The fan-out ILP
+  solves in 10 s: 88 of 89 exits have a hop. 167 of 168 nets have a
+  legal route, 1 is open (SRAM_A14). Its conflicts are on L3 at about
+  (27, 18) and on B.Cu at about (36, 19), not at the exits of U1. A2 and
+  A3 have no free site for a ball hop: L2 escapes pass near them.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result

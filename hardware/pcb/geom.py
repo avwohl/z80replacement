@@ -24,3 +24,10 @@ ISO_CHANNEL = 0.3
 PIN_IN = CY - ROW + PIN_PAD / 2            # the inner edge of the socket pin pads
 USB_YLO = PIN_IN + USB_CHANNEL + ISO_CHANNEL       # the USB area in y
 USB_YHI = BH - USB_YLO
+
+# U1 balls with a hop in the ball pad (make_pcb.py ball_hops): V1 in the pad,
+# a stub on L2 and V2 outward (+x).  Their escape in escape/u1.json is not
+# used: make_pcb.py and fanout_bga.py skip it.  These row-A balls were the
+# exits that the hops of their neighbours enclosed on F.Cu (docs/pcb.md,
+# "Routing").  A2 and A3 have no free V2 site (L2 escapes pass near them).
+BALL_HOPS = ("A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A15")
