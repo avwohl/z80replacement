@@ -52,11 +52,19 @@ uint32_t safe_crc32(const uint8_t *p, size_t n);
 bool safe_image_check(const uint8_t *img, size_t max, const uint8_t **data,
                       size_t *len);
 
+// The location word of a partition from the boot ROM (PT_INFO_PARTITION_
+// LOCATION_AND_FLAGS, boot/picobin.h): FIRST_SECTOR in bits 0 to 12,
+// LAST_SECTOR in bits 13 to 25, the permissions above them.  A sector is 4 kB.
+// Returns false when the last sector is before the first.
+#define SAFE_LOC_SECTOR_MASK 0x1fffu
+#define SAFE_LOC_LAST_LSB    13
+bool safe_part_decode(uint32_t info, uint32_t *first_sector, uint32_t *nsectors);
+
 // ------------------------------------------------------------------ run
 typedef enum {
     SAFE_OK,            // erased, loaded, DONE is high
     SAFE_NO_POWER,      // no valid IDCODE: nothing done (the FPGA side has no power)
-    SAFE_BAD_IMAGE,     // erased, but no valid emergency bitstream: the FPGA stays empty
+    SAFE_BAD_IMAGE,     // no valid emergency bitstream: nothing done, the FPGA is as it was
     SAFE_LOAD_FAILED    // erased, loaded, DONE did not go high: the FPGA stays empty
 } safe_result_t;
 

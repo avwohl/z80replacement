@@ -101,11 +101,14 @@ The test examines these items:
 7. The safe mode. The trigger (SW1 for 5 s, release before the next
    start, the USB command). The check of the image (magic, length, CRC-32).
    The JTAG sequence on the model of the ECP5: erase, wait for busy, load
-   the stream, DONE. The cases with no power, a bad image, no partition
-   and a failed load.
+   the stream, DONE. The cases with no power, a failed load, and a bad
+   image or no partition (the FPGA is not touched). The decode of the
+   partition location word of the boot ROM.
 8. Try before you buy: no buy without USB or without the IDCODE. A buy
    after 1 s of both. A loss restarts the time. 3 tries at most.
-9. The IDCODE flag for the self-test follows the power.
+9. The IDCODE flag for the self-test follows the power. It is not valid
+   while DirtyJTAG is active, and it is not stale when data streams
+   without a gap.
 
 The last line is `PASS` or `FAIL`.
 
@@ -200,13 +203,14 @@ overrides the pin for a short time. The main loop calls the function every
 A push of SW1 for 5 s, or a break on the console port, starts the safe mode
 of [recovery.md](recovery.md), level 3. `safe.c` erases the FPGA through
 JTAG and loads the emergency bitstream from the flash partition
-`safe_bitstream`. `safe_run()` calls the USB stack every 4 kB. The result
+`safe_bitstream`. `safe_run()` checks the image first: a bad or absent
+image leaves the FPGA as it was. `safe_run()` calls the USB stack every 4 kB. The result
 goes to the console port. Then the debug port probes the FPGA again.
 
 ## Try before you buy
 
 `tbyb.c` decides when the image calls `explicit_buy()`: when the host has
-mounted the USB device, and the last probe read a valid IDCODE, for 1 s.
+mounted the USB device, and a fresh read gives a valid IDCODE, for 1 s.
 [recovery.md](recovery.md) gives the A/B partitions and the update steps.
 
 ## Not done yet

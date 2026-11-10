@@ -18,7 +18,8 @@
 //   7. the safe mode: the SW1 and USB trigger, the image check, the JTAG
 //      sequence on the model (erase, load, DONE), the bad cases
 //   8. TBYB: the buy decision
-//   9. the last IDCODE probe (the TBYB self-test input)
+//   9. the last IDCODE probe (the TBYB self-test input), and its age
+//  10. the decode of the partition location word
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -392,20 +393,35 @@ static void test_safe_run(void)
     CHECK(safe_run(simg, total, NULL) == SAFE_NO_POWER, "no power not reported");
     CHECK(model.erases == 0, "erase with no power");
 
-    // bad image: the FPGA is erased and stays empty
+    // bad image: the FPGA is not touched and runs as before
     model_reset();
     simg[SAFE_HDR_LEN + 5] ^= 0x10;
+    uint64_t tck0 = model_now_ns();
     r = safe_run(simg, total, NULL);
     simg[SAFE_HDR_LEN + 5] ^= 0x10;
     CHECK(r == SAFE_BAD_IMAGE, "bad image result %d", r);
-    CHECK(model.erases == 1 && !model.done && !model.bus_on,
-          "FPGA not erased and empty after a bad image");
+    CHECK(model.erases == 0 && model.done && model.bus_on && !model.isc_enabled,
+          "FPGA touched by a bad image");
     CHECK(model.load_bytes == 0, "bytes loaded from a bad image");
+    CHECK(model_now_ns() == tck0, "JTAG used for a bad image");
+
+    // bad magic and bad length: the same
+    model_reset();
+    simg[0] = 'X';
+    r = safe_run(simg, total, NULL);
+    simg[0] = 'Z';
+    CHECK(r == SAFE_BAD_IMAGE && model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched by an image with bad magic");
+    model_reset();
+    CHECK(safe_run(simg, SAFE_HDR_LEN + 100, NULL) == SAFE_BAD_IMAGE &&
+          model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched by a truncated image");
 
     // no partition at all
     model_reset();
     CHECK(safe_run(NULL, 0, NULL) == SAFE_BAD_IMAGE, "NULL image result");
-    CHECK(!model.bus_on, "bus outputs on after NULL image");
+    CHECK(model.erases == 0 && model.done && model.bus_on,
+          "FPGA touched with no image");
 
     // the FPGA does not start (the model wants another stream)
     model_reset();
@@ -489,6 +505,90 @@ static void test_idcode_ok(void)
     CHECK(er1_idcode_ok(), "IDCODE not ok after power returns");
 }
 
+// The location word of a partition from the boot ROM (boot/picobin.h):
+// FIRST_SECTOR bits 0 to 12, LAST_SECTOR bits 13 to 25, permissions 26 to 31.
+static void test_part_decode(void)
+{
+    uint32_t first, n;
+    CHECK(safe_part_decode(0x00000000u, &first, &n) && first == 0 && n == 1,
+          "location 0");
+    // first 0x123, last 0x1a5, permissions bits set
+    uint32_t w = 0x123u | (0x1a5u << 13) | (0x3fu << 26);
+    CHECK(safe_part_decode(w, &first, &n) && first == 0x123 && n == 0x1a5 - 0x123 + 1,
+          "location %08x: first %x count %x", (unsigned)w, (unsigned)first, (unsigned)n);
+    // a 1 MB partition at 4 MB: sectors 1024 to 1279
+    w = 1024u | (1279u << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 1024 && n == 256,
+          "1 MB partition: first %u count %u", (unsigned)first, (unsigned)n);
+    // the largest values
+    w = 0x1fffu | (0x1fffu << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 0x1fff && n == 1, "largest sectors");
+    // last before first
+    w = 10u | (9u << 13);
+    CHECK(!safe_part_decode(w, &first, &n), "last before first accepted");
+    // the old wrong decode (16-bit halves) would give other numbers here
+    w = 5u | (6u << 13);
+    CHECK(safe_part_decode(w, &first, &n) && first == 5 && n == 2, "5..6");
+}
+
+// The buy decision reads a fresh IDCODE.
+static void test_idcode_fresh(void)
+{
+    // data streams without a gap and the power goes away: the old value of
+    // id_ok must not stay
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok at the start");
+    model.powered = false;
+    uint64_t end = hal_time_us() + 3000000;
+    while (hal_time_us() < end) {
+        if (h_out_pos == h_out_n)
+            h_out_pos = h_out_n = 0;
+        while (h_out_n + 32 <= sizeof(h_out))
+            h_out[h_out_n++] = 0x11;
+        er1_task();
+        model_advance_ns(10000);
+    }
+    CHECK(er1_idcode_ok() == false, "stale IDCODE ok while data streams");
+    h_out_n = h_out_pos = h_in_n = 0;
+
+    // the same, and the buy decision: no buy
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    tbyb_t t;
+    tbyb_init(&t);
+    uint64_t now = hal_time_us();
+    CHECK(tbyb_update(&t, now, true, er1_idcode_ok()) == TBYB_WAIT, "first");
+    model.powered = false;
+    end = now + 3 * TBYB_HOLD_US;
+    int buys = 0;
+    while (hal_time_us() < end) {
+        if (h_out_pos == h_out_n)
+            h_out_pos = h_out_n = 0;
+        while (h_out_n + 32 <= sizeof(h_out))
+            h_out[h_out_n++] = 0x11;
+        er1_task();
+        model_advance_ns(10000);
+        if (tbyb_update(&t, hal_time_us(), true, er1_idcode_ok()) == TBYB_BUY)
+            buys++;
+    }
+    CHECK(buys == 0, "%d buys with no IDCODE while data streams", buys);
+    h_out_n = h_out_pos = h_in_n = 0;
+
+    // DirtyJTAG has the pins: no IDCODE ok
+    model_reset();
+    er1_init(&io);
+    run_us(3000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok before DirtyJTAG");
+    dj_tms(0x1F, 5);
+    CHECK(djtag_active(), "DirtyJTAG not active");
+    CHECK(!er1_idcode_ok(), "IDCODE ok while DirtyJTAG is active");
+    run_us(DJTAG_IDLE_US + 600000);
+    CHECK(er1_idcode_ok(), "IDCODE not ok after DirtyJTAG");
+}
+
 int main(void)
 {
     srand(12345);
@@ -518,6 +618,8 @@ int main(void)
     test_safe_run();
     test_tbyb();
     test_idcode_ok();
+    test_part_decode();
+    test_idcode_fresh();
 
     printf("test_fw: %d checks, %d failures\n", checks, fails);
     printf("%s\n", fails ? "FAIL" : "PASS");

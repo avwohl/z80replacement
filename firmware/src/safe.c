@@ -116,27 +116,37 @@ static bool wait_not_busy(void)
     return false;
 }
 
+bool safe_part_decode(uint32_t info, uint32_t *first_sector, uint32_t *nsectors)
+{
+    uint32_t first = info & SAFE_LOC_SECTOR_MASK;
+    uint32_t last = (info >> SAFE_LOC_LAST_LSB) & SAFE_LOC_SECTOR_MASK;
+    if (last < first)
+        return false;
+    *first_sector = first;
+    *nsectors = last - first + 1;
+    return true;
+}
+
 safe_result_t safe_run(const uint8_t *image, size_t max, void (*yield)(void))
 {
     hal_tck(false);
     hal_set_tck_khz(TCK_ER1_KHZ);
+
+    // 1. Check the image first.  A bad or absent image leaves the FPGA as it
+    //    was: the FPGA still runs, and the JTAG pins are not used.
+    const uint8_t *data;
+    size_t len;
+    if (!safe_image_check(image, max, &data, &len))
+        return SAFE_BAD_IMAGE;
+
     if (!idcode_valid(tap_read_idcode()))
         return SAFE_NO_POWER;
 
-    // 1. Erase the configuration of the FPGA: the bus outputs go off at once
+    // 2. Erase the configuration of the FPGA: the bus outputs go off at once
     //    (the 10 kOhm pull-ups hold the translators off, bus_interface.md).
     ir_dr8(ECP5_ISC_ENABLE, 0x00);
     ir_dr8(ECP5_ISC_ERASE, 0x01);
-    bool erased = wait_not_busy();
-
-    // 2. Check the image before the load.  A bad image leaves the FPGA empty.
-    const uint8_t *data;
-    size_t len;
-    if (!safe_image_check(image, max, &data, &len)) {
-        ir(ECP5_ISC_DISABLE);
-        return SAFE_BAD_IMAGE;
-    }
-    if (!erased) {
+    if (!wait_not_busy()) {
         ir(ECP5_ISC_DISABLE);
         return SAFE_LOAD_FAILED;
     }

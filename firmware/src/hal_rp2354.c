@@ -5,6 +5,7 @@
 
 #include "hal.h"
 #include "board.h"
+#include "safe.h"
 #include "hardware/clocks.h"
 #include "hardware/gpio.h"
 #include "hardware/sync.h"
@@ -13,8 +14,16 @@
 #include "hardware/regs/addressmap.h"
 #include "pico/bootrom.h"
 #include "pico/time.h"
+#include "boot/picobin.h"
 
 static uint32_t half_cycles;
+
+// safe_part_decode() must use the layout of the SDK.
+_Static_assert(SAFE_LOC_SECTOR_MASK == PICOBIN_PARTITION_LOCATION_FIRST_SECTOR_BITS &&
+               SAFE_LOC_LAST_LSB == PICOBIN_PARTITION_LOCATION_LAST_SECTOR_LSB &&
+               (SAFE_LOC_SECTOR_MASK << SAFE_LOC_LAST_LSB) ==
+                   PICOBIN_PARTITION_LOCATION_LAST_SECTOR_BITS,
+               "partition location layout differs from boot/picobin.h");
 
 void hal_jtag_init(void)
 {
@@ -108,13 +117,13 @@ bool hal_safe_image(const uint8_t **p, uint32_t *max)
             ((uint32_t)SAFE_PART_ID << 24));
     if (n < 3)
         return false;
-    // info[0] = the flags that the ROM supplied, info[1] = first and last
-    // sector (4 kB) of the partition, info[2] = the flags of the partition
-    uint32_t first = info[1] & 0xffffu, last = info[1] >> 16;
-    if (last < first)
+    // info[0] = the flags that the ROM supplied, info[1] = the location word
+    // (first and last sector, 4 kB each), info[2] = the flags of the partition
+    uint32_t first, count;
+    if (!safe_part_decode(info[1], &first, &count))
         return false;
     *p = (const uint8_t *)(XIP_BASE + first * 4096u);
-    *max = (last - first + 1) * 4096u;
+    *max = count * 4096u;
     return true;
 }
 

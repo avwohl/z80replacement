@@ -72,7 +72,9 @@ does not need `explicit_buy()`.
 self-test is:
 
 1. The host has mounted the USB device (`tud_mounted()`).
-2. The last probe of the ECP5 read a valid IDCODE (`er1_idcode_ok()`).
+2. A fresh read of the ECP5 gives a valid IDCODE (`er1_idcode_ok()`). The
+   firmware reads the IDCODE again when the last read is 1 s old. The
+   value is not valid while openFPGALoader uses the JTAG pins.
 3. Both are true for 1 s without a break (`TBYB_HOLD_US`).
 
 If the call fails, the firmware tries it again, 3 times at most
@@ -146,13 +148,16 @@ does not operate correctly.
 
 The sequence is:
 
-1. Read the IDCODE. If it is not valid, the FPGA side has no power. The
+1. Check the emergency bitstream in the partition `safe_bitstream`: the
+   magic `Z80E`, the length and a CRC-32. If the image is not valid or
+   not there, the firmware stops. The result is `SAFE_BAD_IMAGE`, and the
+   FPGA is as it was.
+2. Read the IDCODE. If it is not valid, the FPGA side has no power. The
    firmware does nothing more.
-2. `ISC_ENABLE` and `ISC_ERASE` (SRAM). The bus outputs go off. The
-   firmware polls `LSC_CHECK_BUSY` for 2 s at most.
-3. Check the emergency bitstream in the partition `safe_bitstream`: the
-   magic `Z80E`, the length and a CRC-32. If the image is not valid, the
-   FPGA stays empty. An empty FPGA does not drive the bus.
+3. `ISC_ENABLE` and `ISC_ERASE` (SRAM). The bus outputs go off. The
+   firmware polls `LSC_CHECK_BUSY` for 2 s at most. If the load fails
+   after this step, the FPGA stays empty. An empty FPGA does not drive the
+   bus.
 4. `LSC_INIT_ADDRESS`, `LSC_BITSTREAM_BURST` with the bitstream (most
    significant bit of each byte first), and `ISC_DISABLE`.
 5. Wait up to 1 s for DONE.

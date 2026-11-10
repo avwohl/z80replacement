@@ -13,6 +13,7 @@
 
 #define PROBE_US      500000    // retry after no power or no DONE
 #define CHECK_US     1000000    // IDCODE check while idle
+#define ER1_ID_FRESH_US  CHECK_US   // age limit of id_ok for er1_idcode_ok()
 #define POLL_MIN_US       50
 #define POLL_MAX_US     1000
 
@@ -20,6 +21,7 @@ static const er1_io_t *io;
 static bool ready;              // ER1 is the instruction, the scans run
 static bool powered;
 static bool id_ok;
+static uint64_t id_time;        // when id_ok was read
 static bool power_known;
 static bool need_clear;         // a sticky flag can be set
 static uint64_t next_probe, next_check, next_poll;
@@ -31,6 +33,7 @@ void er1_init(const er1_io_t *p)
     ready = false;
     power_known = false;
     id_ok = false;
+    id_time = 0;
     next_probe = next_check = next_poll = 0;
     poll_gap = POLL_MIN_US;
 }
@@ -40,8 +43,19 @@ bool er1_ready(void)
     return ready;
 }
 
+static void probe(void);
+
 bool er1_idcode_ok(void)
 {
+    // A stale value is not good enough for a decision to buy: while
+    // openFPGALoader has the pins, or while data streams without a gap,
+    // probe() does not run.  So read the IDCODE again when the value is old.
+    if (djtag_active()) {
+        id_ok = false;
+        return false;
+    }
+    if (id_ok && hal_time_us() - id_time >= ER1_ID_FRESH_US)
+        probe();
     return id_ok;
 }
 
@@ -68,6 +82,7 @@ static void probe(void)
     hal_tck(false);
     hal_set_tck_khz(TCK_ER1_KHZ);
     id_ok = idcode_valid(tap_read_idcode());
+    id_time = hal_time_us();
     set_power(id_ok);
     if (powered && hal_done()) {
         tap_ir_scan(ECP5_IR_ER1, ECP5_IR_LEN, NULL);
@@ -90,6 +105,7 @@ void er1_task(void)
     uint64_t now = hal_time_us();
 
     if (djtag_active()) {
+        id_ok = false;          // the IDCODE is not known any more
         ready = false;          // openFPGALoader has the pins
         next_probe = now + PROBE_US;
         return;
