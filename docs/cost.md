@@ -48,6 +48,7 @@ longer on the board: the 1.35 V buck converter U20 with L3, the DDR3L
 passives, the VREF parts and the two ferrite beads FB1 and FB2. The board has
 158 footprints (it had 185).
 The lines for the removed parts stay in the tables below as history.
+
 On 10 November 2026 the summary and the parts total of the full version
 got the new values. The lite table and the PCB quote are not done again.
 
