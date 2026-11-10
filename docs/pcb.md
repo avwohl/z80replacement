@@ -424,7 +424,7 @@ in `hardware/pcb/fab/gerber/`.
 3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
    0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
    PCBWay.
-4. The aspect ratio of the 54 through vias (V4, 0.15 mm hole in the
+4. The aspect ratio of the 52 through vias (V4, 0.15 mm hole in the
    1.2 mm board) is 8:1. PCBWay gives 8:1 or less as "normal".
 5. The buried vias L3-L6 (V3) have a 0.15 mm hole and a 0.36 mm land.
    They go from L3 to L6 (core, prepreg, core), with no laser via at
@@ -447,6 +447,24 @@ in `hardware/pcb/fab/gerber/`.
     has 4 pieces, each larger than 30 mm2, and no neck narrower than
     0.3 mm. The routing cuts the fill, thus the pieces join through
     vias on other layers.
+11. Some ICs have no pin 1 mark on the silkscreen. Use the placement
+    file and this table (board coordinates in mm, y down, from
+    `z80r.kicad_pcb` of 10 November 2026). U1 has no ball at A1. The
+    table gives the position of ball A2, which is next to the A1
+    corner.
+
+| Part | Side | Centre (x, y) | Rotation | Pin 1 or ball A1/A2 (x, y) |
+|---|---|---|---|---|
+| U1, LFE5U-85F (A2) | top | 29.10, 12.67 | -90 | 33.35, 8.92 |
+| U5, IS62WV20488FBLL (A1) | top | 44.35, 12.67 | 90 | 41.73, 14.54 |
+| U10, 74LVC4245ABQ | bottom | 38.60, 8.30 | -90 | 36.35, 6.70 |
+| U11, 74LVC4245ABQ | bottom | 38.60, 17.00 | 90 | 40.85, 18.60 |
+| U12, 74LVC4245ABQ | bottom | 44.80, 17.00 | 90 | 47.05, 18.60 |
+| U13, 74LVC4245ABQ | bottom | 50.00, 9.30 | 180 | 51.60, 7.05 |
+| U14, 74LVC4245ABQ | bottom | 50.00, 15.95 | 180 | 51.60, 13.70 |
+| U15, 74LVC4245ABQ | bottom | 44.80, 8.30 | -90 | 42.55, 6.70 |
+| U22, TPS259470ARPWR | top | 14.40, 8.00 | 0 | 13.50, 7.30 |
+| P1, socket pins (square pad) | top | 26.20, 12.67 | 0 | 2.07, 20.29 |
 
 ## PCBWay capabilities
 
@@ -526,7 +544,12 @@ To get all parts on the board, these changes were necessary:
 The references are on the fabrication layers, not on the silkscreen. The
 board does not have the area for them. PCBWay places the parts from the
 placement file. The ICs, the connectors and the LEDs keep their outlines
-and pin 1 marks on the silkscreen. The DRC check "silkscreen over copper"
+and pin 1 marks on the silkscreen.
+
+Correction (10 November 2026): the
+footprints of `make_fp.py` (U1, U5, U10 to U15, U22) have no pin 1 mark
+on the silkscreen. Remark 11 of "Order remarks for PCBWay" gives their
+pin 1 positions. The DRC check "silkscreen over copper"
 is off: the Gerber plot removes the silkscreen in the solder mask openings.
 
 ## Routing
