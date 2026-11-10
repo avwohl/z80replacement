@@ -128,6 +128,19 @@ def hops(d, esc, out, sig_hops=()):
         return [(g, n) for g, n in lst if g.bounds[0] < x + 1.5 and g.bounds[2] > x - 1.5
                 and g.bounds[1] < y + 1.5 and g.bounds[3] > y - 1.5]
 
+    # two pads at one point (J1: VBUS A4/B9, A9/B4) share one hop: the first
+    # pad gets it, the second is skipped (else the V1 in the pad is doubled)
+    uniq, seen = [], set()
+    for p in sorted(pads, key=lambda p: (p["ref"], p["num"])):
+        k = (p["net"], p["side"], round(p["x"], 3), round(p["y"], 3))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(p)
+    pads = uniq
+    # the V1 land in each pad: the V2 of the hop of another pad of the same net
+    # keeps 0.2 mm land to land from it (adjacent pins of a 0.5 mm pitch part)
+    plands = [((p["ref"], p["num"]), p["side"], p["net"], Point(p["x"], p["y"]).buffer(R_UV)) for p in pads]
+
     res, fail = [], []
     for p in sorted(pads, key=lambda p: (p["ref"], p["num"])):
         bot = p["side"] == "B"
@@ -152,6 +165,9 @@ def hops(d, esc, out, sig_hops=()):
                     if any(g.distance(land) < 0.2 for lay in (l_stub, l_pw)
                            for g, n in near(items[lay], x, y)):
                         continue
+                    if any(k != (p["ref"], p["num"]) and sd == p["side"] and nt == p["net"] and g.distance(land) < 0.2
+                           for k, sd, nt, g in plands):
+                        continue                # too close to the V1 of another pad
                     if not (0.5 <= x <= BW - 0.5 and 0.5 <= y <= BH - 0.5):
                         continue                # a rail must reach the hop
                     if any(math.hypot(hx - x, hy - y) < hs / 2 + 0.2 + R_UV for hx, hy, hs in holes):

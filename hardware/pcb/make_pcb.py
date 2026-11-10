@@ -235,13 +235,13 @@ ISO = 0.5
 USB_X = 16.35
 
 
-def zone(board, netinfo, layer, net, pts, prio):
+def zone(board, netinfo, layer, net, pts, prio, min_thickness=0.1):
     z = pcbnew.ZONE(board)
     z.SetLayer(layer)
     z.SetNet(netinfo[net])
     z.SetAssignedPriority(prio)
     z.SetLocalClearance(MM(0.15))
-    z.SetMinThickness(MM(0.1))
+    z.SetMinThickness(MM(min_thickness))
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
     o = z.Outline()
     o.NewOutline()
@@ -592,6 +592,86 @@ def core_area(core, other, m=0.2, keep=0.25):
     return pts
 
 
+# The stack-up that docs/pcb.md asks PCBWay for ("Order remarks for PCBWay"):
+# 8 layers, 1.2 mm, second-order staggered HDI 1+1+4+1+1, ENIG.  The values
+# are a request, not the PCBWay specification.  pcbnew has no Python API for
+# the stack-up, so the (stackup) block is put in the board file after the save.
+_CU_OUT, _CU_IN, _MASK = 0.035, 0.018, 0.020
+_STACK = [   # (name, kind, thickness in mm)
+    ("F.Cu", "cu", _CU_OUT), ("d1", "prepreg", 0.075), ("In1.Cu", "cu", _CU_IN),
+    ("d2", "prepreg", 0.116), ("In2.Cu", "cu", _CU_IN), ("d3", "core", 0.2),
+    ("In3.Cu", "cu", _CU_IN), ("d4", "prepreg", 0.2), ("In4.Cu", "cu", _CU_IN),
+    ("d5", "core", 0.2), ("In5.Cu", "cu", _CU_IN), ("d6", "prepreg", 0.116),
+    ("In6.Cu", "cu", _CU_IN), ("d7", "prepreg", 0.075), ("B.Cu", "cu", _CU_OUT)]
+
+
+def stackup_text():
+    def block(name, kind, **kv):
+        lines = ['\t\t\t(layer "%s"' % name, '\t\t\t\t(type "%s")' % kind]
+        for k, v in kv.items():
+            lines.append('\t\t\t\t(%s %s)' % (k, v))
+        lines.append("\t\t\t)")
+        return lines
+
+    mask = dict(thickness="%g" % _MASK, material='"Solder Mask"', epsilon_r="3.3", loss_tangent="0")
+    t = ["\t\t(stackup"]
+    t += block("F.SilkS", "Top Silk Screen") + block("F.Paste", "Top Solder Paste")
+    t += block("F.Mask", "Top Solder Mask", **mask)
+    n = 0
+    for name, kind, th in _STACK:
+        if kind == "cu":
+            t += block(name, "copper", thickness="%g" % th)
+        else:
+            n += 1
+            t += block("dielectric %d" % n, kind, thickness="%g" % th, material='"FR4"',
+                       epsilon_r="4.4", loss_tangent="0.02")
+    t += block("B.Mask", "Bottom Solder Mask", **mask)
+    t += block("B.Paste", "Bottom Solder Paste") + block("B.SilkS", "Bottom Silk Screen")
+    t += ['\t\t\t(copper_finish "ENIG")', "\t\t\t(dielectric_constraints no)", "\t\t)"]
+    total = sum(th for _, _, th in _STACK) + 2 * _MASK
+    assert abs(total - THICKNESS) < 1e-9, total
+    return "\n".join(t) + "\n"
+
+
+def save(board, path):
+    """Save the board with the stack-up in its setup."""
+    board.Save(path)
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    if "(stackup" not in text:
+        nl = "\r\n" if "\r\n" in text else "\n"
+        key = "\t(setup" + nl
+        assert key in text
+        text = text.replace(key, key + stackup_text().replace("\n", nl), 1)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+
+
+ISLAND_MIN = 30.0      # mm2: a piece of the +3V3 fill of L6 below this area is removed
+
+
+def fill_zones(board):
+    """Fill the zones.  KiCad keeps a piece of the +3V3 fill of L6 that has a
+    via of the net in it, however small (the routing cuts the fill in
+    pieces).  Such an island is a manufacturing risk and has no use: the
+    vias have other layers.  The pieces below ISLAND_MIN are deleted from
+    the stored fill; the connectivity does not change (the DRC checks it)."""
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    for z in board.Zones():
+        if z.GetLayer() != pcbnew.In5_Cu or z.GetNetname() != "+3V3":
+            continue
+        ps = z.GetFilledPolysList(pcbnew.In5_Cu)
+        small = []
+        for i in range(ps.OutlineCount()):
+            a = ps.Outline(i).Area()
+            for h in range(ps.HoleCount(i)):
+                a -= abs(ps.Hole(i, h).Area())
+            if abs(a) / 1e12 < ISLAND_MIN:
+                small.append(i)
+        for i in reversed(small):
+            ps.DeletePolygon(i)
+
+
 def planes(board, netinfo, core=(), other=()):
     """L2 (In1.Cu) and L7 (In6.Cu): GND and GND_USB.  L3 (In2.Cu): the
     +1V1 area over the core of the FPGA, around the L2-L3 hops of its +1V1
@@ -609,10 +689,12 @@ def planes(board, netinfo, core=(), other=()):
                                (pcbnew.In6_Cu, "GND", "GND_USB"),
                                (pcbnew.In5_Cu, "+3V3", "+3V3_USB")):
         zone(board, netinfo, layer, usbnet, usb, 1)
-        zone(board, netinfo, layer, gnd, z80, 0)
+        # the +3V3 zone of L6: a wide minimum width, so that the fill has no
+        # neck below 0.3 mm (the fill of 0.1 mm made a neck of 0.10 mm)
+        zone(board, netinfo, layer, gnd, z80, 0, 0.3 if gnd == "+3V3" else 0.1)
     if core:
         zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    fill_zones(board)
 
 
 # The BGAs with an escape from escape_bga.py.  The signal balls of U5 (the
@@ -1109,11 +1191,11 @@ def main():
         print("make_pcb: supply copper: %d hops, %d tracks, %d V3" % add_power(board, pw))
     else:
         stale += 1
-    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    fill_zones(board)
     out = os.path.join(HERE, "z80r.kicad_pcb")
-    board.Save(out)
+    save(board, out)
     # the board before the signal routing: route_signals.py routes it
-    board.Save(os.path.join(HERE, "build", "unrouted.kicad_pcb"))
+    save(board, os.path.join(HERE, "build", "unrouted.kicad_pcb"))
     unrouted = os.path.join(HERE, "build", "unrouted.json")
     with open(unrouted, "w", encoding="utf-8", newline="\n") as f:
         json.dump(dump_board.dump(board), f, indent=0, sort_keys=True)
@@ -1123,8 +1205,8 @@ def main():
         if sig:
             print("make_pcb: signals: %d tracks, %d vias, %d hops, open nets: %s" % (
                 add_signals(board, sig) + (" ".join(sig["failed"]) or "none",)))
-            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-            board.Save(out)
+            fill_zones(board)
+            save(board, out)
         else:
             stale += 1
     # the rules of the project also for build/unrouted.kicad_pcb, for a DRC

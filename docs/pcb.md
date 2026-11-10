@@ -301,6 +301,72 @@ Item 3 is important. Without it on the outer layers, only approximately
 57 of the 115 FPGA signals escape on L1. The escape then needs a third
 signal layer.
 
+## Order remarks for PCBWay
+
+Put these remarks in the order, with the remarks above. They are a
+request to PCBWay, not the PCBWay specification. PCBWay reviews the files
+and tells you if an item is not possible. The Gerber and drill files are
+in `hardware/pcb/fab/gerber/`.
+
+1. Stack-up and finish. The board file has this stack-up
+   (`make_pcb.py`, `_STACK`), and the file `z80r-job.gbrjob` has it too.
+   The values are what the project asks for. PCBWay can use its own
+   materials if the total is 1.2 mm and the structure is the same:
+
+   | Layer | Item | Thickness |
+   |---|---|---|
+   | Mask | Top solder mask | 0.020 mm |
+   | L1 | F.Cu, 18 µm base copper plus plating | 0.035 mm |
+   | | Laser prepreg L1-L2 | 0.075 mm |
+   | L2 | In1.Cu, 18 µm | 0.018 mm |
+   | | Prepreg L2-L3 | 0.116 mm |
+   | L3 | In2.Cu, 18 µm | 0.018 mm |
+   | | Core L3-L4 | 0.200 mm |
+   | L4 | In3.Cu, 18 µm | 0.018 mm |
+   | | Prepreg L4-L5 | 0.200 mm |
+   | L5 | In4.Cu, 18 µm | 0.018 mm |
+   | | Core L5-L6 | 0.200 mm |
+   | L6 | In5.Cu, 18 µm | 0.018 mm |
+   | | Prepreg L6-L7 | 0.116 mm |
+   | L7 | In6.Cu, 18 µm | 0.018 mm |
+   | | Laser prepreg L7-L8 | 0.075 mm |
+   | L8 | B.Cu, 18 µm base copper plus plating | 0.035 mm |
+   | Mask | Bottom solder mask | 0.020 mm |
+
+   The total is 1.200 mm. The surface finish is ENIG on all pads. The
+   board file has `(copper_finish "ENIG")`, and the job file has
+   `"Finish": "ENIG"`.
+2. Laser vias (V1 and V2): 0.10 mm hole, 0.22 mm land. The ring is only
+   0.06 mm. Fill the vias in the BGA pads with copper and plate over
+   them. Make the laser vias staggered. No laser via is on top of
+   another one: the V1, V2 and V3 of a net never have the same position.
+3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
+   0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
+   PCBWay.
+4. The aspect ratio of the 54 through vias (V4, 0.15 mm hole in the
+   1.2 mm board) is 8:1. PCBWay gives 8:1 or less as "normal".
+5. The buried vias L3-L6 (V3) have a 0.15 mm hole and a 0.36 mm land.
+   They go from L3 to L6 (core, prepreg, core), with no laser via at
+   their position.
+6. J1 (USB-C socket) has 4 plated slots (in `z80r-PTH.drl`) and 2 NPTH
+   pegs of 0.65 mm (in `z80r-NPTH.drl`). The slots have copper in them. The pegs
+   have no copper.
+7. The outline is the centre line of the `Edge.Cuts` rectangle:
+   52.4 mm x 25.34 mm. The line is 0.1 mm wide, thus the job file says
+   52.5 mm x 25.44 mm. Use 52.4 mm x 25.34 mm as the board size.
+8. P1 is two 20-pin headers. The pins are THT. The plastic body is on the
+   bottom side. Solder these pins by hand, or in a separate THT step
+   after the SMD assembly.
+9. Do not fill the zones again. The Gerber files use the stored fill of
+   the board file. A new fill in KiCad puts back 5 small islands in the
+   +3V3 zone of L6 (0.4 to 9.4 mm2). `make_pcb.py` deleted them from
+   the stored fill. The board of the earlier version (commit 76c4bcd)
+   gave 2 unconnected GND items after a new fill.
+10. The +3V3 zone on L6 has a minimum width of 0.3 mm. The stored fill
+    has 4 pieces, each larger than 30 mm2, and no neck narrower than
+    0.3 mm. The routing cuts the fill, thus the pieces join through
+    vias on other layers.
+
 ## PCBWay capabilities
 
 These values are from the PCBWay web pages, read on 8 November 2026
@@ -556,6 +622,28 @@ Results:
     WR_N). The default is now 1.0. The router then routes all 168 nets in
     27 minutes: 5274 tracks, 220 vias, 197 hops. The KiCad DRC has no
     violation and no unconnected item.
+- Checks before the order (10 November 2026). The design rules did not
+  change:
+  - `power_route.py` made two hops for two pads at one point (J1, VBUS
+    A4 and B9, A9 and B4). The board had two equal laser vias at each of
+    two places. Now the second pad at a point gets no hop.
+  - The V2 of the hop of U13 and U14 pin 23 (+3V3) was 0.15 mm from the
+    V1 of pin 24, with the lands in contact. Now `power_route.py` keeps
+    0.2 mm land to land between the V2 of a hop and the V1 of another pad
+    of the same net. No two laser vias of one net on one layer are
+    closer than 0.32 mm, centre to centre.
+  - The +3V3 zone of L6 has a minimum width of 0.3 mm (it was 0.1 mm),
+    and `make_pcb.py` deletes the pieces of its fill that are smaller
+    than 30 mm2 (`fill_zones`). The fill had a neck of 0.10 mm and an
+    island of 14 mm2. The fill now has 4 pieces and the narrowest neck is
+    0.30 mm.
+  - `make_pcb.py` writes the stack-up and the ENIG finish in the board
+    file (see "Order remarks for PCBWay").
+  - The new input of the router (other hops at U13, U14) left 2 nets open
+    at `COST_V3` 1.0 (SRAM_A14, AOE_N). With `COST_HOP` 1.2 the router
+    routes all 168 nets in 30 minutes: 5126 tracks, 212 vias, 203 hops.
+    The KiCad DRC has no violation and no unconnected item. The default of
+    `COST_HOP` in `route_signals.py` is now 1.2 (it was 1.5).
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result
