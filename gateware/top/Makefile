@@ -101,7 +101,37 @@ timing: $(foreach g,$(GROUPS),build/time-$(g).json) $(LPF)
 	    >> build/timing.txt; \
 	done; done; cat build/timing.txt
 
+# The emergency bitstream of the safe mode (z80r_safe.sv).  ecppack
+# --compress gives the size that fits in the 1 MB partition.  --usercode
+# writes the identification Z80E (5A383045 hex, 1513304133) into the USERCODE register.
+SAFE_SRC := z80r_safe_core.sv z80r_safe.sv
+build/safe.json: $(SAFE_SRC)
+	mkdir -p build
+	yosys -q -p "read_verilog -sv $(SAFE_SRC); synth_ecp5 -top z80r_safe -json $@" -l build/yosys-safe.log
+
+build/safe-%.config: build/safe.json $(LPF)
+	nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) 	  --json build/safe.json --lpf $(LPF) --seed 1 --timing-allow-fail 	  --textcfg $@ -l build/nextpnr-safe-$*.log >/dev/null 2>&1
+
+build/safe-%.bit: build/safe-%.config
+	ecppack --compress --usercode 1513304133 --input $< --bit $@
+
+build/safe-%.img: build/safe-%.bit ../../firmware/tools/mk_safe_image.py
+	$(PYTHON) -I ../../firmware/tools/mk_safe_image.py $< $@
+	@ls -l $< $@ | awk '{print $$5, $$9}'
+
+safe: build/safe-85k.img build/safe-12k.img
+	@for d in 85k 12k; do grep -E "TRELLIS_COMB|TRELLIS_FF|TRELLIS_IO|DP16KD" build/nextpnr-safe-$$d.log | tail -4; done
+
+build/tb_safe.vvp: tb_safe.sv z80r_safe_core.sv
+	mkdir -p build
+	iverilog -g2012 -o $@ tb_safe.sv z80r_safe_core.sv
+
+test: build/tb_safe.vvp
+	vvp build/tb_safe.vvp | tee build/tb_safe.log
+	@grep -q "^PASS tb_safe" build/tb_safe.log
+
 clean:
 	rm -rf build $(MEMS)
 
-.PHONY: all lpf report timing clean check-z80fpga
+.PRECIOUS: build/safe-%.config build/safe-%.bit
+.PHONY: all lpf report timing clean check-z80fpga safe test

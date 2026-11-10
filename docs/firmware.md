@@ -224,7 +224,8 @@ mounted the USB device, and a fresh read gives a valid IDCODE, for 1 s.
 - A board test of the safe mode, of try before you buy, of SW1 and of the
   eFuse fault input. The host test uses models, so these items have no
   test on the real chips.
-- The emergency bitstream (gateware) for the safe mode.
+- A board test of the emergency bitstream (the gateware is done:
+  [safe_bitstream.md](safe_bitstream.md)).
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
 - A schematic that uses the GPIO numbers of [board_pins.md](board_pins.md).
