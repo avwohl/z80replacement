@@ -68,7 +68,7 @@ the result.
    reviewer checks each problem that a review finds.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
-   SRAM, with a price range. Do the item again when the SRAM part is
+   SRAM, with a price range. Do the item again when the owner selects the SRAM part
    selected and the 8-layer PCB quote is available.
 7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
    HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
@@ -112,6 +112,21 @@ parts. Z80 code cannot change them.
 2. Write the design in the docs, and add a requirement to
    [requirements.md](requirements.md).
 3. Add the gateware and the tests (the test benches and the cosim).
+
+Done (10 November 2026): [z80_control.md](z80_control.md) gives the
+design, and `gateware/bus/z80r_ctl.sv` is the control port. All test
+benches pass (31 in `gateware/bus`, the SRAM and the debug benches, and
+the firmware host test). An independent review found no defect that stops
+the merge. Open items:
+
+- The default port is EEH. Check that EEH is free on the target systems.
+- Z80 code can remove the debug unit, because the requirement asks for
+  that. Then only /CORE_RESET (with a bus clock) or a power cycle restores
+  the debug unit. Flag bit 5 of the flash header (`--dbg-locked`) keeps
+  the debug unit on.
+- No check stops a build with `CTL_BASE` equal to the port of the ACIA.
+- Test /CORE_RESET from the firmware (SEND_BREAK) on the real board.
+- The mean bus clock of the 85F build went from 17.8 MHz to 17.2 MHz.
 
 ## After the order
 
