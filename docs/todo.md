@@ -72,6 +72,21 @@ the result.
      (VCCA, 5 V) has no solder joint on all six translators. The fix
      (the Nexperia land pattern, new places for the translators, and a
      new routing run) is in work.
+   - Other checks in the browser (10 November 2026):
+     - Si8641BA-B-IU and Si8642EA-B-IU (Skyworks Si864x data sheet,
+       section 5): QSOP-16, pin 1 VDD1, 2 and 8 GND1, 3 to 6 A1 to A4,
+       7 EN1, 9 and 15 GND2, 10 EN2, 11 to 14 B4 to B1, 16 VDD2. The
+       schematic agrees. The reverse channels are A4/B4 (Si8641) and
+       A3, A4/B3, B4 (Si8642), as on the board.
+     - TPS259470 (TI data sheet SLVSFC9C, drawing 4225183/A): the
+       footprint `TI_VQFN-HR-10_2x2mm_P0.5mm` agrees with the land
+       pattern example (pad sizes, positions and numbers).
+     - IS61WV20488FBLL (ISSI data sheet, August 2019): the package is
+       the same as on the board. The -10BLI has one chip select.
+     - The RP2354A pins come from the KiCad symbol
+       `MCU_RaspberryPi:RP2354A` and the KiCad footprint QFN-60 7 × 7 mm.
+       The USB lines have 27 Ω series resistors, and CC1 and CC2 have
+       5.1 kΩ to GND.
    - The fab files have all 8 copper layers and a drill file for each via
      span. The BOM and the placement file agree. Problems found: two
      VBUS laser vias are on the board twice, two pairs of laser vias are
