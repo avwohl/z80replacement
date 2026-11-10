@@ -204,8 +204,10 @@ A push of SW1 for 5 s, or a break on the console port, starts the safe mode
 of [recovery.md](recovery.md), level 3. `safe.c` erases the FPGA through
 JTAG and loads the emergency bitstream from the flash partition
 `safe_bitstream`. `safe_run()` checks the image first: a bad or absent
-image leaves the FPGA as it was. `safe_run()` calls the USB stack every 4 kB. The result
-goes to the console port. Then the debug port probes the FPGA again.
+image leaves the FPGA as it was.
+
+`safe_run()` calls the USB stack every 4 kB. The result goes to the
+console port. Then the debug port probes the FPGA again.
 
 ## Try before you buy
 

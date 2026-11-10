@@ -180,7 +180,7 @@ const char *safe_result_text(safe_result_t r)
     switch (r) {
     case SAFE_OK:           return "the emergency bitstream operates";
     case SAFE_NO_POWER:     return "the FPGA side has no power, nothing done";
-    case SAFE_BAD_IMAGE:    return "no valid emergency bitstream; the FPGA is empty";
+    case SAFE_BAD_IMAGE:    return "no valid emergency bitstream; the FPGA is not changed";
     case SAFE_LOAD_FAILED:  return "the load failed; the FPGA is empty";
     }
     return "?";
