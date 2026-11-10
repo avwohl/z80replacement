@@ -29,6 +29,10 @@ the result.
    [Z80 control of the extra hardware](#z80-control-of-the-extra-hardware))
    needs no change to the board. If the control of a part needs a pin, a
    switch or a different connection, change the board before the order.
+   Done (10 November 2026): the control needs no change to the board. All
+   extra parts are in the FPGA, and the FPGA sees each Z80 cycle. The
+   USB side can reset the Z80 core through /CORE_RESET (isolator U4,
+   FPGA ball N17), so the USB side can always restore a removed part.
 4. Do the board checks:
    - The +3V3 copper fill on L6 (In5.Cu). Make sure that the fill
      connects all +3V3 pads and has no thin necks.
@@ -39,6 +43,26 @@ the result.
    - The fab files of `make_fab.py`. Open the Gerber and drill files in
      the KiCad Gerber viewer. Compare the BOM and the placement file with
      the board.
+
+   Status (10 November 2026):
+   - The +3V3 fill on L6 connects nothing alone: the board has no
+     unconnected item without the fill. But the two halves of the fill
+     touch only through a neck of 0.10 mm at (51.0, 13.7), and the fill
+     has one island of 14.3 mm² near U10. A fix is in work.
+   - The ERC gives 12 warnings and no errors. All 12 come from the
+     generator (11 tied spare translator pins against the GND PWR_FLAG,
+     and the stacked NC balls of U5). The schematic and the PCB have the
+     same nets.
+   - The pin numbers of the 74LVC4245A agree with a summary of the
+     Nexperia datasheet. The pad sizes and the exposed pad (2.0 mm ×
+     4.0 mm) are not compared with the SOT815-1 drawing yet: nexperia.com
+     refuses automatic access. Compare them in a browser.
+   - The fab files have all 8 copper layers and a drill file for each via
+     span. The BOM and the placement file agree. Problems found: two
+     VBUS laser vias are on the board twice, two pairs of laser vias are
+     only 0.15 mm apart, and the files have no stack-up and no surface
+     finish. A fix is in work. The order needs remarks about the via
+     rings, the 8:1 through vias and the slots of J1.
 5. Do an independent review before the order. Use separate reviews of the
    schematic, the power, the footprints and the fab files. A second
    reviewer checks each problem that a review finds.
