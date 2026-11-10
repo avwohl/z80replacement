@@ -102,6 +102,11 @@ The translators are in two rows on the bottom side, under the DDR3L:
 - high y, next to socket pins 21 to 40: U10 (A0–A7), U15 (the inputs), U14
   (the status outputs)
 
+(10 November 2026: the footprint of the socket pins was a mirror image.
+Pins 1 to 20 are at high y, and pins 21 to 40 are at low y. U10 and U15
+are now at low y, and U11 and U12 at high y. See
+[pcb.md](pcb.md), "History: the mirrored pin numbers".)
+
 ### DDR3L (history, until 9 November 2026)
 
 The FPGA ball to DDR3L ball distances use the JEDEC x16 ball map of the

@@ -73,11 +73,13 @@ PLACE = {
     # the USB end
     "U3":  (15.8, CY - 2.85, 180, True),
     "U4":  (15.8, CY + 2.85, 180, True),
-    # bottom: the translators.  The Z80 side (pins 3-10) of U11/U12 faces the
-    # north pin row, of U10/U15 the south pin row, of U13/U14 the board end
+    # bottom: the translators.  The Z80 side (pins 3-10) of U10/U15 faces the
+    # north pin row (pins 21-40), of U11/U12 the south pin row (pins 1-20), of
+    # U13/U14 the board end.  (Until 10 November 2026 the socket pin numbers
+    # were mirrored, and U11/U12 were north and U10/U15 south.)
     # (docs/pcb.md, "Routing").
-    "U11": (38.6, OVERHANG + 4.3, 270, True), "U12": (44.8, OVERHANG + 4.3, 270, True),
-    "U10": (38.6, OVERHANG + 13.0, 90, True), "U15": (44.8, OVERHANG + 13.0, 90, True),
+    "U10": (38.6, OVERHANG + 4.3, 270, True), "U15": (44.8, OVERHANG + 4.3, 270, True),
+    "U11": (38.6, OVERHANG + 13.0, 90, True), "U12": (44.8, OVERHANG + 13.0, 90, True),
     "U13": (50.0, OVERHANG + 5.3, 0, True), "U14": (50.0, OVERHANG + 11.95, 0, True),
 }
 # Parts that the program places, with a start point: ref -> (x, y, bottom).

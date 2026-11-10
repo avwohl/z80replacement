@@ -15,7 +15,7 @@ below against the data sheets. No layout exists yet.
 | File | Function |
 |---|---|
 | `make_lib.py` | Writes `z80r.kicad_sym`: the ECP5 in csfBGA285, the 74LVC4245A in DHVQFN24, the TPS259470, the IS62WV20488FBLL (SRAM, ball map `SRAM_BALLS`), and the power symbols of the rails |
-| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study), of the TPS259470 (TI RPW0010A), and of the SRAM (`ISSI_miniBGA-48_6x8mm_P0.75mm`) |
+| `make_fp.py` | Writes `z80r.pretty`: the footprints of the csfBGA285, the DHVQFN24 and the 40 socket pins (the geometry of the placement study; numbered counterclockwise seen from the F.Cu side, pin 1 at the bottom left at the J1 end, as on a DIP-40 seen from the top: [mechanical.md](mechanical.md), "Socket pins"), of the TPS259470 (TI RPW0010A), and of the SRAM (`ISSI_miniBGA-48_6x8mm_P0.75mm`) |
 | `make_sch.py` | Writes the project, the root sheet and five sheets, and `model.json` |
 | `check_sch.py` | Runs ERC and compares the netlist with the model and with the other sources |
 | `ecp5_csfbga285.csv` | The 285 balls of the csfBGA285: function, bank, dual function, pair. Made from the Lattice pinout file. |

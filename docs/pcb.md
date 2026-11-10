@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | Done: the router routes all 168 signal nets (`route_signals.py`). The KiCad DRC of the routed board (`check_pcb.py --routed`) has no violation and no unconnected item (10 November 2026). On 9 November 2026 the DRC found 134 violations and 48 unconnected items. See [Routing](#routing). |
+| Signal routing | Done: the router routes all 168 signal nets (`route_signals.py`). The KiCad DRC of the routed board (`check_pcb.py --routed`) has no violation and no unconnected item (10 November 2026). The same is true after the correction of the pin numbers of P1 (10 November 2026, [History: the mirrored pin numbers](#history-the-mirrored-pin-numbers)). On 9 November 2026 the DRC found 134 violations and 48 unconnected items. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -205,8 +205,10 @@ two ends of each group of tracks:
 
 - The translators: the order of the channels of each translator follows
   the order of the socket pins along the board edge. The nets to the top
-  edge (pins 1 to 20) are on the first channels, the nets to the bottom
-  edge on the last channels. Then the nets from the A side to P1 do not
+  edge are on the first channels, the nets to the bottom edge on the last
+  channels. Since 10 November 2026 the top edge has pins 21 to 40. Before,
+  the top edge had pins 1 to 20. See
+  [History: the mirrored pin numbers](#history-the-mirrored-pin-numbers). Then the nets from the A side to P1 do not
   cross. U13, U14 and U15 use their spare channels for this gap. The
   orientation of each translator sets the direction: pin 3 goes to the
   end that gives fewer crossings of the lines to P1.
@@ -238,6 +240,77 @@ the full design on the 85F (`mingw32-make report-85k MEM2=1` in
 `gateware/top`) has no error. The highest bus clock went from 15.8 MHz to
 16.6 MHz to 14.1 MHz to 15.2 MHz ([memory.md](memory.md), "Size and
 speed").
+
+## History: the mirrored pin numbers
+
+Until 10 November 2026 the footprint `Z80_DIP-40_SocketPins` had the pin
+numbers of P1 in the wrong order: a mirror image of a DIP-40. Pins 1 to
+20 were on the top row (y = -7.62 mm) from left to right, and pins 21 to
+40 were on the bottom row (y = +7.62 mm) from right to left. They went
+clockwise in the F.Cu view. A pre-order review found the error.
+
+The module goes into the socket with the header body under the board and
+end A down. Thus the F.Cu view is the top view of the chip. The pins of a
+DIP-40 go counterclockwise from the top. With the J1 end (the notch, pin
+1) on the left, pin 1 must be at the bottom left.
+
+A module with the old numbers would have put each Z80 signal on the
+mirror pin of the host socket. The board would not have worked. The error
+was only in the position of each pad. The nets of the schematic were
+correct.
+
+The correction (10 November 2026, `make_fp.py`, `socket_pins()`): pins 1
+to 20 at y = +7.62 mm from left to right, pins 21 to 40 at y = -7.62 mm
+from right to left. Pin 1 keeps x = -24.13 mm and the square pad. P1 is
+not flipped. Thus each Z80-side net went to the other long edge of the
+board. The work that this needed:
+
+- The footprint library and the schematic were made again (`make_fp.py`,
+  `make_lib.py`, `make_sch.py`). `check_sch.py` gives 0 failures.
+- U10 and U15 (A0 to A7 and the inputs) moved to the north row. U11 and
+  U12 (A8 to A15 and D0 to D7) moved to the south row. Thus each
+  translator is near its socket pins. Before the correction, U11 and U12
+  were north and U10 and U15 were south. U13 and U14 stay at the east
+  end. The positions are in the `PLACE` table of `make_pcb.py`.
+- `pin_swap.py` ran again in the full mode on the new geometry: 1185
+  crossings of the straight lines before (old order of the channels and
+  balls), 293 after. 63 balls and the channel order of U10 to U15
+  changed. The result is in `gateware/top/make_lpf.py` and in `lvc()` of
+  `hardware/schematic/make_sch.py`. `pin_swap.py --renet` put the new nets
+  in the escape files of U1, because the set of the balls did not change.
+  `power_route.py`, `make_pcb.py` and `check_pcb.py` ran again.
+- `route_signals.py` (100 iterations, default parameters) routed all 168
+  nets in 2026 s: 4840 tracks, 208 vias, 218 hops, 0 conflicts. The DRC
+  (`check_pcb.py --routed`) has 0 violations and 0 unconnected items.
+- The check of the pad positions: pad n of P1 is where pin n of a real
+  DIP-40 is. Each pad has the net of the Z80 signal of the pin. See
+  "Check of P1" below.
+- The place and route of the 85F ran again (`make report-85k OVL_MAP=49155
+  OVL_RO=3 OVL_KB=16 BOOT=1`, seeds 1 to 5, the settings of
+  [z80_control.md](z80_control.md)). Yosys: 6646 LUT4. Nextpnr: 7532
+  TRELLIS_COMB, 1198 flip-flops, 9 block RAMs, no error. The highest bus
+  clock is 17.8, 18.4, 17.1, 17.5 and 17.3 MHz (mean 17.6 MHz). The mean
+  was 17.2 MHz before. The highest 25 MHz clock is 99 to 106 MHz.
+
+Check of P1. Open the board with the KiCad Python and compare each pad of
+P1 with the position of the pin of a real DIP-40. Pin 1 is at the minimum
+x and at y = +7.62 mm from the middle of the rows. Pins 1 to 20 are at
+x = x1 + (n - 1) x 2.54 mm in that row. Pins 21 to 40 are at
+x = x1 + (40 - n) x 2.54 mm in the row at y = -7.62 mm. Compare the net
+of each pad with the Z80 pinout: 1 A11, 2 A12, 3 A13, 4 A14, 5 A15,
+6 CLK, 7 D4, 8 D3, 9 D5, 10 D6, 11 +5V, 12 D2, 13 D7, 14 D0, 15 D1,
+16 /INT, 17 /NMI, 18 /HALT, 19 /MREQ, 20 /IORQ, 21 /RD, 22 /WR,
+23 /BUSACK, 24 /WAIT, 25 /BUSREQ, 26 /RESET, 27 /M1, 28 /RFSH, 29 GND,
+and 30 to 40 A0 to A10. The check of the final board found 0 wrong pads
+of 40. J1 is at the pin 1 end.
+
+A note about a stale file. `route_signals.py` compiles `sigroute.c` only
+when the source file is newer than `build/sigroute.dll`. A copy of the
+folder can keep an old `sigroute.dll` (the file is not in git). An old
+`.dll` has no spacing check for the holes of one net. The first runs after
+the correction used such a file. They gave "0 nets with conflicts", but
+the DRC found 29 to 37 violations of the hole spacing. Delete
+`build/sigroute.dll` or touch `sigroute.c`, and route again.
 
 ## Routing on DeepPCB
 
@@ -541,6 +614,10 @@ Results:
   DDR_CLK_P and DDR_CLK_N. Their escape exits have no hop
   (`fanout_bga.py`), and the hops of the other exits enclose them on
   F.Cu.
+- (10 November 2026: the socket pin numbers were a mirror image, and the
+  translators changed rows. See
+  [History: the mirrored pin numbers](#history-the-mirrored-pin-numbers).
+  The next item is the placement of 9 November 2026.)
 - Translator placement on the wide board (9 November 2026). U11 and U12
   are in a row near the north pin row, turned so that the Z80 side
   (pins 3 to 10) faces north. U10 and U15 are in a row near the south pin

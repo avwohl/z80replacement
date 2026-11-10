@@ -102,19 +102,32 @@ The assignment passes the check for the 12F and the 85F.
 The FPGA turns 90° on the board (270° in KiCad):
 
 - Row A faces the SRAM and the translators (+x).
-- Column 1 faces socket pins 1 to 20 (low y). Column 18 faces pins 21 to
-  40 (high y).
+- Column 1 faces the low y edge. Column 18 faces the high y edge. Since
+  10 November 2026 the low y edge has socket pins 21 to 40 and the high y
+  edge has pins 1 to 20. (Until then the text said: "Column 1 faces
+  socket pins 1 to 20 (low y). Column 18 faces pins 21 to 40 (high y)."
+  The pin numbers of the footprint were a mirror image. See
+  [pcb.md](pcb.md), "History: the mirrored pin numbers".)
 - The configuration balls, JTAG and bank 8 face the isolators and the
   flash (−x).
 
 | Bank | Side of the package | Signals |
 |---|---|---|
-| 2 | row A, low y | A8–A15, D0–D2, D4, D5, D7, /MREQ, /IORQ, ADIR, DDIR, /DOE, /COE |
-| 7 | row A, high y | A2–A7, D6, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ, /SOE |
-| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A0, A1, D3, /RD, /WR, /AOE |
+| 2 | row A, low y | A0–A7, /IORQ, /WR, /RD, /NMI, /RESET, /BUSREQ, /WAIT, /MREQ, ADIR, /AOE, /SOE, /COE |
+| 7 | row A, high y | A8–A14, D2–D7, /HALT, /INT, DDIR, /DOE |
+| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A15, D0, D1, /M1, /RFSH, /BUSACK |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
 | 3 | low y | SRAM data D0–D7 and address A0–A9 |
 | 6 | high y | SRAM address A10–A20, /CE, /OE and /WE |
+
+The three rows above are the result of `pin_swap.py` of 10 November 2026, after the
+correction of the pin numbers of P1. Older text of these three rows (the
+result of the first pin swap, before the correction): bank 2 had A8–A15,
+D0–D2, D4, D5, D7, /MREQ, /IORQ, ADIR, DDIR, /DOE and /COE. Bank 7 had
+A2–A7, D6, /M1, /RFSH, /HALT, /BUSACK, /RESET, /WAIT, /INT, /NMI, /BUSREQ
+and /SOE. Banks 0 and 1 had A0, A1, D3, /RD, /WR and /AOE next to the
+clocks. The pin swap moves the signals within the pool of balls of the
+banks 0, 1, 2 and 7, thus the table changes with each run.
 
 The assignment uses 100 signal balls. 14 balls stay free for later
 changes. No signal is deeper than the fourth ring of balls. The fourth

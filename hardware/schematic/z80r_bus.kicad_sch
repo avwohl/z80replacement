@@ -4144,7 +4144,7 @@
 			)
 		)
 	)
-	(global_label "Z_A0"
+	(global_label "Z_A7"
 		(shape passive)
 		(at 120.65 50.8 180)
 		(fields_autoplaced yes)
@@ -4165,7 +4165,7 @@
 			)
 		)
 	)
-	(global_label "Z_A1"
+	(global_label "Z_A6"
 		(shape passive)
 		(at 120.65 53.34 180)
 		(fields_autoplaced yes)
@@ -4186,7 +4186,7 @@
 			)
 		)
 	)
-	(global_label "Z_A2"
+	(global_label "Z_A5"
 		(shape passive)
 		(at 120.65 55.88 180)
 		(fields_autoplaced yes)
@@ -4207,7 +4207,7 @@
 			)
 		)
 	)
-	(global_label "Z_A3"
+	(global_label "Z_A4"
 		(shape passive)
 		(at 120.65 58.42 180)
 		(fields_autoplaced yes)
@@ -4228,7 +4228,7 @@
 			)
 		)
 	)
-	(global_label "Z_A4"
+	(global_label "Z_A3"
 		(shape passive)
 		(at 120.65 60.96 180)
 		(fields_autoplaced yes)
@@ -4249,7 +4249,7 @@
 			)
 		)
 	)
-	(global_label "Z_A5"
+	(global_label "Z_A2"
 		(shape passive)
 		(at 120.65 63.5 180)
 		(fields_autoplaced yes)
@@ -4270,7 +4270,7 @@
 			)
 		)
 	)
-	(global_label "Z_A6"
+	(global_label "Z_A1"
 		(shape passive)
 		(at 120.65 66.04 180)
 		(fields_autoplaced yes)
@@ -4291,7 +4291,7 @@
 			)
 		)
 	)
-	(global_label "Z_A7"
+	(global_label "Z_A0"
 		(shape passive)
 		(at 120.65 68.58 180)
 		(fields_autoplaced yes)
@@ -4445,7 +4445,7 @@
 			)
 		)
 	)
-	(global_label "A0"
+	(global_label "A7"
 		(shape passive)
 		(at 140.97 50.8 0)
 		(fields_autoplaced yes)
@@ -4466,7 +4466,7 @@
 			)
 		)
 	)
-	(global_label "A1"
+	(global_label "A6"
 		(shape passive)
 		(at 140.97 53.34 0)
 		(fields_autoplaced yes)
@@ -4487,7 +4487,7 @@
 			)
 		)
 	)
-	(global_label "A2"
+	(global_label "A5"
 		(shape passive)
 		(at 140.97 55.88 0)
 		(fields_autoplaced yes)
@@ -4508,7 +4508,7 @@
 			)
 		)
 	)
-	(global_label "A3"
+	(global_label "A4"
 		(shape passive)
 		(at 140.97 58.42 0)
 		(fields_autoplaced yes)
@@ -4529,7 +4529,7 @@
 			)
 		)
 	)
-	(global_label "A4"
+	(global_label "A3"
 		(shape passive)
 		(at 140.97 60.96 0)
 		(fields_autoplaced yes)
@@ -4550,7 +4550,7 @@
 			)
 		)
 	)
-	(global_label "A5"
+	(global_label "A2"
 		(shape passive)
 		(at 140.97 63.5 0)
 		(fields_autoplaced yes)
@@ -4571,7 +4571,7 @@
 			)
 		)
 	)
-	(global_label "A6"
+	(global_label "A1"
 		(shape passive)
 		(at 140.97 66.04 0)
 		(fields_autoplaced yes)
@@ -4592,7 +4592,7 @@
 			)
 		)
 	)
-	(global_label "A7"
+	(global_label "A0"
 		(shape passive)
 		(at 140.97 68.58 0)
 		(fields_autoplaced yes)
@@ -5184,7 +5184,7 @@
 			)
 		)
 	)
-	(global_label "Z_A8"
+	(global_label "Z_A15"
 		(shape passive)
 		(at 252.73 50.8 180)
 		(fields_autoplaced yes)
@@ -5205,7 +5205,7 @@
 			)
 		)
 	)
-	(global_label "Z_A9"
+	(global_label "Z_A14"
 		(shape passive)
 		(at 252.73 53.34 180)
 		(fields_autoplaced yes)
@@ -5226,7 +5226,7 @@
 			)
 		)
 	)
-	(global_label "Z_A10"
+	(global_label "Z_A13"
 		(shape passive)
 		(at 252.73 55.88 180)
 		(fields_autoplaced yes)
@@ -5247,7 +5247,7 @@
 			)
 		)
 	)
-	(global_label "Z_A11"
+	(global_label "Z_A12"
 		(shape passive)
 		(at 252.73 58.42 180)
 		(fields_autoplaced yes)
@@ -5268,7 +5268,7 @@
 			)
 		)
 	)
-	(global_label "Z_A12"
+	(global_label "Z_A11"
 		(shape passive)
 		(at 252.73 60.96 180)
 		(fields_autoplaced yes)
@@ -5289,7 +5289,7 @@
 			)
 		)
 	)
-	(global_label "Z_A13"
+	(global_label "Z_A10"
 		(shape passive)
 		(at 252.73 63.5 180)
 		(fields_autoplaced yes)
@@ -5310,7 +5310,7 @@
 			)
 		)
 	)
-	(global_label "Z_A14"
+	(global_label "Z_A9"
 		(shape passive)
 		(at 252.73 66.04 180)
 		(fields_autoplaced yes)
@@ -5331,7 +5331,7 @@
 			)
 		)
 	)
-	(global_label "Z_A15"
+	(global_label "Z_A8"
 		(shape passive)
 		(at 252.73 68.58 180)
 		(fields_autoplaced yes)
@@ -5485,7 +5485,7 @@
 			)
 		)
 	)
-	(global_label "A8"
+	(global_label "A15"
 		(shape passive)
 		(at 273.05 50.8 0)
 		(fields_autoplaced yes)
@@ -5506,7 +5506,7 @@
 			)
 		)
 	)
-	(global_label "A9"
+	(global_label "A14"
 		(shape passive)
 		(at 273.05 53.34 0)
 		(fields_autoplaced yes)
@@ -5527,7 +5527,7 @@
 			)
 		)
 	)
-	(global_label "A10"
+	(global_label "A13"
 		(shape passive)
 		(at 273.05 55.88 0)
 		(fields_autoplaced yes)
@@ -5548,7 +5548,7 @@
 			)
 		)
 	)
-	(global_label "A11"
+	(global_label "A12"
 		(shape passive)
 		(at 273.05 58.42 0)
 		(fields_autoplaced yes)
@@ -5569,7 +5569,7 @@
 			)
 		)
 	)
-	(global_label "A12"
+	(global_label "A11"
 		(shape passive)
 		(at 273.05 60.96 0)
 		(fields_autoplaced yes)
@@ -5590,7 +5590,7 @@
 			)
 		)
 	)
-	(global_label "A13"
+	(global_label "A10"
 		(shape passive)
 		(at 273.05 63.5 0)
 		(fields_autoplaced yes)
@@ -5611,7 +5611,7 @@
 			)
 		)
 	)
-	(global_label "A14"
+	(global_label "A9"
 		(shape passive)
 		(at 273.05 66.04 0)
 		(fields_autoplaced yes)
@@ -5632,7 +5632,7 @@
 			)
 		)
 	)
-	(global_label "A15"
+	(global_label "A8"
 		(shape passive)
 		(at 273.05 68.58 0)
 		(fields_autoplaced yes)
@@ -6224,7 +6224,7 @@
 			)
 		)
 	)
-	(global_label "Z_D4"
+	(global_label "Z_D1"
 		(shape passive)
 		(at 55.88 123.19 180)
 		(fields_autoplaced yes)
@@ -6245,7 +6245,7 @@
 			)
 		)
 	)
-	(global_label "Z_D3"
+	(global_label "Z_D0"
 		(shape passive)
 		(at 55.88 125.73 180)
 		(fields_autoplaced yes)
@@ -6266,7 +6266,7 @@
 			)
 		)
 	)
-	(global_label "Z_D5"
+	(global_label "Z_D7"
 		(shape passive)
 		(at 55.88 128.27 180)
 		(fields_autoplaced yes)
@@ -6287,7 +6287,7 @@
 			)
 		)
 	)
-	(global_label "Z_D6"
+	(global_label "Z_D2"
 		(shape passive)
 		(at 55.88 130.81 180)
 		(fields_autoplaced yes)
@@ -6308,7 +6308,7 @@
 			)
 		)
 	)
-	(global_label "Z_D2"
+	(global_label "Z_D6"
 		(shape passive)
 		(at 55.88 133.35 180)
 		(fields_autoplaced yes)
@@ -6329,7 +6329,7 @@
 			)
 		)
 	)
-	(global_label "Z_D7"
+	(global_label "Z_D5"
 		(shape passive)
 		(at 55.88 135.89 180)
 		(fields_autoplaced yes)
@@ -6350,7 +6350,7 @@
 			)
 		)
 	)
-	(global_label "Z_D0"
+	(global_label "Z_D3"
 		(shape passive)
 		(at 55.88 138.43 180)
 		(fields_autoplaced yes)
@@ -6371,7 +6371,7 @@
 			)
 		)
 	)
-	(global_label "Z_D1"
+	(global_label "Z_D4"
 		(shape passive)
 		(at 55.88 140.97 180)
 		(fields_autoplaced yes)
@@ -6525,7 +6525,7 @@
 			)
 		)
 	)
-	(global_label "D4"
+	(global_label "D1"
 		(shape passive)
 		(at 76.2 123.19 0)
 		(fields_autoplaced yes)
@@ -6546,7 +6546,7 @@
 			)
 		)
 	)
-	(global_label "D3"
+	(global_label "D0"
 		(shape passive)
 		(at 76.2 125.73 0)
 		(fields_autoplaced yes)
@@ -6567,7 +6567,7 @@
 			)
 		)
 	)
-	(global_label "D5"
+	(global_label "D7"
 		(shape passive)
 		(at 76.2 128.27 0)
 		(fields_autoplaced yes)
@@ -6588,7 +6588,7 @@
 			)
 		)
 	)
-	(global_label "D6"
+	(global_label "D2"
 		(shape passive)
 		(at 76.2 130.81 0)
 		(fields_autoplaced yes)
@@ -6609,7 +6609,7 @@
 			)
 		)
 	)
-	(global_label "D2"
+	(global_label "D6"
 		(shape passive)
 		(at 76.2 133.35 0)
 		(fields_autoplaced yes)
@@ -6630,7 +6630,7 @@
 			)
 		)
 	)
-	(global_label "D7"
+	(global_label "D5"
 		(shape passive)
 		(at 76.2 135.89 0)
 		(fields_autoplaced yes)
@@ -6651,7 +6651,7 @@
 			)
 		)
 	)
-	(global_label "D0"
+	(global_label "D3"
 		(shape passive)
 		(at 76.2 138.43 0)
 		(fields_autoplaced yes)
@@ -6672,7 +6672,7 @@
 			)
 		)
 	)
-	(global_label "D1"
+	(global_label "D4"
 		(shape passive)
 		(at 76.2 140.97 0)
 		(fields_autoplaced yes)
@@ -7299,7 +7299,7 @@
 			)
 		)
 	)
-	(global_label "Z_IORQ_N"
+	(global_label "Z_RD_N"
 		(shape passive)
 		(at 187.96 123.19 180)
 		(fields_autoplaced yes)
@@ -7320,7 +7320,7 @@
 			)
 		)
 	)
-	(global_label "Z_MREQ_N"
+	(global_label "Z_WR_N"
 		(shape passive)
 		(at 187.96 125.73 180)
 		(fields_autoplaced yes)
@@ -7357,7 +7357,7 @@
 		(at 187.96 135.89)
 		(uuid "ca864f79-a01c-50b2-9531-d7a9a50aff5d")
 	)
-	(global_label "Z_WR_N"
+	(global_label "Z_MREQ_N"
 		(shape passive)
 		(at 187.96 138.43 180)
 		(fields_autoplaced yes)
@@ -7378,7 +7378,7 @@
 			)
 		)
 	)
-	(global_label "Z_RD_N"
+	(global_label "Z_IORQ_N"
 		(shape passive)
 		(at 187.96 140.97 180)
 		(fields_autoplaced yes)
@@ -7532,7 +7532,7 @@
 			)
 		)
 	)
-	(global_label "IORQ_N"
+	(global_label "RD_N"
 		(shape passive)
 		(at 208.28 123.19 0)
 		(fields_autoplaced yes)
@@ -7553,7 +7553,7 @@
 			)
 		)
 	)
-	(global_label "MREQ_N"
+	(global_label "WR_N"
 		(shape passive)
 		(at 208.28 125.73 0)
 		(fields_autoplaced yes)
@@ -7798,7 +7798,7 @@
 			)
 		)
 	)
-	(global_label "WR_N"
+	(global_label "MREQ_N"
 		(shape passive)
 		(at 208.28 138.43 0)
 		(fields_autoplaced yes)
@@ -7819,7 +7819,7 @@
 			)
 		)
 	)
-	(global_label "RD_N"
+	(global_label "IORQ_N"
 		(shape passive)
 		(at 208.28 140.97 0)
 		(fields_autoplaced yes)
@@ -8446,7 +8446,7 @@
 			)
 		)
 	)
-	(global_label "Z_HALT_N"
+	(global_label "Z_BUSAK_N"
 		(shape passive)
 		(at 320.04 123.19 180)
 		(fields_autoplaced yes)
@@ -8467,13 +8467,47 @@
 			)
 		)
 	)
-	(no_connect
-		(at 320.04 125.73)
-		(uuid "0ba7678c-65d1-5af7-90a4-cb8d80e8f795")
+	(global_label "Z_M1_N"
+		(shape passive)
+		(at 320.04 125.73 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "49a3b63d-ac97-59e5-9e80-aff186ec5e72")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 320.04 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
-	(no_connect
-		(at 320.04 128.27)
-		(uuid "7030b136-b2fd-57d8-a88e-ce832abbd07c")
+	(global_label "Z_RFSH_N"
+		(shape passive)
+		(at 320.04 128.27 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "306af49a-92ae-50ff-b4ab-c24621fe163e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 320.04 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(no_connect
 		(at 320.04 130.81)
@@ -8483,49 +8517,15 @@
 		(at 320.04 133.35)
 		(uuid "e51e5502-d9b4-538c-9aea-076169534029")
 	)
-	(global_label "Z_RFSH_N"
-		(shape passive)
-		(at 320.04 135.89 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "01bfb4d7-37ae-5fc1-b039-3b007324d50a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 320.04 135.89 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
+	(no_connect
+		(at 320.04 135.89)
+		(uuid "6f055829-af80-5f43-8893-ef643c8aad4a")
 	)
-	(global_label "Z_M1_N"
-		(shape passive)
-		(at 320.04 138.43 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f34b7ef0-bcee-5007-ac64-6f4d799eacdb")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 320.04 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
+	(no_connect
+		(at 320.04 138.43)
+		(uuid "9bf0c5b9-58db-5a4a-b1f1-8d3c5bec432b")
 	)
-	(global_label "Z_BUSAK_N"
+	(global_label "Z_HALT_N"
 		(shape passive)
 		(at 320.04 140.97 180)
 		(fields_autoplaced yes)
@@ -8679,7 +8679,7 @@
 			)
 		)
 	)
-	(global_label "HALT_N"
+	(global_label "BUSAK_N"
 		(shape passive)
 		(at 340.36 123.19 0)
 		(fields_autoplaced yes)
@@ -8700,9 +8700,51 @@
 			)
 		)
 	)
+	(global_label "M1_N"
+		(shape passive)
+		(at 340.36 125.73 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "51e342a8-b66a-5689-902e-db2de1b15eec")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 340.36 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "RFSH_N"
+		(shape passive)
+		(at 340.36 128.27 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e232c685-9c7c-5d27-a855-c5f82f170383")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 340.36 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 340.36 125.73 270)
+		(at 340.36 130.81 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8710,7 +8752,7 @@
 		(dnp no)
 		(uuid "60d606ee-3a9e-56cc-8a94-a5e416f642a9")
 		(property "Reference" "#PWR0040"
-			(at 340.36 125.73 0)
+			(at 340.36 130.81 0)
 			(hide yes)
 			(effects
 				(font
@@ -8719,7 +8761,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 340.36 125.73 0)
+			(at 340.36 130.81 0)
 			(effects
 				(font
 					(size 1 1)
@@ -8727,7 +8769,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 340.36 125.73 0)
+			(at 340.36 130.81 0)
 			(hide yes)
 			(effects
 				(font
@@ -8736,7 +8778,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 125.73 0)
+			(at 340.36 130.81 0)
 			(hide yes)
 			(effects
 				(font
@@ -8758,7 +8800,7 @@
 	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 340.36 128.27 270)
+		(at 340.36 133.35 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8766,7 +8808,7 @@
 		(dnp no)
 		(uuid "3b099b58-c570-5ced-b2e7-a66eb1f5d897")
 		(property "Reference" "#PWR0041"
-			(at 340.36 128.27 0)
+			(at 340.36 133.35 0)
 			(hide yes)
 			(effects
 				(font
@@ -8775,7 +8817,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 340.36 128.27 0)
+			(at 340.36 133.35 0)
 			(effects
 				(font
 					(size 1 1)
@@ -8783,7 +8825,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 340.36 128.27 0)
+			(at 340.36 133.35 0)
 			(hide yes)
 			(effects
 				(font
@@ -8792,7 +8834,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 128.27 0)
+			(at 340.36 133.35 0)
 			(hide yes)
 			(effects
 				(font
@@ -8814,7 +8856,7 @@
 	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 340.36 130.81 270)
+		(at 340.36 135.89 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8822,7 +8864,7 @@
 		(dnp no)
 		(uuid "3bb7ee16-2eb6-558a-81d5-035e772abdf5")
 		(property "Reference" "#PWR0042"
-			(at 340.36 130.81 0)
+			(at 340.36 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -8831,7 +8873,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 340.36 130.81 0)
+			(at 340.36 135.89 0)
 			(effects
 				(font
 					(size 1 1)
@@ -8839,7 +8881,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 340.36 130.81 0)
+			(at 340.36 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -8848,7 +8890,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 130.81 0)
+			(at 340.36 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -8870,7 +8912,7 @@
 	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 340.36 133.35 270)
+		(at 340.36 138.43 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8878,7 +8920,7 @@
 		(dnp no)
 		(uuid "0d7c7d7a-f54a-5b64-918a-1c998abc5930")
 		(property "Reference" "#PWR0043"
-			(at 340.36 133.35 0)
+			(at 340.36 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -8887,7 +8929,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 340.36 133.35 0)
+			(at 340.36 138.43 0)
 			(effects
 				(font
 					(size 1 1)
@@ -8895,7 +8937,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 340.36 133.35 0)
+			(at 340.36 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -8904,7 +8946,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 133.35 0)
+			(at 340.36 138.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -8924,49 +8966,7 @@
 			)
 		)
 	)
-	(global_label "RFSH_N"
-		(shape passive)
-		(at 340.36 135.89 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "4abcba72-49ac-55b2-86b8-85e04f0a4fd0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 340.36 135.89 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "M1_N"
-		(shape passive)
-		(at 340.36 138.43 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "5d680e68-9678-595c-b339-3c4c7aed362e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 340.36 138.43 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "BUSAK_N"
+	(global_label "HALT_N"
 		(shape passive)
 		(at 340.36 140.97 0)
 		(fields_autoplaced yes)
@@ -9593,7 +9593,7 @@
 			)
 		)
 	)
-	(global_label "Z_WAIT_N"
+	(global_label "Z_NMI_N"
 		(shape passive)
 		(at 115.57 172.72 180)
 		(fields_autoplaced yes)
@@ -9614,7 +9614,7 @@
 			)
 		)
 	)
-	(global_label "Z_BUSRQ_N"
+	(global_label "Z_INT_N"
 		(shape passive)
 		(at 115.57 175.26 180)
 		(fields_autoplaced yes)
@@ -9635,18 +9635,16 @@
 			)
 		)
 	)
-	(global_label "Z_RESET_N"
-		(shape passive)
-		(at 115.57 177.8 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7a8a4e5f-88d0-5c95-98ce-c710191f9ab4")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+	(symbol
+		(lib_id "z80r:GND")
+		(at 115.57 177.8 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4f222884-5384-52ac-9e56-aa6025f69c4e")
+		(property "Reference" "#PWR0050"
 			(at 115.57 177.8 0)
 			(hide yes)
 			(effects
@@ -9655,27 +9653,8 @@
 				)
 			)
 		)
-	)
-	(symbol
-		(lib_id "z80r:GND")
-		(at 115.57 180.34 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "4f222884-5384-52ac-9e56-aa6025f69c4e")
-		(property "Reference" "#PWR0050"
-			(at 115.57 180.34 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(property "Value" "GND"
-			(at 115.57 180.34 0)
+			(at 115.57 177.8 0)
 			(effects
 				(font
 					(size 1 1)
@@ -9683,7 +9662,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 115.57 180.34 0)
+			(at 115.57 177.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -9692,7 +9671,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 115.57 180.34 0)
+			(at 115.57 177.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -9714,7 +9693,7 @@
 	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 115.57 182.88 90)
+		(at 115.57 180.34 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9722,7 +9701,7 @@
 		(dnp no)
 		(uuid "e839458f-0737-517b-b6be-18588af80114")
 		(property "Reference" "#PWR0051"
-			(at 115.57 182.88 0)
+			(at 115.57 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9731,7 +9710,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 115.57 182.88 0)
+			(at 115.57 180.34 0)
 			(effects
 				(font
 					(size 1 1)
@@ -9739,7 +9718,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 115.57 182.88 0)
+			(at 115.57 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9748,7 +9727,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 115.57 182.88 0)
+			(at 115.57 180.34 0)
 			(hide yes)
 			(effects
 				(font
@@ -9770,7 +9749,7 @@
 	)
 	(symbol
 		(lib_id "z80r:GND")
-		(at 115.57 185.42 90)
+		(at 115.57 182.88 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9778,7 +9757,7 @@
 		(dnp no)
 		(uuid "ed761c8e-d862-5b49-8ec4-3ad13346dbd0")
 		(property "Reference" "#PWR0052"
-			(at 115.57 185.42 0)
+			(at 115.57 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -9787,7 +9766,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 115.57 185.42 0)
+			(at 115.57 182.88 0)
 			(effects
 				(font
 					(size 1 1)
@@ -9795,7 +9774,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 115.57 185.42 0)
+			(at 115.57 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -9804,7 +9783,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 115.57 185.42 0)
+			(at 115.57 182.88 0)
 			(hide yes)
 			(effects
 				(font
@@ -9824,7 +9803,28 @@
 			)
 		)
 	)
-	(global_label "Z_INT_N"
+	(global_label "Z_RESET_N"
+		(shape passive)
+		(at 115.57 185.42 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f42aa806-dff0-5616-b94f-d10f41adad8a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 115.57 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "Z_BUSRQ_N"
 		(shape passive)
 		(at 115.57 187.96 180)
 		(fields_autoplaced yes)
@@ -9845,7 +9845,7 @@
 			)
 		)
 	)
-	(global_label "Z_NMI_N"
+	(global_label "Z_WAIT_N"
 		(shape passive)
 		(at 115.57 190.5 180)
 		(fields_autoplaced yes)
@@ -10034,7 +10034,7 @@
 			)
 		)
 	)
-	(global_label "WAIT_N"
+	(global_label "NMI_N"
 		(shape passive)
 		(at 135.89 172.72 0)
 		(fields_autoplaced yes)
@@ -10055,7 +10055,7 @@
 			)
 		)
 	)
-	(global_label "BUSRQ_N"
+	(global_label "INT_N"
 		(shape passive)
 		(at 135.89 175.26 0)
 		(fields_autoplaced yes)
@@ -10076,26 +10076,9 @@
 			)
 		)
 	)
-	(global_label "RESET_N"
-		(shape passive)
-		(at 135.89 177.8 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7c904ace-5bdf-587f-8844-bb8d2928334e")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 135.89 177.8 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
+	(no_connect
+		(at 135.89 177.8)
+		(uuid "6a6dd53c-06fb-5723-9164-502e1cdfd01b")
 	)
 	(no_connect
 		(at 135.89 180.34)
@@ -10105,11 +10088,28 @@
 		(at 135.89 182.88)
 		(uuid "d4e6df7e-9f0c-5f4c-b8ee-68ef5ac8b914")
 	)
-	(no_connect
-		(at 135.89 185.42)
-		(uuid "b787d3fb-9c91-5bb6-b0be-2eeb8ee4b1d9")
+	(global_label "RESET_N"
+		(shape passive)
+		(at 135.89 185.42 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4eda298c-a320-58f3-9dfa-fe0e96800494")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 135.89 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
-	(global_label "INT_N"
+	(global_label "BUSRQ_N"
 		(shape passive)
 		(at 135.89 187.96 0)
 		(fields_autoplaced yes)
@@ -10130,7 +10130,7 @@
 			)
 		)
 	)
-	(global_label "NMI_N"
+	(global_label "WAIT_N"
 		(shape passive)
 		(at 135.89 190.5 0)
 		(fields_autoplaced yes)

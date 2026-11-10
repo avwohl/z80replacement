@@ -13,7 +13,10 @@ The geometry is the geometry of hardware/placement_study/make_study.py:
   DHVQFN-24-1EP_3.5x5.5mm_P0.5mm      Nexperia SOT815-1, 24 pads and the
                                       exposed pad 25
   Z80_DIP-40_SocketPins               40 plated holes, 2.54 mm pitch, rows
-                                      15.24 mm apart, pin 1 at the USB-C end
+                                      15.24 mm apart, pin 1 at the USB-C end,
+                                      counterclockwise seen from F.Cu: pins 1-20
+                                      at y = +7.62 left to right, pins 21-40 at
+                                      y = -7.62 right to left
 
   TI_VQFN-HR-10_2x2mm_P0.5mm          the TPS259470 (TI RPW0010A, drawing
                                       4225183/A)
@@ -94,12 +97,16 @@ def dhvqfn24():
 
 
 def socket_pins():
+    # F.Cu is the top view of the chip (the header body is under the board), so
+    # the numbers go counterclockwise as on a DIP-40: with the notch (pin 1,
+    # the J1 end) on the left, pin 1 is at the bottom left.  (Until 10 November
+    # 2026 the rows were the other way round: a mirror image.)
     items = []
     for n in range(1, 41):
         if n <= 20:
-            x, y = (n - 10.5) * 2.54, -7.62
+            x, y = (n - 10.5) * 2.54, 7.62
         else:
-            x, y = (30.5 - n) * 2.54, 7.62
+            x, y = (30.5 - n) * 2.54, -7.62
         items.append(["pad", S.q(str(n)), "thru_hole", "rect" if n == 1 else "circle",
                       ["at", round(x, 4), round(y, 4)], ["size", 1.5, 1.5], ["drill", 0.9],
                       ["layers", S.q("*.Cu"), S.q("*.Mask")]])

@@ -101,6 +101,26 @@ The module has a U on the top silkscreen at the same end. The USB-C
 receptacle fills the position of a small notch, so the U goes around the
 receptacle.
 
+The pin numbers of P1 are the pin numbers of a DIP-40 seen from the top.
+On 10 November 2026 the numbers were wrong (a mirror image). See
+"History: the mirrored pin numbers" in [pcb.md](pcb.md).
+
+The top side of the module (F.Cu, with J1) is the top view of the chip.
+The header body is under the board, and end A goes down. Hold the module
+with the J1 end (the notch, the pin 1 end) on the left. Pin 1 is at the
+bottom left (y = +7.62 mm from the center line of the pins, x = -24.13
+mm).
+
+Pins 1 to 20 go along the bottom row from left to right. Pins 21 to 40
+go along the top row from right to left. Thus the numbers go
+counterclockwise, as on a real DIP-40 seen from the top.
+
+The stock KiCad footprint `Package_DIP:DIP-40_W15.24mm` has the same
+order. Its pin 1 is at the top left with the notch at the top, and its
+pin 40 is at the top right. A turn of 90° that puts the notch on the left
+puts pin 1 at the bottom left. The footprint `Z80_DIP-40_SocketPins` has
+this order and is not flipped on the board.
+
 ## Area budget
 
 These are first estimates, with space around each part for routing.
