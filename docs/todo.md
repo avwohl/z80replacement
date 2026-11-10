@@ -65,10 +65,12 @@ the result.
      rings, the 8:1 through vias and the slots of J1.
 
    Fixes (10 November 2026, [pcb.md](pcb.md), "Checks before the order"):
-   each VBUS laser via of J1 is on the board one time, no two laser vias
-   of one net are closer than 0.32 mm, the +3V3 fill on L6 has no island
-   and no neck below 0.30 mm, and the board file and the job file have
-   the stack-up and ENIG. [pcb.md](pcb.md), "Order remarks for PCBWay",
+   - Each VBUS laser via of J1 is on the board one time.
+   - No two laser vias of one net are closer than 0.32 mm.
+   - The +3V3 fill on L6 has no island and no neck below 0.30 mm.
+   - The board file and the job file have the stack-up and ENIG.
+
+   [pcb.md](pcb.md), "Order remarks for PCBWay",
    has the remarks for the order. The router routes all 168 nets, and the
    KiCad DRC has no violation and no unconnected item. Still open: the
    SOT815-1 pad sizes (a check in a browser).
