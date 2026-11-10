@@ -292,7 +292,10 @@ before production and tells you if an item is not possible:
 1. HDI 1+1+4+1+1, staggered microvias, no stacked microvias. 8 layers,
    1.2 mm, ENIG, 18 µm base copper on the outer layers.
 2. Laser vias 0.10 mm with a 0.22 mm land, filled with copper and plated
-   over, in the BGA pads (FPGA ball pad 0.23 mm).
+   over, in the BGA pads (FPGA ball pad 0.23 mm). Until 10 November
+   2026 this item said "in the BGA pads" only. Also fill and plate over
+   each laser via in the pad of any other part (see remark 2 of "Order
+   remarks for PCBWay").
 3. Local 3.5/3.5 mil (0.089 mm) track and space in the BGA areas, on the
    outer and the inner layers.
 4. Buried vias L3-L6 (through the core): 0.15 mm drill, 0.36 mm pad.
@@ -337,8 +340,13 @@ in `hardware/pcb/fab/gerber/`.
    board file has `(copper_finish "ENIG")`, and the job file has
    `"Finish": "ENIG"`.
 2. Laser vias (V1 and V2): 0.10 mm hole, 0.22 mm land. The ring is only
-   0.06 mm. Fill the vias in the BGA pads with copper and plate over
-   them. Make the laser vias staggered. No laser via is on top of
+   0.06 mm. Fill each L1-L2 and L8-L7 laser via (V1) that is in a pad
+   with copper, and plate over the via (cap). This applies to all pads
+   on both sides: the BGA pads, the 0201 pads, the QFN and DHVQFN pads
+   and the exposed pads. Do not leave a via in a pad open or covered only
+   by solder mask. The L2-L3 and L7-L6 vias (V2) are not in pads. Until
+   10 November 2026 this remark said only "Fill the vias in the BGA pads
+   with copper and plate over them". Make the laser vias staggered. No laser via is on top of
    another one: the V1, V2 and V3 of a net never have the same position.
 3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
    0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
