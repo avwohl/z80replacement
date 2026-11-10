@@ -47,11 +47,13 @@ NC = None
 # footprints of the passive parts: 0201 for the resistors and the small
 # capacitors (the board is 17.34 mm wide and has parts on both sides; 0201
 # also fits between the vias under the 0.5 mm BGA), 0402 for a capacitor on
-# VBUS (a higher voltage rating), 0603 for the bulk capacitors
+# VBUS (a higher voltage rating), 0603 for the bulk capacitors on 5 V and VBUS (0402 where both nets are 3.3 V or less)
 FP_R = "Resistor_SMD:R_0201_0603Metric"
 FP_C = "Capacitor_SMD:C_0201_0603Metric"
 FP_C_HV = "Capacitor_SMD:C_0402_1005Metric"
 FP_C_BIG = "Capacitor_SMD:C_0603_1608Metric"
+# nets of 3.3 V or less: a 10 uF or 22 uF capacitor between two of these is 0402
+LOW_V = {"+3V3", "+1V1", "+2V5", "+3V3_USB", "+1V1_USB", "VREG_AVDD", "GND", "GND_USB"}
 FP_L = "Inductor_SMD:L_Murata_DFE201610P"   # 2016: the Murata DFE201610E and the Abracon AOTA-B201610
 FP_LED = "LED_SMD:LED_0402_1005Metric"
 FP_TP = "z80r:TestPoint_Pad_D0.8mm"
@@ -95,8 +97,12 @@ class Model:
         self.add(sheet, ref or self.auto("R"), "Device", "R_Small", value, FP_R, {"1": a, "2": b})
 
     def c(self, sheet, value, a, b="GND"):
-        fp = (FP_C_BIG if value in ("10uF", "22uF", "4.7uF") else
-              FP_C_HV if "VBUS" in (a, b) else FP_C)
+        low = a in LOW_V and b in LOW_V
+        if value in ("10uF", "22uF") and low:
+            fp = FP_C_HV        # 0402 X5R at 6.3 V: both nets are 3.3 V or less
+        else:
+            fp = (FP_C_BIG if value in ("10uF", "22uF", "4.7uF") else
+                  FP_C_HV if "VBUS" in (a, b) else FP_C)
         self.add(sheet, self.auto("C"), "Device", "C_Small", value, fp, {"1": a, "2": b})
 
     def l(self, sheet, ref, value, a, b):

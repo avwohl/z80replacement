@@ -88,6 +88,16 @@ nets on the USB side of the isolators end with `_U`, for example
 - **ECP5 decoupling.** As on the OrangeCrab (`DECOUPLING.sch`): pairs of
   10 nF and 100 nF. Five pairs are on VCC and two are on VCCAUX. One pair
   is on each of the seven 3.3 V banks. Each rail has one bulk capacitor.
+- **Size of the bulk capacitors (10 November 2026).** A 10 µF or 22 µF
+  capacitor is 0402 where both of its nets are 3.3 V or less (+3V3, +1V1,
+  +2V5, +3V3_USB, +1V1_USB, VREG_AVDD, GND, GND_USB). It is 0603 where one
+  net is +5V, VBUS or +5V_EFUSE, because a 0402 capacitor at 5 V loses most
+  of its capacitance. `make_sch.py` sets the footprint (`Model.c()`, the set
+  `LOW_V`). Five capacitors changed from 0603 to 0402: C15 and C31 (10 µF,
+  U1), C53 (22 µF, +3V3 output of U18), C56 and C57 (22 µF, +1V1 output of
+  U19). C14, C52, C55 (+5V) and C62 to C64 (4.7 µF) stay 0603. The BOM
+  has "Capacitor, ceramic, 10uF or 22uF, 6.3V, X5R, 0402" for the new
+  parts (`make_fab.py`: the voltage rating comes from the highest net voltage).
 - **Supplies.** The TLV62569 has a 0.6 V reference: 453 kΩ / 100 kΩ gives
   3.32 V, 100 kΩ / 120 kΩ gives 1.10 V.
 - **RP2354A.** The GPIOs of [board_pins.md](board_pins.md). CC1 and CC2

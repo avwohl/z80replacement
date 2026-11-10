@@ -44,7 +44,10 @@ NX, NY = int(BW / RES) + 1, int(BH / RES) + 1
 # tree; "NET@NAME" routes only the terminals over the area NAME (ZONE_MARGIN
 # around the ball field of U1 or U5) first.  The +3V3 terminals of the
 # SRAM (U5) come first: its hops are in a full ball array.
-ORDER = ["+2V5", "+3V3@U5", "+1V1", "+3V3", "+3V3_USB", "+5V", "VBUS",
+# (+1V1 first since 10 November 2026: with the old order "+2V5", "+3V3@U5",
+# "+1V1", ... four +3V3 hops of U1 found no route after the placement of the
+# support parts; POWER_ORDER in the environment overrides this list)
+ORDER = ["+1V1", "+2V5", "+3V3@U5", "+3V3", "+3V3_USB", "+5V", "VBUS",
          "+1V1_USB", "+5V_EFUSE", "VREG_AVDD"]
 # L6 is also a signal layer; +3V3_USB is a plane on the USB side.  +3V3 is
 # a tree.  After the routing, a +3V3 zone fills the free area of L6

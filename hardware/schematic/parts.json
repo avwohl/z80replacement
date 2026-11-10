@@ -317,7 +317,7 @@
  {
   "ref": "C15",
   "value": "10uF",
-  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
   "sheet": "fpga",
   "lib_id": "Device:C_Small",
   "owner": "U1",
@@ -461,7 +461,7 @@
  {
   "ref": "C31",
   "value": "10uF",
-  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
   "sheet": "fpga",
   "lib_id": "Device:C_Small",
   "owner": "U1",
@@ -884,7 +884,7 @@
  {
   "ref": "C53",
   "value": "22uF",
-  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
   "sheet": "power",
   "lib_id": "Device:C_Small",
   "owner": "U18",
@@ -947,7 +947,7 @@
  {
   "ref": "C56",
   "value": "22uF",
-  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
   "sheet": "power",
   "lib_id": "Device:C_Small",
   "owner": "U19",
@@ -956,7 +956,7 @@
  {
   "ref": "C57",
   "value": "22uF",
-  "footprint": "Capacitor_SMD:C_0603_1608Metric",
+  "footprint": "Capacitor_SMD:C_0402_1005Metric",
   "sheet": "power",
   "lib_id": "Device:C_Small",
   "owner": "U19",

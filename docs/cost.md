@@ -96,6 +96,13 @@ a price break. Where it shows no break, both columns have the same price.
 
 Notes on the parts:
 
+- **0402 bulk capacitors (10 November 2026).** Five 10 µF and 22 µF
+  capacitors (C15, C31, C53, C56, C57) are 0402 X5R 6.3 V, not 0603. The
+  capacitors on +5V stay 0603. The line "C, R, LED" in the table is an
+  estimate and does not change. The price of the 0402 parts is not checked.
+  Check the price and the stock of a 22 µF 0402 X5R 6.3 V capacitor and a
+  10 µF 0402 X5R 6.3 V capacitor before the order.
+
 - **SRAM (since 10 November 2026).** The IS61WV20488FBLL-10BLI (ISSI, 10 ns,
   2.4 V to 3.6 V, up to 90 mA) is the part of U5. Mouser had 548 in stock
   at $22.10. The ball map is in [sram.md](sram.md).

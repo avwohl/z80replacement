@@ -9,7 +9,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | Step | Status |
 |---|---|
 | Outline, layer count, design rules | Done. 52.4 mm × 25.34 mm: the DIP-40 outline and a 4 mm overhang on each long side ([mechanical.md](mechanical.md)). |
-| Placement of all 158 parts | Done. The KiCad DRC has no violation. |
+| Placement of all 158 parts | Done. The KiCad DRC has no violation. On 10 November 2026 the support parts were placed again: [Placement of the support parts](#placement-of-the-support-parts-10-november-2026). |
 | Planes | GND and GND_USB on L2 and L7. +3V3_USB on L6 (USB side). |
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
@@ -560,8 +560,9 @@ in `hardware/pcb/fab/gerber/`.
 3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
    0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
    PCBWay.
-4. The aspect ratio of the 51 through vias (V4, 0.15 mm hole in the
-   1.2 mm board; until 10 November 2026 there were 52) is 8:1. PCBWay gives 8:1 or less as "normal".
+4. The aspect ratio of the 54 through vias (V4, 0.15 mm hole in the
+   1.2 mm board; there were 51 before the placement of the support parts
+   and 52 until 10 November 2026) is 8:1. PCBWay gives 8:1 or less as "normal".
 5. The buried vias L3-L6 (V3) have a 0.15 mm hole and a 0.36 mm land.
    They go from L3 to L6 (core, prepreg, core), with no laser via at
    their position.
@@ -580,12 +581,14 @@ in `hardware/pcb/fab/gerber/`.
    the stored fill. The board of the earlier version (commit 76c4bcd)
    gave 2 unconnected GND items after a new fill.
 10. The +3V3 zone on L6 has a minimum width of 0.3 mm. The stored fill
-    has 4 pieces, each larger than 30 mm2, and no neck narrower than
-    0.3 mm. The routing cuts the fill, thus the pieces join through
+    has 2 pieces (81.7 and 235.2 mm2 after the placement of the support
+    parts of 10 November 2026; before: 4 pieces), each larger than 30 mm2,
+    and no neck narrower than 0.3 mm. The routing cuts the fill, thus the pieces join through
     vias on other layers.
 11. Some ICs have no pin 1 mark on the silkscreen. Use the placement
     file and this table (board coordinates in mm, y down, from
-    `z80r.kicad_pcb` of 10 November 2026, with the DHVQFN24 footprint of
+    `z80r.kicad_pcb` of 10 November 2026 (the same after the placement of the
+    support parts), with the DHVQFN24 footprint of
     the package drawing: the pin 1 of U10 to U15 is on a short side, at a
     corner of the package). U10 to U15 also have a small dot on the
     silkscreen beside pin 1. U1 has no ball at A1. The
@@ -657,7 +660,9 @@ isolators.
 To get all parts on the board, these changes were necessary:
 
 - The resistors and the small capacitors are 0201. The capacitor on VBUS
-  is 0402, for a higher voltage rating.
+  is 0402, for a higher voltage rating. Since 10 November 2026 the 10 uF
+  and 22 uF capacitors on 3.3 V or less are 0402 too (see
+  [Placement of the support parts](#placement-of-the-support-parts-10-november-2026)).
 - JP1 and JP2 are small solder jumpers: two 0.6 mm × 1.0 mm pads with a
   0.3 mm gap (`z80r.pretty`). Close a jumper with a solder bridge.
 - The test pads are 0.8 mm round pads with no solder paste.
@@ -691,6 +696,290 @@ on the silkscreen. (U10 to U15 have a dot beside pin 1, see
 [The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026).) Remark 11 of "Order remarks for PCBWay" gives their
 pin 1 positions. The DRC check "silkscreen over copper"
 is off: the Gerber plot removes the silkscreen in the solder mask openings.
+
+## Placement of the support parts (10 November 2026)
+
+Decision of the owner (10 November 2026): free board space, keep the supply
+and decoupling parts strict, place the other parts as well as possible.
+The new footprint of the 74LVC4245A (see
+[The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026)) is
+larger. After it, the bottom side was full. A first routed board was DRC
+clean, but many support parts were far from their ICs.
+
+The distance of a part is the distance of its worst pad to the nearest pad
+with the same net on its owner IC (`parts.json` gives the owner). The limit
+of a part is the larger of 2.5 mm and (the distance on commit 94c30a5 plus
+1.0 mm). The tables `NEAR`, `LIMIT` and `STRICT` are in `make_pcb.py`.
+
+What changed:
+
+- The test pads TP1 to TP4 have no limit. `find_near()` can put them on
+  either side. A test pad of a USB net stays in the USB area, because the
+  router needs it there. TP1 may also lie beside the socket pins. The top
+  side costs less than the bottom side. No test pad is under a header body
+  strip or under a part.
+- A 10 uF or 22 uF capacitor is 0402 where both nets are 3.3 V or less. It
+  stays 0603 on +5V, VBUS and +5V_EFUSE. See [schematic.md](schematic.md)
+  and [cost.md](cost.md). The BOM gives 6.3 V and X5R for the five new 0402
+  capacitors: C15, C31, C53, C56, C57. The 0603 capacitors C14, C52 and C55
+  on +5V have 10 V and X5R.
+- `make_pcb.py` places the strict parts first. The strict parts are:
+  - the buck parts of U18 and U19: the capacitors, L1, L2, R32 to R35, C51
+    and C54
+  - the capacitors of the LDOs U21 and U6
+  - the VREG parts of the RP2354A: L4, R38 and C62 to C64
+  - C13 and C14 (U16), C47 (X1), C74 (X2) and C46 (flash)
+  - C75 to C78 (isolators)
+  - all decoupling capacitors of U1, U2, U5 and U10 to U15
+
+  All 86 strict parts are within their limit. Then the program puts the
+  test pads. Then it puts the best-effort parts: the pull-ups and
+  pull-downs, the LEDs and their resistors, the USB CC and series
+  resistors and the eFuse resistors. Each part goes to the nearest free
+  place. These parts have no hard limit.
+- The GND planes on L2 and L7 have a minimum width of 0.12 mm (before: 0.1
+  mm). With 0.1 mm the DRC found one copper connection of 0.066 mm in the GND
+  zone of L2 (limit 0.089 mm). The design rules did not change.
+- The router `power_route.py` did not find a route for four +3V3 hops of U1
+  with the default order of the rails. Use the order that starts with +1V1:
+
+```
+POWER_ORDER="+1V1,+2V5,+3V3@U5,+3V3,+3V3_USB,+5V,VBUS,+1V1_USB,+5V_EFUSE,VREG_AVDD" python power_route.py build/base.json escape/u1.json,escape/u1_fan.json power/power.json
+```
+
+  Since the merge into the repository (10 November 2026), this order is
+  the default (`ORDER` in `power_route.py`). The command without
+  `POWER_ORDER` gives the same `power/power.json`.
+
+The positions of U1, U5, U10 to U19, U21, U22, P1, J1, X1 and X2 did not
+change. The balls, the footprints and the nets did not change.
+
+Runs. The seeds 1 to 4 of `PL_SEED` give the same placement. The first
+plan has no strict part over its limit, thus the repair loop does not run
+and no random number is used. The run line is:
+
+```
+make_pcb: 6 passes for the parts near their owner, 0 over the limit: ; 3 over 3.5 mm
+```
+
+The commands after the placement:
+
+1. `pin_swap.py --renet`: 0 nets of U1 change.
+2. `power_route.py` with `POWER_ORDER`: 48 V3.
+3. `make_pcb.py`, then `check_pcb.py`: 0 violations and 208 unconnected
+   items (the signals are not routed yet).
+4. `route_signals.py --iterations 100`: 1765 s, 0 nets with conflicts, 0
+   nets open, 4730 tracks, 210 vias, 209 hops.
+5. `make_pcb.py`, then `check_pcb.py --routed`: 0 violations, 0 unconnected
+   items.
+6. `make_fab.py`: 151 parts in the placement file, 49 lines in the BOM
+   (with the header), 30 Gerber and drill files.
+
+KiCad mirrors a part on the bottom side. The local y of each pad changes
+sign: a pad at (x, y) in the library is at (x, -y) in the footprint
+coordinates. Then the stored angle turns the part. The check of the 150
+pads of the six translators uses this rule.
+
+### Strict parts
+
+Each part is within its limit (0 of 86 over).
+
+| Part | Owner | Distance (mm) | Limit (mm) | Side |
+|---|---|---|---|---|
+| C1 | U10 | 4.00 | 4.99 | bottom |
+| C2 | U10 | 3.82 | 4.6 | bottom |
+| C3 | U11 | 3.87 | 4.49 | bottom |
+| C4 | U11 | 3.42 | 4.4 | bottom |
+| C5 | U12 | 3.21 | 4.03 | top |
+| C6 | U12 | 3.42 | 3.93 | bottom |
+| C7 | U13 | 1.07 | 2.5 | top |
+| C8 | U13 | 2.54 | 2.75 | bottom |
+| C9 | U14 | 1.48 | 2.5 | top |
+| C10 | U14 | 2.41 | 2.75 | bottom |
+| C11 | U15 | 2.06 | 2.68 | bottom |
+| C12 | U15 | 1.31 | 3.1 | bottom |
+| C13 | U16 | 1.86 | 4.34 | bottom |
+| C14 | U16 | 1.76 | 3.33 | bottom |
+| C15 | U1 | 0.07 | 2.5 | bottom |
+| C16 | U1 | 0.14 | 2.5 | bottom |
+| C17 | U1 | 0.23 | 2.5 | bottom |
+| C18 | U1 | 1.34 | 2.5 | bottom |
+| C19 | U1 | 0.29 | 2.5 | bottom |
+| C20 | U1 | 0.39 | 2.5 | bottom |
+| C21 | U1 | 0.94 | 2.84 | bottom |
+| C22 | U1 | 1.01 | 2.5 | bottom |
+| C23 | U1 | 0.43 | 2.5 | bottom |
+| C24 | U1 | 1.43 | 2.99 | bottom |
+| C25 | U1 | 1.44 | 3.03 | bottom |
+| C26 | U1 | 0.61 | 2.5 | bottom |
+| C27 | U1 | 1.61 | 3.26 | bottom |
+| C28 | U1 | 1.73 | 3.43 | bottom |
+| C29 | U1 | 0.79 | 2.5 | bottom |
+| C30 | U1 | 1.96 | 4.41 | bottom |
+| C31 | U1 | 1.34 | 4.01 | bottom |
+| C32 | U1 | 1.88 | 3.67 | bottom |
+| C33 | U1 | 1.85 | 3.52 | bottom |
+| C34 | U1 | 2.26 | 3.61 | bottom |
+| C35 | U1 | 2.34 | 4.5 | bottom |
+| C36 | U1 | 2.34 | 3.76 | bottom |
+| C37 | U1 | 2.45 | 4.44 | bottom |
+| C38 | U1 | 0.18 | 2.5 | bottom |
+| C39 | U1 | 2.68 | 4.27 | bottom |
+| C40 | U1 | 1.09 | 2.5 | bottom |
+| C41 | U1 | 2.69 | 3.75 | bottom |
+| C42 | U1 | 0.07 | 3.19 | bottom |
+| C43 | U1 | 2.81 | 4.36 | bottom |
+| C44 | U1 | 2.87 | 4.51 | bottom |
+| C45 | U1 | 3.06 | 4.59 | bottom |
+| C46 | U17 | 2.97 | 5.6 | bottom |
+| C47 | X1 | 1.33 | 5.39 | bottom |
+| C48 | U5 | 0.81 | 3.27 | bottom |
+| C49 | U5 | 1.55 | 3.96 | bottom |
+| C50 | U5 | 1.86 | 3.05 | top |
+| C51 | U18 | 0.90 | 3.67 | bottom |
+| C52 | U18 | 2.94 | 3.78 | bottom |
+| C53 | U18 | 3.13 | 5.94 | bottom |
+| C54 | U19 | 1.65 | 3 | bottom |
+| C55 | U19 | 1.80 | 10.08 | bottom |
+| C56 | U19 | 1.09 | 7.42 | bottom |
+| C57 | U19 | 1.50 | 8.18 | bottom |
+| C58 | U21 | 1.19 | 11.72 | bottom |
+| C59 | U21 | 1.70 | 13.22 | bottom |
+| C60 | U6 | 1.51 | 3.46 | bottom |
+| C61 | U6 | 3.31 | 9.63 | bottom |
+| C62 | U2 | 5.17 | 6.45 | bottom |
+| C63 | U2 | 6.21 | 8.02 | bottom |
+| C64 | U2 | 7.20 | 8.91 | bottom |
+| C65 | U2 | 3.46 | 4.06 | bottom |
+| C66 | U2 | 4.00 | 5.94 | bottom |
+| C67 | U2 | 4.17 | 7.25 | bottom |
+| C68 | U2 | 4.74 | 5.29 | top |
+| C69 | U2 | 4.82 | 6.87 | top |
+| C70 | U2 | 5.01 | 6.61 | bottom |
+| C71 | U2 | 5.43 | 6.39 | top |
+| C72 | U2 | 1.73 | 5.23 | bottom |
+| C73 | U2 | 5.79 | 7.34 | top |
+| C74 | X2 | 0.59 | 13.57 | top |
+| C75 | U3 | 1.56 | 13.61 | bottom |
+| C76 | U3 | 1.69 | 15.03 | bottom |
+| C77 | U4 | 1.09 | 13.12 | top |
+| C78 | U4 | 1.59 | 17.42 | bottom |
+| L1 | U18 | 1.08 | 5.69 | bottom |
+| L2 | U19 | 2.68 | 10.09 | bottom |
+| L4 | U2 | 3.90 | 4.9 | bottom |
+| R32 | U18 | 0.97 | 3.58 | bottom |
+| R33 | U18 | 1.42 | 6.31 | bottom |
+| R34 | U19 | 2.15 | 2.5 | bottom |
+| R35 | U19 | 3.32 | 3.79 | bottom |
+| R38 | U2 | 1.90 | 3 | bottom |
+
+### Best-effort parts
+
+These parts have no hard limit. Four parts are over their old limit:
+
+- R39 (RUN pull-up): 12.21 mm, old limit 7.82 mm. The places near U2 are
+  taken by strict parts (the capacitors of U2, L4, R38).
+- TP1: 4.00 mm, old limit 3.0 mm. A test pad has no limit now. TP1 is on
+  the top side, because that side is reachable with the module in the
+  socket.
+- TP2 (RUN): 13.33 mm, old limit 10.22 mm. A test pad has no limit now.
+  The top side of the USB area has no free place, thus TP2 is on the bottom
+  side.
+- TP3 (SWCLK): 14.37 mm, old limit 11.73 mm. The same reason as TP2.
+
+| Part | Owner | Distance (mm) | Old limit (mm) | Side |
+|---|---|---|---|---|
+| C79 | U22 | 12.35 | 16.93 | bottom |
+| D1 | J1 | 4.18 | 5.18 | bottom |
+| D2 | X1 | 1.35 | 2.5 | top |
+| D3 | X1 | 1.42 | 2.5 | bottom |
+| JP1 | U22 | 7.79 | none | bottom |
+| JP2 | U22 | 14.34 | none | bottom |
+| R3 | J1 | 4.00 | 6.02 | bottom |
+| R4 | J1 | 3.82 | 4.76 | bottom |
+| R5 | U16 | 0.70 | 2.72 | bottom |
+| R6 | U16 | 1.06 | 2.6 | top |
+| R7 | U16 | 1.38 | 3.95 | top |
+| R8 | U16 | 1.25 | 3.11 | bottom |
+| R9 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R10 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R11 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R12 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R13 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R14 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R15 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R16 | U16 | none (no pad of the owner on the net) | none | bottom |
+| R17 | U1 | 2.44 | 3.99 | bottom |
+| R18 | U1 | 3.41 | 9.81 | bottom |
+| R19 | U1 | 2.30 | 4.19 | bottom |
+| R20 | U1 | 3.48 | 5.83 | bottom |
+| R21 | U1 | 4.07 | 10.16 | bottom |
+| R22 | U1 | 3.10 | 4.75 | bottom |
+| R23 | U1 | 4.28 | 10.15 | bottom |
+| R24 | U1 | 4.39 | 5.88 | bottom |
+| R25 | U1 | 4.25 | 8.36 | bottom |
+| R26 | U1 | 2.31 | 3.9 | bottom |
+| R27 | U17 | 3.21 | 6.41 | bottom |
+| R28 | X1 | none (no pad of the owner on the net) | none | bottom |
+| R29 | X1 | none (no pad of the owner on the net) | none | bottom |
+| R30 | U5 | 1.14 | 2.5 | bottom |
+| R31 | U5 | 1.41 | 3.68 | bottom |
+| R36 | J1 | 5.37 | 6.75 | bottom |
+| R37 | J1 | 6.39 | 7.01 | bottom |
+| R39 | U2 | 12.21 | 7.82 | bottom |
+| R40 | U2 | 2.31 | 3.11 | bottom |
+| R41 | U2 | 9.63 | 14.15 | bottom |
+| R42 | U2 | 11.53 | 14.43 | bottom |
+| R43 | U22 | 14.30 | 15.47 | bottom |
+| R44 | U22 | 13.35 | 14.26 | bottom |
+| R45 | U22 | 15.20 | 17.62 | bottom |
+| R46 | U22 | 15.97 | 16.77 | bottom |
+| SW1 | U2 | 4.49 | none | top |
+| TP1 | U1 | 4.00 | 3.0 | top |
+| TP2 | U2 | 13.33 | 10.22 | bottom |
+| TP3 | U2 | 14.37 | 11.73 | bottom |
+| TP4 | U2 | 14.57 | 16.48 | bottom |
+
+### Checks of the final board (10 November 2026)
+
+- DRC: `check_pcb.py --routed`: 0 violations, 0 unconnected items.
+  `route_signals.py`: 0 nets with conflicts, 0 nets open (all 168 signal
+  nets routed).
+- The 150 pads of U10 to U15 are at the positions of the library
+  footprint (footprint coordinates, bottom parts with the sign of y
+  changed): 0 differences. The 48 balls of U5 have the nets of
+  `SRAM_BALLS` in `make_lib.py`: 0 differences.
+- P1: pin 1 at (2.07, 20.29), the minimum x and the maximum y (bottom left
+  in the top view), at the J1 end. The numbers go counterclockwise: pins 1
+  to 20 left to right in the lower row, pins 21 to 40 right to left in the
+  upper row. 0 wrong nets of 40.
+- The path of each of the 38 signals of the Z80 (without +5V and GND):
+  pad of P1, translator (or U16 for CLK), ball of U1,
+  `gateware/top/z80r_mg285.lpf`, port of `z80r_top.sv`. 38 of 38 are
+  correct.
+- 1788 vias: 0 duplicate positions. 1504 laser vias: the smallest distance
+  of two vias of one net on a shared layer is 0.350 mm (no pair closer
+  than 0.32 mm). The vias: 54 through vias (V4), 230 V3, 473 + 525 V1,
+  239 + 267 V2.
+- The +3V3 fill of L6 has 2 pieces of 81.7 mm2 and 235.2 mm2: no island
+  below 30 mm2.
+- The board file has `(copper_finish "ENIG")` and the stack-up of
+  8 layers with a total of 1.200 mm.
+- Copper of FB_1V1 (U19 pin 1, R34, R35, C54): 5.37 mm. Copper of FB_3V3
+  (U18 pin 1, R32, R33, C51): 1.90 mm.
+- The BOM has the lines "Capacitor, ceramic, 10uF, 6.3V, X5R, 0402" (C15,
+  C31), "Capacitor, ceramic, 22uF, 6.3V, X5R, 0402" (C53, C56, C57),
+  "Capacitor, ceramic, 22uF, 10V, X5R, 0603" (C14) and "Capacitor,
+  ceramic, 10uF, 10V, X5R, 0603" (C52, C55).
+- The pin 1 table (remark 11) is the same after this placement: the
+  positions of the large parts did not change.
+
+History: until 10 November 2026 ("Placement") the text said "The resistors
+and the small capacitors are 0201. The capacitor on VBUS is 0402, for a
+higher voltage rating." The five 10 uF and 22 uF capacitors on 3.3 V or
+less are 0402 too since 10 November 2026. Remark 4 of "Order remarks for
+PCBWay" gave 51 through vias before this placement, and remark 10 gave a
++3V3 fill of 4 pieces.
 
 ## Routing
 

@@ -11,7 +11,10 @@ Inputs:
   ../schematic/parts.json   the footprint, value, sheet and owner of each part
 
 PLACE gives the place of the large parts.  HINT gives a start point for some
-parts that the program places itself.  The other parts (capacitors,
+parts that the program places itself.  NEAR lists the support parts that must
+be close to the pins of their owner (find_near(): the shortest distance from
+each pad to the same net of the owner, on both sides; LIMIT is the longest
+distance that is allowed).  The other parts (capacitors,
 resistors, beads, LEDs, test pads) go near the pad of their owner IC that
 has their net, in the domain of their nets (USB or Z80, on each side of the
 isolation boundary), between the socket pin rows, with no courtyard
@@ -25,8 +28,10 @@ import hashlib
 import json
 import math
 import os
+import random
 import sys
 
+import numpy as np
 import pcbnew
 
 import dump_board
@@ -112,12 +117,90 @@ HINT = {
     # to pin 23.  A 5 V capacitor over pin 1 goes on the top side where that
     # is free (x > 39.8 mm and not under U5).
     "C1": (T_X[0] - 3.1, T_YN - 0.75, True), "C2": (T_X[0] - 2.25, 11.55, True),
-    "C11": (T_X[1] - 3.85, T_YN - 0.75, True), "C12": (T_X[1] - 2.25, 11.55, True),
+    "C12": (T_X[1] - 2.25, 11.55, True),
     "C7": (T_X[2] - 2.8, T_YN - 0.75, False), "C8": (T_X[2] - 2.25, 11.55, True),
     "C3": (T_X[0] + 3.85, T_YS + 0.75, True), "C4": (T_X[0] + 2.25, 13.8, True),
     "C5": (T_X[1] + 2.8, T_YS + 0.75, False), "C6": (T_X[1] + 2.25, 13.8, True),
     "C9": (T_X[2] + 2.8, T_YS + 0.75, False), "C10": (T_X[2] + 2.25, 13.8, True),
 }
+
+# The support parts that must lie close to the pins that they serve (the
+# decoupling of the ICs, the feedback of the bucks, the inductors, the
+# bypass of the oscillators): ref -> the distance in mm (the pad to the nearest
+# pad of the owner IC on the same net) that the part aims at.  find_near()
+# places these after the HINT parts, the nearest radius first, with the
+# search on the true distance of both pads, on both sides of the board.
+NEAR = {
+    "C15": 2.5, "C16": 2.5, "C17": 2.5, "C18": 2.5, "C19": 2.5, "C20": 2.5, "C21": 2.8,
+    "C22": 2.5, "C23": 2.5, "C24": 3.0, "C25": 3.0, "C26": 2.5, "C27": 3.0, "C28": 3.0,
+    "C29": 2.5, "C30": 3.0, "C31": 3.0, "C32": 3.0, "C33": 3.0, "C34": 3.0, "C35": 3.0,
+    "C36": 3.0, "C37": 3.0, "C38": 2.5, "C39": 3.0, "C40": 2.5, "C41": 3.0, "C42": 2.0,
+    "C43": 3.0, "C44": 3.0, "C45": 3.0, "C46": 1.5, "C47": 1.5, "C48": 3.0, "C49": 3.0,
+    "C50": 3.0, "C51": 1.0, "C52": 2.0, "C53": 2.0, "C54": 1.0, "C55": 2.0, "C56": 2.0,
+    "C57": 2.0, "C58": 1.5, "C59": 1.5, "C60": 2.0, "C61": 2.0, "C62": 2.0, "C63": 2.0,
+    "C64": 2.0, "C65": 3.0, "C66": 3.0, "C67": 3.0, "C68": 3.0, "C69": 3.0, "C70": 3.0,
+    "C71": 3.0, "C72": 3.0, "C73": 3.0, "C74": 1.5, "C75": 1.5, "C76": 1.5, "C77": 1.5,
+    "C78": 1.5, "C79": 5.0, "L1": 2.0, "L2": 2.0, "L4": 2.0, "R17": 4.0, "R18": 4.0,
+    "R19": 4.0, "R20": 4.0, "R21": 4.0, "R22": 3.0, "R23": 4.0, "R24": 4.0, "R25": 4.0,
+    "R26": 3.0, "R27": 4.0, "R30": 2.5, "R31": 3.0, "R32": 1.0, "R33": 1.0, "R34": 1.0,
+    "R35": 1.0, "R38": 2.2, "R39": 3.5, "R40": 2.5, "R41": 4.0, "R42": 4.0, "R43": 5.0,
+    "R44": 5.0, "R45": 5.0, "R46": 5.0,
+    "C11": 2.0, "C13": 2.0, "C14": 2.0, "D2": 2.5, "D3": 2.5, "R3": 4.0, "R4": 3.0, "R5": 2.0,
+    "R6": 2.0, "R7": 2.0, "R8": 2.0, "R36": 5.0, "R37": 5.0,
+    "TP1": 6.0, "TP2": 6.0, "TP3": 6.0, "TP4": 6.0,
+}
+
+# The longest distance that each part of NEAR may have: the distance on the board
+# of 9 November 2026 (commit 94c30a5) plus 1.0 mm, or 2.5 mm if that is more
+# (mm, from the pad of the part to the nearest pad of the owner with the same
+# net).  find_near() puts a part that is too far in front of the others.
+LIMIT = {
+    "C1": 4.99, "C2": 4.6, "C3": 4.49, "C4": 4.4, "C5": 4.03, "C6": 3.93, "C7": 2.5, "C8":
+    2.75, "C9": 2.5, "C10": 2.75, "C11": 2.68, "C12": 3.1, "C13": 4.34, "C14": 3.33, "C15":
+    2.5, "C16": 2.5, "C17": 2.5, "C18": 2.5, "C19": 2.5, "C20": 2.5, "C21": 2.84, "C22":
+    2.5, "C23": 2.5, "C24": 2.99, "C25": 3.03, "C26": 2.5, "C27": 3.26, "C28": 3.43, "C29":
+    2.5, "C30": 4.41, "C31": 4.01, "C32": 3.67, "C33": 3.52, "C34": 3.61, "C35": 4.5, "C36":
+    3.76, "C37": 4.44, "C38": 2.5, "C39": 4.27, "C40": 2.5, "C41": 3.75, "C42": 3.19, "C43":
+    4.36, "C44": 4.51, "C45": 4.59, "C46": 5.6, "C47": 5.39, "C48": 3.27, "C49": 3.96,
+    "C50": 3.05, "C51": 3.67, "C52": 3.78, "C53": 5.94, "C54": 3, "C55": 10.08, "C56": 7.42,
+    "C57": 8.18, "C58": 11.72, "C59": 13.22, "C60": 3.46, "C61": 9.63, "C62": 6.45, "C63":
+    8.02, "C64": 8.91, "C65": 4.06, "C66": 5.94, "C67": 7.25, "C68": 5.29, "C69": 6.87,
+    "C70": 6.61, "C71": 6.39, "C72": 5.23, "C73": 7.34, "C74": 13.57, "C75": 13.61, "C76":
+    15.03, "C77": 13.12, "C78": 17.42, "C79": 16.93, "D1": 5.18, "D2": 2.5, "D3": 2.5, "L1":
+    5.69, "L2": 10.09, "L4": 4.9, "R3": 6.02, "R4": 4.76, "R5": 2.72, "R6": 2.6, "R7": 3.95,
+    "R8": 3.11, "R17": 3.99, "R18": 9.81, "R19": 4.19, "R20": 5.83, "R21": 10.16, "R22":
+    4.75, "R23": 10.15, "R24": 5.88, "R25": 8.36, "R26": 3.9, "R27": 6.41, "R30": 2.5,
+    "R31": 3.68, "R32": 3.58, "R33": 6.31, "R34": 2.5, "R35": 3.79, "R36": 6.75, "R37":
+    7.01, "R38": 3, "R39": 7.82, "R40": 3.11, "R41": 14.15, "R42": 14.43, "R43": 15.47,
+    "R44": 14.26, "R45": 17.62, "R46": 16.77, "TP1": 3.0, "TP2": 10.22, "TP3": 11.73, "TP4":
+    16.48
+}
+
+# mm: find_near() tries to put each of these parts within SOFT of its owner, if
+# its LIMIT is longer (the bucks and the LDOs: the loops of the switching current)
+SOFT = 3.5
+NPASS = 6
+# the parts with a long LIMIT (more than 7.5 mm, not the supply parts of the
+# bucks): find_near() puts them at half of the LIMIT, not at the nearest place
+LOOSE = set()      # (10 November 2026: the best-effort parts go last, to the nearest place)
+# The strict parts (10 November 2026, owner decision): each one stays within its
+# LIMIT of its owner.  The buck parts, the LDO capacitors, the VREG parts of
+# the RP2354A, the bypass of U16, the oscillators, the flash, the isolators and
+# every decoupling capacitor of U1, U2, U5 and U10-U15.
+STRICT = ({"C%d" % i for i in range(1, 16)} | {"C%d" % i for i in range(16, 51)} |
+          {"C51", "C52", "C53", "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62",
+           "C63", "C64", "C65", "C66", "C67", "C68", "C69", "C70", "C71", "C72", "C73", "C74",
+           "C75", "C76", "C77", "C78", "L1", "L2", "L4", "R32", "R33", "R34", "R35", "R38"})
+# the test pads: any place on either side, no limit (placed last)
+TESTPADS = {"TP1", "TP2", "TP3", "TP4"}
+TP_BOTTOM = 4.0      # mm: a test pad on the bottom side costs this much more
+# the parts that find_near() places first, in this order (the bypass of U16 and
+# the pull-ups of the OE_N lines: the other parts of NEAR go around them)
+PRE = ["C14", "C13"]
+NREPAIR = 60
+NSTALL = 15
+SOFT_REFS = {"L1", "L2", "C52", "C53", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "L4",
+             "C62", "C63", "C64"}
 
 # the nets of the USB domain (and every net that ends in _U)
 USB_NETS = {"VBUS", "GND_USB", "+3V3_USB", "+1V1_USB", "+5V_EFUSE", "CC1", "CC2",
@@ -576,7 +659,7 @@ def stitch_gnd(board):
     n = 0
     for y, xs in sorted(rows.items()):
         xs.sort()
-        y = EDGE + BURIED[0] / 2 + 0.05 if y < CY else BH - EDGE - BURIED[0] / 2 - 0.05
+        y = EDGE + BURIED[0] / 2 + 0.05 if y < CY else BH - EDGE - BURIED[0] / 2 - 0.15
         for a, b in zip(xs, xs[1:]):
             if (a + b) / 2 < USB_X + ISO + 1.0:
                 continue      # the GND strip beside the USB area is too narrow
@@ -716,7 +799,9 @@ def planes(board, netinfo, core=(), other=()):
         zone(board, netinfo, layer, usbnet, usb, 1)
         # the +3V3 zone of L6: a wide minimum width, so that the fill has no
         # neck below 0.3 mm (the fill of 0.1 mm made a neck of 0.10 mm)
-        zone(board, netinfo, layer, gnd, z80, 0, 0.3 if gnd == "+3V3" else 0.1)
+        # (10 November 2026: 0.12 mm for the GND planes: the fill of 0.1 mm made one
+        # copper connection of 0.066 mm in the GND zone of L2 after the new placement)
+        zone(board, netinfo, layer, gnd, z80, 0, 0.3 if gnd == "+3V3" else 0.12)
     if core:
         zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
     fill_zones(board)
@@ -1090,6 +1175,12 @@ def main():
     # there had no site for its supply hop)
     placed["top"] += [(x0, 0, x1, y0), (x0, y1, x1, BH), (max(bx), 0, u5x0, BH),
                       (min(bx) - 2.6, y0, min(bx), y1)]
+    # the supply hops of the +3V3 balls M5 and N5 (between the balls, at
+    # (27.60, 10.17) and (27.10, 10.17), power_route.py): no part on the bottom
+    # side over them and west of them (a 0201 over them, or the +2V5 capacitor
+    # C30 beside them, left the two hops with no route: the +2V5 tracks that
+    # come first wall them in)
+    placed["bot"] += [(25.9, 9.6, 27.95, 10.60)]
 
     # 2. the other parts, near their owner
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
@@ -1099,7 +1190,11 @@ def main():
     # the parts with a hint first, then the larger parts (an 0201 fits into a
     # gap that a larger part cannot use), the decoupling of the BGAs and the
     # QFN first in each size
+    # (the parts of NEAR after the HINT parts, the nearest radius first, the
+    # larger part first)
     loose.sort(key=lambda p: (hint_order.index(p["ref"]) if p["ref"] in HINT else 99,
+                              (NEAR[p["ref"]], "0201" in p["footprint"]) if p["ref"] in NEAR
+                              else (99, 0),
                               "0201" in p["footprint"], "0402" in p["footprint"],
                               0 if p["owner"] in ("U1", "U5", "U2") else 1))
     def find(p, step):
@@ -1168,23 +1263,337 @@ def main():
                         break
         return best
 
+    probes = {}
+    fields = {}
+    FS = 0.05
+    FNX, FNY = int(BW / FS) + 1, int(BH / FS) + 1
+
+    def probe(ident, rot, bottom):
+        """The courtyard box and the pad offsets of a footprint with its origin
+        at (0, 0), for a rotation and a side: ((box), [(pad number, dx, dy)])."""
+        key = (ident, rot, bottom)
+        if key not in probes:
+            fp = load_fp(ident)
+            scratch = pcbnew.BOARD()
+            scratch.Add(fp)
+            fp.SetPosition(pcbnew.VECTOR2I(0, 0))
+            fp.SetOrientationDegrees(rot)
+            if bottom:
+                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+            b = bbox(fp, pcbnew.B_CrtYd if bottom else pcbnew.F_CrtYd)
+            pads = [(pd.GetNumber(), TOMM(pd.GetPosition().x), TOMM(pd.GetPosition().y))
+                    for pd in fp.Pads()]
+            probes[key] = (b, pads, scratch)
+        return probes[key][:2]
+
+    def find_near(p, pl, step=0.1, jit=0.0):
+        """The best place (cost, x, y, rot, bottom, distance) for a part of NEAR, or
+        None, with pl the boxes of the parts that are in place.
+        The cost is the longest of the distances of the pads of the part to the
+        nearest pad of the owner with the same net (the distance that
+        counts for a bypass capacitor); the other side of the board from the
+        owner costs 0.3 mm more."""
+        ref = p["ref"]
+        nets = [n for n in model[ref].values() if n]
+        usb = usb_side(nets)
+        owner = board.FindFootprintByReference(p["owner"])
+        opads = collections.defaultdict(list)
+        for pd in owner.Pads():
+            if pd.GetNetname():
+                opads[pd.GetNetname()].append((TOMM(pd.GetPosition().x), TOMM(pd.GetPosition().y)))
+        opads = {n: np.array(v) for n, v in opads.items()}
+
+        def field(oref, n):
+            """The distance from each point of a grid of FS mm to the nearest pad of the net n."""
+            if (oref, n) not in fields:
+                q = opads[n]
+                gxx, gyy = np.meshgrid(np.arange(FNX) * FS, np.arange(FNY) * FS)
+                f = np.full(gxx.shape, 1e3)
+                for qx, qy in q:
+                    f = np.minimum(f, np.hypot(gxx - qx, gyy - qy))
+                fields[(oref, n)] = f
+            return fields[(oref, n)]
+        ys = (max(strip[0], USB_YLO), min(strip[1], USB_YHI)) if usb else strip
+        oside = owner.IsFlipped()
+        if p["owner"] == "U1":
+            oside = True
+        best = None
+        cands = [(b, ys) for b in ((False,) if ref in TOP_ONLY else (False, True))]
+        if ref in TESTPADS and not usb:     # a USB net stays in the USB area (its domain in route_signals.py)
+            # a test pad may also lie in the overhang beside the socket pins: on the
+            # top side up to the pads of the socket, on the bottom side up to the
+            # body strip of the header (docs/pcb.md, "Placement of the support parts")
+            lo = CY - ROW
+            hi = CY + ROW
+            cands += [(False, (0.6, lo - PIN_PAD / 2 - 0.3)), (True, (0.6, lo - 1.6)),
+                      (False, (hi + PIN_PAD / 2 + 0.3, BH - 0.6)), (True, (hi + 1.6, BH - 0.6))]
+        for bottom, ys in cands:
+            side = "bot" if bottom else "top"
+            xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
+                        (BOUNDARY[bottom] + GAP, BW - EDGE))
+            boxes = np.array(pl[side]).reshape(-1, 4)
+            for rot in (0, 90, 180, 270):
+                b0, pads = probe(p["footprint"], rot, bottom)
+                if b0[2] - b0[0] > xhi - xlo or b0[3] - b0[1] > ys[1] - ys[0]:
+                    continue
+                xs = np.arange(math.ceil((xlo - b0[0]) / step), math.floor((xhi - b0[2]) / step) + 1) * step
+                yv = np.arange(math.ceil((ys[0] - b0[1]) / step), math.floor((ys[1] - b0[3]) / step) + 1) * step
+                gx, gy = np.meshgrid(xs, yv)
+                gx, gy = gx.ravel(), gy.ravel()
+                cost = np.zeros(len(gx))
+                cmean = np.zeros(len(gx))
+                for num, dx, dy in pads:
+                    n = model[ref].get(num)
+                    if not n or n not in opads:
+                        continue
+                    d = field(p["owner"], n)[np.clip(np.rint((gy + dy) / FS).astype(int), 0, FNY - 1),
+                                             np.clip(np.rint((gx + dx) / FS).astype(int), 0, FNX - 1)]
+                    cost = np.maximum(cost, d)
+                    cmean += d
+                dist = cost.copy()
+                if ref in LOOSE:
+                    # a part with a long LIMIT stays out of the best places
+                    cost = np.abs(cost - 0.5 * LIMIT[ref])
+                cost = cost + 0.05 * cmean + (0.0 if bottom == oside else 0.3)
+                if ref in TESTPADS and bottom:
+                    cost = cost + TP_BOTTOM     # the top side is reachable with the module in the socket
+                if jit:
+                    cost = cost + nprng.uniform(0.0, jit, len(cost))
+                ok = np.ones(len(gx), dtype=bool)
+                for o in boxes:
+                    # separated from the box o (the opposite of overlap())
+                    ok &= ((gx + b0[2] + SPACE <= o[0] + 1e-6) | (o[2] + SPACE <= gx + b0[0] + 1e-6) |
+                           (gy + b0[3] + SPACE <= o[1] + 1e-6) | (o[3] + SPACE <= gy + b0[1] + 1e-6))
+                if not ok.any():
+                    continue
+                cost[~ok] = 1e9
+                i = int(np.argmin(cost))
+                if best is None or cost[i] < best[0]:
+                    best = (float(cost[i]), float(gx[i]), float(gy[i]), rot, bottom, float(dist[i]))
+        return best
+
+    # the parts with a hint, then the parts of NEAR, then the others (the sort
+    # above gives that order)
+    hinted = [p for p in loose if p["ref"] in HINT]
+    nears = [p for p in loose if p["ref"] in NEAR and p["ref"] not in HINT]
+    rest = [p for p in loose if p["ref"] not in HINT and p["ref"] not in NEAR]
+    left = []
+    for p in hinted:
+        best = find(p, 0.25) or find(p, 0.1)
+        if best is None:
+            left.append(p)
+            continue
+        _, x, y, rot, bottom = best
+        add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+
+    # the parts of PRE (the bypass of the clock buffer U16, the pull-ups of the
+    # OE_N lines) go first, to the best place for each, before all other parts
+    # of NEAR; the other parts of NEAR then go around them
+    for p in sorted([q for q in nears if q["ref"] in PRE], key=lambda q: PRE.index(q["ref"])):
+        best = find_near(p, placed, step=0.05)
+        if best is None:
+            left.append(p)
+            continue
+        _, x, y, rot, bottom, d = best
+        add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+        print("make_pcb: PRE %s at (%.2f, %.2f) %s, %.2f mm from its owner" % (
+            p["ref"], x, y, "bottom" if bottom else "top", d))
+    nears = [p for p in nears if p["ref"] not in PRE]
+    # the best-effort parts (pull-ups, LEDs, USB resistors, eFuse resistors) and
+    # the test pads go after the strict parts, to the nearest free place
+    effort = [p for p in nears if p["ref"] not in STRICT and p["ref"] not in TESTPADS]
+    tps = [p for p in nears if p["ref"] in TESTPADS]
+    nears = [p for p in nears if p["ref"] in STRICT]
+
+    def plan_near(order):
+        """The places of the parts of NEAR, in the order of the list order."""
+        pl = {"top": list(placed["top"]), "bot": list(placed["bot"])}
+        plan = {}
+        for p in order:
+            best = find_near(p, pl)
+            if best is None:
+                continue
+            plan[p["ref"]] = best
+            b0 = probe(p["footprint"], best[3], best[4])[0]
+            pl["bot" if best[4] else "top"].append((b0[0] + best[1], b0[1] + best[2],
+                                                    b0[2] + best[1], b0[3] + best[2]))
+        return plan
+
+    # the order: the aim of the part, the larger part first.  A part that is
+    # farther than its LIMIT (or than SOFT mm, when no part is over a LIMIT)
+    # moves to the front of the order (the others keep their order), and the
+    # plan is made again; the best plan is the one with the fewest parts over
+    # a LIMIT, then over SOFT
+    order = sorted(nears, key=lambda p: (NEAR[p["ref"]], "0201" in p["footprint"], p["ref"]))
+    nprng = np.random.default_rng(int(os.environ.get("PL_SEED", "1")))
+    best_plan = None
+    for it in range(NPASS):
+        plan = plan_near(order)
+        hard = [p["ref"] for p in nears if p["ref"] not in plan or
+                plan[p["ref"]][5] > LIMIT.get(p["ref"], 99) - 0.15]
+        soft = [p["ref"] for p in nears if p["ref"] in SOFT_REFS and p["ref"] not in hard and
+                plan[p["ref"]][5] > min(LIMIT.get(p["ref"], 99), SOFT) - 0.15]
+        excess = sum(plan[r][5] - SOFT for r in soft)
+        score = (len(hard), len(soft), excess)
+        print("make_pcb: pass %d: %d over a LIMIT (%s), %d over SOFT" % (it + 1, len(hard), " ".join(hard), len(soft)))
+        if best_plan is None or score < best_plan[0]:
+            best_plan = (score, plan, hard, soft)
+        if not hard and not soft:
+            break
+        front = set(hard) if hard else set(soft)
+        order = [p for p in order if p["ref"] in front] + [p for p in order if p["ref"] not in front]
+    # the repair: a part that is over its LIMIT goes to its best place with no
+    # other part of NEAR in the way, the parts in the way are placed again, and
+    # the change stays if the parts over a LIMIT are not more or farther
+    fpof = {p["ref"]: p["footprint"] for p in nears}
+    limof = {p["ref"]: LIMIT.get(p["ref"], 99) - 0.05 for p in nears}
+    byref = {p["ref"]: p for p in nears}
+
+    def box_of(ref, e):
+        b0 = probe(fpof[ref], e[3], e[4])[0]
+        return ("bot" if e[4] else "top"), (b0[0] + e[1], b0[1] + e[2], b0[2] + e[1], b0[3] + e[2])
+
+    def build_pl(plan, exclude):
+        pl = {"top": list(placed["top"]), "bot": list(placed["bot"])}
+        for r, e in plan.items():
+            if r not in exclude:
+                sd, bx = box_of(r, e)
+                pl[sd].append(bx)
+        return pl
+
+    def hard_of(plan):
+        return [r for r in byref if r not in plan or plan[r][5] > limof[r]]
+
+    def score_of(plan):
+        hs = hard_of(plan)
+        return (len(hs), sum(max(0.0, plan[r][5] - limof[r]) if r in plan else 99.0 for r in hs))
+
+    def put_ideal(cand, h, fixed, depth, jit):
+        """h goes to its best place with only the parts of fixed in the way; the
+        parts that were in the way are placed again, and one of them that is
+        then over its LIMIT goes the same way (depth more levels)."""
+        ideal = find_near(byref[h], build_pl(cand, set(byref) - fixed), jit=jit)
+        if ideal is None:
+            return 0
+        sd, bx = box_of(h, ideal)
+        evict = []
+        for r, e in cand.items():
+            if r == h or r in fixed:
+                continue
+            sd2, b2 = box_of(r, e)
+            if sd2 == sd and not (bx[2] + SPACE <= b2[0] + 1e-6 or b2[2] + SPACE <= bx[0] + 1e-6 or
+                                  bx[3] + SPACE <= b2[1] + 1e-6 or b2[3] + SPACE <= bx[1] + 1e-6):
+                evict.append(r)
+        for r in evict:
+            del cand[r]
+        cand[h] = ideal
+        fixed.add(h)
+        pl = build_pl(cand, ())
+        for r in sorted(evict, key=lambda r: (limof[r], r)):
+            e = find_near(byref[r], pl)
+            if e is None:
+                continue
+            cand[r] = e
+            sd2, b2 = box_of(r, e)
+            pl[sd2].append(b2)
+        if depth > 0:
+            for r in evict:
+                if r in hard_of(cand) and r not in fixed:
+                    put_ideal(cand, r, fixed, depth - 1, 0.0)
+        return len(evict)
+
+    cur = dict(best_plan[1])
+    cur_score = score_of(cur)
+    tried = collections.Counter()
+
+    def excess_key(plan):
+        """The key of the best state: the total excess over the limits, then the count."""
+        hs = hard_of(plan)
+        return (sum(max(0.0, plan[r][5] - limof[r]) if r in plan else 99.0 for r in hs), len(hs))
+    # the best state seen stays; the loop stops after NREPAIR repairs, or when
+    # NSTALL repairs in a row give no better state
+    best_cur, best_key, stall = dict(cur), excess_key(cur), 0
+    for it2 in range(NREPAIR):
+        hs = hard_of(cur)
+        if not hs:
+            break
+        h = hs[int(nprng.integers(len(hs)))]
+        jit = min(1.5, 0.15 * tried[h])
+        tried[h] += 1
+        cand = dict(cur)
+        n_ev = put_ideal(cand, h, set(), 3, jit)
+        sc = score_of(cand)
+        if sc <= cur_score:
+            cur, cur_score = cand, sc
+        key = excess_key(cur)
+        if key < best_key:
+            best_cur, best_key, stall = dict(cur), key, 0
+        else:
+            stall += 1
+        print("make_pcb: repair %d: %s with %d evicted: %d over a LIMIT (%.2f), best %.2f mm over %d parts"
+              % (it2 + 1, h, n_ev, cur_score[0], cur_score[1], best_key[0], best_key[1]))
+        if stall >= NSTALL:
+            print("make_pcb: repair: no better state for %d repairs, stop" % NSTALL)
+            break
+    cur = best_cur
+    cur_score = score_of(cur)
+    print("make_pcb: final over-limit list: %s" % (" ".join(
+        "%s %.2f>%.2f" % (r, cur[r][5] if r in cur else -1, limof[r] + 0.05) for r in hard_of(cur)) or "none"))
+    hard = hard_of(cur)
+    soft = [r for r in SOFT_REFS if r in cur and r not in hard and cur[r][5] > min(LIMIT.get(r, 99), SOFT) - 0.15]
+    best_plan = (cur_score, cur, hard, soft)
+    print("make_pcb: %d passes for the parts near their owner, %d over the limit: %s; %d over %.1f mm"
+          % (it + 1, len(best_plan[2]), " ".join(best_plan[2]), len(best_plan[3]), SOFT))
+    plan = best_plan[1]
+    for p in nears:
+        if p["ref"] not in plan:
+            left.append(p)
+            continue
+        _, x, y, rot, bottom, _ = plan[p["ref"]]
+        add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+
+    # the test pads (any free place, no limit), then the best-effort parts: the nearest free place, no limit
+    for grp in (tps, sorted(effort, key=lambda q: (NEAR[q["ref"]], "0201" in q["footprint"], q["ref"]))):
+        for p in grp:
+            best = find_near(p, placed, step=0.05)
+            if best is None:
+                left.append(p)
+                continue
+            _, x, y, rot, bottom, d = best
+            add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
     # a 0.25 mm search grid, then a 0.1 mm grid for the parts with no place
+    todo = rest + left
     for step in (0.25, 0.1):
         left = []
-        for p in loose if step == 0.25 else retry:
+        for p in todo:
             best = find(p, step)
-            if best is None and step == 0.25 and p["ref"] in HINT:
-                # a part with a hint gets the fine grid at once, before the
-                # small parts take the space
-                best = find(p, 0.1)
             if best is None:
                 left.append(p)
                 continue
             _, x, y, rot, bottom = best
             add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
-        retry = left
+        todo = left
+    retry = todo
     unplaced = [p["ref"] for p in retry]
 
+    # the check of the LIMIT of every part that has one (the parts of HINT too)
+    over = []
+    for ref, lim in LIMIT.items():
+        fp = board.FindFootprintByReference(ref)
+        ow = next((p["owner"] for p in loose + [q for q in hinted] if p["ref"] == ref), None)
+        ow = board.FindFootprintByReference(ow) if ow else None
+        if fp is None or ow is None:
+            continue
+        worst = 0.0
+        for pd in fp.Pads():
+            q = [math.hypot(TOMM(pd.GetPosition().x) - TOMM(o.GetPosition().x),
+                            TOMM(pd.GetPosition().y) - TOMM(o.GetPosition().y))
+                 for o in ow.Pads() if pd.GetNetname() and o.GetNetname() == pd.GetNetname()]
+            if q:
+                worst = max(worst, min(q))
+        if worst > lim + 1e-6:
+            over.append("%s %.2f>%.2f" % (ref, worst, lim))
+    print("make_pcb: %d parts over their LIMIT: %s" % (len(over), " ".join(over)))
     core, other = fanout(board)
     print("make_pcb: %d GND stitching vias" % stitch_gnd(board))
     planes(board, netinfo, core, other)

@@ -155,6 +155,15 @@ the result.
 
    On the board before the fix, these parts were within 1 to 3 mm. A fix
    of the placement is in work.
+   Fixed (10 November 2026), with the decision of the owner: free space,
+   strict limits for the supply parts. The 10 uF and 22 uF capacitors on
+   nets of 3.3 V or less are 0402 (C15, C31, C53, C56, C57), and the test
+   pads can go to any free place. All 86 supply and decoupling parts are
+   within their limits (C13 and C14 are 1.9 mm from U16). Four
+   best-effort parts are farther than before: R39 and the test pads TP1
+   to TP3. [pcb.md](pcb.md), "Placement of the support parts", has the
+   lists. Check on the first boards: the output ripple of U18. The 22 uF
+   0402 capacitor C53 has less capacitance at 3.3 V than a 0603 part.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
