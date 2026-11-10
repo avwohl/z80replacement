@@ -11,7 +11,7 @@ BOOTSEL button, and the rules that keep each level available.
 | 0 | The RP2354A firmware (USB does not start) | The BOOTSEL button SW1 and the USB boot loader in the boot ROM | Hardware done |
 | 1 | An RP2354A firmware update | A/B firmware images with "try before you buy" (TBYB) | Firmware done, host test only |
 | 2 | The bitstream, the selector or a ROM slot in the flash U17 | JTAG through USB: openFPGALoader writes the flash | Works now (test on the board) |
-| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Firmware done, host test only. Emergency bitstream done (simulation test only) |
+| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Firmware done, host test only. Emergency bitstream done (simulation test and a check of the pads after place and route, no board test) |
 
 ## Level 0: the BOOTSEL button
 
@@ -172,10 +172,10 @@ LFE5U-85F has a bitstream of about 2.4 MB without compression, so you
 must compress the emergency bitstream to fit in the 1 MB partition.
 
 The emergency bitstream is `gateware/top/z80r_safe.sv`
-([safe_bitstream.md](safe_bitstream.md)): it is 282 kB for the 85F, so it
+([safe_bitstream.md](safe_bitstream.md)): it is 282 kB (281880 bytes) for the 85F, so it
 fits in the partition. Not done: the load of the image into the partition
 of a real module, and the test of the JTAG sequence on a real ECP5. The host
-test uses a model of the ECP5, and the gateware test is a simulation.
+test uses a model of the ECP5, and the gateware test is a simulation with a check of the pads after place and route.
 
 A first stage in the flash (a small bitstream at address 0 that only
 selects the main image or the emergency image and jumps to it, as on the

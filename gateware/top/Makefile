@@ -110,7 +110,9 @@ build/safe.json: $(SAFE_SRC)
 	yosys -q -p "read_verilog -sv $(SAFE_SRC); synth_ecp5 -top z80r_safe -json $@" -l build/yosys-safe.log
 
 build/safe-%.config: build/safe.json $(LPF)
-	nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) 	  --json build/safe.json --lpf $(LPF) --seed 1 --timing-allow-fail 	  --textcfg $@ -l build/nextpnr-safe-$*.log >/dev/null 2>&1
+	nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) 	  --json build/safe.json --lpf $(LPF) --seed 1 --timing-allow-fail 	  --textcfg $@ --write build/safe-$*.pnr.json \
+	  -l build/nextpnr-safe-$*.log >/dev/null 2>&1
+	$(PYTHON) -I check_safe_pins.py build/safe-$*.pnr.json
 
 build/safe-%.bit: build/safe-%.config
 	ecppack --compress --usercode 1513304133 --input $< --bit $@
@@ -122,6 +124,8 @@ build/safe-%.img: build/safe-%.bit ../../firmware/tools/mk_safe_image.py
 safe: build/safe-85k.img build/safe-12k.img
 	@for d in 85k 12k; do grep -E "TRELLIS_COMB|TRELLIS_FF|TRELLIS_IO|DP16KD" build/nextpnr-safe-$$d.log | tail -4; done
 
+# check_safe_pins.py reads the pad cells after place and route: the balls
+# that float are not driven, the enables are outputs tied to VCC.
 build/tb_safe.vvp: tb_safe.sv z80r_safe_core.sv
 	mkdir -p build
 	iverilog -g2012 -o $@ tb_safe.sv z80r_safe_core.sv

@@ -10,7 +10,7 @@
 //     host bus is high impedance.  The DIR pins are high (A to B), so a
 //     translator that is on would not drive the bus.
 //   - The FPGA side of the bus has constant values: address 0, strobes high,
-//     the data pins high impedance.
+//     the data pins are inputs (see below).
 //   - The SRAM is deselected (CE#, OE#, /WE high, data pins high impedance).
 //   - The configuration flash is not used: /CS is high, the data balls float,
 //     so the SPI pass-through of the JTAG port reaches the flash (level 2).
@@ -31,7 +31,7 @@ module z80r_safe_core #(
     input  logic        nmi_n,
     input  logic        busrq_n,
     output logic [15:0] a,
-    inout  wire   [7:0] d,
+    input  wire   [7:0] d,
     output logic        mreq_n,
     output logic        iorq_n,
     output logic        rd_n,
@@ -51,10 +51,10 @@ module z80r_safe_core #(
     input  logic        uart_rx,
     output logic        uart_tx,
     input  logic        core_rst_n,
-    inout  wire   [3:0] flash_d,
+    input  wire   [3:0] flash_d,
     output logic        flash_cs_n,
     output logic [20:0] sram_a,
-    inout  wire   [7:0] sram_d,
+    input  wire   [7:0] sram_d,
     output logic        sram_ce_n,
     output logic        sram_oe_n,
     output logic        sram_we_n,
@@ -74,9 +74,11 @@ module z80r_safe_core #(
   assign adir  = 1'b1;
   assign ddir  = 1'b1;
 
-  // the FPGA side of the bus: constant
+  // the FPGA side of the bus: constant.  The data balls of the bus, of the
+  // SRAM and of the flash are input ports with no driver.  Do not write
+  // "assign d = 8'hzz": yosys makes a BIDIR pad with T not connected and
+  // nextpnr then drives the ball low.  check_safe_pins.py checks the result.
   assign a       = 16'h0000;
-  assign d       = 8'hzz;
   assign mreq_n  = 1'b1;
   assign iorq_n  = 1'b1;
   assign rd_n    = 1'b1;
@@ -88,13 +90,11 @@ module z80r_safe_core #(
 
   // the SRAM deselected
   assign sram_a    = '0;
-  assign sram_d    = 8'hzz;
   assign sram_ce_n = 1'b1;
   assign sram_oe_n = 1'b1;
   assign sram_we_n = 1'b1;
 
   // the configuration flash: the JTAG pass-through has it
-  assign flash_d    = 4'bzzzz;
   assign flash_cs_n = 1'b1;
 
   // no console link
@@ -116,6 +116,6 @@ module z80r_safe_core #(
 
   // the inputs that the bitstream does not use
   logic unused;
-  assign unused = &{1'b0, clk, reset_n, wait_n, int_n, nmi_n, busrq_n, uart_rx, core_rst_n};
+  assign unused = &{1'b0, d, sram_d, flash_d, clk, reset_n, wait_n, int_n, nmi_n, busrq_n, uart_rx, core_rst_n};
 
 endmodule

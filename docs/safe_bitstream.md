@@ -15,7 +15,10 @@ and keeps the JTAG path alive.
   impedance. The two DIR pins (`adir` and `ddir`) are high (A to B), so a
   translator that is on does not drive the bus.
 - The FPGA side of the bus has constant values: the address is 0, the
-  strobes are high, and the data balls are high impedance.
+  strobes are high, and the data balls are high impedance. The data balls
+  (bus, SRAM, flash) are input ports with no driver. Do not use
+  `assign d = 8'hzz`: yosys makes a BIDIR pad with T not connected, and
+  nextpnr then drives the ball low.
 - The SRAM is not selected (CE#, OE# and /WE are high, the data balls are
   high impedance).
 - The configuration flash U17 is not used. /CS is high and the data balls
@@ -46,6 +49,8 @@ RAM, no PLL.
 - `gateware/top/z80r_safe.sv`: the top level (JTAGG and the core). The port
   list is that of `z80r_top`, so the same LPF `z80r_mg285.lpf` applies.
 - `gateware/top/tb_safe.sv`: the test bench.
+- `gateware/top/check_safe_pins.py`: the check of the pad cells after place
+  and route.
 
 ## Build
 
@@ -59,6 +64,11 @@ mingw32-make safe
 
 `test` runs the test bench. `safe` makes, for the 85F and for the 12F:
 
+- `build/safe-85k.pnr.json` and `build/safe-12k.pnr.json`: the netlist after
+  place and route. The build runs `check_safe_pins.py` on each file and stops
+  if the check fails (see "The pin check").
+
+
 - `build/safe-85k.bit` and `build/safe-12k.bit`: the bitstream (yosys,
   nextpnr-ecp5, `ecppack --compress --usercode 1513304133`)
 - `build/safe-85k.img` and `build/safe-12k.img`: the image for the
@@ -68,8 +78,24 @@ mingw32-make safe
 Use the image that fits the FPGA of the module. A bitstream for the 12F does
 not load into an 85F, and the other way round.
 
-Sizes (compressed): 282247 bytes for the 85F and 101104 bytes for the 12F.
+Sizes (compressed): 281880 bytes for the 85F and 100774 bytes for the 12F.
 The partition has 1 MB (1048576 bytes), with 12 bytes for the header.
+
+## The pin check
+
+The test bench checks the RTL only. It cannot see what yosys and nextpnr
+do with a constant `z`. `check_safe_pins.py` reads the nextpnr JSON file.
+It fails if:
+
+- one of the 20 data balls (`d`, `sram_d`, `flash_d`) is an OUTPUT pad, or
+  a BIDIR pad with T not tied to VCC. These balls must be INPUT pads.
+- one of the 19 balls that must be high (the four enables, `adir`,
+  `ddir`, the strobes, `flash_cs_n`, the SRAM selects, `uart_tx`) is not an
+  OUTPUT pad with I tied to VCC.
+
+The check fails on the first version of the bitstream (`assign d = 8'hzz`
+gave 20 BIDIR pads with T not connected and I = GND, so the balls were
+low). It also fails if `aoe_n` is 0. It passes on the present code.
 
 ## Load the image into the partition
 
