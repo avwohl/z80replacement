@@ -1,0 +1,90 @@
+# To do
+
+The work that is not done yet, in the order to do it. Items 1 and 2 can
+cause a change to the board. Thus do them before the items that cost
+money. When an item is done, mark the item "Done" and give the date and
+the result.
+
+## Before the order of the boards
+
+1. Check the SRAM ball map. Compare all 48 balls of the IS62WV20488FBLL
+   with the official ISSI datasheet (Rev A5 or later). Compare
+   `SRAM_BALLS` in `hardware/schematic/make_lib.py` and the footprint of
+   `make_fp.py` (`minibga48()`). The ball map now comes from a search
+   result, for example G2 = A20. If a ball is wrong, correct the symbol,
+   do the pin swap again and route the board again
+   ([pcb.md](pcb.md)).
+2. Confirm the SRAM stock. Look at LCSC C1352595 and at the part
+   service of PCBWay. Digikey shows 0 (November 2026). If the part is
+   not available, select a different 2 MB SRAM, change the schematic and
+   route the board again.
+3. Make sure that the Z80 control of the extra hardware (see
+   [Z80 control of the extra hardware](#z80-control-of-the-extra-hardware))
+   needs no change to the board. If the control of a part needs a pin, a
+   switch or a different connection, change the board before the order.
+4. Do the board checks:
+   - The +3V3 copper fill on L6 (In5.Cu). Make sure that the fill
+     connects all +3V3 pads and has no thin necks.
+   - The ERC of the schematic, after the change from the DDR3L to the
+     SRAM.
+   - The pin numbers of the Nexperia DHVQFN24 footprint. Compare them
+     with the Nexperia package data.
+   - The fab files of `make_fab.py`. Open the Gerber and drill files in
+     the KiCad Gerber viewer. Compare the BOM and the placement file with
+     the board.
+5. Do an independent review before the order. Use separate reviews of the
+   schematic, the power, the footprints and the fab files. A second
+   reviewer checks each problem that a review finds.
+6. Update the totals in [cost.md](cost.md).
+7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
+   HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
+   The owner of the project sends the quote form and the order.
+
+## Z80 control of the extra hardware
+
+Requirement: Z80 code can control all hardware that a real Z80 does not
+have. A Z80 program can use each extra part, or remove each extra part.
+With all extra parts removed, the module operates as a plain Z80 on the
+bus.
+
+The extra hardware:
+
+- The internal ROM and RAM: the overlay pages of memory mode 1, the
+  banked ROM and RAM of memory mode 2 (the SRAM), and the boot copy
+  ([memory.md](memory.md)).
+- The console ACIA and the console port of the USB-C connector
+  ([console.md](console.md)).
+- The debug port and the loader on the USB-C connector
+  ([debugger.md](debugger.md), [loader.md](loader.md)).
+
+Now the FPGA configuration and the settings in the flash select these
+parts. Z80 code cannot change them.
+
+1. Design a control register, for example an I/O port. Decide these
+   items:
+   - The port address. Find a method to move the port address, so that
+     the port does not clash with the I/O of the host system.
+   - A lock, for example a write sequence, so that a stray write does not
+     remove a part.
+   - The state after a reset. The settings in the flash give this state.
+   - What a removed part does. A removed part does not answer at its
+     addresses, and the cycle goes to the bus, as on a real Z80.
+   - Whether Z80 code can remove the control register until the next
+     reset, so that the I/O map is the same as on a real Z80.
+   - Recovery. The USB side must always have access to the debug port
+     ([recovery.md](recovery.md)). Thus Z80 code must not remove the
+     debug port for the USB side, or a power cycle must restore the debug
+     port.
+2. Write the design in the docs, and add a requirement to
+   [requirements.md](requirements.md).
+3. Add the gateware and the tests (the test benches and the cosim).
+
+## After the order
+
+These items do not stop the order of the boards:
+
+- Firmware: the pull-up on GPIO 13 for EFUSE_FLT_N.
+- Firmware and gateware: the safe mode and the A/B firmware images with
+  "try before you buy" ([recovery.md](recovery.md)).
+- Gateware: the bus clock is 16.7 MHz. The target is 20 MHz.
+- Hardware test: the SRAM pin timing on the real board.
