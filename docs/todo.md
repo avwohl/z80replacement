@@ -25,6 +25,11 @@ the result.
    replacement has confirmed stock. [sram.md](sram.md), "Stock and
    replacements", gives the parts and three possible paths. The owner of
    the project selects the path.
+   Decision (10 November 2026): the owner selected the ISSI
+   IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI, 548 in stock,
+   22.10 USD). The part has the same package, but 4 data balls are at
+   different positions, and A19 and A20 change places. The change is in
+   work, together with the fix of item 4.
 3. Make sure that the Z80 control of the extra hardware (see
    [Z80 control of the extra hardware](#z80-control-of-the-extra-hardware))
    needs no change to the board. If the control of a part needs a pin, a
@@ -57,6 +62,16 @@ the result.
      Nexperia datasheet. The pad sizes and the exposed pad (2.0 mm ×
      4.0 mm) are not compared with the SOT815-1 drawing yet: nexperia.com
      refuses automatic access. Compare them in a browser.
+     BLOCKER found in the browser (10 November 2026): the footprint
+     `DHVQFN-24-1EP_3.5x5.5mm_P0.5mm` does not agree with the Nexperia
+     SOT815-1 drawing and the pin diagram of the 74LVC4245A data sheet
+     (Rev. 15). Pin 1 and pin 24 are on a short side, and pins 2 to 11
+     are on a long side. The footprint has pins 1 to 10 on a long side.
+     Thus each pad is one position off. Also the two pads of a short side
+     are 0.5 mm apart, but the terminals are 1.5 mm apart. Thus pin 1
+     (VCCA, 5 V) has no solder joint on all six translators. The fix
+     (the Nexperia land pattern, new places for the translators, and a
+     new routing run) is in work.
    - The fab files have all 8 copper layers and a drill file for each via
      span. The BOM and the placement file agree. Problems found: two
      VBUS laser vias are on the board twice, two pairs of laser vias are
