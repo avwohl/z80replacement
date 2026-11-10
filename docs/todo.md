@@ -77,6 +77,18 @@ the result.
 5. Do an independent review before the order. Use separate reviews of the
    schematic, the power, the footprints and the fab files. A second
    reviewer checks each problem that a review finds.
+   Status (10 November 2026): the review found 16 possible problems. Two
+   reviewers checked each problem. They confirmed these:
+   - BLOCKER: the footprint of the socket pins (`socket_pins()` in
+     `make_fp.py`) has the pins in clockwise order, seen from the top.
+     A DIP has the pins in counterclockwise order. Thus each Z80 signal
+     goes to the wrong pin of the host socket. The fix swaps the two pin
+     rows. Then the pin swap, the placement and the routing must be done
+     again. A fix is in work.
+   - The order remark about filled vias in pads said "BGA pads" only.
+     Fixed in [pcb.md](pcb.md), "Order remarks for PCBWay", remark 2.
+
+   After the fix, do this review again.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
