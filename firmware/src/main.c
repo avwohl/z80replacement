@@ -12,11 +12,14 @@
 #include "djtag.h"
 #include "er1.h"
 #include "hal.h"
+#include "safe.h"
+#include "tbyb.h"
 #include "hardware/gpio.h"
 #include "pico/bootrom.h"
 #include "pico/stdlib.h"
 #include "tusb.h"
 
+#define CDC_CONSOLE 0
 #define CDC_DEBUG 1
 
 // ---------------------------------------------------------------- DirtyJTAG
@@ -104,10 +107,45 @@ static const er1_io_t dbg_io = {
 // can turn the debug unit off; the pulse loads the settings of the flash
 // again and gives the unit back.  The break does not touch the host bus
 // /RESET, and the gateware sees the pulse only while the bus clock runs.
+//
+// A break on the console port is the USB command of the safe mode
+// (docs/recovery.md, level 3).
+static volatile bool safe_request;
+
 void tud_cdc_send_break_cb(uint8_t itf, uint16_t duration_ms)
 {
-    if (itf == CDC_DEBUG && duration_ms != 0)
+    if (duration_ms == 0)
+        return;
+    if (itf == CDC_DEBUG)
         hal_core_reset();
+    else if (itf == CDC_CONSOLE)
+        safe_request = true;
+}
+
+static void usb_yield(void)
+{
+    tud_task();
+}
+
+static void safe_mode(void)
+{
+    if (djtag_active()) {
+        console_message("\r\n[z80replacement: safe mode refused, "
+                        "openFPGALoader uses JTAG]\r\n");
+        return;
+    }
+    console_message("\r\n[z80replacement: safe mode: erase the FPGA, "
+                    "load the emergency bitstream]\r\n");
+    tud_task();
+    const uint8_t *img = NULL;
+    uint32_t max = 0;
+    if (!hal_safe_image(&img, &max))
+        img = NULL;
+    safe_result_t r = safe_run(img, max, usb_yield);
+    console_message("[z80replacement: ");
+    console_message(safe_result_text(r));
+    console_message("]\r\n");
+    er1_init(&dbg_io);      // the TAP and the FPGA changed: probe again
 }
 
 // --------------------------------------------------------------------- main
@@ -118,16 +156,39 @@ int main(void)
     gpio_put(PIN_CORE_RESET, 1);
     gpio_set_dir(PIN_CORE_RESET, GPIO_OUT);
 
+    hal_board_init();       // the pull-up of EFUSE_FLT_N (GPIO 13)
     hal_jtag_init();
     console_init();
     djtag_init(djtag_out, djtag_boot);
     er1_init(&dbg_io);
     tud_init(0);
 
+    safe_trig_t safe_trig;
+    safe_trig_init(&safe_trig);
+    tbyb_t tbyb;
+    tbyb_init(&tbyb);
+    uint64_t next_sw1 = 0;
+
     for (;;) {
         tud_task();
         djtag_task();
         console_task();
         er1_task();
+
+        uint64_t now = hal_time_us();
+        // SW1 is read every 10 ms: the read stops the flash for a moment.
+        if (now >= next_sw1 || safe_request) {
+            next_sw1 = now + 10000;
+            bool req = safe_request;
+            safe_request = false;
+            if (safe_trig_update(&safe_trig, now, req ? false : hal_sw1_down(), req))
+                safe_mode();
+        }
+
+        // Try before you buy: the new image of the A/B pair keeps itself
+        // when USB works and the JTAG path to the FPGA works.  In a normal
+        // boot the call does nothing.
+        if (tbyb_update(&tbyb, now, tud_mounted(), er1_idcode_ok()) == TBYB_BUY)
+            tbyb_result(&tbyb, hal_explicit_buy());
     }
 }

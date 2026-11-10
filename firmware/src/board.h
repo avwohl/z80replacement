@@ -25,6 +25,14 @@
 #define CORE_RESET_PULSE_US 100
 #define PIN_DONE        10  // DONE of the ECP5: Si8642 A3 (reverse), high = configured
 #define PIN_UART_RX     11  // console output, from the FPGA: Si8642 A4 (reverse)
+#define PIN_EFUSE_EN    12  // EN of the eFuse U22 (100 kOhm pull-down on the board)
+#define PIN_EFUSE_FLT_N 13  // open-drain fault output of U22; NO external pull-up
+                            // (docs/board_pins.md): hal_board_init() turns on the
+                            // pull-up of the GPIO
+
+// The safe mode (docs/recovery.md, level 3): SW1 pushed for SAFE_HOLD_US.
+#define SAFE_HOLD_US    5000000
+#define SAFE_PART_ID    3   // partition with the emergency bitstream (partition_table.json)
 
 // The console ACIA in the FPGA (docs/console.md).  The link is always
 // CONSOLE_BAUD, 8N1: the FPGA side (gateware/bus/z80r_acia.sv, BAUD) must

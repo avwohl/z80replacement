@@ -23,6 +23,22 @@ typedef struct {
     uint64_t rejects;       // HV scans that the link rejected
     uint64_t tap_resets;
     uint64_t core_resets;   // hal_core_reset() calls
+    // board inputs
+    bool flt_pullup;        // hal_board_init() turned on the pull-up of GPIO 13
+    bool flt_pin_low;       // the eFuse pulls EFUSE_FLT_N low
+    bool sw1_down;
+    // the configuration of the FPGA (safe mode)
+    bool bus_on;            // the configuration drives the bus outputs
+    bool isc_enabled;
+    uint32_t erases;        // ISC_ERASE commands
+    uint32_t erase_busy_polls;  // LSC_CHECK_BUSY reads that say busy after an erase
+    uint64_t load_bytes;    // bytes of the last LSC_BITSTREAM_BURST
+    uint32_t load_crc;      // CRC-32 of those bytes
+    uint64_t accept_len;    // the model starts only a stream with this length ...
+    uint32_t accept_crc;    // ... and this CRC
+    // the boot ROM
+    uint32_t buys;          // hal_explicit_buy() calls
+    int buy_rc;             // the result that it returns
 } model_t;
 
 extern model_t model;

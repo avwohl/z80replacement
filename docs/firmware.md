@@ -6,7 +6,7 @@ console port, and the debug port for GDB and udb80.
 [usb_power.md](usb_power.md) gives the design, and
 [debugger.md](debugger.md) gives the debug path.
 
-STATUS: BUILT AND TESTED ON THE HOST ONLY. The firmware compiles for the
+STATUS: BUILT AND TESTED ON THE HOST ONLY. The host test has 175 checks. The firmware compiles for the
 RP2354A, and a host test examines its JTAG logic on a model of the ECP5
 TAP. No board test is done yet.
 
@@ -60,7 +60,12 @@ cmake --build build
 ```
 
 The result is `build/z80r_usb.uf2`. The build uses `-Werror`, so a warning
-stops the build.
+stops the build. The code is about 27 kB, and the flash is 2 MB.
+
+The build embeds the partition table `firmware/partition_table.json`. The
+partitions are A, B, `recovery` and `safe_bitstream`
+([recovery.md](recovery.md)). For an update image that uses try before
+you buy, add `-DZ80R_TBYB=ON`.
 
 To load the firmware, hold the BOOTSEL input of the RP2354A low during a
 reset. The RP2354A then shows a USB drive. Copy the UF2 file to the drive.
@@ -92,6 +97,15 @@ The test examines these items:
 5. DirtyJTAG: the packets of openFPGALoader (`dirtyJtag.cpp`) read the
    IDCODE. A command in two parts. No ER1 scan while openFPGALoader uses
    the pins, and the debug port operates again after the idle time.
+6. EFUSE_FLT_N: `hal_board_init()` turns on the pull-up of GPIO 13.
+7. The safe mode. The trigger (SW1 for 5 s, release before the next
+   start, the USB command). The check of the image (magic, length, CRC-32).
+   The JTAG sequence on the model of the ECP5: erase, wait for busy, load
+   the stream, DONE. The cases with no power, a bad image, no partition
+   and a failed load.
+8. Try before you buy: no buy without USB or without the IDCODE. A buy
+   after 1 s of both. A loss restarts the time. 3 tries at most.
+9. The IDCODE flag for the self-test follows the power.
 
 The last line is `PASS` or `FAIL`.
 
@@ -167,12 +181,44 @@ bus /RESET. The gateware sees the pulse only while the bus clock runs.
 `tud_cdc_send_break_cb` in `main.c` does this, and `hal_core_reset()` in
 `hal.h` makes the pulse.
 
+## Board inputs
+
+`hal_board_init()` runs at the start. GPIO 13 reads EFUSE_FLT_N, the
+open-drain fault output of the eFuse U22. The board has no pull-up resistor
+for this signal ([board_pins.md](board_pins.md)), so the function turns on
+the internal pull-up of GPIO 13. `hal_efuse_fault()` returns true when
+the pin is low. GPIO 12 (EFUSE_EN) keeps the 100 kΩ pull-down of the
+board: the firmware does not drive it yet.
+
+`hal_sw1_down()` reads SW1. SW1 is on QSPI_SS, which is the chip select of
+the flash. The function runs from RAM with the interrupts off, and it
+overrides the pin for a short time. The main loop calls the function every
+10 ms.
+
+## Safe mode
+
+A push of SW1 for 5 s, or a break on the console port, starts the safe mode
+of [recovery.md](recovery.md), level 3. `safe.c` erases the FPGA through
+JTAG and loads the emergency bitstream from the flash partition
+`safe_bitstream`. `safe_run()` calls the USB stack every 4 kB. The result
+goes to the console port. Then the debug port probes the FPGA again.
+
+## Try before you buy
+
+`tbyb.c` decides when the image calls `explicit_buy()`: when the host has
+mounted the USB device, and the last probe read a valid IDCODE, for 1 s.
+[recovery.md](recovery.md) gives the A/B partitions and the update steps.
+
 ## Not done yet
 
 - Other triggers of `/CORE_RESET`: the SW1 push, and the bridge after a
   failed ER1 scan. The firmware otherwise holds `/CORE_RESET` high. The RAM
   loader ([loader.md](loader.md)) stops the core with the debug unit, and
   does not need `/CORE_RESET`.
+- A board test of the safe mode, of try before you buy, of SW1 and of the
+  eFuse fault input. The host test uses models, so these items have no
+  test on the real chips.
+- The emergency bitstream (gateware) for the safe mode.
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
 - A schematic that uses the GPIO numbers of [board_pins.md](board_pins.md).

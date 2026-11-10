@@ -19,6 +19,7 @@
 static const er1_io_t *io;
 static bool ready;              // ER1 is the instruction, the scans run
 static bool powered;
+static bool id_ok;
 static bool power_known;
 static bool need_clear;         // a sticky flag can be set
 static uint64_t next_probe, next_check, next_poll;
@@ -29,6 +30,7 @@ void er1_init(const er1_io_t *p)
     io = p;
     ready = false;
     power_known = false;
+    id_ok = false;
     next_probe = next_check = next_poll = 0;
     poll_gap = POLL_MIN_US;
 }
@@ -36,6 +38,11 @@ void er1_init(const er1_io_t *p)
 bool er1_ready(void)
 {
     return ready;
+}
+
+bool er1_idcode_ok(void)
+{
+    return id_ok;
 }
 
 static bool idcode_valid(uint32_t id)
@@ -60,7 +67,8 @@ static void probe(void)
 {
     hal_tck(false);
     hal_set_tck_khz(TCK_ER1_KHZ);
-    set_power(idcode_valid(tap_read_idcode()));
+    id_ok = idcode_valid(tap_read_idcode());
+    set_power(id_ok);
     if (powered && hal_done()) {
         tap_ir_scan(ECP5_IR_ER1, ECP5_IR_LEN, NULL);
         ready = true;

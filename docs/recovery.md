@@ -9,9 +9,9 @@ BOOTSEL button, and the rules that keep each level available.
 | Level | What is bad | Recovery | Status |
 |---|---|---|---|
 | 0 | The RP2354A firmware (USB does not start) | The BOOTSEL button SW1 and the USB boot loader in the boot ROM | Hardware done |
-| 1 | An RP2354A firmware update | A/B firmware images with "try before you buy" (TBYB) | Firmware to do |
+| 1 | An RP2354A firmware update | A/B firmware images with "try before you buy" (TBYB) | Firmware done, host test only |
 | 2 | The bitstream, the selector or a ROM slot in the flash U17 | JTAG through USB: openFPGALoader writes the flash | Works now (test on the board) |
-| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Gateware and firmware to do |
+| 3 | A bitstream that configures but does not operate correctly | A safe mode: the RP2354A erases the FPGA and loads an emergency bitstream | Firmware done, host test only. Gateware (the emergency bitstream) to do |
 
 ## Level 0: the BOOTSEL button
 
@@ -49,7 +49,49 @@ B) and a recovery image:
   the recovery image (DirtyJTAG only) must be a separate partition, not
   the other half of the A/B pair.
 
-This level is not in the firmware yet.
+### How the firmware does it
+
+`firmware/partition_table.json` has the partition table, and the build
+embeds it with `pico_embed_pt_in_binary`. The partitions are:
+
+- A and B, 256 kB each (B is the B partition of A). The firmware has
+  about 27 kB.
+- `recovery`, 256 kB, for the DirtyJTAG-only image. It is a separate
+  partition, as the text above says.
+- `safe_bitstream`, 1 MB, for the emergency bitstream of level 3.
+
+The same binary operates in A and in B, because the boot ROM maps the
+running partition to the start of the XIP window.
+
+The build option `-DZ80R_TBYB=ON` sets the TBYB flag in the image. Use it
+for the update image that goes into the other partition. Without the
+option, the image has no TBYB flag, and the load with BOOTSEL (level 0)
+does not need `explicit_buy()`.
+
+`firmware/src/tbyb.c` decides when the image calls `explicit_buy()`. The
+self-test is:
+
+1. The host has mounted the USB device (`tud_mounted()`).
+2. The last probe of the ECP5 read a valid IDCODE (`er1_idcode_ok()`).
+3. Both are true for 1 s without a break (`TBYB_HOLD_US`).
+
+If the call fails, the firmware tries it again, 3 times at most
+(`TBYB_MAX_TRIES`). Then the firmware does not buy. The boot ROM resets
+the chip after 16.7 s and starts the old image. In a normal boot, the
+call does nothing.
+
+An update thus needs power on the FPGA side (5 V on the socket, or JP1
+closed). Without power, the IDCODE is not valid, and the image does not
+buy. The old image then comes back.
+
+The update with `picotool` uses the other partition:
+
+```
+picotool load -u -v -x z80r_usb.uf2
+```
+
+Not tested on a board: the load, the TBYB start, the reset by the boot
+ROM, and `explicit_buy()` in the flash-update boot.
 
 ## Level 2: the flash of the FPGA
 
@@ -86,6 +128,47 @@ bitstream to read a button. Thus the safe mode uses JTAG from the RP2354A:
    bitstream does not come from the flash U17. It has a small monitor ROM
    and the flash programming path.
 
+### How the firmware does it
+
+`firmware/src/safe.c` does the safe mode. The triggers are:
+
+- SW1 pushed for 5 s without a break (`SAFE_HOLD_US`). The firmware reads
+  SW1 every 10 ms through QSPI_SS (`hal_sw1_down()`). If you push SW1
+  at the start of the firmware, release SW1 first. One push gives one
+  start.
+- A break on the console port (the CDC request SEND_BREAK on interface 1
+  and 2, for example `send_break()` of pyserial). A break on the debug
+  port is still the `/CORE_RESET` pulse.
+
+The firmware refuses the safe mode while openFPGALoader uses the JTAG pins.
+There is no automatic trigger: the firmware cannot know that a bitstream
+does not operate correctly.
+
+The sequence is:
+
+1. Read the IDCODE. If it is not valid, the FPGA side has no power. The
+   firmware does nothing more.
+2. `ISC_ENABLE` and `ISC_ERASE` (SRAM). The bus outputs go off. The
+   firmware polls `LSC_CHECK_BUSY` for 2 s at most.
+3. Check the emergency bitstream in the partition `safe_bitstream`: the
+   magic `Z80E`, the length and a CRC-32. If the image is not valid, the
+   FPGA stays empty. An empty FPGA does not drive the bus.
+4. `LSC_INIT_ADDRESS`, `LSC_BITSTREAM_BURST` with the bitstream (most
+   significant bit of each byte first), and `ISC_DISABLE`.
+5. Wait up to 1 s for DONE.
+
+The firmware writes the result on the console port. After the safe mode,
+the debug port probes the FPGA again.
+
+The image format is in `firmware/src/safe.h`. `firmware/tools/mk_safe_image.py`
+makes the image from a compressed bitstream (`ecppack --compress`). The
+LFE5U-85F has a bitstream of about 2.4 MB without compression, so you
+must compress the emergency bitstream to fit in the 1 MB partition.
+
+Not done: the emergency bitstream itself (gateware). Also not done:
+the load of the image into the partition, and the test of the JTAG
+sequence on a real ECP5. The host test uses a model of the ECP5.
+
 A first stage in the flash (a small bitstream at address 0 that only
 selects the main image or the emergency image and jumps to it, as on the
 apfaudio Tiliqua) is a possible addition. W25Q block protection on that
@@ -110,6 +193,19 @@ cycle or level 3. Level 2 does not depend on the control port.
 - Do not set the security, the password or the one-time options of the
   ECP5 in a bitstream.
 - Do not use the Z80 RESET_N for recovery: the host drives it.
+
+## History
+
+Statements that the firmware work made out of date. They stay here as a
+record.
+
+- Level 1 said "This level is not in the firmware yet." The firmware
+  has TBYB now (see "How the firmware does it" under level 1).
+- Level 3 gave the trigger as "SW1 pushed for 5 s, or a USB command" with no
+  firmware. The firmware has both triggers now. The USB command is a break
+  on the console port.
+- The summary table gave level 1 as "Firmware to do" and level 3 as
+  "Gateware and firmware to do". The table now says what is done.
 
 ## Other projects
 

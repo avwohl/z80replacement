@@ -32,4 +32,20 @@ uint64_t hal_time_us(void);
 // The gateware sees it only while the bus clock runs.
 void hal_core_reset(void);
 
+// Board inputs that are not the JTAG pins.  hal_board_init() turns on the
+// internal pull-up of GPIO 13 (EFUSE_FLT_N: the board has no external pull-up).
+void hal_board_init(void);
+bool hal_efuse_fault(void);     // true = the eFuse U22 reports a fault (pin low)
+bool hal_sw1_down(void);        // true = SW1 (BOOTSEL button, QSPI_SS) is pushed
+
+void hal_delay_us(uint32_t us);
+
+// The emergency bitstream (safe mode): the address and the size of the
+// partition SAFE_PART_ID.  Returns false when the flash has no such partition.
+bool hal_safe_image(const uint8_t **p, uint32_t *max);
+
+// Try before you buy (docs/recovery.md, level 1).  Returns the result code of
+// the boot ROM: 0 is OK.
+int hal_explicit_buy(void);
+
 #endif

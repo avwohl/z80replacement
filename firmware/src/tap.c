@@ -47,6 +47,25 @@ static void scan(bool ir, uint64_t in, int n, uint64_t *out)
 void tap_ir_scan(uint64_t in, int n, uint64_t *out) { scan(true, in, n, out); }
 void tap_dr_scan(uint64_t in, int n, uint64_t *out) { scan(false, in, n, out); }
 
+void tap_dr_stream(const uint8_t *buf, uint32_t n, bool first, bool last)
+{
+    if (first) {
+        tap_cycle(true, false);         // -> Select-DR-Scan
+        tap_cycle(false, false);        // -> Capture
+        tap_cycle(false, false);        // -> Shift
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        for (int b = 7; b >= 0; b--) {
+            bool end = last && i == n - 1 && b == 0;
+            tap_cycle(end, (buf[i] >> b) & 1);
+        }
+    }
+    if (last) {
+        tap_cycle(true, false);         // Exit1 -> Update
+        tap_cycle(false, false);        // Update -> Run-Test/Idle
+    }
+}
+
 uint32_t tap_read_idcode(void)
 {
     uint64_t id;
