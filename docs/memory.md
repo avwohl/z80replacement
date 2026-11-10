@@ -182,9 +182,10 @@ The header of a slot holds the settings of the image:
 | 5 | The size of the image in 4 KB units. In mode 1 the value must be `OVL_KB` / 4 of the bitstream, and in mode 2 `MEM2_ROM_KB` / 4 (128 for 512 KB). |
 | 6, 7 | The internal pages, as `OVL_MAP` (low byte first). 0 gives mode 0. Mode 1 only. |
 | 8, 9 | The read-only pages, as `OVL_RO`. Mode 1 only. |
-| 10 | Bit 0: the opcode echo, as `OVL_ECHO`. Bit 1: the console ACIA on. |
+| 10 | Bit 0: the opcode echo, as `OVL_ECHO`. Bit 1: the console ACIA on. Bit 2: the control port is hidden from power-up. Bit 3: memory mode 2 is off at reset. Bit 4: memory mode 1 is off at reset. Bit 5: Z80 code may not remove the debug unit. Bits 2 to 5 are 0 in the earlier images. See [z80_control.md](z80_control.md). |
 | 11 | The I/O address of the ACIA, as `ACIA_BASE` |
-| 12 to 15 | 0 |
+| 12 | The I/O address of the control port. 0 gives the `CTL_BASE` of the bitstream. See [z80_control.md](z80_control.md). |
+| 13 to 15 | 0 |
 
 If the header is correct, the copy reads all of the block RAM. The module
 then uses the settings of the header in place of the parameters. If the

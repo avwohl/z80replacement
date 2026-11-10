@@ -22,6 +22,7 @@ typedef struct {
     uint64_t er1_scans;     // Update-DR with ER1 as the instruction
     uint64_t rejects;       // HV scans that the link rejected
     uint64_t tap_resets;
+    uint64_t core_resets;   // hal_core_reset() calls
 } model_t;
 
 extern model_t model;

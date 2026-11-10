@@ -257,6 +257,14 @@ def main(argv=None):
         else:
             print("the core stays stopped; the bridge or --resume starts the core")
         return 0
+    except TimeoutError as e:
+        # The JTAG link answers a scan with no unit behind it: Z80 code can turn
+        # the debug unit off with the control port (docs/z80_control.md).
+        print("z80r_load: %s" % e)
+        print("z80r_load: debug disabled by target?  Z80 code can turn the debug unit off.")
+        print("z80r_load: a reset of the module (the /CORE_RESET pulse, see docs/recovery.md) "
+              "or a power cycle gives the unit back.")
+        return 3
     finally:
         transport.close()
 

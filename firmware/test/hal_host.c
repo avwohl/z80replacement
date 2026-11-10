@@ -203,6 +203,11 @@ void hal_half_period(void)
     model_advance_ns(half_ns);
 }
 
+void hal_core_reset(void)
+{
+    model.core_resets++;
+}
+
 uint64_t hal_time_us(void)
 {
     return now_ns / 1000;

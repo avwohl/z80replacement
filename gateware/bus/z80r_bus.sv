@@ -80,6 +80,10 @@ module z80r_bus #(
     // the console ACIA (z80r_acia.sv)
     parameter bit          ACIA      = 1'b0,
     parameter logic [7:0]  ACIA_BASE = 8'h80,
+    // the control port (z80r_ctl.sv, docs/z80_control.md): 0 keeps the
+    // enables as they are, 1 adds the port at CTL_BASE
+    parameter bit          CTL       = 1'b0,
+    parameter logic [7:0]  CTL_BASE  = 8'hEE,
     // memory mode 2 (z80r_mem2.sv)
     parameter bit          MEM2       = 1'b0,
     parameter int          MEM2_LINES = 2048,
@@ -173,15 +177,47 @@ module z80r_bus #(
   // the settings: the parameters, or the header of the flash image
   logic        s_ok;
   logic [15:0] s_map, s_ro, f_map, f_ro;
-  logic  [7:0] s_flags, s_base, f_flags, f_base;
+  logic  [7:0] s_flags, s_base, f_flags, f_base, f_ctl;
   assign s_map   = s_ok ? f_map   : OVL_MAP;
   assign s_ro    = s_ok ? f_ro    : OVL_RO;
   assign s_flags = s_ok ? f_flags : {6'd0, ACIA, OVL_ECHO};
   assign s_base  = s_ok ? f_base  : ACIA_BASE;
+  // the control port: the address of the flash header (0: the parameter), the
+  // enables of the parts, and the hit of the port itself
+  logic  [7:0] s_ctl;
+  logic        ctl_hit, ctl_ovl, ctl_m2, ctl_acia, ctl_dbg;
+  logic  [7:0] ctl_q;
+  assign s_ctl   = (s_ok && f_ctl != 8'h00) ? f_ctl : CTL_BASE;
   logic        m_hit, m_wait_n, m2_go;       // memory mode 2
   logic  [7:0] m_q;
-  assign o_hit = v_hit || u_hit || m_hit;
-  assign o_q   = u_hit ? u_q : m_hit ? m_q : v_q;
+  assign o_hit = ctl_hit || v_hit || u_hit || m_hit;
+  assign o_q   = ctl_hit ? ctl_q : u_hit ? u_q : m_hit ? m_q : v_q;
+
+  // The control port (CTL = 1): present and the state after a reset, in the
+  // order OVL, M2, ACIA, DBG.  The settings are valid when the core starts
+  // (boot_go holds the reset), so no synchronizer.  The ACIA needs the flag of
+  // the header (s_flags[1]) to be there at all.
+  localparam bit OVL_IN = (OVL_MAP != 16'h0000 || BOOT) && !MEM2;
+  generate
+    if (CTL) begin : g_ctl
+      logic [3:0] present;
+      assign present = {DEBUG, ACIA && s_flags[1], MEM2, OVL_IN};
+      z80r_ctl u_ctl (
+          .clk (clk), .rst_n (c_rst_n), .run (b_run), .cy (b_cy), .t (b_t), .a (a[7:0]),
+          .x_cyc (x_cyc_on), .wdata (c_dout), .present (present),
+          .init_en ({DEBUG, ACIA && s_flags[1], MEM2 && !s_flags[3], OVL_IN && !s_flags[4]}),
+          .init_gone (s_flags[2]), .init_base (s_ctl), .dbg_lock (s_flags[5]),
+          .hit (ctl_hit), .q (ctl_q), .en ({ctl_dbg, ctl_acia, ctl_m2, ctl_ovl})
+      );
+    end else begin : g_no_ctl
+      assign ctl_hit  = 1'b0;
+      assign ctl_q    = 8'h00;
+      assign ctl_ovl  = 1'b1;
+      assign ctl_m2   = 1'b1;
+      assign ctl_acia = s_flags[1];
+      assign ctl_dbg  = 1'b1;
+    end
+  endgenerate
 
   z80_core #(
       .STROBE_1T (1'b0),
@@ -283,9 +319,9 @@ module z80r_bus #(
   );
 
   generate
-    if ((OVL_MAP != 16'h0000 || BOOT) && !MEM2) begin : g_ovl
+    if (OVL_IN) begin : g_ovl
       z80r_ovl #(.KB (OVL_KB), .INIT (OVL_INIT), .BOOT (BOOT)) u_ovl (
-          .clk (clk), .map (s_map), .ro (s_ro), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .clk (clk), .en (ctl_ovl), .map (s_map), .ro (s_ro), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
           .hit (v_hit), .q (v_q),
           .bclk (clk25), .bwe (b_we), .baddr (b_waddr[15:0]), .bdata (b_wdata)
@@ -302,7 +338,7 @@ module z80r_bus #(
           .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
           .miso (fl_miso), .we (b_we), .waddr (b_waddr), .wdata (b_wdata),
           .done (done), .ok (s_ok), .map (f_map), .ro (f_ro),
-          .flags (f_flags), .base (f_base)
+          .flags (f_flags), .base (f_base), .ctl (f_ctl)
       );
       always_ff @(posedge clk) done_s <= {done_s[0], done};
       assign boot_go = done_s[1];
@@ -320,7 +356,7 @@ module z80r_bus #(
           .cs_n (fl_cs_n), .sck (fl_sck), .mosi (fl_mosi),
           .miso (fl_miso), .we (b2_we), .waddr (b2_addr), .wdata (b2_data),
           .done (done), .ok (s_ok), .map (f_map), .ro (f_ro),
-          .flags (f_flags), .base (f_base)
+          .flags (f_flags), .base (f_base), .ctl (f_ctl)
       );
       always_ff @(posedge clk) done_s <= {done_s[0], done};
       assign boot_go = done_s[1];
@@ -332,6 +368,7 @@ module z80r_bus #(
       assign f_ro    = 16'h0000;
       assign f_flags = 8'h00;
       assign f_base  = 8'h00;
+      assign f_ctl   = 8'h00;
       assign boot_go = 1'b1;
       assign fl_cs_n = 1'b1;
       assign fl_sck  = 1'b0;
@@ -347,7 +384,7 @@ module z80r_bus #(
       always_ff @(posedge clk) rdy_s <= {rdy_s[1:0], m2_ready};
       assign m2_go = rdy_s[2];
       z80r_mem2 #(.LINES (MEM2_LINES)) u_mem2 (
-          .clk (clk), .rst_n (c_rst_n), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .clk (clk), .rst_n (c_rst_n), .en (ctl_m2), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (x_cyc_on ? x_dout : c_dout),
           .hit (m_hit), .q (m_q), .wait_n (m_wait_n),
           .bank_ovr_en (1'b0), .bank_ovr (8'h00), .cur_bank (),
@@ -363,8 +400,10 @@ module z80r_bus #(
       assign m2_req_valid = 1'b0;
     end
     if (ACIA) begin : g_acia
+      // A removed ACIA (ctl_acia 0) is held in reset: the FIFOs, rie and tie
+      // clear, so /INT is released, and the bytes of the console are dropped.
       z80r_acia u_acia (
-          .clk (clk), .rst_n (c_rst_n), .en (s_flags[1]), .base (s_base), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
+          .clk (clk), .rst_n (c_rst_n && (ctl_acia || !CTL)), .en (ctl_acia), .base (s_base), .run (b_run), .cy (b_cy), .t (b_t), .a (a),
           .x_cyc (x_cyc_on), .wdata (c_dout), .hit (u_hit), .q (u_q), .irq_n (u_irq_n),
           .clk25 (clk25), .rxd (uart_rx), .txd (uart_tx)
       );
@@ -382,7 +421,12 @@ module z80r_bus #(
       logic [3:0] por = 4'd0;
       logic       u_rst_n;
       always_ff @(posedge clk) if (!(&por)) por <= por + 4'd1;
-      assign u_rst_n = &por;
+      // a removed unit (ctl_dbg 0) is held in reset: no stop, no hold, no
+      // memory port cycle, no breakpoint
+      // (registered: the reset of the unit reaches many flip-flops)
+      logic u_rst_r = 1'b0;
+      always_ff @(posedge clk) u_rst_r <= (&por) && ctl_dbg;
+      assign u_rst_n = u_rst_r;
 
       // the bank of the Z80 system: copies of the RomWBW SBC bank ports 78h
       // and 7Ch, from the core's I/O writes (docs/debugger.md, item 6).  The

@@ -25,4 +25,11 @@ void hal_half_period(void);
 
 uint64_t hal_time_us(void);
 
+// Pulse /CORE_RESET low for CORE_RESET_PULSE_US.  The gateware loads the
+// settings of the flash again (the control port, docs/z80_control.md:
+// the parts that Z80 code removed come back, the debug unit included).  The
+// pulse resets only the core and the FPGA state, not the host bus /RESET.
+// The gateware sees it only while the bus clock runs.
+void hal_core_reset(void);
+
 #endif

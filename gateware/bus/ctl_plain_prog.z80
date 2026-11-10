@@ -1,0 +1,52 @@
+; The program of tb_ctl.sv in PLAIN mode (docs/z80_control.md): one system
+; removes every part and hides the control port with the key and the command
+; 80h, then runs the payload.  A second system, built with no control port, no
+; ACIA and no overlay, runs only the payload (the bench puts JP 0100h at its
+; address 0).  The bench compares the bus cycles of the payload.
+
+         org 0000h
+         ld a,5Ah
+         out (0EEh),a
+         ld a,38h
+         out (0EEh),a
+         ld a,30h
+         out (0EEh),a
+         ld a,52h
+         out (0EEh),a
+         ld a,80h
+         out (0EEh),a
+         jp 0100h
+
+         org 0100h
+payload: ld sp,0F000h
+         ld a,5Bh
+         ld (0E000h),a
+         ld a,(0E000h)
+         ld (8000h),a
+         in a,(80h)
+         out (81h),a
+         ld a,03h
+         out (80h),a
+         in a,(0EEh)
+         out (0EEh),a
+         ld a,5Ah
+         out (0EEh),a
+         ld a,38h
+         out (0EEh),a
+         ld a,30h
+         out (0EEh),a
+         ld a,52h
+         out (0EEh),a
+         in a,(0EEh)
+         out (78h),a
+         in a,(7Ch)
+         ld hl,0E100h
+         ld (hl),a
+         inc (hl)
+         ld de,0E200h
+         ld bc,8
+         ldir
+         ld a,(0E100h)
+         out (0EEh),a
+         halt
+         end

@@ -24,6 +24,9 @@
 // /CORE_RESET (core_rst_n, from the RP2354A) holds the core in reset, as the
 // bus /RESET does, but does not drive the bus /RESET.
 //
+// CTL = 1 (the default) adds the control port at CTL_BASE (z80r_ctl.sv,
+// docs/z80_control.md): Z80 code can turn each extra part off and on.
+//
 // ACIA = 1 (the default) gives the console ACIA at ACIA_BASE (z80r_acia.sv),
 // with its link to the RP2354A on uart_rx and uart_tx at 115200 baud, on the
 // 25 MHz clock.  ACIA = 0 for a system with a serial board at that address.
@@ -44,6 +47,8 @@ module z80r_top #(
     parameter logic [23:0] BOOT_OFS = 24'h400000,
     parameter bit          ACIA    = 1'b1,
     parameter logic [7:0]  ACIA_BASE = 8'h80,
+    parameter bit          CTL     = 1'b1,
+    parameter logic [7:0]  CTL_BASE = 8'hEE,
     parameter bit          MEM2    = 1'b0,
     parameter int          MEM2_LINES = 2048
 ) (
@@ -115,6 +120,7 @@ module z80r_top #(
   z80r_bus #(.DEBUG (DEBUG), .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (OVL_KB),
              .BOOT (BOOT), .BOOT_OFS (BOOT_OFS),
              .ACIA (ACIA), .ACIA_BASE (ACIA_BASE),
+             .CTL (CTL), .CTL_BASE (CTL_BASE),
              .MEM2 (MEM2), .MEM2_LINES (MEM2_LINES)) u_bus (
       .clk     (clk),
       .reset_n (reset_n && core_rst_n),

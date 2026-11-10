@@ -1,0 +1,83 @@
+; The program of tb_mem2_ctl.sv: memory mode 2 turned off and on by the
+; control port (z80r_ctl.sv, docs/z80_control.md) at EEh.  The bench puts this
+; image in ROM bank 0 of the SRAM and also in the memory of the bus model, and
+; the routine at 0200h in the bus memory at C000h too.  Thus the code goes on
+; at the same address when mode 2 turns off: the fetches then come from the bus.
+; The bus memory holds EEh at 8100h.  The bench puts 99h in RAM bank 81h at
+; 0100h (physical 88100h).  Each result goes to I/O port 40h on the bus; port
+; 41h marks the steps.
+;
+;   step 1  mode 2 on: 12h to common RAM 8100h, RAM bank 80h, 11h to 0100h
+;           then the key and the command 00h: mode 2 off
+;   step 2  mode 2 off: result 0: 8100h from the bus (EEh); 77h to 8100h (to
+;           the bus); OUT 78h with 81h (to the bus; the bank register follows)
+;   step 3  mode 2 on again: result 1: 0100h is RAM bank 81h (99h); result 2:
+;           8100h has its old contents (12h); bank 80h again: result 3: 0100h
+;           (11h)
+;   end     port 41h = FFh, then HALT
+
+RES      equ 40h
+TEST     equ 41h
+CTL      equ 0EEh
+HISUB    equ 0C000h
+
+         org 0000h
+         ld sp,0FFF0h
+         ld hl,hsub
+         ld de,HISUB
+         ld bc,hsub_end-hsub
+         ldir
+         jp HISUB
+
+         org 0200h
+hsub:    ld a,12h
+         ld (8100h),a
+         ld a,80h
+         out (78h),a
+         ld a,11h
+         ld (0100h),a
+         ld a,1
+         out (TEST),a
+         ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,52h
+         out (CTL),a
+         xor a
+         out (CTL),a            ; mode 2 off
+         ld a,(8100h)
+         out (RES),a            ; EEh, from the bus
+         ld a,77h
+         ld (8100h),a
+         ld a,81h
+         out (78h),a
+         ld a,2
+         out (TEST),a
+         ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,52h
+         out (CTL),a
+         ld a,02h
+         out (CTL),a            ; mode 2 on
+         ld a,(0100h)
+         out (RES),a            ; 99h: RAM bank 81h
+         ld a,(8100h)
+         out (RES),a            ; 12h
+         ld a,80h
+         out (78h),a
+         ld a,(0100h)
+         out (RES),a            ; 11h
+         ld a,3
+         out (TEST),a
+         ld a,0FFh
+         out (TEST),a
+         halt
+hsub_end:
+         end

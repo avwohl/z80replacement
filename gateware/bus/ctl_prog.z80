@@ -1,0 +1,235 @@
+; The program of tb_ctl.sv, for the control port of the module (z80r_ctl.sv,
+; docs/z80_control.md).  The bench has the control port at EEh, memory mode 1
+; with page Eh internal RAM (E000h, the bus memory holds 11h there), and the
+; console ACIA at 80h.  The program runs from the bus memory, so it still runs
+; when it removes the overlay.  Port 40h on the bus marks the phases; port 41h
+; on the bus reads the step that the bench has done.  The results go to RES on
+; the bus.  The bench also compares the I/O cycles on the bus with a list.
+;
+;   RES+0   IN from the locked port: A5h from the bus model
+;   RES+1   A5h  after the key 5A 38 30 53
+;   RES+2   A5h  after the partial key 5A 38 30
+;   RES+3   A5h  after the key 5A 38 00 30 52
+;   RES+4   55h  the status after 5A 5A 38 30 52 (OVL and ACIA in the build and on)
+;   RES+5   55h  a second read: a read does not close the port
+;   RES+6   A5h  after a command with reserved bits: the port is closed
+;   RES+7   55h  the state is as before
+;   RES+8   11h  a read of E000h with the overlay off (the bus memory)
+;   RES+9   5Bh  the same address with the overlay on again
+;   RES+10  A5h  IN 80h with the ACIA off: the bus
+;   RES+11  00h  the interrupts taken after the ACIA with RX interrupt on was removed
+;   RES+12  02h  the ACIA status after it came back (no byte of the console)
+;   RES+13  83h  the ACIA status with a byte in and RX interrupt on (control)
+;   RES+14  A5h  IN from the old base after MOVE
+;   RES+15  55h  IN from the new base 30h after its key
+;   RES+16  A5h  IN from the base 30h after HIDE
+;   RES+17  22h  a read of E000h after HIDE: the bus memory (written with 22h)
+;   RES+18  55h  after the reset: the state and the base EEh are back
+;   RES+19  5Bh  after the reset: the overlay is on, the block RAM kept 5Bh
+
+MARK     equ 40h
+GO       equ 41h
+CTL      equ 0EEh
+CTL2     equ 30h
+RES      equ 08000h
+COUNT    equ 08040h
+PHASE    equ 08042h
+EW       equ 0E000h
+
+         org 0000h
+         jp start
+
+         org 0038h
+isr:     push af
+         ld a,(COUNT)
+         inc a
+         ld (COUNT),a
+         in a,(81h)
+         pop af
+         ei
+         reti
+
+         org 0100h
+start:   ld sp,0F000h
+         ld a,(PHASE)
+         or a
+         jp nz,after
+         ; 1. locked: the cycles go to the bus
+         in a,(CTL)
+         ld (RES+0),a
+         xor a
+         out (CTL),a
+         ld a,1
+         out (MARK),a
+         ; 2. keys that do not open the port
+         ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,53h
+         out (CTL),a
+         in a,(CTL)
+         ld (RES+1),a
+         ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         in a,(CTL)
+         ld (RES+2),a
+         ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         xor a
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,52h
+         out (CTL),a
+         in a,(CTL)
+         ld (RES+3),a
+         ld a,2
+         out (MARK),a
+         ; 3. 5A 5A 38 30 52 opens the port (a 5Ah starts the count again)
+         ld a,5Ah
+         out (CTL),a
+         call key
+         in a,(CTL)
+         ld (RES+4),a
+         in a,(CTL)
+         ld (RES+5),a
+         ld a,10h                ; reserved bit: ignored, the port closes
+         out (CTL),a
+         in a,(CTL)
+         ld (RES+6),a
+         call key
+         in a,(CTL)
+         ld (RES+7),a
+         ; 4. the overlay off and on
+         ld a,5Bh
+         ld (EW),a               ; internal
+         ld a,04h                ; ACIA only
+         out (CTL),a
+         ld a,(EW)
+         ld (RES+8),a
+         ld a,22h
+         ld (EW),a               ; to the bus
+         call key
+         ld a,05h
+         out (CTL),a
+         ld a,(EW)
+         ld (RES+9),a
+         ld a,3
+         out (MARK),a
+         ; 5. the ACIA off: its ports go to the bus
+         call key
+         ld a,01h
+         out (CTL),a
+         in a,(80h)
+         ld (RES+10),a
+         ld a,77h
+         out (81h),a
+         ld a,4
+         out (MARK),a
+         ; 6. the ACIA removed with a byte in and the RX interrupt on
+         call key
+         ld a,05h
+         out (CTL),a
+         ld a,03h
+         out (80h),a
+         ld a,96h
+         out (80h),a
+         ld a,5
+         out (MARK),a
+w1:      in a,(GO)
+         cp 1
+         jr nz,w1
+         in a,(80h)
+         ld (RES+13),a
+         di
+         im 1
+         call key
+         ld a,01h
+         out (CTL),a
+         xor a
+         ld (COUNT),a
+         ei
+         ld bc,400
+spin:    dec bc
+         ld a,b
+         or c
+         jr nz,spin
+         di
+         ld a,(COUNT)
+         ld (RES+11),a
+         ld a,6
+         out (MARK),a
+w2:      in a,(GO)
+         cp 2
+         jr nz,w2
+         call key
+         ld a,05h
+         out (CTL),a
+         in a,(80h)
+         ld (RES+12),a
+         ld a,7
+         out (MARK),a
+         ; 7. MOVE: the new base is 30h
+         call key
+         ld a,45h
+         out (CTL),a
+         ld a,CTL2
+         out (CTL),a
+         in a,(CTL)
+         ld (RES+14),a
+         call key2
+         in a,(CTL2)
+         ld (RES+15),a
+         ; 8. HIDE with every part off
+         ld a,80h
+         out (CTL2),a
+         call key2
+         in a,(CTL2)
+         ld (RES+16),a
+         in a,(80h)
+         ld a,(EW)
+         ld (RES+17),a
+         ld a,1
+         ld (PHASE),a
+         ld a,8
+         out (MARK),a
+hang:    jr hang
+
+         ; 9. after the bench reset
+after:   call key
+         in a,(CTL)
+         ld (RES+18),a
+         ld a,(EW)
+         ld (RES+19),a
+         ld a,9
+         out (MARK),a
+         halt
+
+key:     ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,52h
+         out (CTL),a
+         ret
+key2:    ld a,5Ah
+         out (CTL2),a
+         ld a,38h
+         out (CTL2),a
+         ld a,30h
+         out (CTL2),a
+         ld a,52h
+         out (CTL2),a
+         ret
+         end

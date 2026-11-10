@@ -244,6 +244,14 @@ static void test_done(void)
     test_echo(100, "echo after DONE");
 }
 
+static void test_core_reset(void)
+{
+    uint64_t n = model.core_resets;
+    hal_core_reset();
+    CHECK(model.core_resets == n + 1, "hal_core_reset did not pulse /CORE_RESET");
+    test_echo(100, "echo after a /CORE_RESET pulse");
+}
+
 int main(void)
 {
     srand(12345);
@@ -266,6 +274,7 @@ int main(void)
     test_power();
     test_done();
     test_djtag();
+    test_core_reset();
 
     printf("test_fw: %d checks, %d failures\n", checks, fails);
     printf("%s\n", fails ? "FAIL" : "PASS");

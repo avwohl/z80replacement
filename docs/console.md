@@ -9,6 +9,9 @@ board.
 STATUS: SIMULATION ONLY. `gateware/bus/z80r_acia.sv` has the ACIA, and
 `gateware/bus/tb_acia.sv` tests the ACIA. No board test is done yet.
 
+Z80 code can turn the ACIA off and on with the control port
+([z80_control.md](z80_control.md)). A removed ACIA does not hold /INT low.
+
 ## Settings
 
 The settings are parameters of `z80r_top` and `z80r_bus`.

@@ -25,7 +25,7 @@ SOC     := $(Z80FPGA)/rtl/soc
 BUS     := ../bus
 SRC     := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv \
            $(SOC)/dbg_uart.sv $(SOC)/dbg_jtag_link.sv $(SOC)/dbg_unit.sv \
-           $(SOC)/z80_mmu.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv \
+           $(SOC)/z80_mmu.sv $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_ctl.sv \
            $(BUS)/z80r_afifo.sv $(BUS)/z80r_mem2.sv $(BUS)/z80r_bus.sv \
            z80r_er1.sv z80r_dbg_mem.sv
 IVERILOG ?= iverilog
@@ -53,8 +53,19 @@ build/tb_dbg_4m.vvp: tb_dbg.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_dbg.HALF=125 -Ptb_dbg.TCKH=40.0 -o $@ tb_dbg.sv $(SRC)
 
-BENCHES := build/tb_dbg.vvp build/tb_dbg_4m.vvp
-$(BENCHES) build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp: | check-z80fpga $(MEMS)
+# The debug unit under the control port: Z80 code removes it, a reset gives it back
+build/dbg_ctl_prog.hex: dbg_ctl_prog.z80
+	mkdir -p build
+	$(PYTHON) -I $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+build/tb_dbg_ctl.vvp: tb_dbg_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -o $@ tb_dbg_ctl.sv $(SRC)
+build/tb_dbg_ctl_4m.vvp: tb_dbg_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_dbg_ctl.HALF=125 -Ptb_dbg_ctl.TCKH=40.0 -o $@ tb_dbg_ctl.sv $(SRC)
+
+BENCHES := build/tb_dbg.vvp build/tb_dbg_4m.vvp build/tb_dbg_ctl.vvp build/tb_dbg_ctl_4m.vvp
+$(BENCHES) build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp build/tb_dbg_cosim_ctl.vvp: | check-z80fpga $(MEMS)
 
 # The cosim server for z80fpga's bridge (--vvp-jtag).  The bridge starts vvp
 # in the z80fpga folder, so the bench gets this folder as an absolute path:
@@ -71,6 +82,11 @@ build/tb_dbg_cosim_ovl.vvp: tb_dbg_cosim.sv $(SRC)
 	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -Ptb_dbg_cosim.OVL_MAP=7168 \
 	    -Ptb_dbg_cosim.OVL_RO=3072 -o $@ tb_dbg_cosim.sv $(SRC)
 
+# The same cosim with the control port: Z80 code removes the debug unit
+build/tb_dbg_cosim_ctl.vvp: tb_dbg_cosim.sv $(SRC) | check-z80fpga $(MEMS)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -DDBG_DIR='"$(HERE)"' -Ptb_dbg_cosim.CTL=1 -o $@ tb_dbg_cosim.sv $(SRC)
+
 # The same cosim with memory mode 2: the SRAM side and the model of the SRAM
 # from ../sram
 SRAM    := ../sram
@@ -81,7 +97,7 @@ build/tb_dbg_cosim_mem2.vvp: tb_dbg_cosim.sv $(SRC) $(SRAM_SRC) | check-z80fpga 
 	    $(SRC) $(SRAM_SRC)
 
 # GDB remote protocol through the bridge, against the cosim
-cosim: build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp build/tb_dbg_cosim_mem2.vvp build/dbg_prog.hex $(MEMS)
+cosim: build/tb_dbg_cosim.vvp build/tb_dbg_cosim_ovl.vvp build/tb_dbg_cosim_mem2.vvp build/tb_dbg_cosim_ctl.vvp build/dbg_prog.hex $(MEMS)
 test-bridge: cosim
 	Z80FPGA=$(Z80FPGA) $(PYTHON) -I test_bridge.py
 
@@ -100,7 +116,7 @@ test-load: cosim
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
-test: $(BENCHES) $(MEMS) build/dbg_prog.hex
+test: $(BENCHES) $(MEMS) build/dbg_prog.hex build/dbg_ctl_prog.hex
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | tail -25; \

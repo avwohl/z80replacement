@@ -33,6 +33,7 @@ module z80r_ovl #(
     input  logic        clk,
     input  logic [15:0] map,       // the internal pages
     input  logic [15:0] ro,        // the read-only pages
+    input  logic        en,        // 0: the overlay is off (z80r_ctl.sv); the block RAM keeps its contents
     input  logic        run,       // the pin stage drives the bus (no reset, no hold)
     input  logic  [2:0] cy,        // the cycle on the pins (z80r_pins C_ codes)
     input  logic  [3:0] t,         // its T-state
@@ -89,7 +90,7 @@ module z80r_ovl #(
 
   logic mcyc, we;
   assign mcyc = (cy == C_M1) || (cy == C_NMIA) || (cy == C_MR) || (cy == C_MW);
-  assign hit  = run && mcyc && map[a[15:12]];
+  assign hit  = en && run && mcyc && map[a[15:12]];
   assign we   = hit && (cy == C_MW) && (t == 4'd3) && (x_cyc || !ro[a[15:12]]);
 
   always_ff @(posedge clk) begin

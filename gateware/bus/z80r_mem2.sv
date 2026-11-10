@@ -37,6 +37,7 @@ module z80r_mem2 #(
 ) (
     input  logic         clk,
     input  logic         rst_n,         // the core's reset (for the bank register)
+    input  logic         en,            // 0: mode 2 is off (z80r_ctl.sv): the cycles go to the bus
     input  logic         run,
     input  logic   [2:0] cy,
     input  logic   [3:0] t,
@@ -69,6 +70,8 @@ module z80r_mem2 #(
   logic        io, iow, port_hit, sel_rom;
   logic [18:0] phys;
   logic  [7:0] port_q;
+  // io and iow do not use en: the bank register follows the writes to the
+  // bank ports also while mode 2 is off (the cycle then goes to the bus too)
   assign io  = run && (cy == C_IOR || cy == C_IOW);
   assign iow = run && cy == C_IOW && t == 4'd4;
   z80_mmu u_mmu (
@@ -84,9 +87,10 @@ module z80r_mem2 #(
 
   // ---------------------------------------------------------------- cache
   logic mcyc, rcyc, wcyc;
+  // With en low there is no read, no write, no line request and no wait.
   assign mcyc = run && (cy == C_M1 || cy == C_NMIA || cy == C_MR || cy == C_MW);
-  assign rcyc = run && (cy == C_M1 || cy == C_NMIA || cy == C_MR);
-  assign wcyc = run && cy == C_MW;
+  assign rcyc = en && run && (cy == C_M1 || cy == C_NMIA || cy == C_MR);
+  assign wcyc = en && run && cy == C_MW;
 
   logic [127:0] cdata [0:LINES-1];
   logic [TW:0]  ctag  [0:LINES-1];      // {valid, tag}
@@ -190,7 +194,7 @@ module z80r_mem2 #(
   // A read waits until its line is in the cache; a write waits while the FIFO
   // is full (it pushes at the end of T3, and only this side pushes).
   assign wait_n = !((rcyc && t == 4'd2 && !inline) || (wcyc && t == 4'd2 && wfull));
-  assign hit    = mcyc || (io && port_hit);
+  assign hit    = en && (mcyc || (io && port_hit));
   assign q      = (io && port_hit) ? port_q : byp_hit ? byp_d[8*pa[3:0] +: 8] : dq[8*pa_q[3:0] +: 8];
 
 endmodule
