@@ -143,6 +143,15 @@ the result.
      mark.
    - Accepted: some 0201 parts and the pads of JP2 are up to 0.1 mm under
      the edge of the header body. Check the fit with a sample header.
+
+   Third review (10 November 2026), after the fix of the DHVQFN24
+   footprint: the larger translators filled the bottom side, and the
+   placement program put many support parts far from their ICs. Examples:
+   the feedback divider of U19 (the 1.1 V core buck) is 22 mm from the FB
+   pin, C46 (flash) 23 mm from U17, C47 22 mm from X1, the capacitors of
+   U21 13 to 16 mm from the LDO, and the capacitors of U3 and U4 11 to
+   12 mm from their pins. On the board before the fix, these parts were
+   within 1 to 3 mm. A fix of the placement is in work.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
