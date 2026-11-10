@@ -30,6 +30,8 @@ the result.
    22.10 USD). The part has the same package, but 4 data balls are at
    different positions, and A19 and A20 change places. The change is in
    work, together with the fix of item 4.
+   Done (10 November 2026): U5 is the IS61WV20488FBLL-10BLI. All 48 balls
+   agree with the ISSI map ([sram.md](sram.md)).
 3. Make sure that the Z80 control of the extra hardware (see
    [Z80 control of the extra hardware](#z80-control-of-the-extra-hardware))
    needs no change to the board. If the control of a part needs a pin, a
@@ -72,6 +74,11 @@ the result.
      (VCCA, 5 V) has no solder joint on all six translators. The fix
      (the Nexperia land pattern, new places for the translators, and a
      new routing run) is in work.
+     Fixed (10 November 2026): the footprint has the Nexperia land
+     pattern and pin order. A check of all 150 pads of U10 to U15 found
+     the correct position and net on each pad. The routed board passes
+     the KiCad DRC. [pcb.md](pcb.md), "The DHVQFN24 footprint", gives
+     the details.
    - Other checks in the browser (10 November 2026):
      - Si8641BA-B-IU and Si8642EA-B-IU (Skyworks Si864x data sheet,
        section 5): QSOP-16, pin 1 VDD1, 2 and 8 GND1, 3 to 6 A1 to A4,
@@ -140,6 +147,9 @@ the result.
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
    SRAM part and the 8-layer PCB quote is available.
+   Status (10 November 2026): the SRAM part is selected, and the parts
+   total has the IS61 ($113.39 for 5 boards). Only the 8-layer PCB quote
+   is still open.
 7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
    HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
    The owner of the project sends the quote form and the order.

@@ -13,18 +13,25 @@ again before an order.
 
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
-| Parts | about $100 to $105 | about $96 to $100 | $45 | $44 |
+| Parts | $113 | $109 | $45 | $44 |
 | PCB, HDI (6-layer quote; the board now has 8 layers) | $98 | $11 | $98 | $11 |
 | Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $225** | **about $121** | **about $166** | **about $67** |
-| **Total for the order** | **about $1,125** | **about $6,050** | **about $830** | **about $3,350** |
+| **Total per board** | **about $234** | **about $132** | **about $166** | **about $67** |
+| **Total for the order** | **about $1,170** | **about $6,600** | **about $830** | **about $3,350** |
 
-The parts line of the full version has a range, because the SRAM price
-is not known: the SRAM has no stock ([sram.md](sram.md), "Stock and
-replacements"). The PCB line is still the 6-layer quote. Get an 8-layer
-HDI quote before the order. Until 10 November 2026, the summary had the
-estimate from before the SRAM change: full version $114 and $110 for the
-parts, about $235 and $133 a board, about $1,175 and $6,650 for the order.
+The parts line of the full version has the IS61WV20488FBLL-10BLI at
+$22.10 (Mouser, 548 in stock, 10 November 2026). For 50 boards Mouser
+gives $19.37, thus the 50-board line is about $3 high. The PCB line is
+still the 6-layer quote. Get an 8-layer HDI quote before the order.
+
+History of this summary:
+- Until 10 November 2026: the estimate with the DDR3L. Full version $114
+  and $110 for the parts, about $235 and $133 a board, about $1,175 and
+  $6,650 for the order.
+- On 10 November 2026, before the selection of the SRAM part: the parts
+  line had a range ($100 to $105, $96 to $100), because the IS62 SRAM had
+  no stock and no price. The totals were about $225 and $121 a board,
+  about $1,125 and $6,050 for the order.
 
 The largest costs:
 
