@@ -84,7 +84,10 @@ the result.
      A DIP has the pins in counterclockwise order. Thus each Z80 signal
      goes to the wrong pin of the host socket. The fix swaps the two pin
      rows. Then the pin swap, the placement and the routing must be done
-     again. A fix is in work.
+     again. Fixed on 10 November 2026: pin 1 is at the bottom left at the
+     J1 end, and the pins go counterclockwise. A check of all 40 pads found
+     the correct Z80 signal on each pad. [pcb.md](pcb.md), "History: the
+     mirrored pin numbers", gives the details.
    - The order remark about filled vias in pads said "BGA pads" only.
      Fixed in [pcb.md](pcb.md), "Order remarks for PCBWay", remark 2.
 
@@ -150,13 +153,20 @@ the merge. Open items:
 - No check stops a build with `CTL_BASE` equal to the port of the ACIA.
 - Test /CORE_RESET from the firmware (SEND_BREAK) on the real board.
 - The mean bus clock of the 85F build went from 17.8 MHz to 17.2 MHz.
+  With the new pin assignment of the socket fix, the mean is 17.6 MHz.
 
 ## After the order
 
 These items do not stop the order of the boards:
 
-- Firmware: the pull-up on GPIO 13 for EFUSE_FLT_N.
+- Firmware: the pull-up on GPIO 13 for EFUSE_FLT_N. Done (10 November
+  2026).
 - Firmware and gateware: the safe mode and the A/B firmware images with
-  "try before you buy" ([recovery.md](recovery.md)).
-- Gateware: the bus clock is 16.7 MHz. The target is 20 MHz.
+  "try before you buy" ([recovery.md](recovery.md)). The firmware is done
+  (10 November 2026, 194 host test checks). Still to do: the emergency
+  bitstream for the flash partition `safe_bitstream`, and tests of the
+  safe mode and of an A/B update on the real board.
+- Gateware: the bus clock is 16.7 MHz. The target is 20 MHz. After the
+  Z80 control port and the new pin assignment (10 November 2026), the mean
+  of five seeds is 17.6 MHz.
 - Hardware test: the SRAM pin timing on the real board.
