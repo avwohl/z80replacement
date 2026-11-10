@@ -178,8 +178,8 @@ These items do not stop the order of the boards:
 - Firmware and gateware: the safe mode and the A/B firmware images with
   "try before you buy" ([recovery.md](recovery.md)). The firmware is done
   (10 November 2026, 194 host test checks). Still to do: the emergency
-  bitstream for the flash partition `safe_bitstream`, and tests of the
-  safe mode and of an A/B update on the real board. The emergency
+  bitstream for the flash partition `safe_bitstream`. Also test the safe
+  mode and an A/B update on the real board. The emergency
   bitstream is done (10 November 2026, [safe_bitstream.md](safe_bitstream.md)):
   `make safe` in `gateware/top` makes the images for the 85F (281892
   bytes) and the 12F, and a check of the routed pads makes sure that
