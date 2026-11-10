@@ -169,4 +169,11 @@ These items do not stop the order of the boards:
 - Gateware: the bus clock is 16.7 MHz. The target is 20 MHz. After the
   Z80 control port and the new pin assignment (10 November 2026), the mean
   of five seeds is 17.6 MHz.
+  A patch to the z80fpga core (`gateware/top/z80fpga-wait-hold.patch`)
+  gives a mean of 20.5 MHz and a minimum of 19.7 MHz (memory mode 2: mean
+  25.7 MHz). The patch is not applied, because z80fpga is a different
+  repository. Before you apply the patch there, run the full z80fpga tests
+  (`make test-full`, `test-debug` and the RomWBW build).
+  [bus_timing.md](bus_timing.md), "The /WAIT path and 20 MHz", gives the
+  details.
 - Hardware test: the SRAM pin timing on the real board.
