@@ -63,6 +63,7 @@ U_LAND = 0.22                               # laser via land (V1, V2)
 # the hop offsets in cells (0.35 mm): the V2 of a hop is at the V1 + HOP[d]
 HOP = [(7, 0), (-7, 0), (0, 7), (0, -7), (5, 5), (5, -5), (-5, 5), (-5, -5)]
 EDGE = 0.3
+HOLE_CLR = 0.2                              # copper to the edge of a hole (hole_clearance rule)
 BGA_MARGIN = 2.0                            # the ball field + this: the fan-out ring of fanout_bga.py
 # PathFinder: the start congestion factor, its growth for each iteration,
 # the history cost of a cell for each conflict
@@ -72,7 +73,8 @@ HIST_ADD = float(os.environ.get("HIST_ADD", "1.0"))
 # the cost of a layer change, in mm of track: a via blocks space on several
 # layers
 COST_V4 = float(os.environ.get("COST_V4", "3.0"))
-COST_V3 = float(os.environ.get("COST_V3", "1.5"))
+# (V3 1.0: with the own-hole spacing of sigroute.c, 1.5 left two nets open)
+COST_V3 = float(os.environ.get("COST_V3", "1.0"))
 COST_HOP = float(os.environ.get("COST_HOP", "1.5"))
 # the cost factor of a track on F.Cu and B.Cu (the parts are there)
 COST_OUTER = float(os.environ.get("COST_OUTER", "1.3"))
@@ -121,16 +123,18 @@ class Items:
     def __init__(self, d):
         self.items = []          # (layers, net, kind, params, bbox)
         self.holes = []          # (x, y, r, laser, layers)
+        self.npth = []           # (x, y, r): the holes with no copper, a keep-out for tracks
         bga = {"U1", "U5"}
         for p in d["pads"]:
             if p["attr"] == 3:                      # hole, no copper: a hole obstacle
                 self.holes.append((p["x"], p["y"], max(p["w"], p["h"]) / 2, False, ALL))
+                self.npth.append((p["x"], p["y"], max(p["w"], p["h"]) / 2))
                 continue
             layers = ALL if p["attr"] == 0 else [p["side"]]
             if p["attr"] == 0:
                 self.holes.append((p["x"], p["y"], min(p["w"], p["h"]) / 2 - 0.15, False, ALL))
-            kind = "circle" if p["ref"] in bga else "rect"
-            par = (p["x"], p["y"], p["w"], p["h"])
+            kind = "circle" if p["ref"] in bga else "rrect"
+            par = (p["x"], p["y"], p["w"], p["h"], p.get("r", 0.0))
             self.add(layers, p["net"] or "#%s.%s" % (p["ref"], p["num"]), kind, par,
                      (p["x"] - p["w"] / 2, p["y"] - p["h"] / 2, p["x"] + p["w"] / 2, p["y"] + p["h"] / 2))
         for v in d["vias"]:
@@ -161,6 +165,9 @@ class Items:
     def distance(kind, par, xs, ys):
         if kind == "rect":
             return dist_rect(xs, ys, par[0], par[1], par[2], par[3])
+        if kind == "rrect":                     # a rounded rectangle (r = 0: a rectangle)
+            r = par[4]
+            return np.maximum(dist_rect(xs, ys, par[0], par[1], par[2] - 2 * r, par[3] - 2 * r) - r, 0)
         if kind == "circle":
             return np.maximum(np.hypot(xs - par[0], ys - par[1]) - par[2] / 2, 0)
         if kind == "seg":
@@ -173,6 +180,19 @@ class Items:
                 dd = np.minimum(dd, dist_seg(xs, ys, a[0], a[1], b[0], b[1]))
             return np.where(inside, 0, dd)
         raise ValueError(kind)
+
+    @staticmethod
+    def sdf(kind, par, xs, ys):
+        """The signed distance to a pad (negative inside); for the other
+        kinds the distance, which is 0 inside."""
+        if kind == "circle":
+            return np.hypot(xs - par[0], ys - par[1]) - par[2] / 2
+        if kind in ("rect", "rrect"):
+            r = par[4] if kind == "rrect" else 0.0
+            qx = np.abs(xs - par[0]) - (par[2] / 2 - r)
+            qy = np.abs(ys - par[1]) - (par[3] / 2 - r)
+            return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+        return Items.distance(kind, par, xs, ys)
 
 
 def nearest_two(items, netid, reach, zones=True):
@@ -298,6 +318,9 @@ def main():
         hw = np.where(bga, W_BGA, W_OUT) / 2
         v = encode(near[L], clr + hw + MARGIN)
         v[edge | ((XX < EDGE + hw) | (XX > BW - EDGE - hw) | (YY < EDGE + hw) | (YY > BH - EDGE - hw))] = -1
+        # a track keeps clear of the holes with no copper (a connector peg)
+        for hx, hy, hr in items.npth:
+            v[np.hypot(XX - hx, YY - hy) < hr + HOLE_CLR + hw + MARGIN] = -1
         block.append(v)
     # the via sites
     # the holes near a via site: all holes for V4; for V3 only the holes
@@ -362,6 +385,17 @@ def main():
         for layers, net, kind, par, bb in its:
             if kind == "rect":
                 g = box(par[0] - par[2] / 2, par[1] - par[3] / 2, par[0] + par[2] / 2, par[1] + par[3] / 2)
+            elif kind == "rrect":
+                r = par[4]
+                ix, iy = par[2] / 2 - r, par[3] / 2 - r
+                if r <= 1e-6:
+                    g = box(par[0] - ix, par[1] - iy, par[0] + ix, par[1] + iy)
+                elif ix < 1e-6 and iy < 1e-6:
+                    g = Point(par[0], par[1]).buffer(r)
+                elif ix < 1e-6 or iy < 1e-6:
+                    g = LineString([(par[0] - ix, par[1] - iy), (par[0] + ix, par[1] + iy)]).buffer(r)
+                else:
+                    g = box(par[0] - ix, par[1] - iy, par[0] + ix, par[1] + iy).buffer(r)
             elif kind == "circle":
                 g = Point(par[0], par[1]).buffer(par[2] / 2)
             elif kind == "seg":
@@ -398,13 +432,22 @@ def main():
                 i0, i1, j0, j1 = window(x0, y0, x1, y1, 0)
                 xs, ys = XX[i0:i1, j0:j1], YY[i0:i1, j0:j1]
                 kind, par = its[i][2], its[i][3]
-                inside = Items.distance(kind, par, xs, ys) <= 1e-9
-                for L in layers_r:
-                    li = RL.index(L)
-                    ok = inside & ((block[li][i0:i1, j0:j1] == 0) | (block[li][i0:i1, j0:j1] == netid[n])) \
-                        & (domain[L][i0:i1, j0:j1] == dom)
-                    ii, jj = np.nonzero(ok)
-                    nodes += list(li * ncell + (ii + i0) * NX + (jj + j0))
+                sd = Items.sdf(kind, par, xs, ys)
+                # a terminal cell lies inside the copper by an inset, so the end
+                # of a track is not a thin neck at a pad corner; when no cell is
+                # free, the inset gets smaller
+                for inset in (0.06, 0.03, 0.0):
+                    inside = sd <= (-inset if inset else 1e-9)
+                    found = []
+                    for L in layers_r:
+                        li = RL.index(L)
+                        ok = inside & ((block[li][i0:i1, j0:j1] == 0) | (block[li][i0:i1, j0:j1] == netid[n])) \
+                            & (domain[L][i0:i1, j0:j1] == dom)
+                        ii, jj = np.nonzero(ok)
+                        found += list(li * ncell + (ii + i0) * NX + (jj + j0))
+                    if found:
+                        break
+                nodes += found
             nodes = sorted(set(nodes))
             if nodes:
                 cl.append(nodes)
@@ -627,7 +670,9 @@ def main():
                     seg.append(b_)
             emit(tracks, n, seg, bga)
     # one via for each place and layer pair
-    uv = {(v["net"], v["x"], v["y"], v["top"], v["bot"]): v for v in vias}
+    # (make_pcb.py puts each V3 on the same layers, so top and bot only tell
+    # a V4 from a V3)
+    uv = {(v["net"], v["x"], v["y"], v["top"] in CORE and v["bot"] in CORE): v for v in vias}
     # only a result with no conflict goes to signals/ (make_pcb.py adds it to
     # the board); else build/signals_conflicts.json, for the analysis
     ok = conflicts == 0 and not fail.any()

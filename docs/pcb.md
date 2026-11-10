@@ -14,7 +14,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | BGA fanout | Done: the vias of the GND and supply balls and pads. See [Fanout structure](#fanout-structure). |
 | Escape of U1 and U5 | Done: all 98 signal balls of U1 on L1 and L2 (`escape_bga.py`). The 35 connected balls of the SRAM (U5) that are not GND have a hop to L3 (`make_pcb.py`). |
 | Supply copper | Done: all supply pads and all rails (`power_route.py`). The DRC has no violation. |
-| Signal routing | The router routes all 168 signal nets (`route_signals.py`, 9 November 2026). The KiCad DRC of the routed board (`check_pcb.py --routed`) is not clean yet: 134 violations and 48 unconnected items. See [Routing](#routing). |
+| Signal routing | Done: the router routes all 168 signal nets (`route_signals.py`). The KiCad DRC of the routed board (`check_pcb.py --routed`) has no violation and no unconnected item (10 November 2026). On 9 November 2026 the DRC found 134 violations and 48 unconnected items. See [Routing](#routing). |
 | BOM and placement files for PCBWay | Done (`make_fab.py`) |
 | Gerber and drill files | The script makes them. They are not for an order until the board is routed. |
 
@@ -537,6 +537,25 @@ Results:
   at small pads), 18 hole-to-hole and 9 co-located holes (a V3 next to or
   on a laser via of the same net), 5 hole clearances (tracks near the
   peg holes of J1), and 85 dangling tracks and vias. These are open items.
+- Fixes for these DRC items (10 November 2026). The design rules did not
+  change:
+  - `dump_board.py` writes the corner radius of each pad.
+    `route_signals.py` uses the real shape of a round or rounded pad, not
+    its bounding box. A route ends 0.06 mm inside the pad copper (0.03 mm
+    or 0 mm when no cell is free there).
+  - A track keeps 0.2 mm from the edge of a hole with no copper (the peg
+    holes of J1).
+  - `sigroute.c` keeps the holes of one net 0.25 mm apart, edge to edge.
+    Two paths can share one V3 or V4 at the same point.
+  - `make_pcb.py` removes the signal copper that leads nowhere: the
+    fan-out vias and stubs that the router did not use (48 tracks and 50
+    vias). A track with one loose end is cut back to the last item that
+    touches it. When a via is removed, a short track joins the tracks that
+    met on its land.
+  - With the hole spacing, `COST_V3` 1.5 left 2 nets open (RESET_N,
+    WR_N). The default is now 1.0. The router then routes all 168 nets in
+    27 minutes: 5274 tracks, 220 vias, 197 hops. The KiCad DRC has no
+    violation and no unconnected item.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result

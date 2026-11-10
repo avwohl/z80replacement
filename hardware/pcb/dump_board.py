@@ -27,10 +27,20 @@ def dump(board):
                 continue                # a paste or mask aperture (the 0201 footprints)
             bb = p.GetBoundingBox()
             pos = p.GetPosition()
+            # the corner radius of the pad: a round or oval pad is a circle or
+            # a stadium, a rounded rectangle has its own radius, else 0
+            shape = p.GetShape()
+            if shape in (pcbnew.PAD_SHAPE_CIRCLE, pcbnew.PAD_SHAPE_OVAL):
+                rad = min(bb.GetWidth(), bb.GetHeight()) / 2
+            elif shape == pcbnew.PAD_SHAPE_ROUNDRECT:
+                rad = p.GetRoundRectCornerRadius()
+            else:
+                rad = 0
             out["pads"].append(dict(
                 ref=fp.GetReference(), num=p.GetNumber(), net=p.GetNetname(),
                 x=round(T(pos.x), 4), y=round(T(pos.y), 4),
                 w=round(T(bb.GetWidth()), 4), h=round(T(bb.GetHeight()), 4),
+                r=round(T(rad), 4),
                 side="B" if fp.IsFlipped() else "F", attr=int(p.GetAttribute())))
     for t in board.GetTracks():
         if t.Type() == pcbnew.PCB_VIA_T:

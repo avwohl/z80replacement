@@ -71,6 +71,7 @@ typedef struct {
     int32_t *prev, *seen, searchno;
     uint8_t *target;                    /* NL * ncell: 1 target, 2 tree */
     int32_t *owner;                     /* NL * ncell: the net index + 1 of a terminal cell */
+    int32_t *own_c; int8_t *own_k; int nown;   /* the holes of the net being routed: cell, kind (0 laser, 1 V3, 2 V4) */
     int cur;                            /* the net index + 1 of the search */
     int hard;                           /* 1: a claimed cell is blocked (the final pass) */
 } R;
@@ -145,6 +146,49 @@ static void vspan(int la, int lb, int *lo, int *hi) {
 
 /* the side of a hop node: 0 top (L2), 1 bottom (L7) */
 static inline int hop_aux(int l) { return (l == 0 || l == 1) ? 0 : 1; }
+
+/* The spacing of the holes of one net (the dru: hole to hole 0.25 mm; no
+ * hole on another hole).  A V3 or V4 on a hole of the same kind is one via
+ * that two paths share. */
+#define HOLE_GAP 0.25f      /* the least distance from hole edge to hole edge, mm */
+#define HOLE_BIG 0.15f      /* the drill of a V3 and a V4 (V_HOLE), mm */
+#define HOLE_LASER 0.10f    /* the drill of a laser via, mm */
+#define CHAIN 12            /* the nodes of the search path that are tested */
+static int pair_bad(R *r, int ca, int ka, int cb, int kb) {
+    if (ka > 0 && ka == kb && ca == cb) return 0;      /* the same via, shared */
+    int dx = ca % r->nx - cb % r->nx, dy = ca / r->nx - cb / r->nx;
+    float need = (HOLE_GAP + ((ka ? HOLE_BIG : HOLE_LASER) + (kb ? HOLE_BIG : HOLE_LASER)) / 2) / r->res;
+    return (float)(dx * dx + dy * dy) < need * need - 1e-3f;
+}
+/* the holes of the via or hop between node j and its predecessor p */
+static int holes_of(R *r, int32_t j, int32_t p, int *hc, int *hk) {
+    int lj = j / r->ncell, lp = p / r->ncell, cj = j % r->ncell, cp = p % r->ncell;
+    if (lj == lp) return 0;
+    if (cj == cp) {
+        int lo, hi;
+        vspan(lj, lp, &lo, &hi);
+        hc[0] = cj; hk[0] = (lo == 0 || hi == NL - 1) ? 2 : 1;
+        return 1;
+    }
+    hc[0] = cj; hk[0] = 0; hc[1] = cp; hk[1] = 0;
+    return 2;
+}
+/* 1 if a new hole (cell cc[b], kind ck[b]) is too near a hole of this net:
+ * the holes of the paths that are made and of the search path to node k */
+static int own_clash(R *r, int32_t k, const int *cc, const int *ck, int n) {
+    for (int a = 0; a < r->nown; a++)
+        for (int b = 0; b < n; b++)
+            if (pair_bad(r, r->own_c[a], r->own_k[a], cc[b], ck[b])) return 1;
+    int32_t j = k;
+    for (int s = 0; s < CHAIN && j >= 0 && r->prev[j] >= 0; s++) {
+        int hc[2], hk[2], nh = holes_of(r, j, r->prev[j], hc, hk);
+        for (int a = 0; a < nh; a++)
+            for (int b = 0; b < n; b++)
+                if (pair_bad(r, hc[a], hk[a], cc[b], ck[b])) return 1;
+        j = r->prev[j];
+    }
+    return 0;
+}
 
 static void claims(R *r, const int32_t *nodes, int n, int delta) {
     /* four passes, each with its own stamp: track, via, aux, hop claims */
@@ -260,6 +304,7 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
                 for (int q = lo; q <= hi; q++)
                     if (r->domain[(int64_t)q * r->ncell + c] != dom) { all = 0; break; }
                 if (!all) continue;
+                { int cc = c, ck = (lo == 0 || hi == NL - 1) ? 2 : 1; if (own_clash(r, k, &cc, &ck, 1)) continue; }
                 float vc = 0, hc = 0;
                 for (int q = lo; q <= hi; q++) {
                     vc += r->via_claim[(int64_t)q * r->ncell + c];
@@ -285,6 +330,7 @@ static int search(R *r, int net, int dom, float pres, int x0, int y0, int x1, in
             int v1c = from_v1 ? c : oc;            /* the cell of V1 */
             if (!site_ok(hs, (int64_t)dd * r->ncell + v1c, net)) continue;
             if (!usable(r, far, oc, net, dom)) continue;
+            { int cc[2] = {c, oc}, ck[2] = {0, 0}; if (own_clash(r, k, cc, ck, 2)) continue; }
             int mc = ((y + oy) / 2) * r->nx + (x + ox) / 2;    /* the middle of the stub */
             float vc = r->hop_claim[(int64_t)l * r->ncell + c] + r->hop_claim[(int64_t)far * r->ncell + oc]
                      + r->aux_claim[(int64_t)aux * r->ncell + c] + r->aux_claim[(int64_t)aux * r->ncell + oc]
@@ -307,6 +353,7 @@ static int route_net(R *r, int i, const int32_t *net_id, const int32_t *net_dom,
     float res = r->res;
     int net = net_id[i], dom = net_dom[i];
     r->cur = i + 1;
+    r->nown = 0;
     int c0 = net_comp[i], c1 = net_comp[i + 1];
     int x0 = nx, y0 = ny, x1 = -1, y1 = -1;
     for (int j = comp_off[c0]; j < comp_off[c1]; j++) {
@@ -330,6 +377,10 @@ static int route_net(R *r, int i, const int32_t *net_id, const int32_t *net_dom,
             if (r->target[k] == 2) break;
         }
         for (int a = start, b = npath - 1; a < b; a++, b--) { int32_t t = path[a]; path[a] = path[b]; path[b] = t; }
+        for (int a = start; a + 1 < npath; a++) {
+            int hc[2], hk[2], nh = holes_of(r, path[a + 1], path[a], hc, hk);
+            for (int h = 0; h < nh && r->nown < 4096; h++) { r->own_c[r->nown] = hc[h]; r->own_k[r->nown++] = (int8_t)hk[h]; }
+        }
         path[npath++] = -1;
         for (int a = start; a < npath - 1; a++) if (r->target[path[a]] != 2) { r->target[path[a]] = 2; tree[ntree++] = path[a]; }
         for (int cc = c0 + 1; cc < c1; cc++) {
@@ -394,6 +445,7 @@ EXPORT int sr_route(int nx, int ny, float res,
     r->dist = calloc(N, 4); r->prev = calloc(N, 4); r->seen = calloc(N, 4);
     r->target = calloc(N, 1);
     r->owner = calloc(N, 4);
+    r->own_c = malloc(4096 * 4); r->own_k = malloc(4096);
     for (int i = 0; i < nnets; i++)
         for (int j = comp_off[net_comp[i]]; j < comp_off[net_comp[i + 1]]; j++) r->owner[term[j]] = i + 1;
 
@@ -479,6 +531,6 @@ EXPORT int sr_route(int nx, int ny, float res,
     for (int i = 0; i < nnets; i++) free(route[i]);
     free(route); free(rlen); free(conf); free(tree); free(path);
     free(r->track_claim); free(r->via_claim); free(r->hop_claim); free(r->aux_claim); free(r->aux4_claim); free(r->hist); free(r->stamp);
-    free(r->dist); free(r->prev); free(r->seen); free(r->target); free(r->owner);
+    free(r->dist); free(r->prev); free(r->seen); free(r->target); free(r->owner); free(r->own_c); free(r->own_k);
     return over ? -1 : conflicts;
 }

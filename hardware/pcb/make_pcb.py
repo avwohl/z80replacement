@@ -702,6 +702,161 @@ def add_hop(board, net, v1, v2, bot):
 
 
 CORE = ("I2", "I3", "I4", "I5")    # the layers of a V3 (L3-L6)
+STACK = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu,
+         pcbnew.In5_Cu, pcbnew.In6_Cu, pcbnew.B_Cu]
+
+
+def seg_dist(p, a, b):
+    """The distance of the point p to the segment a-b (any unit)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ll)) if ll else 0.0
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def via_bridges(v, p, tracks, pads):
+    """A via that only one layer uses is removed.  The tracks that end in its
+    land on that layer were joined by the land.  Return (net, layer, track,
+    end, centre) for each track end that needs a short track to the centre of
+    the via, so that the tracks stay joined.  Nothing if fewer than two items
+    use the land, or for an end that lies in a pad."""
+    out = []
+    rad = v.GetWidth(v.TopLayer()) / 2 + 1000
+    centre = pcbnew.VECTOR2I(int(p[0]), int(p[1]))
+    lo, hi = sorted((STACK.index(v.TopLayer()), STACK.index(v.BottomLayer())))
+    for L in STACK[lo:hi + 1]:
+        near = [(t, e) for t in tracks if t.GetNetname() == v.GetNetname() and t.GetLayer() == L
+                for e in (t.GetStart(), t.GetEnd()) if math.hypot(e.x - p[0], e.y - p[1]) <= rad]
+        if len(near) + sum(1 for pad in pads if pad.IsOnLayer(L) and pad.HitTest(centre)) < 2:
+            continue
+        for t, e in near:
+            if math.hypot(e.x - p[0], e.y - p[1]) > 1000 and \
+                    not any(pad.IsOnLayer(L) and pad.HitTest(e) for pad in pads):
+                out.append((v.GetNetname(), L, t, (e.x, e.y), p))
+    return out
+
+
+def trim_point(t, good, loose, others, vias):
+    """The track t has a loose end and a good end.  Return the point (nm) on
+    t, nearest to the loose end, where another track of the net on the same
+    layer, or a via of the net, touches its side, or None.  The track then
+    ends there."""
+    ax, ay, bx, by = good.x, good.y, loose.x, loose.y
+    dx, dy = bx - ax, by - ay
+    ll = dx * dx + dy * dy
+    best = None
+    cands = []
+    for o in others:
+        if o is not t and o.GetLayer() == t.GetLayer():
+            cands += [o.GetStart(), o.GetEnd()]
+    for o in vias:
+        lo, hi = sorted((STACK.index(o.TopLayer()), STACK.index(o.BottomLayer())))
+        if t.GetLayer() in STACK[lo:hi + 1]:
+            cands.append(o.GetPosition())
+    for q in cands:
+        u = ((q.x - ax) * dx + (q.y - ay) * dy) / ll if ll else 0.0
+        if not 0.0 < u < 1.0:
+            continue
+        if seg_dist((q.x, q.y), (ax, ay), (bx, by)) > t.GetWidth() / 2:
+            continue
+        if best is None or u > best:
+            best = u
+    if best is None:
+        return None
+    return int(round(ax + best * dx)), int(round(ay + best * dy))
+
+
+def prune_dangling(board, netnames):
+    """Remove the copper of the signal nets that leads nowhere: the fan-out
+    vias and stubs that the router did not use.  A track is removed when an
+    end touches no other copper of its net on its layer; a via is removed when
+    fewer than two of its layers have other copper of the net.  Repeats until
+    nothing changes.  Returns the number of tracks and vias removed."""
+    tol = 1000                                   # nm
+    pads = collections.defaultdict(list)
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            if pad.GetNetname() in netnames:
+                pads[pad.GetNetname()].append(pad)
+    nt = nv = 0
+    while True:
+        tracks, vias = [], []
+        for t in board.GetTracks():
+            if t.GetNetname() not in netnames:
+                continue
+            if t.Type() == pcbnew.PCB_VIA_T:
+                vias.append(t)
+            else:
+                tracks.append(t)
+        bynet_t, bynet_v = collections.defaultdict(list), collections.defaultdict(list)
+        for t in tracks:
+            bynet_t[t.GetNetname()].append(t)
+        for v in vias:
+            bynet_v[v.GetNetname()].append(v)
+
+        def touched(net, layer, p, skip, rad=0):
+            """Other copper of the net on the layer at the point p (nm); rad
+            is the land radius when p is a via: a track end inside the land
+            is a connection."""
+            for o in bynet_t[net]:
+                if o is skip or o.GetLayer() != layer:
+                    continue
+                a, b = (o.GetStart().x, o.GetStart().y), (o.GetEnd().x, o.GetEnd().y)
+                if seg_dist(p, a, b) <= o.GetWidth() / 2 + tol:
+                    return True
+                if rad and min(math.hypot(p[0] - q[0], p[1] - q[1]) for q in (a, b)) <= rad + tol:
+                    return True
+            for o in bynet_v[net]:
+                if o is skip:
+                    continue
+                lo, hi = sorted((STACK.index(o.TopLayer()), STACK.index(o.BottomLayer())))
+                if STACK[lo:hi + 1].count(layer) and \
+                        math.hypot(p[0] - o.GetPosition().x, p[1] - o.GetPosition().y) <= o.GetWidth(o.TopLayer()) / 2 + tol:
+                    return True
+            for pad in pads[net]:
+                if pad.IsOnLayer(layer) and pad.HitTest(pcbnew.VECTOR2I(int(p[0]), int(p[1]))):
+                    return True
+            return False
+
+        drop = []
+        bridge = []
+        trimmed = 0
+        for t in tracks:
+            ends = [t.GetStart(), t.GetEnd()]
+            loose = [not touched(t.GetNetname(), t.GetLayer(), (e.x, e.y), t) for e in ends]
+            if not any(loose):
+                continue
+            # one loose end: cut the track back to the last item that touches
+            # its side (a track that starts on the side of this track)
+            cut = trim_point(t, ends[0] if loose[1] else ends[1], ends[1] if loose[1] else ends[0],
+                             bynet_t[t.GetNetname()], bynet_v[t.GetNetname()]) if not all(loose) else None
+            if cut is None:
+                drop.append(t)
+            else:
+                (t.SetEnd if loose[1] else t.SetStart)(pcbnew.VECTOR2I(*cut))
+                trimmed += 1
+        for v in vias:
+            lo, hi = sorted((STACK.index(v.TopLayer()), STACK.index(v.BottomLayer())))
+            p = (v.GetPosition().x, v.GetPosition().y)
+            used = sum(1 for L in STACK[lo:hi + 1]
+                       if touched(v.GetNetname(), L, p, v, v.GetWidth(v.TopLayer()) / 2))
+            if used < 2:
+                drop.append(v)
+                if used == 1:
+                    bridge += via_bridges(v, p, tracks, pads[v.GetNetname()])
+        if not drop and not trimmed:
+            return nt, nv
+        dropped = set(id(it) for it in drop)
+        for net, layer, t, e, p in bridge:
+            if id(t) not in dropped:
+                add_track(board, board.GetNetsByName()[net], (TOMM(e[0]), TOMM(e[1])), (TOMM(p[0]), TOMM(p[1])),
+                          layer, w=TOMM(t.GetWidth()))
+        for it in drop:
+            if it.Type() == pcbnew.PCB_VIA_T:
+                nv += 1
+            else:
+                nt += 1
+            board.Remove(it)
 
 
 def add_signals(board, d):
@@ -720,6 +875,10 @@ def add_signals(board, d):
                     kind=pcbnew.VIATYPE_THROUGH, size=BURIED)
     for h in d["hops"]:
         add_hop(board, nets[h["net"]], h["v1"], h["v2"], h["side"] == "B")
+    # the fan-out copper that the router did not use
+    names = {x["net"] for k in ("tracks", "vias", "hops") for x in d[k]}
+    nt, nv = prune_dangling(board, names)
+    print("make_pcb: removed %d dangling tracks and %d vias of the signal nets" % (nt, nv))
     return len(d["tracks"]), len(d["vias"]), len(d["hops"])
 
 
