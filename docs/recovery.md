@@ -95,6 +95,14 @@ There is no spare isolator channel (the eight signals use all eight
 channels of U3 and U4, [board_pins.md](board_pins.md)). Thus the RP2354A cannot pull
 PROGRAMN. It uses the JTAG REFRESH instruction instead.
 
+## When Z80 code removed the debug unit
+
+Z80 code can turn off the debug unit and the other parts with the control
+port ([z80_control.md](z80_control.md)). Any reset gives the parts back. The
+firmware pulses `/CORE_RESET` when the host sends a break on the debug
+port. The pulse needs the bus clock. Without the bus clock, use a power
+cycle or level 3. Level 2 does not depend on the control port.
+
 ## Rules
 
 - Do not write the OTP of the RP2354A. Do not set secure boot, debug

@@ -20,6 +20,9 @@
 #define PIN_TDO         3   // Si8641 A4 (reverse)
 #define PIN_UART_TX     8   // console input, to the FPGA: Si8642 A1 (forward)
 #define PIN_CORE_RESET  9   // /CORE_RESET: Si8642 A2 (forward), low holds the CPU core
+// The /CORE_RESET pulse of hal_core_reset(): at the slowest bus clock of the
+// module (2 MHz) it is 200 clocks.  It does not drive the bus /RESET.
+#define CORE_RESET_PULSE_US 100
 #define PIN_DONE        10  // DONE of the ECP5: Si8642 A3 (reverse), high = configured
 #define PIN_UART_RX     11  // console output, from the FPGA: Si8642 A4 (reverse)
 

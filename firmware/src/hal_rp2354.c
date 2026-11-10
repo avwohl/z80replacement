@@ -33,6 +33,13 @@ void hal_tdi(bool v) { gpio_put(PIN_TDI, v); }
 bool hal_tdo(void)   { return gpio_get(PIN_TDO); }
 bool hal_done(void)  { return gpio_get(PIN_DONE); }
 
+void hal_core_reset(void)
+{
+    gpio_put(PIN_CORE_RESET, 0);
+    busy_wait_us(CORE_RESET_PULSE_US);
+    gpio_put(PIN_CORE_RESET, 1);
+}
+
 uint32_t hal_set_tck_khz(uint32_t khz)
 {
     if (khz == 0)

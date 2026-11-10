@@ -98,6 +98,18 @@ static const er1_io_t dbg_io = {
     .power = dbg_power,
 };
 
+// ---------------------------------------------------------------- recovery
+// A break on the debug port (pyserial send_break, the CDC request
+// SEND_BREAK) pulses /CORE_RESET (docs/z80_control.md, "Recovery").  Z80 code
+// can turn the debug unit off; the pulse loads the settings of the flash
+// again and gives the unit back.  The break does not touch the host bus
+// /RESET, and the gateware sees the pulse only while the bus clock runs.
+void tud_cdc_send_break_cb(uint8_t itf, uint16_t duration_ms)
+{
+    if (itf == CDC_DEBUG && duration_ms != 0)
+        hal_core_reset();
+}
+
 // --------------------------------------------------------------------- main
 int main(void)
 {

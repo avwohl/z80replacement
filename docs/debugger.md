@@ -238,6 +238,14 @@ response.
 
 Before the release, do the same cases on the first board (Tests, item 4).
 
+## Z80 control of the debug unit
+
+Z80 code can remove the effect of the debug unit on the Z80 side with the
+control port ([z80_control.md](z80_control.md)). The unit then stays in
+reset: it does not stop the core, the bus is never idle, and the
+breakpoints are lost. The JTAG link gives no reply. A reset gives the unit
+back. `gateware/dbg/tb_dbg_ctl.sv` tests this.
+
 ## Tests
 
 1. A cosim of the module with the debug unit: the pin stage, the core, the

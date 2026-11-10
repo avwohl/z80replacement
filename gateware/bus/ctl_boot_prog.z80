@@ -1,0 +1,43 @@
+; The program of tb_ctl_boot.sv: it reads the control port and the ACIA after a
+; boot copy whose header sets the control port (docs/z80_control.md).  It runs
+; from the bus memory, so it also runs when the settings turn the overlay off.
+;
+;   RES+0  the byte at E000h: 6Dh from the overlay, 11h from the bus
+;   RES+1  IN from EEh after the key at EEh: the status, or A5h from the bus
+;   RES+2  IN from 30h after the key at 30h
+;   RES+3  IN from 80h: 02h from the ACIA, or A5h from the bus
+;   RES+4  55h  the end
+
+MARK     equ 40h
+RES      equ 08000h
+
+         org 0000h
+         ld sp,0F000h
+         ld a,(0E000h)
+         ld (RES+0),a
+         ld a,5Ah
+         out (0EEh),a
+         ld a,38h
+         out (0EEh),a
+         ld a,30h
+         out (0EEh),a
+         ld a,52h
+         out (0EEh),a
+         in a,(0EEh)
+         ld (RES+1),a
+         ld a,5Ah
+         out (30h),a
+         ld a,38h
+         out (30h),a
+         ld a,30h
+         out (30h),a
+         ld a,52h
+         out (30h),a
+         in a,(30h)
+         ld (RES+2),a
+         in a,(80h)
+         ld (RES+3),a
+         ld a,55h
+         ld (RES+4),a
+         halt
+         end

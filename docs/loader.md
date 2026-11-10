@@ -144,6 +144,14 @@ scans of the firmware. The test examines these items:
 
 The last line is `PASS` or `FAIL`.
 
+## When the debug unit is off
+
+Z80 code can turn the debug unit off with the control port
+([z80_control.md](z80_control.md)). The loader then gets a time-out. It
+prints "debug disabled by target?" and exits with code 3. A reset of the
+module (a break on the debug port makes the firmware pulse `/CORE_RESET`)
+gives the unit back.
+
 ## Not done yet
 
 - `/CORE_RESET`. The loader stops the core with the debug unit, so the

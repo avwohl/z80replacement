@@ -31,6 +31,7 @@ When the remaining stock is gone, these kits need a different CPU.
 | R14 | The FPGA family has a long remaining production life. |
 | R15 | If the large FPGA is expensive, there are two versions: a lite version with the smallest FPGA that fits and little or no RAM, and a full version with the largest FPGA in the family and all of the RAM. |
 | R16 | The documents are written for a public repository. |
+| R17 | Z80 code can use or remove each extra part. With all parts removed, the module is a plain Z80 on the bus. The USB side can restore the parts. See [z80_control.md](z80_control.md). |
 
 ## History of R10
 

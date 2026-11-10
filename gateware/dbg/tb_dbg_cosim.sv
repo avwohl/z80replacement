@@ -35,6 +35,9 @@
 // SRAM (gateware/sram/sram_model.sv), all of the SRAM filled with 00H.  The B
 // command then counts as a fault each /MREQ on the bus that is not a refresh.
 //
+// CTL = 1 adds the control port (z80r_ctl.sv, docs/z80_control.md): Z80 code can
+// remove the debug unit, and test_load.py checks what the loader reports.
+//
 // The bridge starts vvp in the z80fpga folder, so the build gives the folder
 // of this bench as DBG_DIR (an absolute path), and every file name below
 // starts with it.
@@ -50,7 +53,8 @@ module tb_dbg_cosim #(
     parameter real TCKH = 83.0,         // half a TCK period in ns
     parameter logic [15:0] OVL_MAP = 16'h0000,
     parameter logic [15:0] OVL_RO  = 16'h0000,
-    parameter bit          MEM2    = 1'b0
+    parameter bit          MEM2    = 1'b0,
+    parameter bit          CTL     = 1'b0     // the control port at EEh (z80r_ctl.sv)
 );
 
   logic clk = 1'b0;
@@ -116,7 +120,8 @@ module tb_dbg_cosim #(
   endgenerate
 
   z80r_bus #(.DEBUG (1'b1), .DBG_TIMEOUT_CLKS (20_000),
-             .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (16), .MEM2 (MEM2)) dut (
+             .OVL_MAP (OVL_MAP), .OVL_RO (OVL_RO), .OVL_KB (16), .MEM2 (MEM2),
+             .CTL (CTL), .CTL_BASE (8'hEE)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (1'b1),
       .nmi_n (1'b1), .busrq_n (1'b1), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),

@@ -1,0 +1,53 @@
+; The program of tb_dbg_ctl.sv: Z80 code that removes the debug unit with the
+; control port (z80r_ctl.sv, docs/z80_control.md) at EEh.  Port 41h on the bus
+; reads the step that the bench wants (GO).
+;
+;   loop1   counts WORK; with GO = 1 it goes to remove, with GO = 3 to loop2
+;   remove  the key, the command 00h (the debug unit off), 55h to DONE
+;   loop2   counts WORK2 for ever (the bench puts a breakpoint here)
+
+GO       equ 41h
+CTL      equ 0EEh
+WORK     equ 08000h
+WORK2    equ 08002h
+DONE     equ 08004h
+
+         org 0000h
+         jp start
+
+         org 0100h
+start:   ld sp,0F000h
+         ld hl,0
+         ld (WORK),hl
+         ld (WORK2),hl
+         xor a
+         ld (DONE),a
+loop1:   ld hl,(WORK)
+         inc hl
+         ld (WORK),hl
+         in a,(GO)
+         cp 1
+         jr z,remove
+         cp 3
+         jp z,loop2
+         jr loop1
+remove:  ld a,5Ah
+         out (CTL),a
+         ld a,38h
+         out (CTL),a
+         ld a,30h
+         out (CTL),a
+         ld a,52h
+         out (CTL),a
+         xor a
+         out (CTL),a             ; the debug unit off
+         ld a,55h
+         ld (DONE),a
+         jp loop2
+
+         org 0200h
+loop2:   ld hl,(WORK2)
+         inc hl
+         ld (WORK2),hl
+         jr loop2
+         end

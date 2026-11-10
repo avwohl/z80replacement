@@ -18,6 +18,8 @@ internal pages.  The test reads the bus memory of the bench (its B command)
 to see that no cycle of an internal page went to the bus, then runs a
 program in the internal ROM.
 """
+import contextlib
+import io
 import os
 import random
 import subprocess
@@ -30,6 +32,7 @@ Z80FPGA = os.path.abspath(os.environ.get("Z80FPGA", os.path.join(REPO, "..", "z8
 VVP = os.path.join(HERE, "build", "tb_dbg_cosim.vvp")
 VVP_OVL = os.path.join(HERE, "build", "tb_dbg_cosim_ovl.vvp")
 VVP_MEM2 = os.path.join(HERE, "build", "tb_dbg_cosim_mem2.vvp")
+VVP_CTL = os.path.join(HERE, "build", "tb_dbg_cosim_ctl.vvp")
 LOADER = os.path.join(REPO, "tools", "z80r_load.py")
 
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -162,6 +165,39 @@ def fake_unit():
     check("no read-back with verify off", bad, 0)
 
 
+class _TimeoutBridge:
+    """A bridge whose unit never answers: the debug unit is off (z80r_ctl.sv)."""
+    class SerialTransport:
+        def __init__(self, port):
+            pass
+
+        def close(self):
+            pass
+
+    class Unit:
+        def __init__(self, transport):
+            pass
+
+        def sync(self):
+            raise TimeoutError("the debug unit did not answer")
+
+
+def debug_off(tmp):
+    binf = os.path.join(tmp, "off.bin")
+    with open(binf, "wb") as f:
+        f.write(bytes(4))
+    saved = z80r_load.bridge_module
+    z80r_load.bridge_module = lambda _path: _TimeoutBridge
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            rc = z80r_load.main(["--serial", "X", binf + "@9000"])
+    finally:
+        z80r_load.bridge_module = saved
+    check("debug off: exit code", rc, 3)
+    check("debug off: message", "debug disabled by target" in out.getvalue(), True)
+
+
 def image_errors(tmp):
     binf = os.path.join(tmp, "p.bin")
     with open(binf, "wb") as f:
@@ -292,6 +328,42 @@ def mem2():
         transport.close()
 
 
+# Z80 code that removes the debug unit (docs/z80_control.md): the key 5A 38 30 52
+# and the command 00h to port EEh, then a loop that counts at 9100h
+# 9000 3E 5A D3 EE  3E 38 D3 EE  3E 30 D3 EE  3E 52 D3 EE  AF D3 EE
+# 9011 2A 00 91 23 22 00 91 18 F8
+RPROG = bytes([0x3E, 0x5A, 0xD3, 0xEE, 0x3E, 0x38, 0xD3, 0xEE, 0x3E, 0x30, 0xD3, 0xEE,
+               0x3E, 0x52, 0xD3, 0xEE, 0xAF, 0xD3, 0xEE,
+               0x2A, 0x00, 0x91, 0x23, 0x22, 0x00, 0x91, 0x18, 0xF8])
+
+
+def removed_unit():
+    """The loader against a module whose Z80 code removed the debug unit: the
+    unit does not answer, and the core goes on running."""
+    transport = br.VvpJtagTransport(VVP_CTL, cwd=Z80FPGA)
+    unit = br.Unit(transport)
+    try:
+        unit.sync()
+        z80r_load.stop_core(unit)
+        bad = z80r_load.load(unit, [("rprog", 0x9000, RPROG)], log=lambda m: None)
+        check("remove: loaded", bad, 0)
+        unit.write_reg(z80r_load.R_PC, 0x9000)
+        unit.cont()
+        transport.pause_for(0.002)
+        got = None
+        try:
+            unit.status()
+        except TimeoutError as e:
+            got = str(e)
+        check("remove: the unit does not answer (TimeoutError)", got is not None, True)
+        a = transport._line("B 9100 2", "BR")[1:]
+        transport.pause_for(0.002)
+        b = transport._line("B 9100 2", "BR")[1:]
+        check("remove: the core runs on (the counter at 9100h counts)", a != b, True)
+    finally:
+        transport.close()
+
+
 def command(tmp):
     binf = os.path.join(tmp, "prog.bin")
     with open(binf, "wb") as f:
@@ -318,10 +390,13 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         image_errors(tmp)
         fake_unit()
+        debug_off(tmp)
         in_process(tmp)
         command(tmp)
         overlay()
         mem2()
+        if os.path.isfile(VVP_CTL):
+            removed_unit()
     print("test_load: %d checks, %d failures" % (checks, fails))
     print("FAIL" if fails else "PASS")
     sys.exit(1 if fails else 0)

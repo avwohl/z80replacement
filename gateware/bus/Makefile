@@ -7,7 +7,10 @@
 #                                and with no opcode echo, and with the boot
 #                                copy (settings from the flash, an erased
 #                                flash); and tb_acia (the
-#                                console ACIA) at 7.4, 20 and 2 MHz
+#                                console ACIA) at 7.4, 20 and 2 MHz; tb_ctl (the control port,
+#                                z80r_ctl.sv) at 7.4, 20 and 2 MHz, tb_ctl PLAIN (a Z80
+#                                with every part removed against a plain Z80),
+#                                and tb_ctl_boot (the flash settings of the port)
 #   mingw32-make report       -> place and route on the LFE5U-12F and -85F
 #
 # Source ../../../z80fpga/tools/ossenv.sh first.  yosys on Windows does not
@@ -23,7 +26,7 @@ Z80FPGA_MIN := 0.2.0
 CORE    := $(Z80FPGA)/rtl/core
 CORE_SRC := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv
 SRC     := $(CORE_SRC) $(Z80FPGA)/rtl/soc/z80_mmu.sv z80r_pins.sv z80r_ovl.sv z80r_boot.sv \
-           z80r_acia.sv z80r_afifo.sv z80r_mem2.sv z80r_bus.sv
+           z80r_acia.sv z80r_ctl.sv z80r_afifo.sv z80r_mem2.sv z80r_bus.sv
 IVERILOG ?= iverilog
 VVP     ?= vvp
 PACKAGE := CSFBGA285
@@ -117,6 +120,81 @@ build/tb_acia_2m.vvp: tb_acia.sv $(SRC)
 	mkdir -p build
 	$(IVERILOG) -g2012 -I $(CORE) -Ptb_acia.HALF=250 -o $@ tb_acia.sv $(SRC)
 
+# The control port (z80r_ctl.sv): the program, at 7.4, 20 and 2 MHz; and the
+# plain run, in which a system with every part removed is compared with a
+# plain Z80 cycle by cycle
+build/ctl_prog.hex: ctl_prog.z80
+	mkdir -p build
+	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+build/ctl_plain_prog.hex: ctl_plain_prog.z80
+	mkdir -p build
+	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+build/tb_ctl.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -o $@ tb_ctl.sv $(SRC)
+build/tb_ctl_20m.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl.HALF=25 -o $@ tb_ctl.sv $(SRC)
+build/tb_ctl_2m.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl.HALF=250 -o $@ tb_ctl.sv $(SRC)
+build/tb_ctl_plain.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl.PLAIN=1 -o $@ tb_ctl.sv $(SRC)
+build/tb_ctl_plain_20m.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl.PLAIN=1 -Ptb_ctl.HALF=25 -o $@ tb_ctl.sv $(SRC)
+build/tb_ctl_plain_2m.vvp: tb_ctl.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl.PLAIN=1 -Ptb_ctl.HALF=250 -o $@ tb_ctl.sv $(SRC)
+
+# The flash settings of the control port: slot 0 with a header whose byte 12
+# and flags 2 to 5 are set (or not), and an erased flash (tb_ctl_boot)
+build/ctl_boot_prog.hex: ctl_boot_prog.z80
+	mkdir -p build
+	$(PYTHON) $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+build/e000.bin:
+	mkdir -p build
+	printf 'm' > $@
+CTLIMG = $(PYTHON) -I ../../tools/z80r_romimg.py --map 4000 --kb 16
+build/ctl_boot_c0.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) build/e000.bin@E000 -o build/ctl_boot_c0.bin --memh $@
+build/ctl_boot_c1.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) --ctl-hidden build/e000.bin@E000 -o build/ctl_boot_c1.bin --memh $@
+build/ctl_boot_c2.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) --ovl-off build/e000.bin@E000 -o build/ctl_boot_c2.bin --memh $@
+build/ctl_boot_c3.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) --ctl-base 30 build/e000.bin@E000 -o build/ctl_boot_c3.bin --memh $@
+build/ctl_boot_c4.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) --no-acia build/e000.bin@E000 -o build/ctl_boot_c4.bin --memh $@
+build/ctl_boot_c6.memh: build/e000.bin $(ROMIMG)
+	$(CTLIMG) --mem2-off --dbg-locked build/e000.bin@E000 -o build/ctl_boot_c6.bin --memh $@
+CTL_FLASH := build/ctl_boot_c0.memh build/ctl_boot_c1.memh build/ctl_boot_c2.memh build/ctl_boot_c3.memh build/ctl_boot_c4.memh build/ctl_boot_c6.memh
+build/tb_ctl_boot0.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=0 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot1.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=1 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot2.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=2 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot3.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=3 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot4.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=4 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot5.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=5 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot6.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=6 -o $@ tb_ctl_boot.sv $(SRC)
+build/tb_ctl_boot0_20m.vvp: tb_ctl_boot.sv $(SRC)
+	mkdir -p build
+	$(IVERILOG) -g2012 -I $(CORE) -Ptb_ctl_boot.CASE=0 -Ptb_ctl_boot.HALF=25 -o $@ tb_ctl_boot.sv $(SRC)
+
 # One bench, four builds: the program with bus requests, and the program with
 # interrupts, each at 10 MHz (HALF = 50 ns) and at 4 MHz (HALF = 125 ns).
 build/tb_pins.vvp: tb_pins.sv $(SRC)
@@ -145,13 +223,17 @@ BENCHES := build/tb_pins.vvp build/tb_pins_irq.vvp build/tb_pins_4m.vvp build/tb
            build/tb_ovl.vvp build/tb_ovl_4m.vvp build/tb_ovl_noecho.vvp \
            build/tb_ovl_boot.vvp build/tb_ovl_boot3.vvp build/tb_ovl_blank.vvp \
            build/tb_ovl_badver.vvp build/tb_ovl_badkb.vvp \
-           build/tb_acia.vvp build/tb_acia_20m.vvp build/tb_acia_2m.vvp
+           build/tb_acia.vvp build/tb_acia_20m.vvp build/tb_acia_2m.vvp \
+           build/tb_ctl.vvp build/tb_ctl_20m.vvp build/tb_ctl_2m.vvp \
+           build/tb_ctl_plain.vvp build/tb_ctl_plain_20m.vvp build/tb_ctl_plain_2m.vvp \
+           build/tb_ctl_boot0.vvp build/tb_ctl_boot1.vvp build/tb_ctl_boot2.vvp build/tb_ctl_boot3.vvp build/tb_ctl_boot4.vvp build/tb_ctl_boot5.vvp build/tb_ctl_boot6.vvp build/tb_ctl_boot0_20m.vvp
 $(BENCHES): | check-z80fpga $(MEMS)
 
 # Each bench prints PASS or FAIL as its last line.  The target fails if a
 # bench does not print PASS.
 test: $(BENCHES) $(MEMS) build/busrq_prog.hex build/irq_prog.hex build/ovl_prog.hex \
-      $(FLASH_FILES) build/acia_prog.hex
+      $(FLASH_FILES) build/acia_prog.hex build/ctl_prog.hex build/ctl_plain_prog.hex \
+      build/ctl_boot_prog.hex $(CTL_FLASH)
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | tail -30; \

@@ -24,9 +24,13 @@
 //         in mode 1, the ROM size / 4 KB in mode 2: 128 for 512 KB)
 //   6-7   map, the internal pages (low byte first; mode 1 only)
 //   8-9   ro, the read-only pages (mode 1 only)
-//   10    flags: bit 0 the opcode echo, bit 1 the console ACIA
+//   10    flags: bit 0 the opcode echo, bit 1 the console ACIA,
+//         bit 2 the control port is hidden from power-up, bit 3 memory mode 2
+//         is off at reset, bit 4 memory mode 1 is off at reset, bit 5 Z80 code
+//         may not remove the debug unit (z80r_ctl.sv, docs/z80_control.md)
 //   11    the I/O address of the ACIA
-//   12-15 0
+//   12    the I/O address of the control port; 0: the CTL_BASE of the bitstream
+//   13-15 0
 //
 // With a slot number of NSLOT or more, or a header that is not correct (an
 // erased slot, for example), the copy stops after the header: `ok` stays 0,
@@ -61,7 +65,8 @@ module z80r_boot #(
     output logic [15:0] map,         // the settings of the header (with ok)
     output logic [15:0] ro,
     output logic  [7:0] flags,
-    output logic  [7:0] base
+    output logic  [7:0] base,
+    output logic  [7:0] ctl          // header byte 12: the control port address, or 0
 );
 
   localparam logic [31:0] SEL_MAGIC = 32'h5A383053;   // "Z80S", first byte first
@@ -80,7 +85,7 @@ module z80r_boot #(
   logic [39:0] sel = 40'h0;         // the selector: "Z80S" and the slot number
   logic [3:0] nb = '0;              // bytes of the selector or of the header
   logic [2:0] gap = '0;
-  logic [7:0] hdr [0:11];
+  logic [7:0] hdr [0:12];
   logic [AW:0] n = '0;              // bytes written
 
   logic cs_r = 1'b1, we_r = 1'b0, done_r = 1'b0, ok_r = 1'b0;
@@ -97,7 +102,7 @@ module z80r_boot #(
   assign slot    = (sel[39:8] == SEL_MAGIC) ? sel[7:0] : 8'd0;
   assign slot_at = OFS + STRIDE * (24'(slot) + 24'd1);
 
-  // the header so far (bytes 0 to 11 are in hdr when byte 15 arrives)
+  // the header so far (bytes 0 to 12 are in hdr when byte 15 arrives)
   logic hdr_ok;
   assign hdr_ok = hdr[0] == 8'h5A && hdr[1] == 8'h38 && hdr[2] == 8'h30 &&
                   hdr[3] == 8'h52 && hdr[4] == 8'h01 && hdr[5] == K4;
@@ -148,7 +153,7 @@ module z80r_boot #(
                 st   <= S_GAP;
               end
             end else if (st == S_HDR) begin
-              if (nb < 4'd12) hdr[nb] <= b;
+              if (nb < 4'd13) hdr[nb] <= b;
               if (nb == 4'd15) begin
                 if (hdr_ok) begin n <= '0; st <= S_DATA; end
                 else st <= S_END;
@@ -200,5 +205,6 @@ module z80r_boot #(
   assign ro    = {hdr[9], hdr[8]};
   assign flags = hdr[10];
   assign base  = hdr[11];
+  assign ctl   = hdr[12];
 
 endmodule

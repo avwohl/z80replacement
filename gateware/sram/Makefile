@@ -24,7 +24,7 @@ IVERILOG     ?= iverilog
 VVP          ?= vvp
 # the Z80 side of memory mode 2, for tb_mem2
 Z80_SRC      := $(CORE)/z80_alu.sv $(CORE)/z80_core.sv $(Z80FPGA)/rtl/soc/z80_mmu.sv \
-                $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv \
+                $(BUS)/z80r_pins.sv $(BUS)/z80r_ovl.sv $(BUS)/z80r_boot.sv $(BUS)/z80r_acia.sv $(BUS)/z80r_ctl.sv \
                 $(BUS)/z80r_afifo.sv $(BUS)/z80r_mem2.sv $(BUS)/z80r_bus.sv
 SRAM_SRC     := z80r_mem2_sram.sv sram_model.sv
 
@@ -69,12 +69,29 @@ build/tb_mem2_1k.vvp: $(MEM2_DEPS)
 	$(call MEM2_CMD,-Ptb_mem2.LINES=64)
 build/tb_mem2_boot.vvp: $(MEM2_DEPS)
 	$(call MEM2_CMD,-Ptb_mem2.BOOT=1)
+# Mode 2 under the control port: off and on again, at 10 MHz, 4 MHz, 20 MHz
+# and with the 1 KB cache
+build/mem2_ctl_prog.hex: mem2_ctl_prog.z80
+	mkdir -p build
+	$(PYTHON) -I $(Z80FPGA)/tools/zasm.py $< -o $@ --size 32768
+MEM2C_DEPS := tb_mem2_ctl.sv $(SRAM_SRC) $(Z80_SRC)
+MEM2C_CMD   = $(IVERILOG) -g2012 -I $(CORE) $(1) -o $@ tb_mem2_ctl.sv $(SRAM_SRC) $(Z80_SRC)
+build/tb_mem2_ctl.vvp: $(MEM2C_DEPS)
+	mkdir -p build
+	$(call MEM2C_CMD,)
+build/tb_mem2_ctl_4m.vvp: $(MEM2C_DEPS)
+	$(call MEM2C_CMD,-Ptb_mem2_ctl.HALF=125)
+build/tb_mem2_ctl_20m.vvp: $(MEM2C_DEPS)
+	$(call MEM2C_CMD,-Ptb_mem2_ctl.HALF=25)
+build/tb_mem2_ctl_1k.vvp: $(MEM2C_DEPS)
+	$(call MEM2C_CMD,-Ptb_mem2_ctl.LINES=64)
 MEM2_BENCHES := build/tb_mem2.vvp build/tb_mem2_4m.vvp build/tb_mem2_20m.vvp build/tb_mem2_1k.vvp \
-                build/tb_mem2_boot.vvp
+                build/tb_mem2_boot.vvp build/tb_mem2_ctl.vvp build/tb_mem2_ctl_4m.vvp \
+                build/tb_mem2_ctl_20m.vvp build/tb_mem2_ctl_1k.vvp
 $(MEM2_BENCHES): | check-z80fpga $(MEMS)
 
 BENCHES := build/tb_sram.vvp $(MEM2_BENCHES)
-test: $(BENCHES) build/tb_sram_rd1.vvp build/mem2_prog.hex build/mem2_slot.memh $(MEMS)
+test: $(BENCHES) build/tb_sram_rd1.vvp build/mem2_prog.hex build/mem2_ctl_prog.hex build/mem2_slot.memh $(MEMS)
 	@fail=0; for b in $(BENCHES); do \
 	  $(VVP) -n $$b > $$b.log 2>&1; \
 	  grep -v "^VCD" $$b.log | grep -E "^tb_|FAIL|PASS"; \

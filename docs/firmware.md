@@ -157,13 +157,22 @@ control. When the Z80 side loses its power, the
 firmware writes a message on the console port. The firmware writes a
 second message when the power comes back.
 
+## Recovery pulse
+
+A break on the debug port (the CDC request SEND_BREAK, for example
+`send_break()` of pyserial) makes the firmware pulse `/CORE_RESET` low for
+`CORE_RESET_PULSE_US` (100 µs). The pulse gives back the parts that Z80 code
+removed ([z80_control.md](z80_control.md)). The pulse does not drive the
+bus /RESET. The gateware sees the pulse only while the bus clock runs.
+`tud_cdc_send_break_cb` in `main.c` does this, and `hal_core_reset()` in
+`hal.h` makes the pulse.
+
 ## Not done yet
 
-- `/CORE_RESET`. The gateware holds the core in reset while
-  `/CORE_RESET` is low (`gateware/top/z80r_top.sv`), but the firmware
-  always holds `/CORE_RESET` high. The RAM loader
-  ([loader.md](loader.md)) stops the core with the debug unit, and does
-  not need `/CORE_RESET`.
+- Other triggers of `/CORE_RESET`: the SW1 push, and the bridge after a
+  failed ER1 scan. The firmware otherwise holds `/CORE_RESET` high. The RAM
+  loader ([loader.md](loader.md)) stops the core with the debug unit, and
+  does not need `/CORE_RESET`.
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
 - A schematic that uses the GPIO numbers of [board_pins.md](board_pins.md).

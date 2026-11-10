@@ -90,7 +90,7 @@ module tb_ovl #(
   z80r_bus #(.DEBUG (1'b0), .OVL_MAP (D_MAP), .OVL_RO (D_RO), .OVL_KB (16),
              .OVL_INIT (BOOT ? "" : "build/ovl_prog.hex"), .OVL_ECHO (D_ECHO),
              .BOOT (BOOT != 0), .BOOT_OFS (24'h400000),
-             .ACIA (FLASH_SET), .ACIA_BASE (8'h80)) dut (
+             .ACIA (FLASH_SET), .ACIA_BASE (8'h80), .CTL (1'b1)) dut (
       .clk (clk), .reset_n (reset_n), .wait_n (wait_n), .int_n (int_n),
       .nmi_n (nmi_n), .busrq_n (busrq_n), .d_in (b_d), .a (a), .d_out (d_out),
       .d_drive (d_drive), .mreq_n (mreq_n), .iorq_n (iorq_n), .rd_n (rd_n),
