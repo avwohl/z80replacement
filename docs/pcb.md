@@ -528,13 +528,13 @@ short versions. Send the full remarks below with the order.
 "Other special request" of the PCB (remarks 1 to 7, 9):
 
 ```
-HDI 1+1+4+1+1, 1.2 mm, ENIG. Staggered laser vias, none stacked. Stack-up is in z80r-job.gbrjob; your materials are OK if the total is 1.2 mm and the structure is the same. Laser V1 (L1-L2, L8-L7) and V2 (L2-L3, L7-L6): 0.10 mm hole, 0.22 mm land. Fill each V1 in a pad with copper and cap it, all pads on both sides (BGA, 0201, QFN, exposed pads). Buried V3 (L3-L6) and 54 through vias: 0.15 mm hole, 0.36 mm land. Track/space 0.089 mm, hole to copper 0.2 mm. J1: 4 plated slots, 2 NPTH pegs 0.65 mm. Size 52.4 x 25.34 mm (Edge.Cuts centre line). Do not refill zones: use the Gerber fill.
+HDI 1+1+4+1+1, 1.2 mm, ENIG. Laser vias staggered, none stacked. Stack-up: z80r-job.gbrjob. Your materials are OK if total and structure are the same. Ask before you make the L2-L3 or L7-L6 prepreg thicker than 0.116 mm. Laser V1 (L1-L2, L8-L7) and V2 (L2-L3, L7-L6): 0.10 mm hole, 0.22 mm land. Fill each V1 in a pad with copper and cap it, all pads, both sides. Buried V3 (L3-L6) and 52 through vias: 0.15 mm hole, 0.36 mm land. 5 through vias are in large pads. Track/space 0.089 mm, hole to copper 0.2 mm. J1: 4 plated slots, 2 NPTH pegs 0.65 mm. Size 52.4 x 25.34 mm. Do not refill zones.
 ```
 
 "Detailed information of assembly" (remarks 8 and 11):
 
 ```
-Both sides: 22 parts top, 129 bottom. X-ray U1 and U5 (BGA) on all boards. P1 is two 20-pin THT headers, body on the bottom side: solder by hand or in a THT step after SMD. Pin 1 where the silkscreen has no mark (board mm, y down): U1 ball A2 (no A1) 33.35,8.92; U5 A1 41.73,14.54; bottom side U10 31.50,7.97; U11 37.10,17.38; U12 44.80,17.38; U13 46.00,7.97; U14 51.60,17.38; U15 39.20,7.97 (pin 1 at a corner on a short side, dot beside it); U22 13.50,7.30; P1 square pad 2.07,20.29. Ask before you use a substitute part.
+Both sides: 22 parts top, 129 bottom. X-ray U1 and U5 (BGA) on all boards. P1 is two 20-pin THT headers, body on the bottom side: solder by hand or in a THT step after SMD. Pin 1 (board mm, y down, CPL y = 25.34 - y): U1 ball A2 (no A1) 33.35,8.92; U5 A1 41.73,14.54; U22 13.50,7.30 (dot on silkscreen); bottom side U10 31.50,7.97; U11 37.10,17.38; U12 44.80,17.38; U13 46.00,7.97; U14 51.60,17.38; U15 39.20,7.97 (dot beside pin 1); P1 square pad 2.07,20.29. L4 (bottom) is polarised: dot end to pad 1 at 10.53,8.00. Ask before you use a substitute part.
 ```
 
 The other settings of the form:
@@ -592,12 +592,31 @@ The other settings of the form:
    10 November 2026 this remark said only "Fill the vias in the BGA pads
    with copper and plate over them". Make the laser vias staggered. No laser via is on top of
    another one: the V1, V2 and V3 of a net never have the same position.
+   At 2 places a hop of the top side (L1 to L3) and a hop of the bottom
+   side (L8 to L6) of two different nets have the same position. The
+   core is between them, thus they are not stacked.
+   The 521 V2 vias go through the prepreg L2-L3 or L7-L6 of 0.116 mm:
+   the hole depth is 1.16 times the hole diameter. The HDI page of PCBWay
+   gives a dielectric of 0.15 mm or less for a 0.20 mm laser hole (0.75
+   to 1). Ask PCBWay to confirm the 0.10 mm hole in this prepreg before
+   the payment. A thinner prepreg on these two layers is OK. A thicker
+   prepreg is not OK without a question to the project.
 3. The mechanical vias are 0.15 mm hole with a 0.36 mm land. The ring is
    0.105 mm. A hole of less than 0.2 mm is "medium difficulty" at
    PCBWay.
-4. The aspect ratio of the 54 through vias (V4, 0.15 mm hole in the
-   1.2 mm board; there were 51 before the placement of the support parts
-   and 52 until 10 November 2026) is 8:1. PCBWay gives 8:1 or less as "normal".
+4. The aspect ratio of the 52 through vias (V4, 0.15 mm hole in the
+   1.2 mm board; there were 51 before the placement of the support parts,
+   52 until 10 November 2026, and 54 until 11 November 2026) is 8:1.
+   PCBWay gives 8:1 or less as "normal".
+   5 through vias are in a pad of the bottom side, on the net of the
+   pad: D1 pad 1 (6.25, 11.82), D1 pad 3 (6.35, 13.32), TP3 (2.15,
+   13.87), TP4 (2.15, 15.17) and X2 pad 3 (9.35, 16.87). These pads are
+   0.6 mm x 1.3 mm or larger. PCBWay plugs holes of 0.20 mm to 0.40 mm
+   only, thus these 5 holes stay open in the pad, with solder mask on
+   the top end. No through via is in a pad smaller than 0.5 mm: since
+   11 November 2026 `route_signals.py` keeps the centre of a V4 0.1 mm
+   out of each small SMD pad (`V4_PAD_KEEP`). Before, 18 through vias
+   were in pads, 8 of them in pads of 0201 parts.
 5. The buried vias L3-L6 (V3) have a 0.15 mm hole and a 0.36 mm land.
    They go from L3 to L6 (core, prepreg, core), with no laser via at
    their position.
@@ -616,11 +635,15 @@ The other settings of the form:
    the stored fill. The board of the earlier version (commit 76c4bcd)
    gave 2 unconnected GND items after a new fill.
 10. The +3V3 zone on L6 has a minimum width of 0.3 mm. The stored fill
-    has 2 pieces (81.7 and 235.2 mm2 after the placement of the support
+    has 3 pieces (41.8, 72.3 and 232.9 mm2 since the routing of
+    11 November 2026, 2 pieces after the placement of the support
     parts of 10 November 2026; before: 4 pieces), each larger than 30 mm2,
     and no neck narrower than 0.3 mm. The routing cuts the fill, thus the pieces join through
     vias on other layers.
-11. Some ICs have no pin 1 mark on the silkscreen. Use the placement
+11. The pin 1 marks. Since 11 November 2026 U1, U5 and U22 have a dot
+    on the top silkscreen: at the A1 corner of U1 (34.35, 7.42) and of
+    U5 (40.15, 15.87), outside the body, and beside pin 1 of U22
+    (12.95, 6.95). Before, these parts had no mark. Use the placement
     file and this table (board coordinates in mm, y down, from
     `z80r.kicad_pcb` of 10 November 2026 (the same after the placement of the
     support parts), with the DHVQFN24 footprint of
@@ -642,6 +665,13 @@ The other settings of the form:
 | U15, 74LVC4245ABQ | bottom | 42.00, 8.72 | -90 | 39.20, 7.97 |
 | U22, TPS259470ARPWR | top | 14.40, 8.00 | 0 | 13.50, 7.30 |
 | P1, socket pins (square pad) | top | 26.20, 12.67 | 0 | 2.07, 20.29 |
+
+12. L4 (Abracon AOTA-B201610S3R3-101-T, bottom side, centre 9.80, 8.00)
+    is polarised: the part has a white dot at one end. The end with the
+    dot goes to pad 1 (net VREG_LX, U2 pin 48), at 10.53, 8.00. The
+    RP2350 data sheet asks for this direction of the inductor of the
+    core regulator. The BOM has the same note. The footprint has no
+    mark for the dot.
 
 ## PCBWay capabilities
 
@@ -726,8 +756,9 @@ placement file. The ICs, the connectors and the LEDs keep their outlines
 and pin 1 marks on the silkscreen.
 
 Correction (10 November 2026): the
-footprints of `make_fp.py` (U1, U5, U22) have no pin 1 mark
-on the silkscreen. (U10 to U15 have a dot beside pin 1, see
+footprints of `make_fp.py` (U1, U5, U22) had no pin 1 mark
+on the silkscreen. Since 11 November 2026 they have a dot (`dot()` in
+`make_fp.py`). (U10 to U15 have a dot beside pin 1, see
 [The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026).) Remark 11 of "Order remarks for PCBWay" gives their
 pin 1 positions. The DRC check "silkscreen over copper"
 is off: the Gerber plot removes the silkscreen in the solder mask openings.
@@ -1029,6 +1060,27 @@ These parts have no hard limit. Four parts are over their old limit:
 - The pin 1 table (remark 11) is the same after this placement: the
   positions of the large parts did not change.
 
+### Checks of the final board (11 November 2026)
+
+The review of 11 November 2026 ([todo.md](todo.md), item 5) found the
+net FLASH_CS_N on the wrong ball of U1. The net is now on ball U17
+(CSSPIN). Ball R17 has no connection. The escape, the fan-out, the power
+routing and the signal routing ran again.
+
+- DRC: `check_pcb.py --routed`: 0 violations, 0 unconnected items.
+  `route_signals.py`: 0 nets with conflicts, 0 nets open: 4613 tracks,
+  198 through and buried vias, 220 hops.
+- `check_sch.py`: PASS, with the same 12 ERC warnings.
+- FLASH_CS_N connects U1 ball U17, U17 pin 1 (the flash) and R27.
+- 1797 vias: 52 through vias (V4), 221 V3, 479 + 524 V1, 255 + 266 V2.
+  The smallest distance of two laser vias of one net on a shared layer is
+  0.350 mm.
+- 5 through vias are in pads, all in large pads (remark 4).
+- The +3V3 fill of L6 has 3 pieces of 41.8, 72.3 and 232.9 mm2.
+- The placement did not change: the pin 1 table (remark 11) is the same.
+- The BOM has C79 as "Capacitor, ceramic, 10nF, 25V, X7R, 0201" and a
+  polarity note for L4.
+
 History: until 10 November 2026 ("Placement") the text said "The resistors
 and the small capacitors are 0201. The capacitor on VBUS is 0402, for a
 higher voltage rating." The five 10 uF and 22 uF capacitors on 3.3 V or
@@ -1236,6 +1288,21 @@ Results:
     routes all 168 nets in 30 minutes: 5126 tracks, 212 vias, 203 hops.
     The KiCad DRC has no violation and no unconnected item. The default of
     `COST_HOP` in `route_signals.py` is now 1.2 (it was 1.5).
+- FLASH_CS_N on ball U17 (11 November 2026):
+  - `escape_bga.py` stopped with an error. The solver gave some balls
+    of `BALL_HOPS` an L2 start with no track, which is correct for a
+    ball with a hop in its pad. `escape_bga.py` now accepts this result
+    for the balls of `BALL_HOPS` only, and `power_route.py` ignores the
+    escape of these balls.
+  - With `COST_HOP` 1.2 the router left 2 nets open (CLK and D5, or CLK
+    and FLASH_CLK). The conflicts were on L3 east and west of U1. Tests
+    with other parameters: `HIST_ADD` 1.5 left AOE_N open, `COST_V4`
+    2.5 with 100 iterations left A7 open, and 100 iterations alone left
+    CLK and FLASH_CLK open. `PRES_MUL` 1.15 and `COST_HOP` 1.0 each
+    routed all nets. The board uses `COST_HOP` 1.0, which is now the
+    default: 4613 tracks, 198 vias, 220 hops, 21 minutes.
+  - The V4 keep-out of the small pads (`V4_PAD_KEEP`) was not the cause
+    of the open nets: a test with no keep-out left CLK open too.
 
 Parameter studies (a slower or a faster increase of the congestion cost,
 cheaper layer changes, a higher cost on F.Cu) did not change the result

@@ -73,10 +73,13 @@ HIST_ADD = float(os.environ.get("HIST_ADD", "1.0"))
 # the cost of a layer change, in mm of track: a via blocks space on several
 # layers
 COST_V4 = float(os.environ.get("COST_V4", "3.0"))
+V4_PAD_KEEP = float(os.environ.get("V4_PAD_KEEP", "0.1"))          # the centre of a V4 stays this far out of a small SMD pad
 # (V3 1.0: with the own-hole spacing of sigroute.c, 1.5 left two nets open)
 COST_V3 = float(os.environ.get("COST_V3", "1.0"))
 # (hop 1.2: with the hop fixes of power_route.py, 1.5 left SRAM_A14 and AOE_N open)
-COST_HOP = float(os.environ.get("COST_HOP", "1.2"))
+# (hop 1.0 since 11 November 2026: with FLASH_CS_N on ball U17, 1.2 left CLK
+# and FLASH_CLK open; 1.0 routes all nets)
+COST_HOP = float(os.environ.get("COST_HOP", "1.0"))
 # the cost factor of a track on F.Cu and B.Cu (the parts are there)
 COST_OUTER = float(os.environ.get("COST_OUTER", "1.3"))
 SUPPLY = {"GND", "GND_USB", "+3V3", "+3V3_USB", "+2V5", "+1V1",
@@ -298,6 +301,12 @@ def main():
         y0, y1 = min(p["y"] for p in ps), max(p["y"] for p in ps)
         bga |= (XX >= x0 - BGA_MARGIN) & (XX <= x1 + BGA_MARGIN) & (YY >= y0 - BGA_MARGIN) & (YY <= y1 + BGA_MARGIN)
         keep4 |= (XX >= x0 - 0.4) & (XX <= x1 + 0.4) & (YY >= y0 - 0.4) & (YY <= y1 + 0.4)
+    # no V4 in a small SMD pad (0201, QFN, connector contact): PCBWay cannot
+    # plug a 0.15 mm hole, and an open hole in a small pad takes the solder
+    for p in d["pads"]:
+        if p["attr"] == 1 and p["ref"] not in ("U1", "U5") and min(p["w"], p["h"]) < 0.5:
+            ex, ey = p["w"] / 2 + V4_PAD_KEEP, p["h"] / 2 + V4_PAD_KEEP
+            keep4 |= (XX >= p["x"] - ex) & (XX <= p["x"] + ex) & (YY >= p["y"] - ey) & (YY <= p["y"] + ey)
     ylo, yhi = USB_YLO, USB_YHI
     domain = {}
     for L in ALL:

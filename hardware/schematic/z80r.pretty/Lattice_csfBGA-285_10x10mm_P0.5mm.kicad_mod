@@ -1449,6 +1449,16 @@
 		(size 0.23 0.23)
 		(layers "F.Cu" "F.Paste" "F.Mask")
 	)
+	(fp_circle
+		(center -5.25 -5.25)
+		(end -5.1 -5.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+	)
 	(fp_rect
 		(start -5.5 -5.5)
 		(end 5.5 5.5)

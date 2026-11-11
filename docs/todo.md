@@ -167,6 +167,138 @@ the result.
 
    Check on the first boards: the output ripple of U18. The 22 uF 0402
    capacitor C53 has less capacitance at 3.3 V than a 0603 part.
+
+   Fourth review (11 November 2026), with a different model (Claude
+   Fable 5.2). The earlier reviews used the model that made the design.
+   15 reviewers examined one area each: the socket pins, the translators,
+   the FPGA balls, the power, the RP2354A and the USB-C port, the SRAM,
+   the footprints, the nets of the schematic and the board, the fab
+   files, the BOM, the gateware, the first start, the power states, the
+   layout, and the PCBWay order. The reviewers used the board file and
+   the data sheets of the manufacturers, not these documents. Two more
+   reviewers tried to refute each blocker and each major problem.
+
+   - BLOCKER, confirmed by the two reviewers: the net FLASH_CS_N is on
+     ball R17 of U1. R17 is SN/CSN, the chip select input of the slave
+     SPI mode. In the master SPI mode the ECP5 drives CSSPIN, ball U17,
+     and U17 has no connection. R27 holds the chip select of the flash
+     high. Thus the FPGA cannot load from the flash, and the module
+     operates only with a JTAG load through the USB-C port. The Lattice
+     pinout file and the OrangeCrab (the same package, flash chip select
+     on U17) show the error. The check in `make_lpf.py` asked for the
+     ball "SN/CSN", thus the earlier checks passed. The fix moves
+     FLASH_CS_N to U17. Then the escape, the fan-out, the power routing
+     and the signal routing must run again.
+     Fixed (11 November 2026): FLASH_CS_N is on ball U17, and R17 has no
+     connection. The router routes all nets, and the KiCad DRC has no
+     violation and no unconnected item. [pcb.md](pcb.md), "Checks of the
+     final board (11 November 2026)", gives the details.
+   - Not checked: the SRAM ball map of the IS61WV20488FBLL. No reviewer
+     could get the ISSI data sheet (the web sites refuse automatic
+     access). One reader put the map in [sram.md](sram.md) on
+     10 November 2026. Before the order, compare all 48 balls with page 2
+     of the data sheet in a browser. Make sure that the drawing is a top
+     view and that the -10BLI has one chip select (ball A6 not
+     connected).
+   - Confirm with PCBWay before the payment: 521 laser vias (V2, L2-L3
+     and L6-L7) have a 0.10 mm hole through 0.116 mm prepreg. That is
+     1.16:1, and the ring is 0.06 mm. The HDI page of PCBWay gives about
+     0.75:1. The order remark lets PCBWay change the materials, thus the
+     remark must keep the thickness of these two layers.
+   - 18 through vias (0.15 mm hole) are in SMD pads. Eight of these pads
+     are pads of 0201 parts (C79, R3, R4, R37, R40, R43, R44, R46). The
+     order remarks ask for a fill only in the laser vias, and PCBWay
+     plugs holes of 0.20 mm to 0.40 mm only. The fix: the router keeps
+     the through vias out of the small pads, and a remark gives the
+     through vias that stay in large pads.
+     Fixed (11 November 2026): the board has 52 through vias. 5 are in
+     pads, all in large pads (D1, TP3, TP4, X2). Remark 4 of
+     [pcb.md](pcb.md), "Order remarks for PCBWay", gives them.
+   - L4 (the inductor of the RP2354A core regulator) has a polarity dot,
+     but the board, the BOM and the order remarks did not give its
+     direction. The RP2350 data sheet asks for a correct direction. The
+     fix: a BOM note and an order remark.
+     Fixed (11 November 2026): the BOM line of L4 and remark 12 say that
+     the end with the dot goes to pad 1 (VREG_LX). Not checked in the
+     text of the Abracon data sheet: which end the dot marks. Compare
+     the first board with the figure of the data sheet.
+   - C79 (the dVdT capacitor of the eFuse U22) had a rating of 6.3 V.
+     The TPS25947 data sheet asks for VIN + 5 V. The fix: a 25 V part in
+     the BOM.
+     Fixed (11 November 2026): the BOM has C79 as a 25 V part.
+   - U1, U5 and U22 have no pin 1 mark on the silkscreen. The fix: a dot
+     at the A1 corner of U1 and U5 and beside pin 1 of U22.
+     Fixed (11 November 2026): the three dots are on the top silkscreen.
+
+   Smaller items, to check on the first boards or to decide:
+   - The inductor L4 and the output capacitor of the RP2354A core
+     regulator are on the side opposite to U2, about 7 mm from the pins.
+     The RP2350 data sheet asks for a short loop on the same side.
+   - The pin diameters of the header P1 (0.50 mm and 0.60 mm) come from
+     no data sheet that a reviewer could read. Measure a sample header.
+   - The board has no fiducial marks, and the order remarks do not ask
+     for panel rails.
+   - The resistors and the capacitors have a specification and no part
+     number in the BOM.
+   - The pull-ups of the translator /OE nets go to +3V3. Thus the
+     translators can be on for a short time while +3V3 rises.
+   - The firmware does not set EFUSE_EN. Thus USB cannot supply the host
+     (JP1) with the firmware of today. A firmware change corrects this.
+   - The flash pins /WP and /HOLD have no pull-up resistors.
+   - `make_lpf.py --check` gives bank errors for some SRAM balls: the
+     bank column of the table is old after the pin swap. All banks are
+     at 3.3 V, thus the errors have no effect on the board.
+
+   The review found these items correct: all 40 socket pins, all pads and
+   directions of the six translators, the other balls of U1 (supply,
+   GND, banks, the LPF against the board), the pins of the RP2354A, the
+   channels and the default states of the isolators, and the nets of the
+   schematic against the board. A new DRC and a new ERC gave no new
+   error, and the fab files agreed with the board of that commit.
+
+   Fifth review (11 November 2026), on the corrected board, with the
+   same 15 areas and one more area: the new board against the board of
+   the commit before. No blocker.
+   - The placement is the same. Each pad has the same net as before,
+     but ball R17 of U1 has no net and ball U17 has FLASH_CS_N.
+   - A check that does not use the KiCad DRC found no two nets nearer
+     than 0.089 mm, and each of the 179 nets is one piece.
+   - The fab files agree with the board. The Gerber files have the three
+     new dots at the correct corners.
+   - Confirmed: the open solder jumpers JP1 and JP2 had solder paste on
+     their pads, and the paste can close the 0.3 mm gap in the reflow
+     oven. JP2 connects GND_USB to GND. Fixed: the pads of the jumper
+     footprint have no paste (`jumper2()` in `make_fp.py`).
+   - Fixed: the BOM has the part number 74LVC1G17GW (SOT353-1) for U16.
+     Before, the part number had no package code.
+   - Fixed: the assembly remark says that the y of the placement file is
+     25.34 minus the y of the remark.
+
+   Smaller items of the fifth review, to decide or to check on the first
+   boards:
+   - The pads of R34, R25, R9 and R11 and one pad of JP2 are 0.03 mm to
+     0.17 mm under the edge of the header body, if the body is 2.54 mm
+     wide. Measure a sample header.
+   - +5V goes from socket pin 11 to the two buck converters on 0.2 mm
+     tracks of 18 um copper, with no plane. The +1V1 tracks from L2 to
+     the VCC balls of U1 have about 90 milliohm.
+   - CFG0 and CFG2 have 10 kilohm pull-down resistors, and FLASH_CLK has
+     no pull-up. The Lattice guide asks for lower values.
+   - No bitstream setting gives a fast SPI clock. With the default clock
+     the 85F loads in 6 to 8 seconds. Set the clock and the compression
+     in `ecppack`.
+   - The 12 MHz oscillator X2 (SiT8008) had no confirmed stock.
+   - 130 tracks of 0.089 mm are outside the BGA areas, and the order
+     remark gives 0.089 mm for the BGA areas. The form text gives
+     0.089 mm for the board.
+   - The quote form has 1 oz outer copper, and the stack-up has 18 um
+     base copper plus plating. Ask PCBWay which value they use for
+     0.089 mm tracks.
+   - Z_A10, Z_A9 and Z_A12 go 11 mm to 14 mm along the gap between the
+     GND and GND_USB planes.
+   - Some through vias have the hole 0.03 mm to 0.08 mm from a small pad
+     of the same net (for example Z_MREQ_N at U13 pad 9).
+   - The module has no mark for pin 1 of the socket on the silkscreen.
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the

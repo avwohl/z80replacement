@@ -52,6 +52,13 @@ def rect(w, h, layer, width=0.05):
             ["stroke", ["width", width], ["type", "solid"]], ["fill", "no"], ["layer", S.q(layer)]]
 
 
+def dot(x, y, r=0.15):
+    """A pin 1 dot on the silkscreen."""
+    return ["fp_circle", ["center", x, y], ["end", round(x + r, 4), y],
+            ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+            ["layer", S.q("F.SilkS")]]
+
+
 def smd(num, x, y, w, h, shape="rect"):
     return ["pad", S.q(num), "smd", shape, ["at", round(x, 4), round(y, 4)], ["size", w, h],
             ["layers", S.q("F.Cu"), S.q("F.Paste"), S.q("F.Mask")]]
@@ -77,6 +84,7 @@ def csfbga285():
             if n not in CSFBGA285_EMPTY:
                 items.append(smd(n, (c - 8.5) * 0.5, (i - 8.5) * 0.5, 0.23, 0.23, "circle"))
     assert len(items) == 285
+    items.append(dot(-5.25, -5.25))      # the A1 corner, outside the body
     return footprint("Lattice_csfBGA-285_10x10mm_P0.5mm",
                      "Lattice csfBGA-285, 10 x 10 mm, 0.5 mm pitch (ECP5 MG285)", "smd", items, 11.0, 11.0)
 
@@ -160,6 +168,7 @@ def rpw10():
         items.append(smd(num, x, y, 0.6, 0.25))
     items.append(smd("5", -0.25, 0, 0.3, 2.4))
     items.append(smd("6", 0.25, 0, 0.3, 2.4))
+    items.append(dot(-1.45, -1.05, 0.12))      # beside pin 1
     return footprint("TI_VQFN-HR-10_2x2mm_P0.5mm",
                      "TI RPW0010A VQFN-HR, 2 x 2 mm (TPS25947), land pattern of drawing 4225183/A",
                      "smd", items, 2.6, 2.6)      # 0.1 mm around the pads (IPC least): the USB end is full
@@ -170,6 +179,10 @@ def jumper2():
     to close with a solder bridge.  The KiCad SolderJumper-2_P1.3mm is
     3.4 x 2.6 mm with its courtyard; this one is 2.0 x 1.5 mm."""
     items = [smd("1", -0.45, 0, 0.6, 1.0), smd("2", 0.45, 0, 0.6, 1.0)]
+    # no solder paste: paste on the two pads can close the 0.3 mm gap in the
+    # reflow oven (until 11 November 2026 the pads had paste)
+    for pad in items:
+        pad[-1] = ["layers", S.q("F.Cu"), S.q("F.Mask")]
     return footprint("SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm",
                      "Open solder jumper, 0.3 mm gap, close with a solder bridge",
                      "smd", items, 2.0, 1.5)
@@ -183,6 +196,7 @@ def minibga48():
         for c in range(6):
             items.append(smd("%s%d" % (r, c + 1), (c - 2.5) * 0.75, (i - 3.5) * 0.75, 0.35, 0.35,
                              "circle"))
+    items.append(dot(-3.2, -4.2))      # the A1 corner, outside the body
     return footprint("ISSI_miniBGA-48_6x8mm_P0.75mm",
                      "ISSI 48-ball mini BGA, 6 x 8 mm, 0.75 mm pitch (IS61WV20488FBLL, IS62WV20488FBLL)", "smd",
                      items, 6.5, 8.5)

@@ -36,7 +36,7 @@ import scipy.ndimage as ndi
 from shapely import contains_xy
 from shapely.geometry import LineString, Point, Polygon
 
-from geom import BH, BW, CY, PIN_PAD, ROW, USB_YHI, USB_YLO
+from geom import BALL_HOPS, BH, BW, CY, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 RES = 0.05
 NX, NY = int(BW / RES) + 1, int(BH / RES) + 1
@@ -118,6 +118,8 @@ def hops(d, esc, out, sig_hops=()):
                         (LineString([h["pad"], h["hop"]]).buffer(STUB / 2), h["net"])]
         items["I2"].append((Point(*h["hop"]).buffer(R_UV), h["net"]))
     for e in esc:
+        if e.get("ball") in BALL_HOPS:
+            continue          # not on the board: the ball hop of base.json is its copper
         if e["layer"] == "I1":
             for x, y in (e["path"][0], e["path"][-1]):
                 items["I1"].append((Point(x, y).buffer(R_UV), e["net"]))

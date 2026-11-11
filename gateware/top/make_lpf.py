@@ -60,7 +60,7 @@ PINS = [
     # --- bank 8: the configuration flash, and slow signals ---------------
     ("flash_d[0]", "U18", 8, "flash"), ("flash_d[1]", "T18", 8, "flash"),
     ("flash_d[2]", "R18", 8, "flash"), ("flash_d[3]", "N18", 8, "flash"),
-    ("flash_cs_n", "R17", 8, "flash"),
+    ("flash_cs_n", "U17", 8, "flash"),   # CSSPIN: the master SPI chip select
     # the console and /CORE_RESET go through the Si8642 (U4); the channels
     # are in docs/board_pins.md.  The three balls can swap with each other.
     ("uart_rx",    "N15", 8, "in"),   # U4 B1 (forward), from RP2354A GPIO 8
@@ -144,9 +144,13 @@ def check(path):
         if d["Dual Function"].endswith("_IN") and "GPLL" in d["Dual Function"]:
             pass   # PLL inputs on all densities; plain I/O is fine
     flash = {"flash_d[0]": "D0/MOSI", "flash_d[1]": "D1/MISO", "flash_d[2]": "D2",
-             "flash_d[3]": "D3", "flash_cs_n": "SN/CSN"}
+             "flash_d[3]": "D3", "flash_cs_n": "CSSPIN"}
+    # flash_cs_n is on CSSPIN (HOLDN/DI/BUSY/CSSPIN/CEN): the ECP5 drives this
+    # ball as the chip select when it loads from the flash (master SPI).
+    # Until 11 November 2026 this check asked for SN/CSN (ball R17), which is
+    # the chip select INPUT of the slave SPI mode: the FPGA could not load.
     for sig, ball, bank, kind in PINS:
-        if sig in flash and not balls[ball]["Dual Function"].startswith(flash[sig]):
+        if sig in flash and flash[sig] not in balls[ball]["Dual Function"].split("/")                 and not balls[ball]["Dual Function"].startswith(flash[sig]):
             err.append(f"{sig}: {ball} is {balls[ball]['Dual Function']}")
     used = set(seen) | set(VREF)
     def user_io(fn):

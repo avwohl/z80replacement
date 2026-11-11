@@ -35,7 +35,15 @@ if not os.path.exists(KICAD_CLI):
 BOARD = os.path.join(HERE, "z80r.kicad_pcb")
 
 # the voltage of each net that is not 3.3 V or less
-NET_V = {"+5V": 5.0, "VBUS": 5.5, "+5V_EFUSE": 5.5, "EFUSE_OVLO": 5.5}
+NET_V = {"+5V": 5.0, "VBUS": 5.5, "+5V_EFUSE": 5.5, "EFUSE_OVLO": 5.5,
+         # the dVdT capacitor of the TPS25947: the data sheet asks for a
+         # rating of VIN + 5 V
+         "EFUSE_DVDT": 5.5}
+# the text of the column "Your Instructions / Notes" for a part
+NOTES = {
+    "L4": "Polarised: the end with the dot goes to pad 1, net VREG_LX (U2 pin 48). "
+          "See the placement file and the order remarks.",
+}
 # parts with a part number that the value does not give
 MPN = {
     "L1": ("Murata", "DFE201610E-2R2M=P2"), "L2": ("Murata", "DFE201610E-2R2M=P2"),
@@ -48,6 +56,8 @@ MAKER = {"74LVC": "Nexperia", "LFE5U": "Lattice", "W25Q": "Winbond", "SiT8008": 
          "IS62WV": "ISSI", "IS61WV": "ISSI", "TLV": "Texas Instruments", "TPS": "Texas Instruments",
          "USB4105": "GCT", "USBLC6": "STMicroelectronics", "RP2354": "Raspberry Pi",
          "Si864": "Skyworks"}
+# the part number with the package code, where the value has only the type
+FULL_MPN = {"74LVC1G17": "74LVC1G17GW"}      # GW: SOT353-1 (SC-70-5)
 NOT_PARTS = ("JP", "TP")
 
 
@@ -97,7 +107,8 @@ def describe(part, nets):
                 "Round-pin header, 20 pins, 2.54 mm; 2 for each board (P1 is the two rows). "
                 "The plastic body is on the BOTTOM side, end A down (docs/mechanical.md).")
     maker = next((m for k, m in MAKER.items() if value.startswith(k)), "")
-    return (maker, value.replace("(", "").replace(")", ""), part["desc"])
+    mpn = value.replace("(", "").replace(")", "")
+    return (maker, FULL_MPN.get(mpn, mpn), part["desc"])
 
 
 def bom(parts, model):
@@ -120,7 +131,8 @@ def bom(parts, model):
             refs.sort(key=key_ref)
             qty = 2 * len(refs) if refs == ["P1"] else len(refs)
             w.writerow([i, ",".join(refs), qty, maker, mpn, desc, fp.split(":")[1],
-                        "THT" if refs == ["P1"] else "SMD", ""])
+                        "THT" if refs == ["P1"] else "SMD",
+                        " ".join(NOTES[r] for r in refs if r in NOTES)])
     return out, len(rows)
 
 

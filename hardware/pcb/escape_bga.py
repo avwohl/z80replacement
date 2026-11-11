@@ -44,6 +44,8 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
+from geom import BALL_HOPS
+
 W = 0.089                   # track width
 CLR = 0.089                 # clearance
 R_VIA = 0.11                # V1 land radius
@@ -329,6 +331,16 @@ def main(ref, src, dst):
             continue
         path = [n]
         while side(path[-1]) is None:
+            if (g, l, path[-1]) not in nxt:
+                # A ball with no legal L2 edge can start an L2 flow that goes
+                # nowhere: the model has no flow row for it.  That is correct
+                # for a ball of BALL_HOPS (geom.py): its V1 is in the ball
+                # pad, and make_pcb.py and fanout_bga.py do not use its
+                # escape.  For each other ball it is an error.
+                if len(path) > 1 or balls[n]["num"] not in BALL_HOPS:
+                    raise SystemExit("escape_bga %s: the escape of ball %s stops at %s" % (
+                        ref, balls[n]["num"], mm(path[-1])))
+                break
             path.append(nxt[(g, l, path[-1])])
         out.append(dict(ball=balls[n]["num"], net=balls[n]["net"], side=g,
                         layer="F" if l == 1 else "I1", path=[mm(p) for p in path]))

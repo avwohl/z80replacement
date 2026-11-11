@@ -51,7 +51,10 @@ Two differences need care:
 | Total | 118 | 12 | | |
 
 All 13 I/O balls of bank 8 are also configuration pins. The SPI flash
-uses D0 (U18), D1 (T18), D2 (R18), D3 (N18) and the chip select. CCLK
+uses D0 (U18), D1 (T18), D2 (R18), D3 (N18) and the chip select CSSPIN
+(U17). Until 11 November 2026 the chip select was on SN/CSN (R17), which
+is the chip select input of the slave SPI mode: with that ball the FPGA
+cannot load from the flash ([todo.md](todo.md), item 5). CCLK
 (U16), PROGRAMN, INITN, DONE, CFG_0 to CFG_2 and the JTAG pins (TCK, TDI,
 TDO, TMS) are dedicated pins outside the 118.
 
