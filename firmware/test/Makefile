@@ -5,7 +5,7 @@
 
 CC      ?= cc
 CFLAGS  ?= -O2 -g -Wall -Wextra -Werror -std=c11
-SRC     := test_fw.c hal_host.c ../src/tap.c ../src/djtag.c ../src/er1.c ../src/safe.c ../src/tbyb.c
+SRC     := test_fw.c hal_host.c ../src/tap.c ../src/djtag.c ../src/er1.c ../src/safe.c ../src/tbyb.c ../src/efuse.c
 
 all: test
 

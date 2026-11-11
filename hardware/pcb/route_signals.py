@@ -69,11 +69,16 @@ BGA_MARGIN = 2.0                            # the ball field + this: the fan-out
 # the history cost of a cell for each conflict
 PRES0 = float(os.environ.get("PRES0", "0.5"))
 PRES_MUL = float(os.environ.get("PRES_MUL", "1.1"))
-HIST_ADD = float(os.environ.get("HIST_ADD", "1.0"))
+# 11 November 2026: 1.5 (was 1.0): with 1.0, 11 of 12 variants of the board of the second
+# round left 1 to 3 nets open (SRAM_A20 each time); with 1.5 the board routes
+HIST_ADD = float(os.environ.get("HIST_ADD", "1.5"))
 # the cost of a layer change, in mm of track: a via blocks space on several
 # layers
 COST_V4 = float(os.environ.get("COST_V4", "3.0"))
-V4_PAD_KEEP = float(os.environ.get("V4_PAD_KEEP", "0.1"))          # the centre of a V4 stays this far out of a small SMD pad
+# the centre of a V4 stays this far out of a small SMD pad.  11 November 2026: 0.2 mm
+# (was 0.1 mm): the 0.15 mm hole of the via is then at least 0.125 mm from the pad (the
+# review asked for 0.1 mm: some holes were 0.03 to 0.08 mm from a pad of their net)
+V4_PAD_KEEP = float(os.environ.get("V4_PAD_KEEP", "0.2"))
 # (V3 1.0: with the own-hole spacing of sigroute.c, 1.5 left two nets open)
 COST_V3 = float(os.environ.get("COST_V3", "1.0"))
 # (hop 1.2: with the hop fixes of power_route.py, 1.5 left SRAM_A14 and AOE_N open)

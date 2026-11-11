@@ -212,9 +212,9 @@ def build():
             m.c("fpga", "10nF", n)
             m.c("fpga", "100nF", n)
     # configuration: master SPI (CFG[2:0] = 010), pull-ups on PROGRAMN, INITN, DONE
-    m.r("fpga", "10k", "CFG0", "GND")
+    m.r("fpga", "470", "CFG0", "GND")
     m.r("fpga", "10k", "+3V3", "CFG1")
-    m.r("fpga", "10k", "CFG2", "GND")
+    m.r("fpga", "470", "CFG2", "GND")
     for n in ("PROGRAMN", "INITN", "DONE"):
         m.r("fpga", "10k", "+3V3", n)
     m.tp("fpga", "PROGRAMN")

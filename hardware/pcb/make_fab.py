@@ -41,6 +41,7 @@ NET_V = {"+5V": 5.0, "VBUS": 5.5, "+5V_EFUSE": 5.5, "EFUSE_OVLO": 5.5,
          "EFUSE_DVDT": 5.5}
 # the text of the column "Your Instructions / Notes" for a part
 NOTES = {
+    "U4": "Default output HIGH type only (Si8642Ex). Do not use Si8642BA or Si8642BB.",
     "L4": "Polarised: the end with the dot goes to pad 1, net VREG_LX (U2 pin 48). "
           "See the placement file and the order remarks.",
 }
@@ -52,12 +53,51 @@ MPN = {
 }
 # parts that PCBWay buys to a specification
 SPEC = {"D2": "LED, green, 0402, about 2 V at 1 mA", "D3": "LED, green, 0402, about 2 V at 1 mA"}
+LED_MPN = ("Kingbright", "APHHS1005LCGCK")
 MAKER = {"74LVC": "Nexperia", "LFE5U": "Lattice", "W25Q": "Winbond", "SiT8008": "SiTime",
          "IS62WV": "ISSI", "IS61WV": "ISSI", "TLV": "Texas Instruments", "TPS": "Texas Instruments",
          "USB4105": "GCT", "USBLC6": "STMicroelectronics", "RP2354": "Raspberry Pi",
          "Si864": "Skyworks"}
 # the part number with the package code, where the value has only the type
-FULL_MPN = {"74LVC1G17": "74LVC1G17GW"}      # GW: SOT353-1 (SC-70-5)
+# (GW: SOT353-1, SC-70-5; ",125" and ",118" are the reel codes of Nexperia)
+FULL_MPN = {"74LVC1G17": "74LVC1G17GW,125", "74LVC4245ABQ": "74LVC4245ABQ,118",
+            "RP2354A": "RP2354A0A4 (SC1511-A4)"}
+# a part number for each passive line (11 November 2026).  The key is the description
+# without the "Capacitor, ceramic, " or "Resistor, thick film, " at the start.  The
+# numbers come from distributor pages; docs/pcb.md ("Part numbers of the passive parts")
+# gives how sure each one is.  PASSIVE_NOTE lets PCBWay use an equivalent part.
+SAMSUNG, MURATA, YAGEO = "Samsung Electro-Mechanics", "Murata", "Yageo"
+PASSIVE = {
+    "100nF, 10V, X5R, 0201": (SAMSUNG, "CL03A104KP3NNNC"),
+    "100nF, 6.3V, X5R, 0201": (SAMSUNG, "CL03A104KQ3NNNC"),
+    "22uF, 10V, X5R, 0603": (SAMSUNG, "CL10A226MP8NUNE"),
+    "10uF, 6.3V, X5R, 0402": (SAMSUNG, "CL05A106MQ5NUNC"),
+    "10nF, 6.3V, X7R, 0201": (SAMSUNG, "CL03B103KQ3NNNC"),
+    "4.7uF, 6.3V, X5R, 0603": (SAMSUNG, "CL10A475KQ8NNNC"),
+    "1uF, 6.3V, X5R, 0201": (SAMSUNG, "CL03A105KQ3CSNC"),
+    "6.8pF, 6.3V, C0G, 0201": (MURATA, "GRM0335C1E6R8CA01D"),
+    "10uF, 10V, X5R, 0603": (SAMSUNG, "CL10A106KP8NNNC"),
+    "22uF, 6.3V, X5R, 0402": (SAMSUNG, "CL05A226MQ5QUNC"),
+    "1uF, 25V, X5R, 0402": (SAMSUNG, "CL05A105KA5NQNC"),
+    "10nF, 25V, X7R, 0201": (MURATA, "GRM033R71E103KE14D"),
+    "5.1k ohm, 1%, 0201": (YAGEO, "RC0201FR-075K1L"),
+    "10k ohm, 1%, 0201": (YAGEO, "RC0201FR-0710KL"),
+    "470 ohm, 1%, 0201": (YAGEO, "RC0201FR-07470RL"),
+    "4.7k ohm, 1%, 0201": (YAGEO, "RC0201FR-074K7L"),
+    "1k ohm, 1%, 0201": (YAGEO, "RC0201FR-071KL"),
+    "453k ohm, 1%, 0201": (YAGEO, "RC0201FR-07453KL"),
+    "100k ohm, 1%, 0201": (YAGEO, "RC0201FR-07100KL"),
+    "120k ohm, 1%, 0201": (YAGEO, "RC0201FR-07120KL"),
+    "27 ohm, 1%, 0201": (YAGEO, "RC0201FR-0727RL"),
+    "33 ohm, 1%, 0201": (YAGEO, "RC0201FR-0733RL"),
+    "383k ohm, 1%, 0201": (YAGEO, "RC0201FR-07383KL"),
+    "2.21k ohm, 1%, 0201": (YAGEO, "RC0201FR-072K21L"),
+}
+PART_RATING = {"GRM0335C1E6R8CA01D": "25V"}
+PASSIVE_NOTE = ("An equivalent part is OK: same value, tolerance, size and dielectric, "
+                "same or higher voltage.")
+LED_NOTE = "An equivalent part is OK."
+FLASH_NOTE = "Use the -IQ type only (QE bit set). Do not use -IM or -JM."
 NOT_PARTS = ("JP", "TP")
 
 
@@ -91,17 +131,22 @@ def describe(part, nets):
     if ref in MPN:
         return MPN[ref] + ("%s %s" % (value, size(fp)),)
     if ref in SPEC:
-        return ("", "", SPEC[ref])
+        return LED_MPN + (SPEC[ref],)
     if ref.startswith("C"):
         f = farads(value)
         v = net_volts(nets)
         rating = "25V" if v > 5.0 else "10V" if v > 3.6 else "6.3V"
         diel = "C0G" if f < 1e-9 else "X7R" if f <= 10e-9 else "X5R"
-        return ("", "", "Capacitor, ceramic, %s, %s, %s, %s" % (value, rating, diel, size(fp)))
+        spec = "%s, %s, %s, %s" % (value, rating, diel, size(fp))
+        maker, mpn = PASSIVE[spec]
+        if mpn in PART_RATING:      # the part has a higher rating than the net needs
+            spec = spec.replace(rating, PART_RATING[mpn])
+        return (maker, mpn, "Capacitor, ceramic, " + spec)
     if ref.startswith("R"):
         tol = "1%"
         val = value.replace(" 1%", "")
-        return ("", "", "Resistor, thick film, %s ohm, %s, %s" % (val, tol, size(fp)))
+        spec = "%s ohm, %s, %s" % (val, tol, size(fp))
+        return PASSIVE[spec] + ("Resistor, thick film, " + spec,)
     if ref == "P1":
         return ("chxunda", "XDZ254C-1-20-Z-3.0-G1",
                 "Round-pin header, 20 pins, 2.54 mm; 2 for each board (P1 is the two rows). "
@@ -130,9 +175,15 @@ def bom(parts, model):
             maker, mpn, desc, fp = key
             refs.sort(key=key_ref)
             qty = 2 * len(refs) if refs == ["P1"] else len(refs)
+            note = " ".join(NOTES[r] for r in refs if r in NOTES)
+            if desc.startswith(("Capacitor, ceramic", "Resistor, thick film")):
+                note = PASSIVE_NOTE
+            elif desc.startswith("LED"):
+                note = LED_NOTE
+            elif mpn.startswith("W25Q"):
+                note = FLASH_NOTE
             w.writerow([i, ",".join(refs), qty, maker, mpn, desc, fp.split(":")[1],
-                        "THT" if refs == ["P1"] else "SMD",
-                        " ".join(NOTES[r] for r in refs if r in NOTES)])
+                        "THT" if refs == ["P1"] else "SMD", note])
     return out, len(rows)
 
 

@@ -55,7 +55,7 @@ def rect(w, h, layer, width=0.05):
 def dot(x, y, r=0.15):
     """A pin 1 dot on the silkscreen."""
     return ["fp_circle", ["center", x, y], ["end", round(x + r, 4), y],
-            ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+            ["stroke", ["width", 0.15], ["type", "solid"]], ["fill", "yes"],
             ["layer", S.q("F.SilkS")]]
 
 
@@ -121,7 +121,7 @@ def dhvqfn24():
     # pin 1 dot on the silkscreen, outside the courtyard, beside pin 1 (the
     # short end is too near the board edge for the parts at the east end)
     items.append(["fp_circle", ["center", -2.7, -2.8], ["end", -2.6, -2.8],
-                  ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+                  ["stroke", ["width", 0.15], ["type", "solid"]], ["fill", "yes"],
                   ["layer", S.q("F.SilkS")]])
     return footprint("DHVQFN-24-1EP_3.5x5.5mm_P0.5mm",
                      "Nexperia DHVQFN24 (SOT815-1), 3.5 x 5.5 mm, 0.5 mm pitch", "smd", items, 4.7, 6.7)
@@ -141,6 +141,12 @@ def socket_pins():
         items.append(["pad", S.q(str(n)), "thru_hole", "rect" if n == 1 else "circle",
                       ["at", round(x, 4), round(y, 4)], ["size", 1.5, 1.5], ["drill", 0.9],
                       ["layers", S.q("*.Cu"), S.q("*.Mask")]])
+    # the pin 1 mark on the top silkscreen (11 November 2026): a filled triangle
+    # west of the square pad of pin 1, pointing at the pad (0.2 mm from the copper;
+    # the line is 0.15 mm wide).  No notch at the J1 end: J1 is there.
+    items.append(["fp_poly", ["pts", ["xy", -25.75, 7.12], ["xy", -25.75, 8.12], ["xy", -25.15, 7.62]],
+                  ["stroke", ["width", 0.15], ["type", "solid"]], ["fill", "yes"],
+                  ["layer", S.q("F.SilkS")]])
     # the courtyard covers the two pin rows only: the parts of the module go
     # between the rows, on both sides
     def row(y):

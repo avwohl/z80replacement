@@ -57,8 +57,10 @@ AREA = {"+1V1": 0}               # the layer of the area of the rail
 # parts whose signal pins also get a hop, like a supply pad (none: the
 # signal router makes the hops of the translators)
 HOP_ALL = ()     # the signal router makes the hops of the translators (bottom hops)
-WIDTH = {"+1V1": 0.25, "+2V5": 0.15,
-         "+5V": 0.2, "VBUS": 0.3, "+1V1_USB": 0.15, "+5V_EFUSE": 0.2, "VREG_AVDD": 0.15,
+# 11 November 2026: +1V1 0.5 mm (was 0.25), +5V, VBUS and +5V_EFUSE 0.4 mm (were 0.2, 0.3,
+# 0.2): the 1.5 A of the eFuse and the core current of U1 (review: 90 mohm from L2 to U1)
+WIDTH = {"+1V1": 0.5, "+2V5": 0.15,
+         "+5V": 0.4, "VBUS": 0.4, "+1V1_USB": 0.15, "+5V_EFUSE": 0.4, "VREG_AVDD": 0.15,
          "+3V3": 0.15, "+3V3_USB": 0.15}
 BGA = ("U1", "U5")
 R_UV = 0.11                    # laser via land radius
@@ -399,7 +401,9 @@ class Router:
             """The blocked cells of each layer for a track of width w."""
             m = EDGE + w / 2 + 0.03                    # copper to the board edge
             self.edge_w = (XX < m) | (XX > BW - m) | (YY < m) | (YY > BH - m)
-            return [(dd < self.clr + w / 2 + 0.05) | self.edge_w for dd in dists]
+            # (a track wider than 0.3 mm: 0.1 mm more margin: the raster gave 0.06 mm
+            # clearance between a 0.5 mm +1V1 track and a +5V track)
+            return [(dd < self.clr + w / 2 + 0.05 + 0.1 * (w > 0.3)) | self.edge_w for dd in dists]
         blk = blocks(w)
         vok = (dists[0] >= 0.34) & (dists[1] >= 0.34) & ~self.edge
         for vx, vy in self.hops:

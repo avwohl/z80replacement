@@ -167,12 +167,16 @@ The firmware writes the result on the console port. After the safe mode,
 the debug port probes the FPGA again.
 
 The image format is in `firmware/src/safe.h`. `firmware/tools/mk_safe_image.py`
-makes the image from a compressed bitstream (`ecppack --compress`). The
-LFE5U-85F has a bitstream of about 2.4 MB without compression, so you
-must compress the emergency bitstream to fit in the 1 MB partition.
+makes the image from a compressed bitstream (`ecppack --compress`).
+
+A bitstream of the LFE5U-85F is 1948588 bytes (about 1.9 MB) without
+compression. That is larger than the 1 MB partition. With compression,
+the bitstream of the full design is 408529 bytes. Thus you must compress
+the emergency bitstream. (Until 11 November 2026 this text said "about
+2.4 MB".)
 
 The emergency bitstream is `gateware/top/z80r_safe.sv`
-([safe_bitstream.md](safe_bitstream.md)): it is 282 kB (281880 bytes) for the 85F, so it
+([safe_bitstream.md](safe_bitstream.md)): it is 282 kB (281896 bytes) for the 85F, so it
 fits in the partition. Not done: the load of the image into the partition
 of a real module, and the test of the JTAG sequence on a real ECP5. The host
 test uses a model of the ECP5, and the gateware test is a simulation with a check of the pads after place and route.

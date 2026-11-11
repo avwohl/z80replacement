@@ -58,7 +58,19 @@ SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
 # The large parts: ref -> (x, y, rotation, bottom).  (x, y) is the courtyard
 # centre in mm, x from the USB-C end, y across the board (top view).
 U5_SHIFT = 1.5
+JP2_DY = 0.2                   # the offset of the jumper JP2 and of the plane gap beside it
+JP2_X = 2.2                    # the plane gap has its notch for x < JP2_X (planes())
 T_X = (34.3, 42.0, 48.8)       # the translator columns: a 0.9 mm gap for a capacitor after the first
+# The header bodies of P1 are on the bottom side: 2.54 mm wide strips centred on the pin
+# rows.  No pad of a bottom-side part is inside a strip widened by 0.2 mm on each
+# side (11 November 2026, second round).  HDR_LO..HDR_HI is the y range that the pads of
+# the bottom parts may use.  The translators are in PLACE and stay where they were: with
+# the rows 0.1 mm farther in (T_YN 8.825, T_YS 16.525, which gives 0.245 mm), no router
+# variant routed SRAM_A20 (18 variants of 3 boards).  Their pads are 0.145 mm from the
+# strip (0.055 mm inside the widened strip) on the south row.
+BODY_HALF, BODY_MARGIN = 1.27, 0.20
+HDR_LO = CY - ROW + BODY_HALF + BODY_MARGIN      # 6.52
+HDR_HI = CY + ROW - BODY_HALF - BODY_MARGIN      # 18.82
 T_YN, T_YS = 8.725, 16.625     # the translator rows
 PLACE = {
     # top, USB domain: the receptacle front 0.5 mm past the board end (GCT
@@ -66,7 +78,10 @@ PLACE = {
     "J1":  (3.9, CY, 270, False),
     # JP2 joins GND_USB and GND: its pads are on the two sides of the low
     # edge of the USB area, left of socket pin 1 (no channel track there)
-    "JP2": (1.0, USB_YLO, 90, True),
+    # (11 November 2026: on the top side, 0.2 mm farther in: the pad 2 is 0.3 mm from the
+    # pad of socket pin 40, and no bottom pad is in the body strip of the header;
+    # planes() has a notch of 0.2 mm in the plane gap there)
+    "JP2": (1.0, USB_YLO + JP2_DY, 90, False),
     "U2":  (12.75, CY + 0.9, 90, False),   # down: SW1 and U22 above it
     # top, Z80 domain
     "U17": (20.65, OVERHANG + 5.35, 90, False),        # QSPI flash
@@ -154,6 +169,9 @@ NEAR = {
 # of 9 November 2026 (commit 94c30a5) plus 1.0 mm, or 2.5 mm if that is more
 # (mm, from the pad of the part to the nearest pad of the owner with the same
 # net).  find_near() puts a part that is too far in front of the others.
+# (11 November 2026, second round: D3, R20, R21, R23, R24 and R25 are best-effort parts: their
+# LIMIT is the distance of the new placement plus 0.1 mm, the pad rule for the header
+# bodies took their old places)
 LIMIT = {
     "C1": 4.99, "C2": 4.6, "C3": 4.49, "C4": 4.4, "C5": 4.03, "C6": 3.93, "C7": 2.5, "C8":
     2.75, "C9": 2.5, "C10": 2.75, "C11": 2.68, "C12": 3.1, "C13": 4.34, "C14": 3.33, "C15":
@@ -166,10 +184,10 @@ LIMIT = {
     "C57": 8.18, "C58": 11.72, "C59": 13.22, "C60": 3.46, "C61": 9.63, "C62": 6.45, "C63":
     8.02, "C64": 8.91, "C65": 4.06, "C66": 5.94, "C67": 7.25, "C68": 5.29, "C69": 6.87,
     "C70": 6.61, "C71": 6.39, "C72": 5.23, "C73": 7.34, "C74": 13.57, "C75": 13.61, "C76":
-    15.03, "C77": 13.12, "C78": 17.42, "C79": 16.93, "D1": 5.18, "D2": 2.5, "D3": 2.5, "L1":
+    15.03, "C77": 13.12, "C78": 17.42, "C79": 16.93, "D1": 5.18, "D2": 2.5, "D3": 2.7, "L1":
     5.69, "L2": 10.09, "L4": 4.9, "R3": 6.02, "R4": 4.76, "R5": 2.72, "R6": 2.6, "R7": 3.95,
-    "R8": 3.11, "R17": 3.99, "R18": 9.81, "R19": 4.19, "R20": 5.83, "R21": 10.16, "R22":
-    4.75, "R23": 10.15, "R24": 5.88, "R25": 8.36, "R26": 3.9, "R27": 6.41, "R30": 2.5,
+    "R8": 3.11, "R17": 3.99, "R18": 9.81, "R19": 4.19, "R20": 9.8, "R21": 11.4, "R22":
+    4.75, "R23": 10.7, "R24": 12.5, "R25": 13.0, "R26": 3.9, "R27": 6.41, "R30": 2.5,
     "R31": 3.68, "R32": 3.58, "R33": 6.31, "R34": 2.5, "R35": 3.79, "R36": 6.75, "R37":
     7.01, "R38": 3, "R39": 7.82, "R40": 3.11, "R41": 14.15, "R42": 14.43, "R43": 15.47,
     "R44": 14.26, "R45": 17.62, "R46": 16.77, "TP1": 3.0, "TP2": 10.22, "TP3": 11.73, "TP4":
@@ -196,7 +214,7 @@ TESTPADS = {"TP1", "TP2", "TP3", "TP4"}
 TP_BOTTOM = 4.0      # mm: a test pad on the bottom side costs this much more
 # the parts that find_near() places first, in this order (the bypass of U16 and
 # the pull-ups of the OE_N lines: the other parts of NEAR go around them)
-PRE = ["C14", "C13"]
+PRE = ["C14", "C13", "R27"]
 NREPAIR = 60
 NSTALL = 15
 SOFT_REFS = {"L1", "L2", "C52", "C53", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "L4",
@@ -233,6 +251,9 @@ def bbox(fp, side_layer):
     return (TOMM(b.GetLeft()), TOMM(b.GetTop()), TOMM(b.GetRight()), TOMM(b.GetBottom()))
 
 
+SILK_MIN = 0.15           # mm: the thinnest silkscreen line
+
+
 def silk(fp, bottom):
     """The reference goes to the fabrication layer (the assembly drawing); a
     passive part has no silkscreen.  The board is too dense for references
@@ -249,6 +270,15 @@ def silk(fp, bottom):
         for item in list(fp.GraphicalItems()):
             if item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 fp.Remove(item)
+    # every stroke that stays on the silkscreen is at least SILK_MIN wide (the footprints of
+    # the KiCad libraries have 0.10 and 0.12 mm lines; PCBWay: 0.153 mm for text, 0.15 mm lines)
+    for item in fp.GraphicalItems():
+        if item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+            if hasattr(item, "SetTextThickness"):
+                if item.GetTextThickness() < MM(SILK_MIN):
+                    item.SetTextThickness(MM(SILK_MIN))
+            elif item.GetWidth() < MM(SILK_MIN):
+                item.SetWidth(MM(SILK_MIN))
 
 
 def overlap(a, b, gap=SPACE):
@@ -839,15 +869,22 @@ def planes(board, netinfo, core=(), other=()):
     e = ISO
     z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
            (USB_X + e, ylo - e), (0, ylo - e)]
+    # the jumper JP2 (top side, x 0.5 to 1.5) is JP2_DY farther in: its GND pad needs the
+    # GND plane up to ylo - e + JP2_DY, its GND_USB pad the GND_USB plane from ylo + JP2_DY
+    d = JP2_DY
+    usb_n = [(0, ylo + d), (JP2_X, ylo + d), (JP2_X, ylo)] + usb[1:]
+    z80_n = z80[:-2] + [(USB_X + e, ylo - e), (JP2_X - 0.3, ylo - e), (JP2_X - 0.3, ylo - e + d),
+                        (0, ylo - e + d)]
     for layer, gnd, usbnet in ((pcbnew.In1_Cu, "GND", "GND_USB"),
                                (pcbnew.In6_Cu, "GND", "GND_USB"),
                                (pcbnew.In5_Cu, "+3V3", "+3V3_USB")):
-        zone(board, netinfo, layer, usbnet, usb, 1)
+        up, zp = (usb, z80) if layer == pcbnew.In5_Cu else (usb_n, z80_n)
+        zone(board, netinfo, layer, usbnet, up, 1)
         # the +3V3 zone of L6: a wide minimum width, so that the fill has no
         # neck below 0.3 mm (the fill of 0.1 mm made a neck of 0.10 mm)
         # (10 November 2026: 0.12 mm for the GND planes: the fill of 0.1 mm made one
         # copper connection of 0.066 mm in the GND zone of L2 after the new placement)
-        zone(board, netinfo, layer, gnd, z80, 0, 0.3 if gnd == "+3V3" else 0.12)
+        zone(board, netinfo, layer, gnd, zp, 0, 0.3 if gnd == "+3V3" else 0.12)
     if core:
         zone(board, netinfo, pcbnew.In2_Cu, "+1V1", core_area(core, other), 2)
     fill_zones(board)
@@ -1204,7 +1241,16 @@ def main():
             add(load_fp(p["footprint"]), ref, p["value"], BW / 2, CY, 0, False)
         elif ref in PLACE:
             x, y, rot, bot = PLACE[ref]
-            add(load_fp(p["footprint"]), ref, p["value"], x, y, rot, bot, centre=True)
+            fpl = load_fp(p["footprint"])
+            if ref == "JP2":
+                # JP2 (the jumper between GND_USB and GND, top side) is 0.3 mm from the pad
+                # of socket pin 40 and its pad 1 (y 7.0 to 7.6) is under the courtyard of J1
+                # (from y 7.30; the pad of J1 is at 7.85).  JP2 has no courtyard: its
+                # place is the box of its pads.
+                for item in list(fpl.GraphicalItems()):
+                    if item.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+                        fpl.Remove(item)
+            add(fpl, ref, p["value"], x, y, rot, bot, centre=True)
         else:
             loose.append(p)
 
@@ -1288,6 +1334,9 @@ def main():
                 probe = load_fp(p["footprint"])
                 probe.SetOrientationDegrees(rot)
                 b0 = bbox(probe, pcbnew.F_CrtYd)
+                # the pads of a bottom part stay out of the body strips of the header
+                pt = min(TOMM(pd.GetBoundingBox().GetTop()) for pd in probe.Pads())
+                pb = max(TOMM(pd.GetBoundingBox().GetBottom()) for pd in probe.Pads())
                 if bottom:
                     b0 = (-b0[2], b0[1], -b0[0], b0[3])
                 for k in range(0, int(55 / step)):
@@ -1297,6 +1346,8 @@ def main():
                             x, y = tx + i * step, ty + j * step
                             bb = (b0[0] + x, b0[1] + y, b0[2] + x, b0[3] + y)
                             if bb[0] < xlo or bb[2] > xhi or bb[1] < ys[0] or bb[3] > ys[1]:
+                                continue
+                            if bottom and (y + pt < HDR_LO - 1e-6 or y + pb > HDR_HI + 1e-6):
                                 continue
                             if any(overlap(bb, o) for o in placed[side]):
                                 continue
@@ -1329,7 +1380,10 @@ def main():
             b = bbox(fp, pcbnew.B_CrtYd if bottom else pcbnew.F_CrtYd)
             pads = [(pd.GetNumber(), TOMM(pd.GetPosition().x), TOMM(pd.GetPosition().y))
                     for pd in fp.Pads()]
-            probes[key] = (b, pads, scratch)
+            # the y range of the pad copper (the body strips of the header)
+            pext = (min(TOMM(pd.GetBoundingBox().GetTop()) for pd in fp.Pads()),
+                    max(TOMM(pd.GetBoundingBox().GetBottom()) for pd in fp.Pads()))
+            probes[key] = (b, pads, scratch, pext)
         return probes[key][:2]
 
     def find_near(p, pl, step=0.1, jit=0.0):
@@ -1364,16 +1418,16 @@ def main():
         if p["owner"] == "U1":
             oside = True
         best = None
-        cands = [(b, ys) for b in ((False,) if ref in TOP_ONLY else (False, True))]
+        cands = [(b, ys, True) for b in ((False,) if ref in TOP_ONLY else (False, True))]
         if ref in TESTPADS and not usb:     # a USB net stays in the USB area (its domain in route_signals.py)
             # a test pad may also lie in the overhang beside the socket pins: on the
             # top side up to the pads of the socket, on the bottom side up to the
             # body strip of the header (docs/pcb.md, "Placement of the support parts")
             lo = CY - ROW
             hi = CY + ROW
-            cands += [(False, (0.6, lo - PIN_PAD / 2 - 0.3)), (True, (0.6, lo - 1.6)),
-                      (False, (hi + PIN_PAD / 2 + 0.3, BH - 0.6)), (True, (hi + 1.6, BH - 0.6))]
-        for bottom, ys in cands:
+            cands += [(False, (0.6, lo - PIN_PAD / 2 - 0.3), False), (True, (0.6, lo - 1.6), False),
+                      (False, (hi + PIN_PAD / 2 + 0.3, BH - 0.6), False), (True, (hi + 1.6, BH - 0.6), False)]
+        for bottom, ys, inner in cands:
             side = "bot" if bottom else "top"
             xlo, xhi = ((EDGE, BOUNDARY[bottom] - GAP) if usb else
                         (BOUNDARY[bottom] + GAP, BW - EDGE))
@@ -1384,6 +1438,12 @@ def main():
                     continue
                 xs = np.arange(math.ceil((xlo - b0[0]) / step), math.floor((xhi - b0[2]) / step) + 1) * step
                 yv = np.arange(math.ceil((ys[0] - b0[1]) / step), math.floor((ys[1] - b0[3]) / step) + 1) * step
+                if bottom and inner:
+                    # the rows next to the body strips of the header (the grid of the
+                    # step would lose up to one step there)
+                    pe = probes[(p["footprint"], rot, bottom)][3]
+                    yv = np.unique(np.concatenate([yv, [HDR_LO - pe[0] + 1e-4, HDR_HI - pe[1] - 1e-4]]))
+                    yv = yv[(yv + b0[1] >= ys[0] - 1e-6) & (yv + b0[3] <= ys[1] + 1e-6)]
                 gx, gy = np.meshgrid(xs, yv)
                 gx, gy = gx.ravel(), gy.ravel()
                 cost = np.zeros(len(gx))
@@ -1410,6 +1470,10 @@ def main():
                     # separated from the box o (the opposite of overlap())
                     ok &= ((gx + b0[2] + SPACE <= o[0] + 1e-6) | (o[2] + SPACE <= gx + b0[0] + 1e-6) |
                            (gy + b0[3] + SPACE <= o[1] + 1e-6) | (o[3] + SPACE <= gy + b0[1] + 1e-6))
+                if bottom and inner:
+                    # no pad inside the body strip of the header, widened (HDR_LO, HDR_HI)
+                    pe = probes[(p["footprint"], rot, bottom)][3]
+                    ok &= (gy + pe[0] >= HDR_LO - 1e-6) & (gy + pe[1] <= HDR_HI + 1e-6)
                 if not ok.any():
                     continue
                 cost[~ok] = 1e9

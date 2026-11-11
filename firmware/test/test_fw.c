@@ -30,6 +30,7 @@
 #include "../src/hal.h"
 #include "../src/safe.h"
 #include "../src/tbyb.h"
+#include "../src/efuse.h"
 #include "../src/tap.h"
 #include "model.h"
 
@@ -272,6 +273,70 @@ static void test_board(void)
     model.flt_pin_low = true;
     CHECK(hal_efuse_fault(), "no fault reported with the pin low");
     model.flt_pin_low = false;
+}
+
+// ------------------------------------------------------------------ the eFuse
+static void test_efuse(void)
+{
+    uint64_t t = 1000000;
+    model.flt_pin_low = false;
+    model.efuse_en = true;      // as if a bad state: init must drive it low
+    efuse_init();
+    CHECK(!model.efuse_en, "eFuse: EN high after efuse_init");
+    CHECK(efuse_status() == 0, "eFuse: status after init is %02x", efuse_status());
+    CHECK(PIN_EFUSE_EN == 12 && EFUSE_REQ_SET != EFUSE_REQ_GET, "eFuse: constants");
+
+    // no command, no enable: also with a fault on the pin
+    model.flt_pin_low = true;
+    CHECK(!efuse_task(t) && !efuse_task(t + 10 * EFUSE_FAULT_US) && !model.efuse_en,
+          "eFuse: on without a command");
+    CHECK(efuse_status() == EFUSE_ST_FAULT, "eFuse: off and fault, status %02x",
+          efuse_status());
+    model.flt_pin_low = false;
+
+    // on
+    uint32_t n = model.efuse_on_count;
+    efuse_set(true);
+    CHECK(model.efuse_en && model.efuse_on_count == n + 1 && efuse_status() == EFUSE_ST_ON,
+          "eFuse: command on");
+
+    // a short fault does not turn it off
+    model.flt_pin_low = true;
+    CHECK(!efuse_task(t), "eFuse: trip at the first sample");
+    CHECK(!efuse_task(t + EFUSE_FAULT_US - 1) && model.efuse_en, "eFuse: trip 1 us early");
+    model.flt_pin_low = false;
+    CHECK(!efuse_task(t + EFUSE_FAULT_US + 5) && model.efuse_en && efuse_status() == EFUSE_ST_ON,
+          "eFuse: glitch turned it off");
+    // and the time starts again
+    t += 10 * EFUSE_FAULT_US;
+    model.flt_pin_low = true;
+    CHECK(!efuse_task(t) && !efuse_task(t + EFUSE_FAULT_US - 1), "eFuse: time did not restart");
+
+    // a fault for EFUSE_FAULT_US turns it off, once
+    CHECK(efuse_task(t + EFUSE_FAULT_US), "eFuse: no trip after EFUSE_FAULT_US");
+    CHECK(!model.efuse_en, "eFuse: EN still high after a trip");
+    CHECK(efuse_status() == (EFUSE_ST_FAULT | EFUSE_ST_TRIPPED), "eFuse: tripped status %02x",
+          efuse_status());
+    CHECK(!efuse_task(t + 5 * EFUSE_FAULT_US), "eFuse: second trip report");
+    model.flt_pin_low = false;
+    CHECK(!efuse_task(t + 6 * EFUSE_FAULT_US) && !model.efuse_en &&
+              efuse_status() == EFUSE_ST_TRIPPED,
+          "eFuse: it turned itself on again after a trip");
+
+    // a command clears the trip; off clears it too
+    efuse_set(true);
+    CHECK(model.efuse_en && efuse_status() == EFUSE_ST_ON, "eFuse: on after a trip");
+    efuse_set(false);
+    CHECK(!model.efuse_en && efuse_status() == 0, "eFuse: off command");
+    efuse_set(true);
+    model.flt_pin_low = true;
+    efuse_task(t + 10 * EFUSE_FAULT_US);
+    efuse_task(t + 11 * EFUSE_FAULT_US);
+    CHECK(efuse_status() & EFUSE_ST_TRIPPED, "eFuse: second trip");
+    efuse_set(false);
+    CHECK(efuse_status() == EFUSE_ST_FAULT, "eFuse: off did not clear the trip");
+    model.flt_pin_low = false;
+    efuse_set(false);
 }
 
 // ------------------------------------------------------------- the safe mode
@@ -613,6 +678,7 @@ int main(void)
     test_djtag();
     test_core_reset();
     test_board();
+    test_efuse();
     test_safe_trigger();
     test_safe_image();
     test_safe_run();

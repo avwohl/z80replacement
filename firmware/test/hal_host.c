@@ -255,6 +255,13 @@ static void falling_edge(void)
 void hal_jtag_init(void) {}
 
 void hal_board_init(void) { model.flt_pullup = true; }
+void hal_efuse_enable(bool on)
+{
+    model.efuse_en = on;
+    if (on)
+        model.efuse_on_count++;
+}
+
 bool hal_efuse_fault(void) { return model.flt_pin_low; }
 bool hal_sw1_down(void) { return model.sw1_down; }
 void hal_delay_us(uint32_t us) { model_advance_ns((uint64_t)us * 1000); }

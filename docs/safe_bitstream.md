@@ -70,7 +70,9 @@ mingw32-make safe
 
 
 - `build/safe-85k.bit` and `build/safe-12k.bit`: the bitstream (yosys,
-  nextpnr-ecp5, `ecppack --compress --usercode 1513304133`)
+  nextpnr-ecp5, `ecppack $(SRAMOPT) --usercode 1513304133`). `SRAMOPT` is
+  `--compress`. The file has no master clock setting and no SPI mode
+  command (see "Load time" in [fpga.md](fpga.md))
 - `build/safe-85k.img` and `build/safe-12k.img`: the image for the
   partition `safe_bitstream`, with the header of `firmware/src/safe.h`
   (`firmware/tools/mk_safe_image.py`)
@@ -78,8 +80,15 @@ mingw32-make safe
 Use the image that fits the FPGA of the module. A bitstream for the 12F does
 not load into an 85F, and the other way round.
 
-Sizes (compressed): 281880 bytes for the 85F and 100774 bytes for the 12F.
+Sizes (compressed, 11 November 2026): 281896 bytes for the 85F and 100795
+bytes for the 12F. The images are 281908 bytes and 100807 bytes.
 The partition has 1 MB (1048576 bytes), with 12 bytes for the header.
+
+The RP2354A loads this bitstream through the JTAG pins only
+(`firmware/src/safe.c`). The options `--freq` and `--spimode` are for a
+load from the flash U17, and the emergency bitstream does not have them.
+`--spimode` adds the command 79 49 to a bitstream, and a JTAG load into
+the SRAM of the FPGA can stop with this command.
 
 ## The pin check
 

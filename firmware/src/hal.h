@@ -35,6 +35,7 @@ void hal_core_reset(void);
 // Board inputs that are not the JTAG pins.  hal_board_init() turns on the
 // internal pull-up of GPIO 13 (EFUSE_FLT_N: the board has no external pull-up).
 void hal_board_init(void);
+void hal_efuse_enable(bool on); // drive EFUSE_EN (GPIO 12): true = high = eFuse on
 bool hal_efuse_fault(void);     // true = the eFuse U22 reports a fault (pin low)
 bool hal_sw1_down(void);        // true = SW1 (BOOTSEL button, QSPI_SS) is pushed
 

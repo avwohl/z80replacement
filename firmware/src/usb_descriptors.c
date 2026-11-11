@@ -16,6 +16,7 @@
 // 2.0 descriptor set follows the TinyUSB example webusb_serial (MIT).
 
 #include <string.h>
+#include "efuse.h"
 #include "tusb.h"
 #include "pico/unique_id.h"
 
@@ -153,6 +154,25 @@ bool tud_vendor_control_xfer_cb(uint8_t rhport, uint8_t stage,
         request->bRequest == VENDOR_REQUEST_MICROSOFT && request->wIndex == 7)
         return tud_control_xfer(rhport, request, (void *)(uintptr_t)desc_ms_os_20,
                                 MS_OS_20_DESC_LEN);
+    // the eFuse of the USB power option (efuse.h)
+    if (request->bmRequestType_bit.type == TUSB_REQ_TYPE_VENDOR) {
+        static uint8_t st;
+        // only the exact request switches the supply: wValue 0 or 1, wIndex 0,
+        // no data stage.  All other forms get a STALL.
+        if (request->bRequest == EFUSE_REQ_SET &&
+            request->bmRequestType_bit.direction == TUSB_DIR_OUT) {
+            if (request->wValue > 1 || request->wIndex != 0 || request->wLength != 0)
+                return false;
+            efuse_set(request->wValue == 1);
+            return tud_control_status(rhport, request);
+        }
+        if (request->bRequest == EFUSE_REQ_GET &&
+            request->bmRequestType_bit.direction == TUSB_DIR_IN &&
+            request->wIndex == 0 && request->wLength >= 1) {
+            st = efuse_status();
+            return tud_control_xfer(rhport, request, &st, 1);
+        }
+    }
     return false;
 }
 

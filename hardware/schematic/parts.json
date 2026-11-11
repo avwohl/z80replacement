@@ -595,7 +595,7 @@
  },
  {
   "ref": "R17",
-  "value": "10k",
+  "value": "470",
   "footprint": "Resistor_SMD:R_0201_0603Metric",
   "sheet": "fpga",
   "lib_id": "Device:R_Small",
@@ -613,7 +613,7 @@
  },
  {
   "ref": "R19",
-  "value": "10k",
+  "value": "470",
   "footprint": "Resistor_SMD:R_0201_0603Metric",
   "sheet": "fpga",
   "lib_id": "Device:R_Small",

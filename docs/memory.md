@@ -235,9 +235,17 @@ inputs and new options.
 
 CAUTION: The selector and the slots must not overlap the bitstream. The
 uncompressed bitstream of this design is 1948588 bytes on the LFE5U-85F and
-603232 bytes on the LFE5U-12F (`ecppack`, 8 November 2026). Thus 400000H
-(4 MB) leaves space. Read the flash back once on the first board, and
+603232 bytes on the LFE5U-12F (`ecppack`, 8 November 2026). The image in
+the flash is compressed (`BITOPT` in `gateware/top/Makefile`): 408529
+bytes on the 85F and 227135 bytes on the 12F. Thus 400000H (4 MB) leaves
+space with a large margin. The load takes 0.09 seconds (see "Load time" in
+[fpga.md](fpga.md)). Read the flash back once on the first board, and
 compare the files, before you trust the `openFPGALoader` commands above.
+
+`BITOPT` is only for the file that goes into the flash
+(`build/top-85k.bit`). For a load into the SRAM of the FPGA through JTAG,
+use `build/sram-85k.bit`, which the Makefile makes with `SRAMOPT`
+([fpga.md](fpga.md), "Load time").
 
 ### Tests of the boot copy
 

@@ -98,7 +98,7 @@
 		(center -1.45 -1.05)
 		(end -1.33 -1.05)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type solid)
 		)
 		(fill yes)

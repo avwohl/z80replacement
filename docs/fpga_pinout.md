@@ -92,15 +92,25 @@ Notes on this split:
 
 `gateware/top/make_lpf.py` holds the pin assignment and writes
 `gateware/top/z80r_mg285.lpf`. With `--check`, the script compares each
-ball with the Lattice pinout file. The script checks these items:
+ball with the Lattice pinout file. The function `check()` checks these
+items:
 
-- the bank
-- the PCLK function of the clock inputs
-- the true ball of each differential pair
-- the bank of each SRAM ball (3 or 6)
-- the configuration function of the flash balls
+- the ball is in the csfBGA285 column of the pinout file
+- no two signals use the same ball
+- the bank of the ball is the bank number in the table `PINS`
+- the ball is a user I/O ball
+- each clock input (`clk` and `clk25`) is on a PCLK ball
+- the ball is not in the table `VREF` (this table is empty since the SRAM
+  replaced the DDR3L)
+- each flash ball has its configuration function: D0/MOSI, D1/MISO, D2,
+  D3 and CSSPIN
 
-The assignment passes the check for the 12F and the 85F.
+The script then prints the user I/O balls that have no signal. The
+function does not check the differential pairs, and it has no special
+check for the SRAM balls.
+
+The assignment passes the check for the 12F and the 85F (11 November
+2026).
 
 The FPGA turns 90° on the board (270° in KiCad):
 
@@ -116,12 +126,20 @@ The FPGA turns 90° on the board (270° in KiCad):
 
 | Bank | Side of the package | Signals |
 |---|---|---|
-| 2 | row A, low y | A0–A7, /IORQ, /WR, /RD, /NMI, /RESET, /BUSREQ, /WAIT, /MREQ, ADIR, /AOE, /SOE, /COE |
-| 7 | row A, high y | A8–A14, D2–D7, /HALT, /INT, DDIR, /DOE |
-| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A15, D0, D1, /M1, /RFSH, /BUSACK |
+| 2 | row A, low y | A0, A2–A6, /IORQ, /WR, /RD, /NMI, /RESET, /BUSREQ, /BUSACK, /WAIT, /MREQ, /M1, /RFSH, /INT, ADIR, /COE |
+| 7 | row A, high y | A9–A15, D0, D1, D2, D4, D5, D7, /HALT, /SOE, DDIR, /DOE |
+| 0 and 1 | row A, middle | CLK on B10 (PCLKT0_0), the 25 MHz clock on A9 (PCLKT1_0), A1, A7, A8, D3, D6, /AOE |
 | 8 | row V, high y | QSPI flash, console UART, /CORE_RESET, two LEDs |
-| 3 | low y | SRAM A1, A2, A4, A6, A7, A10, A11, A13, A15, A16, A17, D1, D4–D7, /CE and /WE |
-| 6 | high y | SRAM A0, A3, A5, A8, A9, A12, A14, A18–A20, D0, D2, D3 and /OE |
+| 3 | low y | SRAM A2, A4, A6, A7, A11, A15, A16, A20, D0–D7, /CE and /WE |
+| 6 | high y | SRAM A0, A1, A3, A5, A8, A9, A10, A12, A13, A14, A17, A18, A19 and /OE |
+
+Correction (11 November 2026): the rows for the banks in the table above come from the corrected
+bank numbers of `make_lpf.py` (`PINS`). The bank numbers in `PINS` were stale after the pin swap, and
+`python make_lpf.py --check <Lattice ECP5U-85 pinout csv>` printed 22 bank errors. The bank numbers
+are now the numbers of the Lattice pinout file, and the check prints no error. The LPF file and the
+schematic did not change: `make_sch.py` does not use the bank number of `PINS`. Before this
+correction the table gave the rows of the first pin swap, and the SRAM rows of the swap of
+10 November 2026.
 
 Banks 3 and 6 (10 November 2026, after the change to the IS61WV20488FBLL-10BLI,
 [sram.md](sram.md)): the pin swap ran again and moved the SRAM signals
@@ -142,10 +160,13 @@ and /SOE. Banks 0 and 1 had A0, A1, D3, /RD, /WR and /AOE next to the
 clocks. The pin swap moves the signals within the pool of balls of the
 banks 0, 1, 2 and 7, thus the table changes with each run.
 
-The assignment uses 100 signal balls. 14 balls stay free for later
-changes. No signal is deeper than the fourth ring of balls. The fourth
-ring has 10 signals. [routing_study.md](routing_study.md) uses these
-numbers.
+The assignment uses 87 signal balls, and the LPF file has 87 `LOCATE`
+lines. 31 user I/O balls stay free for later changes (`make_lpf.py
+--check`, 11 November 2026). No signal is deeper than the fourth ring of
+balls. The fourth ring has 9 signals (`make_lpf.py --rings`). Until
+11 November 2026 this text said "100 signal balls", "14 balls stay free"
+and 10 signals in the fourth ring. Those numbers were stale, and
+[routing_study.md](routing_study.md) still has them.
 
 The SRAM has no fixed function for a ball of the FPGA. Each of the 32 SRAM
 balls can carry each SRAM signal (data, address or control). The

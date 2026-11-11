@@ -246,8 +246,8 @@ supply can need a larger supply.
 
 ## Option: power the Z80 system from USB (R9)
 
-Two solder jumpers make this option. The jumpers are on the bottom side,
-at the USB-C end ([mechanical.md](mechanical.md)):
+Two solder jumpers make this option. JP1 is on the bottom side and JP2
+is on the top side, at the USB-C end ([mechanical.md](mechanical.md)):
 
 | Jumper | Default | When closed |
 |---|---|---|
@@ -260,9 +260,69 @@ ground of the computer then connects to the ground of the Z80 system.
 The reverse current blocking prevents current from the Z80 supply into the
 USB host if both supplies operate at the same time.
 
-A USB-C sink with 5.1 kΩ CC resistors gets the default USB current, 500 mA
-for USB 2.0. A USB-C source can advertise 1.5 A or 3.0 A on the CC line.
-The RP2354A reads the CC voltage with its ADC and turns on the load switch
-only when the source advertises enough current. A small RC2014 system can
+In this section, "R9" is the requirement R9 of [requirements.md](requirements.md).
+The board has no part with this name. The jumpers are JP1 and JP2, and the
+eFuse is U22 (TPS259470A).
+
+### Control of the eFuse by the firmware
+
+The RP2354A drives the enable pin of U22 (EFUSE_EN, GPIO 12). A 100 kΩ
+pull-down on the board holds EFUSE_EN low while the GPIO is an input, which
+is the state after a reset. The enable threshold of the TPS25947 is 1.2 V
+(rising) and 1.09 V (falling). A GPIO high level of 3.3 V turns the eFuse
+on. A low level or the pull-down turns the eFuse off.
+
+The firmware uses this policy ([firmware.md](firmware.md), "eFuse"):
+
+- The eFuse is off at reset, and the firmware drives EFUSE_EN low at the
+  start. The firmware never turns the eFuse on by itself.
+- The host turns the eFuse on and off with a USB command and reads its
+  state, including the level of EFUSE_FLT_N.
+- The firmware accepts the request E0H (on and off) only with `wValue` 0
+  or 1, `wIndex` 0 and no data stage. All other forms of E0H get a STALL
+  and change nothing.
+- An on command while the eFuse is on with no fault changes nothing.
+  EFUSE_EN gets no pulse, so the supply of the Z80 system stays on.
+- The safe mode does not change the state of the eFuse. The safe mode
+  needs power on the Z80 side, and an eFuse that goes off there would
+  remove the power of the FPGA. The fault check also runs during the
+  safe mode, so a fault of 20 ms turns the eFuse off there too.
+- The firmware turns the eFuse off when EFUSE_FLT_N stays low for 20 ms.
+  The TPS259470A is the auto-retry variant. It pulls FLT low during a
+  current limit, on reverse current and on thermal shutdown, and it tries
+  to turn on again after 110 ms. The firmware does not wait for that
+  retry. The eFuse stays off until the host gives a new command.
+
+The firmware does not turn the eFuse on at power-up, because the owner must
+decide. With JP1 closed and a host system that has its own 5 V supply,
+two supplies meet at the Z80 +5V rail. The eFuse blocks the reverse
+current, but the two supplies can still share the load in a way that the
+owner does not want. Turn the eFuse on only when the Z80 system has no
+supply of its own.
+
+The firmware does not yet read the CC voltage. A USB-C sink with 5.1 kΩ
+CC resistors gets the default USB current, 500 mA for USB 2.0. A USB-C
+source can advertise 1.5 A or 3.0 A on the CC line. Today the host user
+must know that the source gives enough current before the user turns the
+eFuse on. The ADC check of CC1 and CC2 (GPIO 26 and 27) is a future
+change. A small RC2014 system can
 operate from 1.5 A. A large system with many boards can need more current
 than USB gives.
+
+### Known limits
+
+- The eFuse stays on when the host suspends the USB port, and when the
+  firmware stops. The firmware has no watchdog.
+- The firmware does not read CC1 and CC2.
+- The USB descriptor declares 500 mA. The current limit of the eFuse is
+  1.5 A. Thus the eFuse does not hold the current to the value that the
+  descriptor declares.
+- A firmware update with try before you buy
+  ([recovery.md](recovery.md), level 1) starts the new image with the
+  eFuse off. When the Z80 side has power only through the eFuse, the FPGA
+  then has no power and gives no IDCODE. The host must send the on
+  command again immediately after the new image starts. The image keeps
+  itself only after a valid IDCODE for 1 s (`TBYB_HOLD_US` in
+  `firmware/src/tbyb.h`), and the boot ROM resets the chip after 16.7 s.
+  Without the on command in time, the boot ROM goes back to the old
+  image.

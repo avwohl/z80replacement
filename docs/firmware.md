@@ -6,7 +6,7 @@ console port, and the debug port for GDB and udb80.
 [usb_power.md](usb_power.md) gives the design, and
 [debugger.md](debugger.md) gives the debug path.
 
-STATUS: BUILT AND TESTED ON THE HOST ONLY. The host test has 175 checks. The firmware compiles for the
+STATUS: BUILT AND TESTED ON THE HOST ONLY. The host test has 213 checks. The firmware compiles for the
 RP2354A, and a host test examines its JTAG logic on a model of the ECP5
 TAP. No board test is done yet.
 
@@ -98,6 +98,10 @@ The test examines these items:
    IDCODE. A command in two parts. No ER1 scan while openFPGALoader uses
    the pins, and the debug port operates again after the idle time.
 6. EFUSE_FLT_N: `hal_board_init()` turns on the pull-up of GPIO 13.
+   The eFuse policy: the eFuse is off at reset. The eFuse does not turn
+   on without a command. A fault shorter than 20 ms does not turn the
+   eFuse off. A fault of 20 ms does, one time. The trip stays until a
+   command clears the trip.
 7. The safe mode. The trigger (SW1 for 5 s, release before the next
    start, the USB command). The check of the image (magic, length, CRC-32).
    The JTAG sequence on the model of the ECP5: erase, wait for busy, load
@@ -190,8 +194,62 @@ bus /RESET. The gateware sees the pulse only while the bus clock runs.
 open-drain fault output of the eFuse U22. The board has no pull-up resistor
 for this signal ([board_pins.md](board_pins.md)), so the function turns on
 the internal pull-up of GPIO 13. `hal_efuse_fault()` returns true when
-the pin is low. GPIO 12 (EFUSE_EN) keeps the 100 kΩ pull-down of the
-board: the firmware does not drive it yet.
+the pin is low. `hal_efuse_enable()` drives GPIO 12 (EFUSE_EN).
+
+## eFuse
+
+`efuse.c` controls the eFuse U22 of the USB power option
+([usb_power.md](usb_power.md)). The policy:
+
+- The eFuse is off at reset. `efuse_init()` drives EFUSE_EN low. Nothing
+  turns the eFuse on by itself. The reason is in
+  [usb_power.md](usb_power.md): with JP1 closed and a host with its own
+  supply, two supplies would meet.
+- Two USB vendor requests (`efuse.h`) control the eFuse. `E0H` is a
+  host-to-device request: `wValue` 1 turns the eFuse on, `wValue` 0 turns
+  the eFuse off. `E1H` is a device-to-host request that returns one byte:
+  bit 0 is the state of EFUSE_EN, bit 1 is the level of EFUSE_FLT_N (1 =
+  low = fault), and bit 2 is "tripped". The requests use interface 0
+  (WinUSB) and `wIndex` 0. `firmware/tools/efuse.py status|on|off` sends
+  them (needs pyusb).
+- The firmware accepts `E0H` only in the exact form: `wValue` 0 or 1,
+  `wIndex` 0 and no data stage (`wLength` 0). All other forms of `E0H` get
+  a STALL, and the state of the eFuse does not change
+  (`tud_vendor_control_xfer_cb` in `usb_descriptors.c`).
+- An on command while the eFuse is on with no fault changes nothing.
+  EFUSE_EN gets no pulse, so the supply of the host stays on.
+- In the other cases, an on command sets EFUSE_EN low for 100 µs first.
+  These cases are an eFuse that is off, and a fault on EFUSE_FLT_N. The
+  TPS259470A clears a latched fault when EN goes below its shutdown
+  threshold.
+- Assume that the eFuse is on and EFUSE_FLT_N stays low for 20 ms
+  (`EFUSE_FAULT_US`). Then the firmware turns the eFuse off and sets
+  "tripped". The firmware also writes a message on the console port. The eFuse stays off until the next command.
+  The TPS259470A (auto-retry variant) retries by itself after 110 ms. The
+  firmware does not wait for the retry.
+- The safe mode does not change the state of the eFuse. The fault check
+  also runs during the safe mode: `usb_yield()` in `main.c` calls
+  `efuse_task()`. Thus a fault of 20 ms turns the eFuse off during the
+  safe mode too. In that case the firmware writes no message on the
+  console port, and bit 2 of `E1H` shows the trip.
+
+Known limits:
+
+- The eFuse stays on when the host suspends the USB port, and when the
+  firmware stops. The firmware has no watchdog and no suspend function
+  for the eFuse.
+- The firmware does not read CC1 and CC2. See
+  [usb_power.md](usb_power.md).
+- The USB descriptor declares 500 mA. The current limit of the eFuse is
+  1.5 A.
+- A firmware update with try before you buy needs care when the Z80 side
+  has power only through the eFuse. The new image starts with the eFuse
+  off, so the FPGA has no power and gives no IDCODE. The host must send
+  the on command again immediately after the new image starts. The image
+  calls `explicit_buy()` only after a valid IDCODE for the hold time of
+  1 s (`TBYB_HOLD_US` in `tbyb.h`, used in `tbyb.c`). The boot ROM resets
+  the chip 16.7 s after the start of the new image. Without the on
+  command in time, the boot ROM goes back to the old image.
 
 `hal_sw1_down()` reads SW1. SW1 is on QSPI_SS, which is the chip select of
 the flash. The function runs from RAM with the interrupts off, and it
@@ -222,7 +280,7 @@ mounted the USB device, and a fresh read gives a valid IDCODE, for 1 s.
   loader ([loader.md](loader.md)) stops the core with the debug unit, and
   does not need `/CORE_RESET`.
 - A board test of the safe mode, of try before you buy, of SW1 and of the
-  eFuse fault input. The host test uses models, so these items have no
+  eFuse control and fault input. The host test uses models, so these items have no
   test on the real chips.
 - A board test of the emergency bitstream (the gateware is done:
   [safe_bitstream.md](safe_bitstream.md)).

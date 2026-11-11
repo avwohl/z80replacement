@@ -188,10 +188,18 @@ The top side is almost full along the length: USB-C, isolators, ECP5 and
 DDR3L (at the time of the study) take 51 mm of the 52.4 mm. Thus the RP2354A and four of the five
 regulators are on the bottom side.
 
-The eFuse U22 for the USB power option (R9) is on the bottom side, in the
-gap at the isolation boundary. The solder jumpers JP1 and JP2 are on the
-bottom side at the USB-C end, between the shell tabs of the receptacle.
-Thus set the jumpers before you put the module in the socket.
+The USB power option is requirement R9 of
+[requirements.md](requirements.md): "R9" here is not a resistor of the
+board. The board parts of this option are the eFuse U22 and the solder
+jumpers JP1 and JP2 ([usb_power.md](usb_power.md)). In the study, U22 is
+on the bottom side, in the gap at the isolation boundary. JP1 and JP2 are
+on the bottom side at the USB-C end, between the shell tabs of the
+receptacle.
+
+The board of 11 November 2026 is different from the study
+([pcb.md](pcb.md)). The RP2354A (U2), U22 and JP2 are on the top side.
+JP1 is on the bottom side. Thus set JP1 before you put the module in the
+socket.
 
 Not placed yet: about 12 regulator capacitors and about 10 RP2354A
 decoupling capacitors, about 36 mm² in total. The bottom side has room
@@ -203,10 +211,14 @@ for them.
   40 pins connect to translators that are on the bottom side. A routing
   study on the real layer stack is necessary before the schematic is
   final.
-- **Height under the board.** The tallest bottom parts are the
-  2.0 mm × 1.6 mm inductors and the translators, about 1.0 mm. The pin shoulder must hold the board
-  at least 1.5 mm above the socket. The body of the chxunda header holds
-  the board 3.0 mm above the socket.
+- **Height under the board.** On the board of 11 November 2026, the
+  tallest bottom parts are the QSOP-16 isolators U3 and U4 (1.75 mm
+  maximum). The next parts are D1 and U6 (SOT-23, 1.45 mm). The body of
+  the chxunda header holds the board 3.0 mm above the socket, which gives
+  about 1.25 mm of clearance. The header body must be 2.0 mm or more.
+  Thus PCBWay must not use a header with a lower body. (Until
+  11 November 2026 this text gave the inductors and the translators,
+  about 1.0 mm, as the tallest bottom parts, and a minimum of 1.5 mm.)
 - **Isolation.** The USB side is the end of the board with the USB-C
   connector, from x = 0 mm to x = 19.7 mm. The socket pins in that area
   belong to the Z80 side and are about 1 mm from the USB-side copper. This

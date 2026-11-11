@@ -29,34 +29,34 @@ PINS = [
     # crossings between the escape of U1 and the pins of the translators
     # (docs/pcb.md).  Each ball of banks 0, 1, 2 and 7 can carry each
     # of these signals, but CLK and CLK25 must stay on their PCLK balls.
-    # bank 2, rows A to D, the low-y corner
+    # the banks 0, 1, 2 and 7 (the bank of each ball is the bank of the Lattice
+    # pinout file; checked by --check)
     ("d[2]",   "C15",   7, "io"), ("a[13]",  "A15",   7, "out"),
-    ("a[8]",   "A11",   7, "out"), ("d[3]",   "B11",   7, "io"),
+    ("a[8]",   "A11",   0, "out"), ("d[3]",   "B11",   0, "io"),
     ("a[10]",  "A13",   7, "out"), ("d[7]",   "B17",   7, "io"),
     ("mreq_n", "C1",   2, "out"), ("doe_n",  "B18",   7, "out"),
-    ("a[11]",  "B12",   7, "out"), ("aoe_n",  "A10",   2, "out"),
+    ("a[11]",  "B12",   7, "out"), ("aoe_n",  "A10",   0, "out"),
     ("coe_n",  "D3",   2, "out"), ("ddir",   "D15",   7, "out"),
     ("d[4]",   "B15",   7, "io"), ("a[14]",  "C12",   7, "out"),
     ("a[12]",  "B13",   7, "out"), ("a[9]",   "A12",   7, "out"),
-    ("d[1]",   "C17",   0, "io"), ("iorq_n", "C2",   2, "out"),
-    ("d[0]",   "A17",   0, "io"), ("d[5]",   "A16",   7, "io"),
-    # bank 7, rows A to D, the high-y corner
+    ("d[1]",   "C17",   7, "io"), ("iorq_n", "C2",   2, "out"),
+    ("d[0]",   "A17",   7, "io"), ("d[5]",   "A16",   7, "io"),
     ("rd_n",   "B2",  2, "out"), ("adir",   "D4",  2, "out"),
     ("a[4]",   "B7",  2, "out"), ("a[3]",   "C7",  2, "out"),
     ("reset_n", "C3",  2, "in"), ("a[2]",   "C6",  2, "out"),
     ("a[5]",   "A6",  2, "out"), ("a[6]",   "A7",  2, "out"),
-    ("int_n",  "B4",  7, "in"), ("rfsh_n", "A4",  0, "out"),
-    ("a[1]",   "C11",  2, "out"), ("a[7]",   "A8",  2, "out"),
-    ("nmi_n",  "C4",  2, "in"), ("m1_n",   "A3",  0, "out"),
-    ("busrq_n", "D1",  2, "in"), ("d[6]",   "C10",  7, "io"),
-    ("busak_n", "A2",  1, "out"),
+    ("int_n",  "B4",  2, "in"), ("rfsh_n", "A4",  2, "out"),
+    ("a[1]",   "C11",  0, "out"), ("a[7]",   "A8",  1, "out"),
+    ("nmi_n",  "C4",  2, "in"), ("m1_n",   "A3",  2, "out"),
+    ("busrq_n", "D1",  2, "in"), ("d[6]",   "C10",  0, "io"),
+    ("busak_n", "A2",  2, "out"),
     # banks 0 and 1, the middle of row A, and the 25 MHz oscillator
     ("halt_n", "C16",   7, "out"),
     ("clk25",  "A9",   1, "clk"),  # PCLKT1_0, from X1
     ("wr_n",   "D2",  2, "out"), ("a[0]",   "B6",  2, "out"),
     ("clk",    "B10",  0, "clk"),  # PCLKT0_0, from the CLK buffer U16
-    ("wait_n", "B1",  2, "in"), ("soe_n",  "D13",  2, "out"),
-    ("a[15]",  "C13",  0, "out"),
+    ("wait_n", "B1",  2, "in"), ("soe_n",  "D13",  7, "out"),
+    ("a[15]",  "C13",  7, "out"),
     # --- bank 8: the configuration flash, and slow signals ---------------
     ("flash_d[0]", "U18", 8, "flash"), ("flash_d[1]", "T18", 8, "flash"),
     ("flash_d[2]", "R18", 8, "flash"), ("flash_d[3]", "N18", 8, "flash"),
@@ -73,23 +73,22 @@ PINS = [
     # The balls of the DDR3L exits that had no hop are free now.  Each
     # address ball can carry each address bit and each data ball each
     # data bit: the order comes from hardware/pcb/pin_swap.py.
-    # bank 3, columns 1 to 4 (low y)
-    ("sram_d[0]", "H2", 6, "io"), ("sram_d[1]", "J3", 3, "io"),
-    ("sram_d[2]", "F3", 6, "io"), ("sram_d[3]", "K1", 6, "io"),
+    # the banks 3 and 6 (the pin swap mixed them)
+    ("sram_d[0]", "H2", 3, "io"), ("sram_d[1]", "J3", 3, "io"),
+    ("sram_d[2]", "F3", 3, "io"), ("sram_d[3]", "K1", 3, "io"),
     ("sram_d[4]", "M2", 3, "io"), ("sram_d[5]", "M1", 3, "io"),
     ("sram_d[6]", "N1", 3, "io"), ("sram_d[7]", "F2", 3, "io"),
-    ("sram_a[0]", "L15", 6, "out"), ("sram_a[1]", "F15", 3, "out"),
+    ("sram_a[0]", "L15", 6, "out"), ("sram_a[1]", "F15", 6, "out"),
     ("sram_a[2]", "L3", 3, "out"), ("sram_a[3]", "K15", 6, "out"),
     ("sram_a[4]", "G4", 3, "out"), ("sram_a[5]", "K16", 6, "out"),
     ("sram_a[6]", "H3", 3, "out"), ("sram_a[7]", "K3", 3, "out"),
     ("sram_a[8]", "G16", 6, "out"), ("sram_a[9]", "C18", 6, "out"),
-    # bank 6, columns 15 to 18 (high y)
-    ("sram_a[10]", "M16", 3, "out"), ("sram_a[11]", "H1", 3, "out"),
-    ("sram_a[12]", "G15", 6, "out"), ("sram_a[13]", "L16", 3, "out"),
+    ("sram_a[10]", "M16", 6, "out"), ("sram_a[11]", "H1", 3, "out"),
+    ("sram_a[12]", "G15", 6, "out"), ("sram_a[13]", "L16", 6, "out"),
     ("sram_a[14]", "F16", 6, "out"), ("sram_a[15]", "N2", 3, "out"),
-    ("sram_a[16]", "M3", 3, "out"), ("sram_a[17]", "K17", 3, "out"),
+    ("sram_a[16]", "M3", 3, "out"), ("sram_a[17]", "K17", 6, "out"),
     ("sram_a[18]", "D18", 6, "out"), ("sram_a[19]", "D17", 6, "out"),
-    ("sram_a[20]", "G1", 6, "out"), ("sram_ce_n", "N3", 3, "out"),
+    ("sram_a[20]", "G1", 3, "out"), ("sram_ce_n", "N3", 3, "out"),
     ("sram_oe_n", "M17", 6, "out"), ("sram_we_n", "G3", 3, "out"),
 ]
 

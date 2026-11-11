@@ -265,6 +265,11 @@ Quote of 10 November 2026, from the assembly part of the PCBWay
   parts per board
 - X-ray test of 5 boards
 
+The number of unique parts in the quote is stale. On 11 November 2026 the
+BOM (`hardware/pcb/fab/z80r-bom.csv`) has 51 lines, and a third board
+round can change the BOM again. Before the order, count the lines of the
+BOM again and put that number in the PCBWay form.
+
 | Quantity | Total | Per board |
 |---|---|---|
 | 5 | $141.75 | $28.35 |

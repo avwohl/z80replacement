@@ -10,6 +10,7 @@
 #include "board.h"
 #include "console.h"
 #include "djtag.h"
+#include "efuse.h"
 #include "er1.h"
 #include "hal.h"
 #include "safe.h"
@@ -125,6 +126,7 @@ void tud_cdc_send_break_cb(uint8_t itf, uint16_t duration_ms)
 static void usb_yield(void)
 {
     tud_task();
+    efuse_task(hal_time_us());      // the fault check also runs in the safe mode
 }
 
 static void safe_mode(void)
@@ -157,6 +159,7 @@ int main(void)
     gpio_set_dir(PIN_CORE_RESET, GPIO_OUT);
 
     hal_board_init();       // the pull-up of EFUSE_FLT_N (GPIO 13)
+    efuse_init();           // EFUSE_EN low: the USB power option is off
     hal_jtag_init();
     console_init();
     djtag_init(djtag_out, djtag_boot);
@@ -176,6 +179,9 @@ int main(void)
         er1_task();
 
         uint64_t now = hal_time_us();
+        if (efuse_task(now))
+            console_message("\r\n[z80replacement: the eFuse reported a fault "
+                            "and is off]\r\n");
         // SW1 is read every 10 ms: the read stops the flash for a moment.
         if (now >= next_sw1 || safe_request) {
             next_sw1 = now + 10000;

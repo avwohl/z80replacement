@@ -27,6 +27,7 @@ add_executable(z80r_usb
     src/er1.c
     src/safe.c
     src/tbyb.c
+    src/efuse.c
     src/console.c
     src/usb_descriptors.c
 )

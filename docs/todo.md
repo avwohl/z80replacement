@@ -205,6 +205,8 @@ the result.
      1.16:1, and the ring is 0.06 mm. The HDI page of PCBWay gives about
      0.75:1. The order remark lets PCBWay change the materials, thus the
      remark must keep the thickness of these two layers.
+     Since the second round of 11 November 2026 the board has 540 of
+     these vias (270 + 270). The question to PCBWay is the same.
    - 18 through vias (0.15 mm hole) are in SMD pads. Eight of these pads
      are pads of 0201 parts (C79, R3, R4, R37, R40, R43, R44, R46). The
      order remarks ask for a fill only in the laser vias, and PCBWay
@@ -214,6 +216,8 @@ the result.
      Fixed (11 November 2026): the board has 52 through vias. 5 are in
      pads, all in large pads (D1, TP3, TP4, X2). Remark 4 of
      [pcb.md](pcb.md), "Order remarks for PCBWay", gives them.
+     Since the second round of 11 November 2026, 6 of the 52 through
+     vias are in pads (D1 pad 1 and pad 3, TP2, TP3, TP4, X2 pad 3).
    - L4 (the inductor of the RP2354A core regulator) has a polarity dot,
      but the board, the BOM and the order remarks did not give its
      direction. The RP2350 data sheet asks for a correct direction. The
@@ -234,20 +238,46 @@ the result.
    - The inductor L4 and the output capacitor of the RP2354A core
      regulator are on the side opposite to U2, about 7 mm from the pins.
      The RP2350 data sheet asks for a short loop on the same side.
+     Not done (11 November 2026, second round): two placement tests
+     with shorter limits found no nearer place. L4 is 3.90 mm from U2
+     pin 48, and C62 to C64 are 5.17 mm to 7.20 mm from the pin.
+     [pcb.md](pcb.md#second-round-of-11-november-2026) gives the two
+     tests. Measure the ripple of the core supply on the first boards.
    - The pin diameters of the header P1 (0.50 mm and 0.60 mm) come from
      no data sheet that a reviewer could read. Measure a sample header.
    - The board has no fiducial marks, and the order remarks do not ask
      for panel rails.
    - The resistors and the capacitors have a specification and no part
      number in the BOM.
+     Fixed (11 November 2026, second round): the `PASSIVE` table of
+     `make_fab.py` gives a manufacturer part number for each resistor
+     and capacitor line. Each of the 51 BOM lines has a part number,
+     but not the line of the two LEDs, which has an example part. The
+     BOM note lets PCBWay use an equivalent part. The two Nexperia part
+     numbers have the reel codes (,118 and ,125).
+     [pcb.md](pcb.md#part-numbers-of-the-passive-parts) gives the list
+     and how each number was checked.
    - The pull-ups of the translator /OE nets go to +3V3. Thus the
      translators can be on for a short time while +3V3 rises.
    - The firmware does not set EFUSE_EN. Thus USB cannot supply the host
      (JP1) with the firmware of today. A firmware change corrects this.
+     Fixed (11 November 2026, second round): `firmware/src/efuse.c`. The
+     eFuse is off at reset. The host sets the eFuse on or off with the
+     USB vendor request E0H and reads the state with E1H. The tool is
+     `firmware/tools/efuse.py` (`status`, `on`, `off`). The firmware
+     sets the eFuse off when EFUSE_FLT_N is low for 20 ms. The 213 host
+     tests pass. Not tested on hardware. See [firmware.md](firmware.md)
+     and [usb_power.md](usb_power.md).
    - The flash pins /WP and /HOLD have no pull-up resistors.
+     Not necessary (11 November 2026, second round): the W25Q128JVPIQ
+     has the QE bit set to 1, and the bit cannot change. Thus pins 3 and
+     7 are IO2 and IO3, not /WP and /HOLD. The FPGA loads with one data
+     line. The BOM line of U17 has the note "Use the -IQ type only".
    - `make_lpf.py --check` gives bank errors for some SRAM balls: the
      bank column of the table is old after the pin swap. All banks are
      at 3.3 V, thus the errors have no effect on the board.
+     Fixed (11 November 2026, second round): `make_lpf.py` has the
+     correct bank numbers. See [fpga_pinout.md](fpga_pinout.md).
 
    The review found these items correct: all 40 socket pins, all pads and
    directions of the six translators, the other balls of U1 (supply,
@@ -279,14 +309,60 @@ the result.
    - The pads of R34, R25, R9 and R11 and one pad of JP2 are 0.03 mm to
      0.17 mm under the edge of the header body, if the body is 2.54 mm
      wide. Measure a sample header.
+     Fixed (11 November 2026, second round): the placement program keeps
+     the pads of the bottom parts out of a strip that is 0.2 mm wider than
+     the body (y 3.58 to 6.52 mm and y 18.82 to 21.76 mm). JP2 is on the
+     top side, 0.2 mm farther in. The smallest distance from a pad of a
+     bottom part (not a translator) to the strip of 2.54 mm is 0.295 mm,
+     so each is 0.095 mm outside the widened strip. The six translators
+     did not move: their pads are 0.145 mm (U11, U12, U14) and 0.155 mm
+     (U10, U13, U15) from the strip of 2.54 mm, that is 0.055 mm and
+     0.045 mm inside the widened strip. A board with the translators 0.1 mm
+     farther in did not route (20 router variants left SRAM_A20 open).
+     JP2 pad 2 is 0.30 mm from the pad of socket pin 40. Measure a sample
+     header on the first boards. See
+     [pcb.md](pcb.md#second-round-of-11-november-2026).
    - +5V goes from socket pin 11 to the two buck converters on 0.2 mm
      tracks of 18 um copper, with no plane. The +1V1 tracks from L2 to
      the VCC balls of U1 have about 90 milliohm.
+     Fixed (11 November 2026): `power_route.py` has 0.4 mm for +5V, VBUS
+     and +5V_EFUSE (were 0.2, 0.3 and 0.2 mm) and 0.5 mm for +1V1 (was
+     0.25 mm). The track from socket pin 11 to the pads of the two buck
+     converters is 19 mm to 22 mm long: 79 to 103 milliohm at 0.2 mm
+     before, 38 to 42 milliohm at 0.4 mm now (0.96 milliohm per square at
+     20 C). The +1V1 track from L2 to the four balls that the track graph
+     reaches is 9 mm to 14 mm long: 26 to 38 milliohm at 0.25 mm before,
+     14 to 20 milliohm at 0.5 mm now.
    - CFG0 and CFG2 have 10 kilohm pull-down resistors, and FLASH_CLK has
      no pull-up. The Lattice guide asks for lower values.
+     Fixed (11 November 2026): R17 (CFG0) and R19 (CFG2) are 470 ohm. The
+     worst case of the pull-up current of the pin is 150 uA. With 10 kilohm
+     the pin has 1.5 V, which is above VIL (0.8 V), and with 470 ohm it
+     has 0.07 V. The guide (FPGA-TN-02039, 4.6.1) asks for less than 500
+     ohm. Not done: the 1 kilohm pull-up on FLASH_CLK (a new part that the
+     guide recommends, but that the configuration does not need), and the
+     optional values of R18, R20, R21 and R27 (4.7 kilohm).
+     The pull-up on FLASH_CLK stays open. The owner must decide. The
+     new part is a 0201 resistor of 1 kilohm at ball U16 of U1, and it
+     needs a new placement run and a new routing run. The OrangeCrab
+     has 1.5 kilohm and the ULX3S has 1.1 kilohm there. The ECP5 has an
+     internal weak pull-up on the pin.
+     In work (11 November 2026): FLASH_CLK has no pull-up yet. A third
+     board round tries to add R47 (1 kilohm) as the pull-up. The result
+     is not known yet.
    - No bitstream setting gives a fast SPI clock. With the default clock
      the 85F loads in 6 to 8 seconds. Set the clock and the compression
      in `ecppack`.
+     Fixed (11 November 2026, second round): `gateware/top/Makefile` has
+     `BITOPT = --compress --freq 38.8 --spimode fast-read`. The 85F
+     image is 408529 bytes (1948588 bytes without compression). The
+     calculated load time is 0.084 s (6.5 s before). The time is not
+     measured: there is no board. See [fpga.md](fpga.md).
+     Corrected (11 November 2026, verification): `BITOPT` is only for
+     the file that goes into the flash U17. The emergency bitstream and
+     `build/sram-85k.bit` (a JTAG load into the SRAM of the FPGA) use
+     `SRAMOPT = --compress`. The time of 0.084 s is the data transfer
+     only.
    - The 12 MHz oscillator X2 (SiT8008) had no confirmed stock.
    - 130 tracks of 0.089 mm are outside the BGA areas, and the order
      remark gives 0.089 mm for the BGA areas. The form text gives
@@ -296,9 +372,70 @@ the result.
      0.089 mm tracks.
    - Z_A10, Z_A9 and Z_A12 go 11 mm to 14 mm along the gap between the
      GND and GND_USB planes.
+     Not done (11 November 2026, second round): a test that moved the
+     edge of the GND plane to 0.3 mm from the USB plane was prepared, but
+     the board of the test was not routed.
    - Some through vias have the hole 0.03 mm to 0.08 mm from a small pad
      of the same net (for example Z_MREQ_N at U13 pad 9).
+     Fixed (11 November 2026): `V4_PAD_KEEP` in `route_signals.py` is
+     0.2 mm (was 0.1 mm). On the final board no through-via hole is less
+     than 0.1 mm from a small pad. 6 through vias have the centre in a
+     pad, all in pads of 0.8 mm or more (D1, X2 and the test pads TP2 to
+     TP4).
    - The module has no mark for pin 1 of the socket on the silkscreen.
+     Fixed (11 November 2026): the top silkscreen has a filled triangle
+     west of the square pad of pin 1. All silkscreen lines are at least
+     0.15 mm wide (were 0.10 mm and 0.12 mm on some footprints). There is
+     no place for a notch at the J1 end.
+
+   Verification of the second round (11 November 2026). An independent
+   review of 8 areas found no blocker.
+
+   One major problem, corrected:
+   - The emergency bitstream had the SPI mode command (79 49) of
+     `--spimode`. A JTAG load into the SRAM of the FPGA can stop with
+     this command. Now the emergency bitstream uses `SRAMOPT`
+     ([fpga.md](fpga.md), "Load time").
+
+   Minor problems, corrected:
+   - The firmware accepts the eFuse request E0H only in the exact form
+     (`wValue` 0 or 1, `wIndex` 0, no data stage).
+   - An on command while the eFuse is on gives no pulse on EFUSE_EN.
+   - The fault check of the eFuse also runs in the safe mode
+     ([firmware.md](firmware.md), "eFuse").
+   - The BOM: the part number of the LEDs, RP2354A0A4 (SC1511-A4) for
+     U2, a note for U4, and the text "25V" in the line of the 6.8 pF
+     capacitors.
+
+   Found, and in work in a third board round (the result is not known
+   yet):
+   - The switch nodes SW_3V3 and SW_1V1 go on inner layers through
+     4 microvias.
+   - C26, C46 and C78 are far from their pins.
+   - The via of JP2 pad 2 is at the edge of the GND plane.
+   - +1V1 goes through one buried via.
+   - FLASH_CLK has no pull-up. The round tries to add R47 (1 kilohm).
+
+   Open for the owner:
+   - The X-ray quantity. The form text says all boards, and the form
+     setting says 5 boards.
+   - A reader can understand the remark "Fill each V1 in a pad" as
+     "only the vias that are fully in a pad". 15 V1 vias are half on a
+     pad. Better
+     text: "Fill all V1 laser vias with copper and cap them".
+   - 3 open through vias are in pads that have solder paste: D1 pad 1,
+     D1 pad 3 and X2 pad 3.
+   - The pads of the translators are 0.145 mm from the strip of the
+     header body. Push each header strip outward before you solder the
+     header, and measure a sample header.
+   - The searches found no distributor stock of the Si8642EA-B-IU (U4).
+     The Si8642EB-B-IU is the same part with a rating of 2.5 kV. Confirm
+     this before you use the Si8642EB-B-IU.
+   - The CL03B103KQ3NNNC (10 nF, 6.3 V) has long lead times. The 10 V
+     type CL03B103KP3NNNC is in stock at LCSC, and the BOM note permits
+     this part.
+   - The number of unique parts in the PCBWay form. Count the lines of
+     the BOM again before the order ([cost.md](cost.md), "Assembly").
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the
@@ -388,7 +525,8 @@ These items do not stop the order of the boards:
   mode and an A/B update on the real board. The emergency
   bitstream is done (10 November 2026, [safe_bitstream.md](safe_bitstream.md)):
   `make safe` in `gateware/top` makes the images for the 85F (281892
-  bytes) and the 12F, and a check of the routed pads makes sure that
+  bytes) and the 12F. Since 11 November 2026 the bitstream of the 85F
+  is 281896 bytes. Also, a check of the routed pads makes sure that
   the bus pins float or stay high. Still to do: the tests on the real
   board.
 - Gateware: the bus clock is 16.7 MHz. The target is 20 MHz. After the

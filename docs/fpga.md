@@ -104,3 +104,67 @@ part with 32 KB of ROM and 64 KB of RAM in block RAM.
    distributors and from the PCBWay parts service.
 4. Build the z80fpga core with the bus interface for the LFE5U-12F at
    speed grade 6. Read the utilization and the timing report.
+
+## Load time
+
+The ECP5 reads its bitstream from the configuration flash U17 with the
+master clock (MCLK). `ecppack` writes the MCLK frequency and the read
+command in the bitstream. The default is 2.4 MHz and no compression. The
+load time is the number of bits divided by the MCLK frequency. The Z80
+host bus has no CPU during this time.
+
+Fixed (11 November 2026): `gateware/top/Makefile` has two sets of
+`ecppack` options.
+
+- `BITOPT` is `--compress --freq 38.8 --spimode fast-read`. `BITOPT` is
+  only for the file that goes into the flash U17 (`build/top-85k.bit`).
+- `SRAMOPT` is `--compress`. `SRAMOPT` is for the emergency bitstream of
+  the safe mode (`build/safe-*.bit`) and for `build/sram-85k.bit`.
+  `build/sram-85k.bit` is the same design for a load into the SRAM of the
+  FPGA through JTAG (openFPGALoader).
+
+`mingw32-make bit-85k` makes `build/top-85k.bit` and `build/sram-85k.bit`.
+`mingw32-make bit-12k` makes the two files for the 12F. Override `BITOPT`
+or `SRAMOPT` on the command line to change the settings.
+
+The reason for the two sets: `--spimode` adds the command 79 49 to the
+bitstream. The ecpdap README and `ecppack.cpp` of Project Trellis say that
+a JTAG load into the SRAM of the FPGA can stop with this command. Until
+the verification of 11 November 2026, the emergency bitstream had this
+command ([todo.md](todo.md), item 5).
+
+Load time of the 85F image of 8 November 2026 (old build, new options):
+
+- default (no compression, 2.4 MHz): 1948588 bytes, 6.50 seconds
+- `--compress` only, 2.4 MHz: 408525 bytes, 1.36 seconds
+- `--compress --freq 38.8 --spimode fast-read`: 408529 bytes, 0.084 seconds
+
+The 12F image is 227135 bytes compressed, 0.047 seconds at 38.8 MHz. The
+tolerance of the MCLK is 15 to 20 percent, so a slow clock gives about
+1.2 times these times.
+
+Each time is the data transfer only: bits divided
+by frequency. The power-on time and the initialization time of the ECP5
+come before the data transfer, and they are not in these numbers. The
+times are not measured: nobody has built the board.
+
+Reasons for the settings:
+
+- `--freq 38.8` is the highest value of `ecppack` under 50 MHz. The
+  W25Q128JV accepts 50 MHz for the read command 03H at 3.3 V. For 0BH
+  it accepts 133 MHz. The next value, 62.0 MHz, is too close to the limit with the
+  MCLK tolerance. FLASH_CLK is a track of about 13 mm with no series
+  resistor. The track is short for a clock of 39 MHz. FLASH_CLK has no
+  pull-up resistor yet. A third board round tries to add R47 (1 kilohm)
+  as the pull-up ([todo.md](todo.md), item 5).
+- `--spimode fast-read` makes the ECP5 use the command 0BH with one data
+  line. The dual and quad modes need more flash balls as data lines and
+  the QE bit, and they save little at 38.8 MHz.
+- `--compress` makes the file 4.8 times smaller. The load through JTAG
+  accepts a compressed file: `firmware/src/djtag.c` sends the bits of the
+  file from openFPGALoader unchanged, and the ECP5 decompresses them.
+  For a load into the SRAM of the FPGA through JTAG, use
+  `build/sram-85k.bit`, which has no SPI mode command. For a write of the
+  flash U17, use `build/top-85k.bit`.
+- Check on the first board: the time from power-up to DONE, and a read of
+  the flash with the same clock.

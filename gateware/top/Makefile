@@ -103,8 +103,47 @@ timing: $(foreach g,$(GROUPS),build/time-$(g).json) $(LPF)
 	    >> build/timing.txt; \
 	done; done; cat build/timing.txt
 
-# The emergency bitstream of the safe mode (z80r_safe.sv).  ecppack
-# --compress gives the size that fits in the 1 MB partition.  --usercode
+# The ecppack options of every image that goes in the configuration flash
+# or in the partition safe_bitstream.  Override BITOPT on the command line to
+# change them (BITOPT= gives the defaults of ecppack: no compression, 2.4 MHz).
+#   --compress           the 85F bitstream goes from 1948588 to about 410000
+#                        bytes, and the 1 MB partition needs this.
+#   --freq 38.8          the master clock (MCLK) of the ECP5 when it reads the
+#                        flash U17.  The default is 2.4 MHz.  38.8 MHz is the
+#                        value of ecppack under 50 MHz, the limit of the
+#                        W25Q128JV for the read commands at 3.3 V.  The MCLK
+#                        has a wide tolerance, so do not use 62.0 MHz.
+#   --spimode fast-read  the read command 0BH with 8 dummy clocks, one data
+#                        line.  The flash U17 accepts 0BH up to 133 MHz.
+#                        dual-spi and qspi need the QE bit and the /WP and
+#                        /HOLD balls as data lines.  At 38.8 MHz they save
+#                        little, and the one-line mode has the least risk.
+# BITOPT is for the file that goes into the flash U17 only.  --spimode adds
+# the command 79 49 to the bitstream.  A load into the SRAM of the FPGA through
+# JTAG with this command can stop (ecpdap README, ecppack.cpp of Project
+# Trellis).  Thus the emergency bitstream and build/sram-%.bit use SRAMOPT.
+BITOPT ?= --compress --freq 38.8 --spimode fast-read
+SRAMOPT ?= --compress
+
+# The production image: place and route of z80r_top with the settings of
+# OVL_MAP, OVL_RO, OVL_KB, BOOT and MEM2 (above), then ecppack.  Example:
+#   mingw32-make bit-85k MEM2=1
+# The file is build/top-85k.bit.  Use BITOPT= for an uncompressed image.
+build/top-%.config: $(TOP) $(LPF)
+	nextpnr-ecp5 --$* --package $(PACKAGE) --speed $(SPEED) 	  --json $(TOP) --lpf $(LPF) --seed 1 $(PNR) --timing-allow-fail 	  --textcfg $@ -l build/nextpnr-top-$*.log >/dev/null 2>&1
+build/top-%.bit: build/top-%.config
+	ecppack $(BITOPT) --input $< --bit $@
+	@ls -l $@ | awk '{print $$5, $$9}'
+# the same design for a load into the SRAM of the FPGA through JTAG
+build/sram-%.bit: build/top-%.config
+	ecppack $(SRAMOPT) --input $< --bit $@
+	@ls -l $@ | awk '{print $$5, $$9}'
+bit-85k: build/top-85k.bit build/sram-85k.bit
+bit-12k: build/top-12k.bit build/sram-12k.bit
+
+# The emergency bitstream of the safe mode (z80r_safe.sv).  The RP2354A loads
+# it through JTAG, thus SRAMOPT: the compression gives the size that fits in
+# the 1 MB partition, and the file has no SPI mode command.  --usercode
 # writes the identification Z80E (5A383045 hex, 1513304133) into the USERCODE register.
 SAFE_SRC := z80r_safe_core.sv z80r_safe.sv
 build/safe.json: $(SAFE_SRC)
@@ -117,7 +156,7 @@ build/safe-%.config: build/safe.json $(LPF)
 	$(PYTHON) -I check_safe_pins.py build/safe-$*.pnr.json
 
 build/safe-%.bit: build/safe-%.config
-	ecppack --compress --usercode 1513304133 --input $< --bit $@
+	ecppack $(SRAMOPT) --usercode 1513304133 --input $< --bit $@
 
 build/safe-%.img: build/safe-%.bit ../../firmware/tools/mk_safe_image.py
 	$(PYTHON) -I ../../firmware/tools/mk_safe_image.py $< $@
@@ -139,5 +178,5 @@ test: build/tb_safe.vvp
 clean:
 	rm -rf build $(MEMS)
 
-.PRECIOUS: build/safe-%.config build/safe-%.bit
-.PHONY: all lpf report timing clean check-z80fpga safe test
+.PRECIOUS: build/safe-%.config build/safe-%.bit build/top-%.config
+.PHONY: all lpf report timing clean check-z80fpga safe test bit-85k bit-12k

@@ -26,6 +26,8 @@ typedef struct {
     // board inputs
     bool flt_pullup;        // hal_board_init() turned on the pull-up of GPIO 13
     bool flt_pin_low;       // the eFuse pulls EFUSE_FLT_N low
+    bool efuse_en;          // GPIO 12 (EFUSE_EN) is high
+    uint32_t efuse_on_count;    // hal_efuse_enable(true) calls
     bool sw1_down;
     // the configuration of the FPGA (safe mode)
     bool bus_on;            // the configuration drives the bus outputs

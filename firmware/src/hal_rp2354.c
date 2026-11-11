@@ -78,6 +78,15 @@ void hal_board_init(void)
     gpio_pull_up(PIN_EFUSE_FLT_N);
 }
 
+void hal_efuse_enable(bool on)
+{
+    // After a reset GPIO 12 is an input and the 100 kOhm pull-down of the
+    // board holds EN low.  The pad drives the pin only after the first call.
+    gpio_init(PIN_EFUSE_EN);
+    gpio_put(PIN_EFUSE_EN, on);
+    gpio_set_dir(PIN_EFUSE_EN, GPIO_OUT);
+}
+
 bool hal_efuse_fault(void)
 {
     return !gpio_get(PIN_EFUSE_FLT_N);
