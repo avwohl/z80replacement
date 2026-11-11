@@ -755,6 +755,52 @@ def save(board, path):
             f.write(text)
 
 
+VERSION = "V0"         # the board version on the silkscreen; change it for each new order
+REPO_URL = "github.com/avwohl/z80replacement"
+TEXT_H = 1.0           # mm: silkscreen text height (PCBWay: 0.8 mm minimum, 1.0 mm advised)
+TEXT_W = 0.16          # mm: silkscreen line width (PCBWay: 0.153 mm minimum)
+# The two free strips of the top side, outside the socket pin rows (the
+# rows are at y 5.05 and 20.29): y 0.5 to 3.4 and y 21.4 to 24.4, x 0.5 to
+# 51.9.  Each line: (text, x, y of the text centre line, justification).
+BOARD_TEXT = [
+    (REPO_URL, 1.0, 1.95, "left"),
+    ("Z80R " + VERSION, 51.4, 1.95, "right"),
+    ("CERN-OHL-S-2.0", 1.0, 22.9, "left"),
+    ("(C) 2026 Aaron Wohl", 51.4, 22.9, "right"),
+]
+
+
+def board_text(board):
+    """The repository URL, the board version and the licence on the top
+    silkscreen.  The text is not in build/base.json, thus a change of the
+    text does not make the escape, power or signal data old."""
+    al = {"left": pcbnew.GR_TEXT_H_ALIGN_LEFT, "right": pcbnew.GR_TEXT_H_ALIGN_RIGHT}
+    edge = board.GetBoardEdgesBoundingBox()
+    ox, oy = TOMM(edge.GetX()) + 0.05, TOMM(edge.GetY()) + 0.05   # the centre line of Edge.Cuts
+    boxes = []
+    for s, x, y, just in BOARD_TEXT:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(s)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(MM(TEXT_H), MM(TEXT_H)))
+        t.SetTextThickness(MM(TEXT_W))
+        t.SetHorizJustify(al[just])
+        t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        t.SetPosition(pcbnew.VECTOR2I(MM(ox + x), MM(oy + y)))
+        board.Add(t)
+        r = t.GetBoundingBox()
+        boxes.append((s, TOMM(r.GetLeft()) - ox, TOMM(r.GetRight()) - ox,
+                      TOMM(r.GetTop()) - oy, TOMM(r.GetBottom()) - oy))
+    for s, l, r, t, b in boxes:
+        assert 0.5 <= l and r <= 51.9 and (0.5 <= t and b <= 3.4 or 21.4 <= t and b <= 24.4), \
+            "board text %r is outside its free strip: x %.2f-%.2f y %.2f-%.2f" % (s, l, r, t, b)
+    for i, a in enumerate(boxes):
+        for c in boxes[i + 1:]:
+            assert a[2] + 0.5 <= c[1] or c[2] + 0.5 <= a[1] or a[4] <= c[3] or c[4] <= a[3], \
+                "board texts %r and %r overlap" % (a[0], c[0])
+    return boxes
+
+
 ISLAND_MIN = 30.0      # mm2: a piece of the +3V3 fill of L6 below this area is removed
 
 
@@ -1626,6 +1672,8 @@ def main():
         print("make_pcb: supply copper: %d hops, %d tracks, %d V3" % add_power(board, pw))
     else:
         stale += 1
+    for s, l, r, t, b in board_text(board):
+        print("make_pcb: silkscreen text %r: x %.1f-%.1f y %.1f-%.1f" % (s, l, r, t, b))
     fill_zones(board)
     out = os.path.join(HERE, "z80r.kicad_pcb")
     save(board, out)

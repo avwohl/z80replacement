@@ -174,9 +174,17 @@ the result.
    Status (10 November 2026): the SRAM part is selected, and the parts
    total has the IS61 ($113.39 for 5 boards). Only the 8-layer PCB quote
    is still open.
+   Done (10 November 2026): the summary has the 8-layer quote for
+   5 boards: PCB $851.73, assembly $141.75, about $312 a board. The
+   50-board PCB line is still the 6-layer quote.
 7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
    HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
    The owner of the project sends the quote form and the order.
+   Status (10 November 2026): the online quote is done (cost.md). The
+   form settings and the short remarks are in pcb.md, "Order remarks for
+   PCBWay". The top silkscreen now has the URL of the repository, the
+   version "V0" and the licence. Still open: upload the files, the
+   PCBWay review and the order.
 
 ## Z80 control of the extra hardware
 

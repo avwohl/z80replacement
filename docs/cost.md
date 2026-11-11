@@ -14,17 +14,27 @@ again before an order.
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
 | Parts | $113 | $109 | $45 | $44 |
-| PCB, HDI (6-layer quote; the board now has 8 layers) | $98 | $11 | $98 | $11 |
-| Assembly | $23 | $12 | $23 | $12 |
-| **Total per board** | **about $234** | **about $132** | **about $166** | **about $67** |
-| **Total for the order** | **about $1,170** | **about $6,600** | **about $830** | **about $3,350** |
+| PCB, HDI 8 layers (50 boards: 6-layer quote) | $170 | $11 | $170 | $11 |
+| Assembly | $28 | $14.50 | $28 | $14.50 |
+| **Total per board** | **about $312** | **about $135** | **about $244** | **about $70** |
+| **Total for the order** | **about $1,560** | **about $6,725** | **about $1,220** | **about $3,475** |
 
 The parts line of the full version has the IS61WV20488FBLL-10BLI at
 $22.10 (Mouser, 548 in stock, 10 November 2026). For 50 boards Mouser
-gives $19.37, thus the 50-board line is about $3 high. The PCB line is
-still the 6-layer quote. Get an 8-layer HDI quote before the order.
+gives $19.37, thus the 50-board line is about $3 high.
+
+The 5-board PCB and assembly lines are the 8-layer HDI quote of
+10 November 2026 (see [PCB](#pcb) and [Assembly](#assembly)). The
+50-board PCB line is still the 6-layer quote: the 8-layer quote was for
+5 boards only. The 50-board assembly line is the new quote.
 
 History of this summary:
+- Until 10 November 2026, with the 6-layer PCB quote and the old
+  assembly quote: PCB $98 and $11, assembly $23 and $12 a board. Full
+  version about $234 and $132 a board, about $1,170 and $6,600 for the
+  order. Lite version about $166 and $67 a board, about $830 and $3,350
+  for the order. The line under the table said: "The PCB line is still
+  the 6-layer quote. Get an 8-layer HDI quote before the order."
 - Until 10 November 2026: the estimate with the DDR3L. Full version $114
   and $110 for the parts, about $235 and $133 a board, about $1,175 and
   $6,650 for the order.
@@ -180,6 +190,28 @@ again.
 
 ## PCB
 
+Quote of 10 November 2026 from the PCBWay "Advanced PCB" form, for the
+board of the order (the settings are in [pcb.md](pcb.md), "Order
+remarks for PCBWay"):
+
+- HDI (buried and blind vias), IPC 6012 class 2, single pieces
+- 52.4 mm × 25.34 mm, 8 layers, Tg170 FR-4, 1.2 mm thick
+- 3/3 mil track and space, 0.15 mm minimum hole
+- ENIG 2U", 1 oz outer copper, 0.5 oz inner copper
+- custom stack-up, via in pad, via filled with copper
+- build time 11 to 12 days
+
+| Quantity | Total | Per board |
+|---|---|---|
+| 5 | $851.73 | $170.35 |
+
+Shipping: $28.95 (DHL to the USA, 2 to 4 days, 0.52 kg). The form gave an
+order discount of the same value. The form says that the final price comes
+after the PCBWay review. Get the price for 10 and 50 boards with the same
+form.
+
+### History: the 6-layer quote
+
 Quote from the PCBWay online form (Standard PCB, material "HDI
 (Buried/blind vias)"):
 
@@ -209,6 +241,27 @@ one level of microvias costs more. Order 10 boards in place of 5: they
 cost only $5.68 more.
 
 ## Assembly
+
+Quote of 10 November 2026, from the assembly part of the PCBWay
+"Advanced PCB" form, with the 8-layer board:
+
+- turnkey, single pieces, both sides
+- 49 unique parts, 151 SMD parts, 12 BGA and QFN parts, 2 through-hole
+  parts per board
+- X-ray test of 5 boards
+
+| Quantity | Total | Per board |
+|---|---|---|
+| 5 | $141.75 | $28.35 |
+| 20 | $572.57 | $28.63 |
+| 50 | $724.72 | $14.49 |
+| 200 | $1,096.97 | $5.48 |
+
+This price is for the assembly work only, as in the quote below. The form
+says that the cost of the X-ray test and of the other special options is
+not in the online price.
+
+### History: the first assembly quote
 
 Quote from the PCBWay assembly form:
 

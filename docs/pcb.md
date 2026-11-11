@@ -70,8 +70,9 @@ is necessary only after a change. `check_pcb.py` and `make_fab.py` run
   capacitor voltage rating comes from the highest voltage of its two nets:
   6.3 V up to 3.3 V, 10 V on 5 V, 25 V on VBUS.
 - `z80r-cpl.csv`: the placement file (Designator, Mid X, Mid Y, Layer,
-  Rotation) for the 178 SMD parts. The origin is the lower left corner of
-  the board.
+  Rotation) for the 151 SMD parts: 22 on the top side, 129 on the bottom
+  side. The origin is the lower left corner of the board. (Until
+  10 November 2026 this line said 178 SMD parts. The file had 151.)
 - `gerber/`: the Gerber files of the copper layers, the masks, the paste
   layers, the silkscreen and the outline. The drill files are also there,
   with the same origin.
@@ -520,6 +521,32 @@ request to PCBWay, not the PCBWay specification. PCBWay reviews the files
 and tells you if an item is not possible. The Gerber and drill files are
 in `hardware/pcb/fab/gerber/`.
 
+The PCBWay quote form (Advanced PCB, 10 November 2026) accepts a maximum
+of 600 characters in each special request box. Thus the form gets these
+short versions. Send the full remarks below with the order.
+
+"Other special request" of the PCB (remarks 1 to 7, 9):
+
+```
+HDI 1+1+4+1+1, 1.2 mm, ENIG. Staggered laser vias, none stacked. Stack-up is in z80r-job.gbrjob; your materials are OK if the total is 1.2 mm and the structure is the same. Laser V1 (L1-L2, L8-L7) and V2 (L2-L3, L7-L6): 0.10 mm hole, 0.22 mm land. Fill each V1 in a pad with copper and cap it, all pads on both sides (BGA, 0201, QFN, exposed pads). Buried V3 (L3-L6) and 54 through vias: 0.15 mm hole, 0.36 mm land. Track/space 0.089 mm, hole to copper 0.2 mm. J1: 4 plated slots, 2 NPTH pegs 0.65 mm. Size 52.4 x 25.34 mm (Edge.Cuts centre line). Do not refill zones: use the Gerber fill.
+```
+
+"Detailed information of assembly" (remarks 8 and 11):
+
+```
+Both sides: 22 parts top, 129 bottom. X-ray U1 and U5 (BGA) on all boards. P1 is two 20-pin THT headers, body on the bottom side: solder by hand or in a THT step after SMD. Pin 1 where the silkscreen has no mark (board mm, y down): U1 ball A2 (no A1) 33.35,8.92; U5 A1 41.73,14.54; bottom side U10 31.50,7.97; U11 37.10,17.38; U12 44.80,17.38; U13 46.00,7.97; U14 51.60,17.38; U15 39.20,7.97 (pin 1 at a corner on a short side, dot beside it); U22 13.50,7.30; P1 square pad 2.07,20.29. Ask before you use a substitute part.
+```
+
+The other settings of the form:
+
+- PCB: HDI, IPC 6012 class 2, 8 layers, Tg170 FR-4, 1.2 mm.
+- Limits: 3/3 mil track and space, 0.15 mm hole.
+- Finish and copper: ENIG 2U", 1 oz outer copper, 0.5 oz inner copper.
+- Options: custom stack-up, via in pad, via filled with copper.
+- Assembly: turnkey, both sides, 49 unique parts, 151 SMD parts.
+- Assembly, special parts: 12 BGA and QFN parts, 2 through-hole parts,
+  X-ray of 5 boards.
+
 1. Stack-up and finish. The board file has this stack-up
    (`make_pcb.py`, `_STACK`), and the file `z80r-job.gbrjob` has it too.
    The values are what the project asks for. PCBWay can use its own
@@ -696,6 +723,26 @@ on the silkscreen. (U10 to U15 have a dot beside pin 1, see
 [The DHVQFN24 footprint](#the-dhvqfn24-footprint-10-november-2026).) Remark 11 of "Order remarks for PCBWay" gives their
 pin 1 positions. The DRC check "silkscreen over copper"
 is off: the Gerber plot removes the silkscreen in the solder mask openings.
+
+### The board text
+
+Since 10 November 2026 the top silkscreen has four lines of text
+(`make_pcb.py`, `BOARD_TEXT` and the function `board_text`):
+
+- `github.com/avwohl/z80replacement`, top left
+- `Z80R V0`, top right: the board version (`VERSION`)
+- `CERN-OHL-S-2.0`, bottom left
+- `(C) 2026 Aaron Wohl`, bottom right
+
+The text is 1.0 mm high with a line width of 0.16 mm (PCBWay: 0.8 mm
+and 0.153 mm minimum). The text is in the two free strips of the top
+side, outside the socket pin rows: y 0.5 to 3.4 mm and y 21.4 to
+24.4 mm. `board_text` stops with an error if a line is outside its strip
+or touches another line.
+
+The text is not in `build/base.json`, thus a
+change of the text does not make the escape, power or signal data old.
+Change `VERSION` for each new order of boards.
 
 ## Placement of the support parts (10 November 2026)
 
