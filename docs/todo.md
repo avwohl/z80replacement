@@ -177,6 +177,8 @@ the result.
    Done (10 November 2026): the summary has the 8-layer quote for
    5 boards: PCB $851.73, assembly $141.75, about $312 a board. The
    50-board PCB line is still the 6-layer quote.
+   Done (10 November 2026): the 50-board quote is in: PCB $975.27,
+   assembly $724.72, about $143 a board.
 7. Get the PCBWay quote and order the boards: 52.4 × 25.34 mm, 8 layers,
    HDI 1+1+4+1+1, 1.2 mm thick, with the files in `hardware/pcb/fab/`.
    The owner of the project sends the quote form and the order.

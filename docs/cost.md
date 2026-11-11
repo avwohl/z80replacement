@@ -14,21 +14,26 @@ again before an order.
 | Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
 | Parts | $113 | $109 | $45 | $44 |
-| PCB, HDI 8 layers (50 boards: 6-layer quote) | $170 | $11 | $170 | $11 |
+| PCB, HDI 8 layers | $170 | $19.50 | $170 | $19.50 |
 | Assembly | $28 | $14.50 | $28 | $14.50 |
-| **Total per board** | **about $312** | **about $135** | **about $244** | **about $70** |
-| **Total for the order** | **about $1,560** | **about $6,725** | **about $1,220** | **about $3,475** |
+| **Total per board** | **about $312** | **about $143** | **about $244** | **about $78** |
+| **Total for the order** | **about $1,560** | **about $7,150** | **about $1,220** | **about $3,900** |
 
 The parts line of the full version has the IS61WV20488FBLL-10BLI at
 $22.10 (Mouser, 548 in stock, 10 November 2026). For 50 boards Mouser
 gives $19.37, thus the 50-board line is about $3 high.
 
-The 5-board PCB and assembly lines are the 8-layer HDI quote of
-10 November 2026 (see [PCB](#pcb) and [Assembly](#assembly)). The
-50-board PCB line is still the 6-layer quote: the 8-layer quote was for
-5 boards only. The 50-board assembly line is the new quote.
+The PCB and assembly lines are the 8-layer HDI quote of
+10 November 2026 (see [PCB](#pcb) and [Assembly](#assembly)). The PCB
+line is the bare board. The assembly line is the work only. The parts
+line is the only line with the parts: PCBWay adds the turnkey parts after
+its review.
 
 History of this summary:
+- On 10 November 2026, before the 50-board quote: the 50-board PCB line
+  was the 6-layer quote ($11 a board). Full version about $135 a board,
+  about $6,725 for the order. Lite version about $70 a board, about
+  $3,475 for the order.
 - Until 10 November 2026, with the 6-layer PCB quote and the old
   assembly quote: PCB $98 and $11, assembly $23 and $12 a board. Full
   version about $234 and $132 a board, about $1,170 and $6,600 for the
@@ -46,8 +51,10 @@ History of this summary:
 The largest costs:
 
 1. The FPGA: $69.63 for the LFE5U-85F, $23.02 for the LFE5U-12F.
-2. For 5 boards, the PCB: $488.77 for all 5. The setup cost, not the board
-   area, sets that price. 50 boards cost only $539.90.
+2. For 5 boards, the PCB: $851.73 for all 5. The setup cost, not the board
+   area, sets that price. 50 boards cost only $975.27: each additional
+   board adds about $2.75. (Until 10 November 2026 this item gave the
+   6-layer quote: $488.77 for 5 boards, $539.90 for 50.)
 3. For the full version, the DDR3L was $22.36. The SRAM that replaced the DDR3L
    on 9 November 2026 costs about $8.60 to $13.40 (see the notes on the parts).
 
@@ -204,11 +211,19 @@ remarks for PCBWay"):
 | Quantity | Total | Per board |
 |---|---|---|
 | 5 | $851.73 | $170.35 |
+| 50 | $975.27 | $19.51 |
 
-Shipping: $28.95 (DHL to the USA, 2 to 4 days, 0.52 kg). The form gave an
-order discount of the same value. The form says that the final price comes
-after the PCBWay review. Get the price for 10 and 50 boards with the same
-form.
+Shipping: $28.95 (DHL to the USA, 2 to 4 days; 0.52 kg for 5 boards,
+0.70 kg for 50). The form gave an order discount of the same value. The
+form says that the final price comes after the PCBWay review.
+
+The price is almost the same for 5 and for 50 boards. One board is
+13.3 cm2, thus 50 boards are on one production panel, the same as
+5 boards. The fixed cost of an HDI order is in the engineering, the
+tooling, the laser drill programs, the three laminations and the
+electrical test setup. That cost is the same for 1 or for 50 boards.
+(Until 10 November 2026 the last sentence of the paragraph above the
+table said: "Get the price for 10 and 50 boards with the same form.")
 
 ### History: the 6-layer quote
 
@@ -256,6 +271,8 @@ Quote of 10 November 2026, from the assembly part of the PCBWay
 | 20 | $572.57 | $28.63 |
 | 50 | $724.72 | $14.49 |
 | 200 | $1,096.97 | $5.48 |
+| 500 | $1,477.07 | $2.95 |
+| 1000 | $1,978.90 | $1.98 |
 
 This price is for the assembly work only, as in the quote below. The form
 says that the cost of the X-ray test and of the other special options is
