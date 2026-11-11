@@ -34,7 +34,10 @@ The project has a plan and no hardware yet.
   jumpers let USB power the Z80 system as an option.
 - Tools: KiCad, yosys, nextpnr, Project Trellis, openFPGALoader. No
   vendor tools.
-- Manufacture: PCBWay makes and assembles the boards.
+- Manufacture: PCBWay makes and assembles the boards. PCBWay does not
+  like to enable API keys for customers, thus no script can send the
+  quote form or the order. Use the `/chrome` command of Claude Code:
+  then Claude can do the PCBWay steps in your Chrome browser.
 
 ## Documentation
 
