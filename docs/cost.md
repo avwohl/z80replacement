@@ -213,7 +213,7 @@ remarks for PCBWay"):
 | 5 | $851.73 | $170.35 |
 | 50 | $975.27 | $19.51 |
 
-Shipping: $28.95 (DHL to the USA, 2 to 4 days; 0.52 kg for 5 boards,
+Shipping: $28.95 (DHL to the USA, 2 to 4 days, 0.52 kg for 5 boards,
 0.70 kg for 50). The form gave an order discount of the same value. The
 form says that the final price comes after the PCBWay review.
 
