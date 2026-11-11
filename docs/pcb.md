@@ -543,6 +543,14 @@ The other settings of the form:
 - Limits: 3/3 mil track and space, 0.15 mm hole.
 - Finish and copper: ENIG 2U", 1 oz outer copper, 0.5 oz inner copper.
 - Options: custom stack-up, via in pad, via filled with copper.
+- Layer order: the "Custom stackup" box opens a window for the layer
+  order, from the top side to the bottom side. Use the Gerber names:
+  L1 `z80r-F_Cu.gtl`, L2 to L7 `z80r-In1_Cu.g1` to `z80r-In6_Cu.g6`,
+  L8 `z80r-B_Cu.gbl`.
+- Quantity: the form has two quantity fields, one for the PCB and one
+  for the assembly. Set the same value in the two fields.
+- The cart cannot change the quantity of an item. For a different
+  quantity, make a new quote and remove the old cart item.
 - Assembly: turnkey, both sides, 49 unique parts, 151 SMD parts.
 - Assembly, special parts: 12 BGA and QFN parts, 2 through-hole parts,
   X-ray of 5 boards.
