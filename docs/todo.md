@@ -791,9 +791,9 @@ Load the ROM:
 
    ```
    python3 tools/z80r_romimg.py --map C003 --ro 0003 --kb 16 --slot 0 rom.bin@0000 -o slot0.bin
-   openFPGALoader -c dirtyJtag -f -o 0x500000 slot0.bin
+   openFPGALoader -c dirtyJtag -f --verify -o 0x500000 slot0.bin
    python3 tools/z80r_romimg.py --select 0 -o select.bin
-   openFPGALoader -c dirtyJtag -f -o 0x400000 select.bin
+   openFPGALoader -c dirtyJtag -f --verify -o 0x400000 select.bin
    ```
 
 10. On the first board, read the slot and the selector back from the
