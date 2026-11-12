@@ -148,7 +148,7 @@
 		(at 0 0)
 		(size 2 4)
 		(layers "F.Cu" "F.Paste" "F.Mask")
-		(solder_paste_margin_ratio -0.29)
+		(solder_paste_margin_ratio -0.146)
 	)
 	(fp_poly
 		(pts

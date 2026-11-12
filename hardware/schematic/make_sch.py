@@ -54,7 +54,8 @@ FP_C_HV = "Capacitor_SMD:C_0402_1005Metric"
 FP_C_BIG = "Capacitor_SMD:C_0603_1608Metric"
 # nets of 3.3 V or less: a 10 uF or 22 uF capacitor between two of these is 0402
 LOW_V = {"+3V3", "+1V1", "+2V5", "+3V3_USB", "+1V1_USB", "VREG_AVDD", "GND", "GND_USB"}
-FP_L = "Inductor_SMD:L_Murata_DFE201610P"   # 2016: the Murata DFE201610E and the Abracon AOTA-B201610
+FP_L = "Inductor_SMD:L_Murata_DFE201610P"   # 2016: the Murata DFE201610E (L1, L2)
+FP_L4 = "z80r:L_Abracon_AOTA-B201610S"      # the Abracon AOTA-B201610S (L4): wider pads (make_fp.py)
 FP_LED = "LED_SMD:LED_0402_1005Metric"
 FP_TP = "z80r:TestPoint_Pad_D0.8mm"
 FP_JP = "z80r:SolderJumper-2_P0.9mm_Open_Pad0.6x1.0mm"
@@ -105,8 +106,8 @@ class Model:
                   FP_C_HV if "VBUS" in (a, b) else FP_C)
         self.add(sheet, self.auto("C"), "Device", "C_Small", value, fp, {"1": a, "2": b})
 
-    def l(self, sheet, ref, value, a, b):
-        self.add(sheet, ref, "Device", "L_Small", value, FP_L, {"1": a, "2": b})
+    def l(self, sheet, ref, value, a, b, fp=FP_L):
+        self.add(sheet, ref, "Device", "L_Small", value, fp, {"1": a, "2": b})
 
     def tp(self, sheet, n):
         self.add(sheet, self.auto("TP"), "Connector", "TestPoint", n, FP_TP, {"1": n})
@@ -230,6 +231,10 @@ def build():
           {"1": "FLASH_CS_N", "2": "FLASH_D1", "3": "FLASH_D2", "4": "GND", "5": "FLASH_D0",
            "6": "FLASH_CLK", "7": "FLASH_D3", "8": "+3V3", "9": "GND"}, "128 Mbit QSPI flash")
     m.r("fpga", "10k", "+3V3", "FLASH_CS_N")
+    # a 1k pull-up on the configuration clock MCLK (Lattice FPGA-TN-02039, the ECP5
+    # hardware checklist).  The reference is fixed, so that no other resistor gets a
+    # new number.
+    m.r("fpga", "1k", "+3V3", "FLASH_CLK", ref="R47")
     m.c("fpga", "100nF", "+3V3")
     # the 25 MHz oscillator
     m.add("fpga", "X1", "Oscillator", "SiT8008xx-7x-xxE", "SiT8008BI-72-33E-25.000000",
@@ -330,7 +335,7 @@ def build():
                        "USB_DM": "USB_DM", "~{QSPI_SS}": "QSPI_SS"}.get(name, NC)
     m.add("usb", "U2", "MCU_RaspberryPi", "RP2354A", "RP2354A",
           "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm", rp, "USB microcontroller")
-    m.l("usb", "L4", "3.3uH", "VREG_LX", "+1V1_USB")
+    m.l("usb", "L4", "3.3uH", "VREG_LX", "+1V1_USB", FP_L4)
     m.r("usb", "33", "+3V3_USB", "VREG_AVDD")
     m.c("usb", "4.7uF", "VREG_AVDD", "GND_USB")
     m.c("usb", "4.7uF", "+3V3_USB", "GND_USB")

@@ -35,7 +35,8 @@ import numpy as np
 import pcbnew
 
 import dump_board
-from geom import BALL_HOPS, BH, BW, CY, OVERHANG, PIN_PAD, ROW, USB_YHI, USB_YLO
+from geom import (BALL_HOPS, BH, BW, CY, JP2_NOTCH, JP2_X, OVERHANG, PIN_PAD, ROW, USB_YHI,
+                  USB_YLO)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCH = os.path.join(os.path.dirname(HERE), "schematic")
@@ -59,7 +60,20 @@ SPACE = 0.0                    # courtyard to courtyard: may touch, not overlap
 # centre in mm, x from the USB-C end, y across the board (top view).
 U5_SHIFT = 1.5
 JP2_DY = 0.2                   # the offset of the jumper JP2 and of the plane gap beside it
-JP2_X = 2.2                    # the plane gap has its notch for x < JP2_X (planes())
+# geom.py: JP2_X (the plane gap has its notch for x < JP2_X, planes()) and JP2_NOTCH.
+# (11 November 2026, third round) the notch of the plane gap is JP2_NOTCH deep (was JP2_DY,
+# 0.2 mm): the GND plane ends at y 6.50 for x < 1.9 and the GND_USB plane starts at y 7.00.
+# The pad 2 (GND) of JP2 has its two V1 at y 6.25 (JP2_VIA): the 0.22 mm lands end at
+# y 6.36, 0.14 mm inside the GND plane.  (With the V1 at the pad centre, y 6.40, the land
+# was only 0.06 mm inside the plane, which ended at y 6.35.)  The lands of the pad 1 start
+# at y 7.19, 0.19 mm inside the GND_USB plane.
+# (round 3c) The GND plane steps at x = JP2_X - JP2_GND_STEP (was JP2_X - 0.3): the corner of
+# the GND fill (1.7, 6.50) is then 0.52 mm from the corner of the GND_USB fill (2.2, 6.65)
+# (0.38 mm before).  The lands of the V1 of the pad 2 (x 0.64 to 1.36) stay 0.34 mm inside
+# the step.
+JP2_GND_STEP = 0.5
+JP2_VIA = {"1": (0.0, 0.0), "2": (0.0, -0.15)}     # the offset of the V1 from the pad centre
+JP2_VIAS = (-0.25, 0.25)       # two V1 in each pad of JP2, at these x offsets
 T_X = (34.3, 42.0, 48.8)       # the translator columns: a 0.9 mm gap for a capacitor after the first
 # The header bodies of P1 are on the bottom side: 2.54 mm wide strips centred on the pin
 # rows.  No pad of a bottom-side part is inside a strip widened by 0.2 mm on each
@@ -83,6 +97,11 @@ PLACE = {
     # planes() has a notch of 0.2 mm in the plane gap there)
     "JP2": (1.0, USB_YLO + JP2_DY, 90, False),
     "U2":  (12.75, CY + 0.9, 90, False),   # down: SW1 and U22 above it
+    # bottom, USB domain: L4 (the inductor of the core regulator of U2) has its own
+    # footprint with wider pads since the third round of 11 November 2026 (a wider
+    # courtyard).  It is here, at the place that find() gave it before, so that it does
+    # not move.
+    "L4":  (9.8, 8.0, 0, True),
     # top, Z80 domain
     "U17": (20.65, OVERHANG + 5.35, 90, False),        # QSPI flash
     "X1":  (19.4, OVERHANG + 10.5, 0, False),          # 25 MHz
@@ -116,12 +135,15 @@ PLACE = {
 # parts that must be on the top side: the only side that is reachable with
 # the module in the socket
 TOP_ONLY = {"SW1"}
+# (round 3c: with D2 and D3 in TOP_ONLY the placement finds no place for D3 on the top side:
+# D3 lands 21.8 mm from its owner, LIMIT 2.7 mm.  So D2 stays on the top side and D3 on the
+# bottom side, as in the third round.)
 HINT = {
     "SW1": (10.8, OVERHANG + 4.2, False),                                # BOOTSEL button
     "U19": (21.6, OVERHANG + 4.5, True),                                 # buck 1V1
     "U18": (25.5, OVERHANG + 4.0, True), "U21": (32.0, OVERHANG + 13.0, True),     # buck 3V3, LDO 2V5
     "D1":  (5.0, CY, True), "U6": (5.0, OVERHANG + 4.0, True), "X2": (9.5, OVERHANG + 13.5, True),
-    "L4":  (9.8, OVERHANG + 4.5, True), "U22": (14.3, OVERHANG + 4.2, False),
+    "U22": (14.3, OVERHANG + 4.2, False),
     "JP1": (11.0, OVERHANG + 14.6, True),
     # two +1V1 capacitors of U1 that stay out of the middle under U1: their
     # hops on L6 and L7 blocked the V3 of four +3V3 balls (power_route.py)
@@ -137,6 +159,35 @@ HINT = {
     "C3": (T_X[0] + 3.85, T_YS + 0.75, True), "C4": (T_X[0] + 2.25, 13.8, True),
     "C5": (T_X[1] + 2.8, T_YS + 0.75, False), "C6": (T_X[1] + 2.25, 13.8, True),
     "C9": (T_X[2] + 2.8, T_YS + 0.75, False), "C10": (T_X[2] + 2.25, 13.8, True),
+}
+
+# The parts with a fixed place (11 November 2026, third round): ref -> (x, y, rotation,
+# bottom), the origin of the footprint; the rotation is the rotation before the flip to the
+# bottom side (the flip mirrors x: a part with rotation 0 has its pad 1 at +x).  They are placed after the HINT parts and before all
+# other parts.  power_route.py (DIRECT) joins their pads with tracks on B.Cu, so a
+# change here needs a change there.
+#   U18 (3.3 V buck, pins 1 to 3 at x 26.21, pin 4 SW at (24.79, 8.50)): L1 is below pin 4
+#   as before the second round; the input capacitor C52 is beside pins 2 and 3; the output
+#   capacitor C53 is below L1; the feedback parts C51, R32, R33 are east of C52.
+#   U19 (1.1 V buck, pins 1 to 3 at x 22.31, pin 4 SW at (20.89, 9.00)): L2 is below pin 4,
+#   the input capacitor C55 is below pin 3, the output capacitors C56 and C57 are below L2;
+#   the feedback parts C54, R34, R35 are beside pin 1 (FB).
+#   C26 (4.7 uF, +2V5) is at ball N6 of U1; C76 and C78 are beside pin 16 of the isolators
+#   U3 and U4; C46 is the nearest place to pin 8 of U17 that the header body strip and the
+#   courtyard of U3 permit; R47 (the pull-up of FLASH_CLK) is under pin 6 of U17.
+FIX = {
+    "L1":  (24.80, 10.30, -90, True), "C52": (27.53, 8.06, 90, True),
+    "C53": (24.80, 12.12, 180, True),
+    "C51": (29.07, 6.73, 0, True), "R32": (29.07, 7.53, 0, True),
+    "R33": (29.07, 8.33, 180, True),
+    "L2":  (20.65, 10.81, -90, True), "C55": (22.53, 11.03, -90, True),
+    "C57": (20.86, 13.07, -90, True), "C56": (22.53, 13.07, 180, True),
+    "C54": (22.60, 6.73, 0, True), "R34": (23.85, 7.08, -90, True),
+    "R35": (23.25, 8.58, -90, True),
+    "C26": (28.50, 11.40, 180, True),
+    "C76": (19.95, 12.86, -90, True), "C78": (19.95, 17.43, 90, True),
+    "C46": (19.95, 7.08, -90, True),
+    "R47": (21.10, 6.73, 180, True),
 }
 
 # The support parts that must lie close to the pins that they serve (the
@@ -266,7 +317,9 @@ def silk(fp, bottom):
     ref.SetTextSize(pcbnew.VECTOR2I(MM(0.4), MM(0.4)))
     ref.SetTextThickness(MM(0.06))
     ref.SetPosition(fp.GetPosition())
-    if fp.GetReference()[:2] in ("C", "R", "FB", "L", "TP", "JP") or fp.GetReference()[0] in "CRL":
+    # (round 3c: L4 keeps the polarity dot of its footprint)
+    if fp.GetReference() != "L4" and (fp.GetReference()[:2] in ("C", "R", "FB", "L", "TP", "JP")
+                                      or fp.GetReference()[0] in "CRL"):
         for item in list(fp.GraphicalItems()):
             if item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 fp.Remove(item)
@@ -279,6 +332,55 @@ def silk(fp, bottom):
                     item.SetTextThickness(MM(SILK_MIN))
             elif item.GetWidth() < MM(SILK_MIN):
                 item.SetWidth(MM(SILK_MIN))
+
+
+LED_DOT = 0.25            # mm: the cathode dot of an LED stays this far from a pad of another part
+
+
+def led_dots(board):
+    """The cathode dot of an LED (LED_0402_1005Metric: a small circle on the silkscreen,
+    1.09 mm from the centre, outside the courtyard) must not lie at a pad of another
+    part: beside the anode pad of the next LED it marks the wrong end.  A dot that is
+    less than LED_DOT from a pad of another part on its side moves beside the cathode
+    pad (pad 1), across the axis of the LED, to the first side that is free."""
+    moved = []
+    for fp in board.GetFootprints():
+        if "LED" not in fp.GetFPID().GetUniStringLibItemName():
+            continue
+        side = fp.IsFlipped()
+        dots = [it for it in fp.GraphicalItems()
+                if it.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS) and it.GetClass() == "PCB_SHAPE"
+                and it.GetShape() == pcbnew.SHAPE_T_CIRCLE]
+        pads = {pd.GetNumber(): pd.GetPosition() for pd in fp.Pads()}
+        if len(dots) != 1 or "1" not in pads or "2" not in pads:
+            continue
+        dot = dots[0]
+        others = [pd for o in board.GetFootprints() if o is not fp and o.IsFlipped() == side
+                  for pd in o.Pads() if pd.IsOnCopperLayer()]
+
+        def clear(pt):
+            for pd in others:
+                b = pd.GetBoundingBox()
+                dx = max(b.GetLeft() - pt[0], 0, pt[0] - b.GetRight())
+                dy = max(b.GetTop() - pt[1], 0, pt[1] - b.GetBottom())
+                if math.hypot(dx, dy) < MM(LED_DOT):
+                    return False
+            return True
+        c = dot.GetCenter()
+        if clear((c.x, c.y)):
+            continue
+        k, a = pads["1"], pads["2"]
+        ll = math.hypot(k.x - a.x, k.y - a.y)
+        nx, ny = -(k.y - a.y) / ll, (k.x - a.x) / ll          # across the axis
+        for sgn in (1, -1):
+            pt = (k.x + sgn * nx * MM(0.66), k.y + sgn * ny * MM(0.66))
+            if clear(pt):
+                dot.Move(pcbnew.VECTOR2I(int(round(pt[0] - c.x)), int(round(pt[1] - c.y))))
+                moved.append(fp.GetReference())
+                break
+        else:
+            raise SystemExit("make_pcb: no free place for the cathode dot of %s" % fp.GetReference())
+    return moved
 
 
 def overlap(a, b, gap=SPACE):
@@ -670,6 +772,14 @@ def fanout(board):
                         vx = (x0 + x1) / 2 + (i - (nx - 1) / 2) * 0.6
                         vy = (y0 + y1) / 2 + (j - (ny - 1) / 2) * 0.6
                         pad_via(pad.GetNet(), vx, vy, layers)
+            elif fp.GetReference() == "JP2":
+                # two V1 in each pad of JP2 (it carries the return current of the USB
+                # side); the V1 of the pad 2 are 0.15 mm off the centre, inside the GND
+                # plane (JP2_VIA)
+                p = pad.GetPosition()
+                ox, oy = JP2_VIA[pad.GetNumber()]
+                for dx in JP2_VIAS:
+                    pad_via(pad.GetNet(), TOMM(p.x) + ox + dx, TOMM(p.y) + oy, layers)
             else:
                 p = pad.GetPosition()
                 pad_via(pad.GetNet(), TOMM(p.x), TOMM(p.y), layers)
@@ -870,10 +980,10 @@ def planes(board, netinfo, core=(), other=()):
     z80 = [(0, 0), (BW, 0), (BW, BH), (0, BH), (0, yhi + e), (USB_X + e, yhi + e),
            (USB_X + e, ylo - e), (0, ylo - e)]
     # the jumper JP2 (top side, x 0.5 to 1.5) is JP2_DY farther in: its GND pad needs the
-    # GND plane up to ylo - e + JP2_DY, its GND_USB pad the GND_USB plane from ylo + JP2_DY
-    d = JP2_DY
+    # GND plane under its V1, its GND_USB pad the GND_USB plane.  The notch is JP2_NOTCH deep.
+    d = JP2_NOTCH
     usb_n = [(0, ylo + d), (JP2_X, ylo + d), (JP2_X, ylo)] + usb[1:]
-    z80_n = z80[:-2] + [(USB_X + e, ylo - e), (JP2_X - 0.3, ylo - e), (JP2_X - 0.3, ylo - e + d),
+    z80_n = z80[:-2] + [(USB_X + e, ylo - e), (JP2_X - JP2_GND_STEP, ylo - e), (JP2_X - JP2_GND_STEP, ylo - e + d),
                         (0, ylo - e + d)]
     for layer, gnd, usbnet in ((pcbnew.In1_Cu, "GND", "GND_USB"),
                                (pcbnew.In6_Cu, "GND", "GND_USB"),
@@ -950,7 +1060,7 @@ def add_power(board, d):
     on L2 or L7, V2) and the rail tracks on L3 and L6 with V3."""
     nets = board.GetNetsByName()
     for h in d["hops"]:
-        add_hop(board, nets[h["net"]], h["pad"], h["hop"], h["bot"])
+        add_hop(board, nets[h["net"]], h["pad"], h["hop"], h["bot"], h.get("w", STUB))
     nt = nv = 0
     for n, items in sorted(d["rails"].items()):
         for it in items:
@@ -964,15 +1074,15 @@ def add_power(board, d):
     return len(d["hops"]), nt, nv
 
 
-def add_hop(board, net, v1, v2, bot):
+def add_hop(board, net, v1, v2, bot, w=STUB):
     """A hop: V1 at v1 (L1-L2 or L8-L7), a stub on L2 (L7) and V2 at v2
-    (L2-L3 or L7-L6)."""
+    (L2-L3 or L7-L6).  w is the width of the stub."""
     if bot:
         a, stub, b = (pcbnew.B_Cu, pcbnew.In6_Cu), pcbnew.In6_Cu, (pcbnew.In6_Cu, pcbnew.In5_Cu)
     else:
         a, stub, b = (pcbnew.F_Cu, pcbnew.In1_Cu), pcbnew.In1_Cu, (pcbnew.In1_Cu, pcbnew.In2_Cu)
     add_via(board, net, v1[0], v1[1], *a)
-    add_track(board, net, v1, v2, stub)
+    add_track(board, net, v1, v2, stub, w=w)
     add_via(board, net, v2[0], v2[1], *b)
 
 
@@ -1163,7 +1273,7 @@ def main():
     with open(os.path.join(SCH, "parts.json")) as f:
         parts = json.load(f)
     byref = {p["ref"]: p for p in parts}
-    missing = [r for r in list(PLACE) + list(HINT) if r not in byref]
+    missing = [r for r in list(PLACE) + list(HINT) + [f for f in FIX if f != "R47"] if r not in byref]
     if missing:
         raise SystemExit("make_pcb: not in the schematic: %s" % missing)
 
@@ -1484,6 +1594,8 @@ def main():
 
     # the parts with a hint, then the parts of NEAR, then the others (the sort
     # above gives that order)
+    fixed = [p for p in loose if p["ref"] in FIX]
+    loose = [p for p in loose if p["ref"] not in FIX]
     hinted = [p for p in loose if p["ref"] in HINT]
     nears = [p for p in loose if p["ref"] in NEAR and p["ref"] not in HINT]
     rest = [p for p in loose if p["ref"] not in HINT and p["ref"] not in NEAR]
@@ -1495,6 +1607,24 @@ def main():
             continue
         _, x, y, rot, bottom = best
         add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+
+    # the parts of FIX: each one at its place; the program stops if a part of FIX lies
+    # over another part, or has a pad of a bottom part in a body strip of the header
+    for p in fixed:
+        x, y, rot, bottom = FIX[p["ref"]]
+        side = "bot" if bottom else "top"
+        before = list(placed[side])
+        fpx = add(load_fp(p["footprint"]), p["ref"], p["value"], x, y, rot, bottom)
+        bb = placed[side][len(before)]
+        hit = [o for o in before if overlap(bb, o)]
+        if hit:
+            raise SystemExit("make_pcb: the fixed part %s %s lies over %s" % (p["ref"], bb, hit))
+        if bottom:
+            for pd in fpx.Pads():
+                pb = pd.GetBoundingBox()
+                if TOMM(pb.GetTop()) < HDR_LO - 1e-6 or TOMM(pb.GetBottom()) > HDR_HI + 1e-6:
+                    raise SystemExit("make_pcb: the fixed part %s has a pad in a header body strip"
+                                     % p["ref"])
 
     # the parts of PRE (the bypass of the clock buffer U16, the pull-ups of the
     # OE_N lines) go first, to the best place for each, before all other parts
@@ -1690,7 +1820,7 @@ def main():
     over = []
     for ref, lim in LIMIT.items():
         fp = board.FindFootprintByReference(ref)
-        ow = next((p["owner"] for p in loose + [q for q in hinted] if p["ref"] == ref), None)
+        ow = next((p["owner"] for p in loose + fixed if p["ref"] == ref), None)
         ow = board.FindFootprintByReference(ow) if ow else None
         if fp is None or ow is None:
             continue
@@ -1704,6 +1834,7 @@ def main():
         if worst > lim + 1e-6:
             over.append("%s %.2f>%.2f" % (ref, worst, lim))
     print("make_pcb: %d parts over their LIMIT: %s" % (len(over), " ".join(over)))
+    print("make_pcb: cathode dots moved: %s" % (" ".join(led_dots(board)) or "none"))
     core, other = fanout(board)
     print("make_pcb: %d GND stitching vias" % stitch_gnd(board))
     planes(board, netinfo, core, other)
@@ -1763,7 +1894,7 @@ def main():
         with open(name + ".kicad_dru", "w", encoding="utf-8", newline="\n") as f:
             f.write(DRU)
     print("make_pcb: %d footprints, %d nets, %d parts placed by the program, %d with no place: %s"
-          % (len(board.GetFootprints()), len(netinfo), len(loose) - len(unplaced),
+          % (len(board.GetFootprints()), len(netinfo), len(loose) + len(fixed) - len(unplaced),
              len(unplaced), " ".join(unplaced)))
     return 1 if unplaced or stale else 0
 

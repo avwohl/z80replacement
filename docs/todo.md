@@ -159,8 +159,9 @@ the result.
    strict limits for the supply parts.
    - The 10 uF and 22 uF capacitors on nets of 3.3 V or less are 0402
      (C15, C31, C53, C56, C57). The test pads can go to any free place.
-   - All 86 supply parts are within their limits. C13 and C14 are 1.9 mm
-     from U16.
+   - All 86 supply parts are within their limits. On the board of 10
+     November 2026, C13 and C14 are 1.9 mm from U16. On the board of the
+     third round, C13 is 2.45 mm and C14 is 2.56 mm from U16.
    - Four other parts are farther than before: R39 and the test pads TP1
      to TP3. [pcb.md](pcb.md), "Placement of the support parts", has the
      lists.
@@ -205,8 +206,9 @@ the result.
      1.16:1, and the ring is 0.06 mm. The HDI page of PCBWay gives about
      0.75:1. The order remark lets PCBWay change the materials, thus the
      remark must keep the thickness of these two layers.
-     Since the second round of 11 November 2026 the board has 540 of
-     these vias (270 + 270). The question to PCBWay is the same.
+     Since the second round of 11 November 2026 the board had 540 of
+     these vias (270 + 270). Since the third round the board has 551 of
+     them (279 + 272). The question to PCBWay is the same.
    - 18 through vias (0.15 mm hole) are in SMD pads. Eight of these pads
      are pads of 0201 parts (C79, R3, R4, R37, R40, R43, R44, R46). The
      order remarks ask for a fill only in the laser vias, and PCBWay
@@ -218,14 +220,22 @@ the result.
      [pcb.md](pcb.md), "Order remarks for PCBWay", gives them.
      Since the second round of 11 November 2026, 6 of the 52 through
      vias are in pads (D1 pad 1 and pad 3, TP2, TP3, TP4, X2 pad 3).
+     Since the third round, 2 of the 51 through vias are in pads: TP3
+     and TP4, test pads that have no solder paste. No through-via hole is
+     closer than 0.2 mm to a solder paste aperture or closer than
+     0.18 mm to the copper of an SMD pad.
    - L4 (the inductor of the RP2354A core regulator) has a polarity dot,
      but the board, the BOM and the order remarks did not give its
      direction. The RP2350 data sheet asks for a correct direction. The
      fix: a BOM note and an order remark.
      Fixed (11 November 2026): the BOM line of L4 and remark 12 say that
-     the end with the dot goes to pad 1 (VREG_LX). Not checked in the
-     text of the Abracon data sheet: which end the dot marks. Compare
-     the first board with the figure of the data sheet.
+     the end with the dot goes to pad 1 (VREG_LX). The data sheet of
+     the Abracon part (Rev. A, 9/13/2024, page 4) was read after the
+     third round: the current flows in at the dot end, and the footprint
+     agrees. Compare the first board with the dot.
+     Since the third round, the footprint of L4 has a dot on the
+     silkscreen above pad 1 (pad 1 at 10.65, 8.00). See the open items
+     of the third round below.
    - C79 (the dVdT capacitor of the eFuse U22) had a rating of 6.3 V.
      The TPS25947 data sheet asks for VIN + 5 V. The fix: a 25 V part in
      the BOM.
@@ -243,6 +253,9 @@ the result.
      pin 48, and C62 to C64 are 5.17 mm to 7.20 mm from the pin.
      [pcb.md](pcb.md#second-round-of-11-november-2026) gives the two
      tests. Measure the ripple of the core supply on the first boards.
+     Since the third round L4 is 4.01 mm from pin 48, because the pad 1
+     of the new footprint is 0.12 mm farther out. C62 to C64 did not
+     change.
    - The pin diameters of the header P1 (0.50 mm and 0.60 mm) come from
      no data sheet that a reviewer could read. Measure a sample header.
    - The board has no fiducial marks, and the order remarks do not ask
@@ -251,8 +264,8 @@ the result.
      number in the BOM.
      Fixed (11 November 2026, second round): the `PASSIVE` table of
      `make_fab.py` gives a manufacturer part number for each resistor
-     and capacitor line. Each of the 51 BOM lines has a part number,
-     but not the line of the two LEDs, which has an example part. The
+     and capacitor line. Each of the 51 BOM lines has a part number.
+     The line of the two LEDs has the part number of an example part. The
      BOM note lets PCBWay use an equivalent part. The two Nexperia part
      numbers have the reel codes (,118 and ,125).
      [pcb.md](pcb.md#part-numbers-of-the-passive-parts) gives the list
@@ -322,6 +335,10 @@ the result.
      JP2 pad 2 is 0.30 mm from the pad of socket pin 40. Measure a sample
      header on the first boards. See
      [pcb.md](pcb.md#second-round-of-11-november-2026).
+     Since the third round the smallest distance from a pad of a bottom
+     part (not a translator) to the strip of 2.54 mm is 0.210 mm (C46,
+     C51, C54, R34 and R47). That is 0.01 mm outside the widened strip.
+     The translators did not move.
    - +5V goes from socket pin 11 to the two buck converters on 0.2 mm
      tracks of 18 um copper, with no plane. The +1V1 tracks from L2 to
      the VCC balls of U1 have about 90 milliohm.
@@ -333,23 +350,33 @@ the result.
      20 C). The +1V1 track from L2 to the four balls that the track graph
      reaches is 9 mm to 14 mm long: 26 to 38 milliohm at 0.25 mm before,
      14 to 20 milliohm at 0.5 mm now.
+     Result of the third round (11 November 2026): the +5V trunk of
+     0.6 mm from socket pin 11 to the buck converters has 43 to 51
+     milliohm to U18 and 23 to 34 milliohm to U19 in the resistor network
+     models (a model of a reviewer gave 50 to 60 milliohm for the second
+     round). The +5V path to the VCCA pins of the translators is equal to
+     the path of the second round (up to 132 milliohm at U14 pin 1). See
+     [pcb.md](pcb.md#third-round-of-11-november-2026).
    - CFG0 and CFG2 have 10 kilohm pull-down resistors, and FLASH_CLK has
      no pull-up. The Lattice guide asks for lower values.
      Fixed (11 November 2026): R17 (CFG0) and R19 (CFG2) are 470 ohm. The
      worst case of the pull-up current of the pin is 150 uA. With 10 kilohm
      the pin has 1.5 V, which is above VIL (0.8 V), and with 470 ohm it
      has 0.07 V. The guide (FPGA-TN-02039, 4.6.1) asks for less than 500
-     ohm. Not done: the 1 kilohm pull-up on FLASH_CLK (a new part that the
+     ohm. Not done (second round; R47 is done in the third round, see
+     below): the 1 kilohm pull-up on FLASH_CLK (a new part that the
      guide recommends, but that the configuration does not need), and the
      optional values of R18, R20, R21 and R27 (4.7 kilohm).
-     The pull-up on FLASH_CLK stays open. The owner must decide. The
-     new part is a 0201 resistor of 1 kilohm at ball U16 of U1, and it
-     needs a new placement run and a new routing run. The OrangeCrab
+     The pull-up on FLASH_CLK stayed open in the second round, for the
+     owner to decide. The new part is a 0201 resistor of 1 kilohm at ball
+     U16 of U1, and it needs a new placement run and a new routing run. The OrangeCrab
      has 1.5 kilohm and the ULX3S has 1.1 kilohm there. The ECP5 has an
      internal weak pull-up on the pin.
-     In work (11 November 2026): FLASH_CLK has no pull-up yet. A third
-     board round tries to add R47 (1 kilohm) as the pull-up. The result
-     is not known yet.
+     Done (11 November 2026, third round): R47 (1 kilohm, 0201) is the
+     pull-up of FLASH_CLK. R47 is on the bottom side at 21.10, 6.73 and
+     is 2.04 mm from U17. Pad 1 is on +3V3 and pad 2 is on FLASH_CLK. R47
+     is in the BOM line of the 1 kilohm resistors (R28, R29, R40, R47).
+     FLASH_CLK is 14.98 mm long and has no through via.
    - No bitstream setting gives a fast SPI clock. With the default clock
      the 85F loads in 6 to 8 seconds. Set the clock and the compression
      in `ecppack`.
@@ -364,12 +391,8 @@ the result.
      `SRAMOPT = --compress`. The time of 0.084 s is the data transfer
      only.
    - The 12 MHz oscillator X2 (SiT8008) had no confirmed stock.
-   - 130 tracks of 0.089 mm are outside the BGA areas, and the order
-     remark gives 0.089 mm for the BGA areas. The form text gives
-     0.089 mm for the board.
-   - The quote form has 1 oz outer copper, and the stack-up has 18 um
-     base copper plus plating. Ask PCBWay which value they use for
-     0.089 mm tracks.
+   - 0.089 mm tracks outside the BGA areas: see the open decision 6
+     below. An earlier count was 130 tracks.
    - Z_A10, Z_A9 and Z_A12 go 11 mm to 14 mm along the gap between the
      GND and GND_USB planes.
      Not done (11 November 2026, second round): a test that moved the
@@ -381,7 +404,10 @@ the result.
      0.2 mm (was 0.1 mm). On the final board no through-via hole is less
      than 0.1 mm from a small pad. 6 through vias have the centre in a
      pad, all in pads of 0.8 mm or more (D1, X2 and the test pads TP2 to
-     TP4).
+     TP4). On the board of the third round the smallest distance from a
+     through-via hole to a small pad is 0.175 mm (R40 pad 1, with the
+     rectangle of the pad: 0.182 mm with the rounded corners), and 2
+     through vias have the centre in a pad (TP3 and TP4).
    - The module has no mark for pin 1 of the socket on the silkscreen.
      Fixed (11 November 2026): the top silkscreen has a filled triangle
      west of the square pad of pin 1. All silkscreen lines are at least
@@ -407,35 +433,179 @@ the result.
      U2, a note for U4, and the text "25V" in the line of the 6.8 pF
      capacitors.
 
-   Found, and in work in a third board round (the result is not known
-   yet):
-   - The switch nodes SW_3V3 and SW_1V1 go on inner layers through
-     4 microvias.
-   - C26, C46 and C78 are far from their pins.
-   - The via of JP2 pad 2 is at the edge of the GND plane.
-   - +1V1 goes through one buried via.
-   - FLASH_CLK has no pull-up. The round tries to add R47 (1 kilohm).
+   Third board round (11 November 2026). The verification found these
+   problems, and the third board round corrected them. The result is the
+   board of step 3c ([pcb.md](pcb.md#third-round-of-11-november-2026)).
+   The KiCad DRC has 0 violations and 0 unconnected items on this board,
+   and `check_sch.py` passes.
+   - Done: SW_3V3 and SW_1V1 are one track of 0.5 mm each on B.Cu, with
+     no via. They went on inner layers through 4 microvias in the second
+     round.
+   - Done: C26 is 0.61 mm from ball N6 of U1, C78 is 1.51 mm from pin 16
+     of U4, and C46 is 1.21 mm from pin 8 of U17. C76 is near U3.
+   - Done: the V1 of JP2 pad 2 have their lands 0.14 mm inside the GND
+     fill. The gap between the GND fill and the GND_USB fill is 0.500 mm.
+   - Done: +1V1 goes through 7 buried vias (it was 2 in the second
+     round).
+   - Done: FLASH_CLK has the pull-up R47 (1 kilohm).
+   - Done: the +3V3 trunk and the +5V trunk have tracks of 0.6 mm. The
+     worst +3V3 path has 29 to 42 milliohm with the fill (two models),
+     and the +5V path to U18 has 43 to 51 milliohm. pcb.md gives the
+     models.
+   - Done: no through-via hole is closer than 0.2 mm to a solder paste
+     aperture or closer than 0.18 mm to the copper of an SMD pad. 2 through vias are in pads (the test pads TP3
+     and TP4, with no paste).
+   - Done: the second V1 of a pad with two hops is 0.35 mm from the first
+     V1. The gap between the two lands is 0.13 mm.
+   - Done: L4 has its own footprint with a silkscreen dot, and the paste
+     of the centre pad of the DHVQFN24 is 50 % of the pad.
+   - Not done: D2 and D3 on the top side. The program found no place for
+     D3 on the top side. D2 is on the top side, and D3 is on the bottom
+     side.
+
+   Open items after the third round (owner decisions and known limits):
+   - The DHVQFN24 centre pad (U10 to U15) has paste on 50 % of the pad
+     area. The number 50 % is a general practice for a large exposed pad,
+     not a number of Nexperia. The drawing SOT815-1 of Nexperia shows
+     about 21 %. The second round had 17.6 %. The owner must decide the
+     ratio (`solder_paste_margin_ratio` in `make_fp.py`, now -0.146).
+   - L4 (Abracon AOTA-B201610S3R3-101-T, 3.3 uH, on VREG_LX to
+     +1V1_USB). The data sheet is Rev. A, 9/13/2024. Result of the
+     comparison with the footprint: acceptable with note. No change of
+     the footprint is necessary.
+     - The data sheet gives a body of 2.00 x 1.60 x 1.00 mm maximum (the
+       tolerance of length and width is 0.20 mm) and 2 terminals of 0.60
+       mm (tolerance 0.20 mm) on the bottom face. The recommended land
+       is 2 pads of 1.00 x 1.60 mm with a gap of 1.00 mm (pitch 2.0 mm).
+       The data sheet gives no tolerance for the land.
+     - The footprint has 2 pads of 0.8 x 1.6 mm at +-0.85 mm (pitch 1.7
+       mm, gap 0.9 mm). The pad is 0.2 mm narrower, and the pitch is 0.3
+       mm smaller. The pad area is 80 percent of the area in the data
+       sheet. The narrow pads are deliberate, because C67 and C75 are
+       near (see `make_fp.py`).
+     - The terminal is on the copper at each corner of the tolerance. The
+       smallest outer fillet is 0.15 mm (body length 2.2 mm, terminal
+       0.4 mm). The smallest overlap is 0.45 mm of a terminal of 0.8 mm
+       (56 percent; body length 1.8 mm, terminal 0.8 mm), and the
+       terminal then sticks out 0.35 mm over the gap. At the nominal size
+       the overlap is 0.55 mm of 0.60 mm (92 percent) with a fillet of
+       0.25 mm. The layout has no risk of a bridge between the pads.
+     - Polarity: the part has a white ink dot on the top face at one end.
+       The current flows in at the dot end, so the dot end is the input
+       end. In this circuit the input end is VREG_LX. Pad 1 is the dot
+       end and is on VREG_LX. The silkscreen dot is at 10.65, 6.80 and
+       the fab dot is at 10.5, 7.5, both at the end of pad 1. The tape
+       page of the data sheet shows the electrode mark at the upper left
+       of the first pocket (bottom view); this agrees, but the data
+       sheet gives no rotation angle.
+     - The CPL line is `L4,9.8,17.34,Bottom,180`. The position agrees
+       with the board (Y = 25.34 - 8.0). The 180 degree value depends on
+       the convention of the assembler for the bottom side. The data
+       sheet cannot confirm this value. Check the dot of L4 on the first
+       assembled board.
+     - A part that is turned by 180 degrees has the same L, DCR and
+       saturation current. Only the winding direction against the switch
+       node changes. This is a quality item (noise and EMI), not a
+       failure of the function.
+   - The Lattice guide FPGA-TN-02039 has more pull-ups than the board
+     has: 4.7 kilohm on CSSPIN and 10 kilohm on D0 to D3. The board has a
+     10 kilohm pull-up on FLASH_CS_N (R27) and no pull-up on the flash
+     data balls. The owner must decide if the board needs them.
+   - U1 ball D12 (VCCIO) lost its short link to C34 in the third round.
+     The resistance to the +3V3 supply is about 55 to 60 milliohm, and the
+     path of the decoupling capacitor is longer. Accepted: D12 takes
+     little current.
+   - U18 pin 5 (VIN) and C52 are on a leg of 0.3 mm that is 6.4 mm long
+     on L6. The strict clearance check does not permit a wider leg. The
+     rise of temperature is about 15 C at 0.4 A of 3.3 V load, and the
+     leg has no margin above about 0.6 A. Accepted. The 3.3 V load is not
+     measured. Measure it on the first board.
+   - USB_DP and USB_DM are on different inner layers (DP 5.15 mm on L4,
+     DM 7.21 mm on L5). The length is 9.85 mm and 9.03 mm. The USB link is
+     full speed only (12 Mbit/s), and no coupled pair is necessary.
+     Accepted.
+   - The netlist of the schematic puts the 11 NC pins of U5 on one net
+     name. The board gives each pin its own net, thus the fab files are
+     correct. If someone runs "Update PCB from Schematic" in KiCad, the 11
+     pads join one net, and KiCad shows 10 unconnected items. The
+     correction is a schematic change: give each NC pin its own no-connect
+     flag, or make the pin type "no_connect", in `make_sch.py`.
+   - `power_route.py` does not record a failed trunk leg as a failure.
+     The program prints "no route", continues, and `fails` stays 0. All 21
+     trunk legs routed on this board. A failed leg makes a trunk with a
+     missing wide leg and no message.
+   - The silkscreen of U3 is over the pads of C72 (2 items with the DRC
+     check "silkscreen over copper" on). The second round has these 2
+     items and one more (U19 over R34). PCBWay clips the silkscreen at
+     the mask openings, thus no action is necessary.
+   - The +3V3 fill on L6 has 2 pieces (572.7 mm2 and 69.6 mm2). The trunk
+     copper joins them, not the fill. 4 of 73 +3V3 vias that go to L6
+     have no fill.
+   - D3 is on the bottom side. The host socket hides D3 when the module
+     is in the socket. D2 is on the top side.
+   - C46 is 1.21 mm from pin 8 of U17. The header strip rule and the
+     courtyard of U3 limit the place of C46. No nearer place exists.
+   - The signal copper is longer than in the second round: 2757.7 mm
+     against 2623.4 mm. SRAM_CE_N is 38.99 mm, LED1_A is 38.32 mm and
+     AOE_N is 34.60 mm. The longest of these tracks has a delay of about
+     0.26 ns. Check the margin in `docs/bus_timing.md` before the order, if
+     you need a margin figure.
+   - The +5V path to the VCCA pins of the translators is not better
+     than in the second round (up to 132 milliohm at U14 pin 1). These
+     pins take little current.
+   - A small change of a router value can leave nets open. The final
+     board needs `HIST_ADD` 1.7 and 60 iterations. If you change the
+     placement or the escape, run the variants again.
 
    Open for the owner:
-   - The X-ray quantity. The form text says all boards, and the form
-     setting says 5 boards.
-   - A reader can understand the remark "Fill each V1 in a pad" as
-     "only the vias that are fully in a pad". 15 V1 vias are half on a
-     pad. Better
-     text: "Fill all V1 laser vias with copper and cap them".
-   - 3 open through vias are in pads that have solder paste: D1 pad 1,
-     D1 pad 3 and X2 pad 3.
+   - Open decisions before the order (the same list as in
+     [pcb.md](pcb.md), "Order remarks for PCBWay"):
+     1. The X-ray quantity: every board or 5 boards. The form text says
+        all boards, and the form setting says 5 boards.
+     2. The number for the form field of different parts: 51 (one for
+        each BOM line) or 45 (one for each part number). The BOM has 51
+        lines and 45 different part numbers. See [cost.md](cost.md),
+        "Assembly".
+     3. The quote form has 1 oz outer copper, and the stack-up has 18 um
+        base copper plus plating. Confirm in the PCBWay review if "1 oz"
+        means base copper or finished copper. Ask PCBWay which value
+        they use for 0.089 mm tracks.
+     4. The 4 statements about the PCBWay web pages (read on 8 November
+        2026): the dielectric of 0.15 mm or less for a 0.20 mm laser
+        hole, the inner layers of 4/3.5 mil, the plugs for holes of 0.20
+        mm to 0.40 mm only, and 8:1 or less as the normal aspect ratio.
+        Read the pages again.
+     5. The medium-difficulty items: the 0.15 mm drill, the 0.089 mm
+        track and space and the 0.06 mm laser ring. Decide if the order
+        accepts the extra cost.
+     6. 0.089 mm tracks outside the BGA areas. On the board of the third
+        round, 237 tracks of 0.089 mm have both ends outside the
+        rectangles of the pads of U1 and U5 plus 2.0 mm (243 on the
+        board of the second round, with the same method). All 237 are on
+        L2 and L7. PCBWay lists 3.5/3.5 mil for BGA areas only. The form
+        text gives 0.089 mm for the board.
+   - Done (third round): the order remark now says "Fill and cap ALL V1
+     laser vias with copper, also those at or beside a pad edge". The
+     older text "Fill each V1 in a pad" can mean "only the vias that are
+     fully in a pad". 20 V1 holes straddle a pad edge on the board of
+     the third round (21 if the tangent hole of U2 pin 24 counts).
+   - Done (third round): no through via has an open hole in a pad with
+     solder paste. In the second round D1 pad 1, D1 pad 3 and X2 pad 3
+     had one.
+     The 2 through vias in the test pads TP3 and TP4 have open holes, and
+     the order text says so.
    - The pads of the translators are 0.145 mm from the strip of the
      header body. Push each header strip outward before you solder the
-     header, and measure a sample header.
+     header, and measure a sample header. The pads of other bottom parts
+     are 0.210 mm or more from the strip.
    - The searches found no distributor stock of the Si8642EA-B-IU (U4).
      The Si8642EB-B-IU is the same part with a rating of 2.5 kV. Confirm
      this before you use the Si8642EB-B-IU.
    - The CL03B103KQ3NNNC (10 nF, 6.3 V) has long lead times. The 10 V
      type CL03B103KP3NNNC is in stock at LCSC, and the BOM note permits
      this part.
-   - The number of unique parts in the PCBWay form. Count the lines of
-     the BOM again before the order ([cost.md](cost.md), "Assembly").
+   - The number of unique parts in the PCBWay form: see the open decision
+     2 above ([cost.md](cost.md), "Assembly").
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the

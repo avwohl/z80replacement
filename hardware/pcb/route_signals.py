@@ -42,7 +42,7 @@ import numpy as np
 from matplotlib.path import Path as MPath
 from shapely.geometry import LineString, Point, Polygon, box
 
-from geom import BH, BW, CY, ISO_CHANNEL, PIN_PAD, ROW, USB_YHI, USB_YLO
+from geom import BH, BW, CY, ISO_CHANNEL, JP2_NOTCH, JP2_X, PIN_PAD, ROW, USB_YHI, USB_YLO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
@@ -79,6 +79,8 @@ COST_V4 = float(os.environ.get("COST_V4", "3.0"))
 # (was 0.1 mm): the 0.15 mm hole of the via is then at least 0.125 mm from the pad (the
 # review asked for 0.1 mm: some holes were 0.03 to 0.08 mm from a pad of their net)
 V4_PAD_KEEP = float(os.environ.get("V4_PAD_KEEP", "0.2"))
+PASTE_RULE = os.environ.get("PASTE_RULE", "all")
+PASTE_REFS = os.environ.get("PASTE_REFS", "L4,U17,D1,X2")
 # (V3 1.0: with the own-hole spacing of sigroute.c, 1.5 left two nets open)
 COST_V3 = float(os.environ.get("COST_V3", "1.0"))
 # (hop 1.2: with the hop fixes of power_route.py, 1.5 left SRAM_A14 and AOE_N open)
@@ -312,11 +314,37 @@ def main():
         if p["attr"] == 1 and p["ref"] not in ("U1", "U5") and min(p["w"], p["h"]) < 0.5:
             ex, ey = p["w"] / 2 + V4_PAD_KEEP, p["h"] / 2 + V4_PAD_KEEP
             keep4 |= (XX >= p["x"] - ex) & (XX <= p["x"] + ex) & (YY >= p["y"] - ey) & (YY <= p["y"] + ey)
+    # 11 November 2026 (round 3c): also no V4 in or near a pad that gets solder paste (the
+    # hole is open: PCBWay plugs only 0.20 to 0.40 mm holes), on both sides.  The centre
+    # stays V4_PAD_KEEP + the hole radius out of the pad or of the paste aperture, so the
+    # hole edge is V4_PAD_KEEP out.  The test pads have no paste: they may keep their V4.
+    # PASTE_RULE=small: only paste pads up to PASTE_SMALL mm, plus the refs in PASTE_REFS
+    # (the through-hole shield pads of J1 have F.Paste in the footprint of the library too:
+    # attr 0 and 1)
+    paste_rects = [(p["x"], p["y"], p["w"], p["h"]) for p in d["pads"]
+                   if p["attr"] in (0, 1) and p["ref"] not in ("U1", "U5") and p.get("paste")]
+    paste_rects += [(p["x"], p["y"], p["w"], p["h"]) for p in d.get("paste_ap", [])
+                    if p["ref"] not in ("U1", "U5")]
+    if PASTE_RULE == "small":
+        refs = set(PASTE_REFS.split(","))
+        pr = [(p["x"], p["y"], p["w"], p["h"]) for p in d["pads"]
+              if p["attr"] in (0, 1) and p["ref"] not in ("U1", "U5") and p.get("paste")
+              and (min(p["w"], p["h"]) <= 0.8 or p["ref"] in refs)]
+        pr += [(p["x"], p["y"], p["w"], p["h"]) for p in d.get("paste_ap", [])
+               if p["ref"] not in ("U1", "U5") and (min(p["w"], p["h"]) <= 0.8 or p["ref"] in refs)]
+        paste_rects = pr
+    for cx, cy, w, h in paste_rects:
+        ex, ey = w / 2 + V4_PAD_KEEP + V_HOLE / 2, h / 2 + V4_PAD_KEEP + V_HOLE / 2
+        keep4 |= (XX >= cx - ex) & (XX <= cx + ex) & (YY >= cy - ey) & (YY <= cy + ey)
     ylo, yhi = USB_YLO, USB_YHI
     domain = {}
     for L in ALL:
         xb = USB_XB[L]
         usb = (XX <= xb) & (YY >= ylo) & (YY <= yhi)
+        # the notch of the plane gap at JP2 (make_pcb.py, planes()): the GND plane of the
+        # Z80 side is JP2_NOTCH farther in there, so the USB nets stay out of it (a V4 of
+        # EFUSE_EN was 0.15 mm from the GND fill)
+        usb &= ~((XX <= JP2_X + 0.2) & (YY < ylo + JP2_NOTCH))
         # the gap: ISO at the end of the USB area, ISO_CHANNEL to the
         # channels along the long edges (geom.py: 2 tracks on each layer)
         gap = (XX <= xb + ISO) & (YY >= ylo - ISO_CHANNEL) & (YY <= yhi + ISO_CHANNEL) & ~usb

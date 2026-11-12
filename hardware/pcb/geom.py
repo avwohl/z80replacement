@@ -24,6 +24,12 @@ ISO_CHANNEL = 0.3
 PIN_IN = CY - ROW + PIN_PAD / 2            # the inner edge of the socket pin pads
 USB_YLO = PIN_IN + USB_CHANNEL + ISO_CHANNEL       # the USB area in y
 USB_YHI = BH - USB_YLO
+# The jumper JP2 (GND_USB to GND, top side, x 0.5 to 1.5 at the low edge of the USB
+# area) is 0.2 mm farther in than the edge of the USB area.  For x < JP2_X the gap
+# between the GND and GND_USB planes of L2 and L7 is JP2_NOTCH farther in (make_pcb.py,
+# planes()), and no track or via of a USB net is there (route_signals.py).
+JP2_X = 2.2
+JP2_NOTCH = 0.35
 
 # U1 balls with a hop in the ball pad (make_pcb.py ball_hops): V1 in the pad,
 # a stub on L2 and V2 outward (+x).  Their escape in escape/u1.json is not

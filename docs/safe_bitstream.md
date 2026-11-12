@@ -29,6 +29,9 @@ and keeps the JTAG path alive.
 - There is no Z80 core, no debug unit, no console link and no monitor ROM.
   The level 2 recovery (openFPGALoader) does not need them.
 - The two LEDs blink in turn, about 1.5 Hz. A person can see the safe mode.
+  D2 is on the top side, and D3 is on the bottom side. The host socket
+  hides D3 when the module is in the socket, thus a person sees only D2
+  there.
 
 The bitstream uses 88 flip-flops, 32 LUT4 and 87 balls on the 85F. No block
 RAM, no PLL.

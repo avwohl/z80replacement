@@ -199,11 +199,12 @@ receptacle.
 The board of 11 November 2026 is different from the study
 ([pcb.md](pcb.md)). The RP2354A (U2), U22 and JP2 are on the top side.
 JP1 is on the bottom side. Thus set JP1 before you put the module in the
-socket.
+socket. The LED D2 is on the top side, and the LED D3 is on the bottom
+side. The host socket hides D3 when the module is in the socket.
 
-Not placed yet: about 12 regulator capacitors and about 10 RP2354A
-decoupling capacitors, about 36 mm² in total. The bottom side has room
-for them.
+The board has all 159 parts placed (C1 to C79, no part without a
+position). In the study, about 12 regulator capacitors and about 10
+RP2354A decoupling capacitors (about 36 mm² in total) were not placed.
 
 ### What the study does not prove
 

@@ -69,8 +69,9 @@ SRAM (U5, ISSI IS62WV20488FBLL-45BLI), to make the PCB routable. The totals in
 this file are estimates from before this change. Do them again with the new
 part list: the SRAM is about $14 to $22 cheaper than the DDR3L. These parts are no
 longer on the board: the 1.35 V buck converter U20 with L3, the DDR3L
-passives, the VREF parts and the two ferrite beads FB1 and FB2. The board has
-158 footprints (it had 185).
+passives, the VREF parts and the two ferrite beads FB1 and FB2. The board had
+158 footprints after this change (it had 185). Since the third board round
+of 11 November 2026 the board has 159 footprints: R47 is new.
 The lines for the removed parts stay in the tables below as history.
 
 On 10 November 2026 the summary and the parts total of the full version
@@ -106,7 +107,7 @@ a price break. Where it shows no break, both columns have the same price.
 | L1, L2 | Murata DFE201610E-2R2M, 2.2 µH | 2 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
-| C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change: fewer now) | | | | LCSC, about $0.65 a board |
+| C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change). The BOM of the third round has 79 capacitors, 45 resistors and 2 LEDs. The price is not calculated again. | | | | LCSC, about $0.65 a board |
 | | **Total per board** (history: the estimate with the DDR3L, until 10 November 2026) | | **$113.89** | **$109.68** | |
 | | **Total per board** (10 November 2026, with the IS61WV20488FBLL-10BLI at $22.10) | | **$113.39** | **$109.18** | |
 | | Total per board (history, with the IS62WV20488FBLL-45BLI at $8.60 to $13.40) | | **$99.89 to $104.69** | **$95.68 to $100.48** | |
@@ -204,7 +205,10 @@ remarks for PCBWay"):
 - HDI (buried and blind vias), IPC 6012 class 2, single pieces
 - 52.4 mm × 25.34 mm, 8 layers, Tg170 FR-4, 1.2 mm thick
 - 3/3 mil track and space, 0.15 mm minimum hole
-- ENIG 2U", 1 oz outer copper, 0.5 oz inner copper
+- ENIG 2U", 1 oz outer copper, 0.5 oz inner copper. The form does not
+  say if "1 oz" is base copper or finished copper. The board needs 0.5 oz
+  base copper (about 35 µm finished). Confirm the meaning in the PCBWay
+  review ([pcb.md](pcb.md), open decision 3).
 - custom stack-up, via in pad, via filled with copper
 - build time 11 to 12 days
 
@@ -265,10 +269,18 @@ Quote of 10 November 2026, from the assembly part of the PCBWay
   parts per board
 - X-ray test of 5 boards
 
-The number of unique parts in the quote is stale. On 11 November 2026 the
-BOM (`hardware/pcb/fab/z80r-bom.csv`) has 51 lines, and a third board
-round can change the BOM again. Before the order, count the lines of the
-BOM again and put that number in the PCBWay form.
+The numbers in the quote are stale. On 11 November 2026, after the third
+board round, the BOM (`hardware/pcb/fab/z80r-bom.csv`) has 51 lines and
+45 different part numbers. The placement file has 152 SMD parts (25 on
+the top side and 127 on the bottom side). The third round did not add a
+BOM line, because R47 is in the line of the 1 kilohm resistors. Before
+the order, count the lines of the BOM again and put that number in the
+PCBWay form.
+
+The form field of different parts takes 51 (one for each BOM line) or 45
+(one for each part number). See open decision 2 in [pcb.md](pcb.md). The number of 12 BGA and QFN parts is also stale: the
+BOM has 14 parts without leads (U1, U2, U5, U10 to U15, U17, U21, U22, X1
+and X2).
 
 | Quantity | Total | Per board |
 |---|---|---|

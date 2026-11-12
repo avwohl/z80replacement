@@ -179,7 +179,8 @@ IS62WV20488FBLL-45BLI is on page 13 (45 ns, 2.2 V to 3.6 V, lead-free).
 - The decoupling of the DDR3L and the +1V35 decoupling of the FPGA.
 - The rails +1V35, VREF_DDR, DDR_VDD and DDR_VDDQ.
 
-The board has 158 footprints (it had 185). The reference numbers of the
+The board had 158 footprints after this change (it had 185), and has 159
+since the third board round of 11 November 2026 (R47 is new). The reference numbers of the
 later R and C parts, which the tools number automatically, shift.
 [pcb.md](pcb.md) and [schematic.md](schematic.md) describe the board.
 

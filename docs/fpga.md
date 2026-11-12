@@ -153,10 +153,10 @@ Reasons for the settings:
 - `--freq 38.8` is the highest value of `ecppack` under 50 MHz. The
   W25Q128JV accepts 50 MHz for the read command 03H at 3.3 V. For 0BH
   it accepts 133 MHz. The next value, 62.0 MHz, is too close to the limit with the
-  MCLK tolerance. FLASH_CLK is a track of about 13 mm with no series
-  resistor. The track is short for a clock of 39 MHz. FLASH_CLK has no
-  pull-up resistor yet. A third board round tries to add R47 (1 kilohm)
-  as the pull-up ([todo.md](todo.md), item 5).
+  MCLK tolerance. FLASH_CLK is a track of about 15 mm (14.98 mm on the
+  board of the third round) with no series resistor. The track is short
+  for a clock of 39 MHz. R47 (1 kilohm, to +3V3) is the pull-up resistor
+  of FLASH_CLK since the third board round ([todo.md](todo.md), item 5).
 - `--spimode fast-read` makes the ECP5 use the command 0BH with one data
   line. The dual and quad modes need more flash balls as data lines and
   the QE bit, and they save little at 38.8 MHz.

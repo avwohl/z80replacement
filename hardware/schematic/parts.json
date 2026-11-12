@@ -711,6 +711,15 @@
   "desc": ""
  },
  {
+  "ref": "R47",
+  "value": "1k",
+  "footprint": "Resistor_SMD:R_0201_0603Metric",
+  "sheet": "fpga",
+  "lib_id": "Device:R_Small",
+  "owner": "U17",
+  "desc": ""
+ },
+ {
   "ref": "C46",
   "value": "100nF",
   "footprint": "Capacitor_SMD:C_0201_0603Metric",
@@ -1082,7 +1091,7 @@
  {
   "ref": "L4",
   "value": "3.3uH",
-  "footprint": "Inductor_SMD:L_Murata_DFE201610P",
+  "footprint": "z80r:L_Abracon_AOTA-B201610S",
   "sheet": "usb",
   "lib_id": "Device:L_Small",
   "owner": "U2",

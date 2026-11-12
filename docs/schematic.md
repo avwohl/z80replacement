@@ -72,8 +72,13 @@ nets on the USB side of the isolators end with `_U`, for example
   U14 have DIR on GND. U15 has DIR on 5 V and /OE on GND. U10 and U11 take
   ADIR from the FPGA, and U12 takes DDIR. The spare inputs of U13 to U15
   are on GND.
-- **Configuration.** CFG[2:0] = 010 (master SPI), with 10 kΩ resistors.
-  PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
+- **Configuration.** CFG[2:0] = 010 (master SPI). CFG0 and CFG2 have
+  470 Ω resistors to GND (R17 and R19), and CFG1 has a 10 kΩ resistor to
+  3.3 V (R18). PROGRAMN, INITN and DONE have 10 kΩ pull-ups to 3.3 V.
+  FLASH_CS_N has a 10 kΩ pull-up (R27). FLASH_CLK has a 1 kΩ pull-up to
+  3.3 V (R47, new in the third board round of 11 November 2026).
+  [todo.md](todo.md), item 5, lists the pull-ups of the Lattice guide
+  FPGA-TN-02039 that the board does not have.
 - **SRAM.** U5 is the ISSI IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI):
   2M x 8, 3.3 V, 10 ns, 48-ball mini BGA, one chip select. (History: until
   10 November 2026 U5 was the IS62WV20488FBLL-45BLI with CS2 on +3V3.)
@@ -163,10 +168,13 @@ Check these items against the data sheets before the layout:
    order: the LCSC page showed no stock figure, and Digikey showed 0 in
    stock. The IS61WV20488FBLL (10 ns) has the same package and is the
    fallback.
-8. **Inductor footprints.** L1, L2 and L4 use `L_Murata_DFE201610P` (KiCad),
-   the 2.0 × 1.6 mm body of the Murata DFE201610E (L1 and L2) and of the
-   Abracon AOTA-B201610S3R3 (L4). Check the pads of the Abracon part
-   against its data sheet. L3 was the inductor of the 1.35 V buck. The schematic does not have it now.
+8. **Inductor footprints.** L1 and L2 use `L_Murata_DFE201610P` (KiCad),
+   the 2.0 × 1.6 mm body of the Murata DFE201610E. L4 (the Abracon
+   AOTA-B201610S3R3) has its own footprint `z80r:L_Abracon_AOTA-B201610S`
+   since the third board round of 11 November 2026 (`make_fp.py`,
+   `aota2016()`): pads of 0.8 mm × 1.6 mm at a pitch of 1.7 mm. The data
+   sheet shows pads of 1.0 mm × 1.6 mm. The comparison with the data sheet
+   is done: acceptable with note ([todo.md](todo.md), item 5). L3 was the inductor of the 1.35 V buck. The schematic does not have it now.
 9. **The USB-C shield.** The shield connects to GND_USB with no filter.
 
 ## History: the DDR3L (before 9 November 2026)

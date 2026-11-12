@@ -108,11 +108,14 @@ def dhvqfn24():
     for k in range(10):
         items.append(smd(str(k + 14), 1.8, (4.5 - k) * 0.5, 0.9, 0.29))
     items.append(smd("24", 0.75, -2.8, 0.29, 0.9))
-    # centre pad: the paste is reduced to about 50 % (margin ratio -0.29 on
-    # each side: 1.41 x 2.83 mm)
+    # centre pad: the paste is reduced to 50 % of the pad area.  (50 % is a general QFN
+    # practice for a large exposed pad, not a figure of Nexperia; the owner decides the
+    # ratio.)  KiCad takes the margin
+    # ratio off each side of the pad: -0.146 gives 1.416 x 2.832 mm, which is 50.1 %.
+    # (Until 11 November 2026 the ratio was -0.29: 0.84 x 1.68 mm, only 17.6 %.)
     ep = ["pad", S.q("25"), "smd", "rect", ["at", 0, 0], ["size", 2.0, 4.0],
           ["layers", S.q("F.Cu"), S.q("F.Paste"), S.q("F.Mask")],
-          ["solder_paste_margin_ratio", -0.29]]
+          ["solder_paste_margin_ratio", -0.146]]
     items.append(ep)
     # pin 1 mark on the fab layer: a triangle at the top left corner of the body
     items.append(["fp_poly", ["pts", ["xy", -1.75, -2.75], ["xy", -1.25, -2.75], ["xy", -1.75, -2.25]],
@@ -208,6 +211,33 @@ def minibga48():
                      items, 6.5, 8.5)
 
 
+def aota2016():
+    """Abracon AOTA-B201610S (2.0 x 1.6 mm metal alloy inductor): two pads of
+    0.8 x 1.6 mm with a gap of 0.9 mm (pitch 1.7 mm).  The data sheet (AOTA-B201610S3R3-101-T)
+    shows a land of 1.0 x 1.6 mm per pad with a gap of 1.0 mm (pitch 2.0 mm, 3.0 mm over the
+    pads).  The board has 2.5 mm over the pads: the pads are 0.8 mm wide, not 1.0 mm, because
+    of the distance to the capacitors C67 and C75 (1.355 mm and 1.405 mm from the centre of
+    L4), so the courtyard is 2.6 mm long (0.05 mm around the pads).  The terminals of the part
+    are 0.6 +/- 0.2 mm wide, so the pad is still wider than the terminal.  (Until
+    11 November 2026 L4 had the footprint L_Murata_DFE201610P of KiCad: pads of 0.55 x 1.6 mm,
+    2.0 mm over the pads, which is the length of the part: no solder fillet at the ends.)
+    Pad 1 is the end with the dot.  The silkscreen has a dot above pad 1 (round 3c): on the
+    bottom side of the board it is on B.SilkS, not on a pad, and make_pcb.py silk() keeps it."""
+    items = [smd("1", -0.85, 0, 0.8, 1.6), smd("2", 0.85, 0, 0.8, 1.6)]
+    # pin 1 mark on the fabrication layer
+    items.append(["fp_circle", ["center", -0.7, -0.5], ["end", -0.6, -0.5],
+                  ["stroke", ["width", 0.1], ["type", "solid"]], ["fill", "yes"],
+                  ["layer", S.q("F.Fab")]])
+    # polarity dot on the silkscreen: 0.15 mm line, above pad 1 (pad edge y -0.8), so the
+    # dot (outer radius 0.225 mm) is 0.175 mm from the pad
+    items.append(dot(-0.85, -1.2))
+    fp = footprint("L_Abracon_AOTA-B201610S", "Abracon AOTA-B201610S, 2.0 x 1.6 x 1.0 mm, "
+                   "0.8 x 1.6 mm pads, 0.9 mm gap", "smd", items,
+                   2.6, 2.1)
+    fp[-1] = rect(2.0, 1.6, "F.Fab", 0.1)      # the body
+    return fp
+
+
 def testpad():
     """A 0.8 mm round test pad, no paste: for a probe or a wire.  The KiCad
     TestPoint_Pad_D1.0mm has a 2.1 mm courtyard; this one has 1.2 mm."""
@@ -219,7 +249,7 @@ def testpad():
 def main():
     os.makedirs(OUT, exist_ok=True)
     for fp in (csfbga285(), dhvqfn24(), socket_pins(), rpw10(), jumper2(), testpad(),
-               minibga48()):
+               minibga48(), aota2016()):
         with open(os.path.join(OUT, fp[1] + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as f:
             f.write(S.dump(fp) + "\n")
         print("%s/%s.kicad_mod" % (OUT, fp[1]))

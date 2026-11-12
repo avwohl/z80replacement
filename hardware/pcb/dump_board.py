@@ -20,13 +20,21 @@ LN = {pcbnew.F_Cu: "F", pcbnew.In1_Cu: "I1", pcbnew.In2_Cu: "I2", pcbnew.In3_Cu:
 
 
 def dump(board):
-    out = {"pads": [], "vias": [], "tracks": [], "zones": []}
+    out = {"pads": [], "vias": [], "tracks": [], "zones": [], "paste_ap": []}
     for fp in board.GetFootprints():
         for p in fp.Pads():
-            if not p.IsOnCopperLayer() and p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
-                continue                # a paste or mask aperture (the 0201 footprints)
             bb = p.GetBoundingBox()
             pos = p.GetPosition()
+            has_paste = p.IsOnLayer(pcbnew.F_Paste) or p.IsOnLayer(pcbnew.B_Paste)
+            if not p.IsOnCopperLayer() and p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+                # a paste or mask aperture (the 0201 footprints): it is no pad, but a
+                # via must keep out of a paste aperture (route_signals.py)
+                if has_paste:
+                    out["paste_ap"].append(dict(
+                        ref=fp.GetReference(), x=round(T(pos.x), 4), y=round(T(pos.y), 4),
+                        w=round(T(bb.GetWidth()), 4), h=round(T(bb.GetHeight()), 4),
+                        side="B" if fp.IsFlipped() else "F"))
+                continue
             # the corner radius of the pad: a round or oval pad is a circle or
             # a stadium, a rounded rectangle has its own radius, else 0
             shape = p.GetShape()
@@ -41,7 +49,8 @@ def dump(board):
                 x=round(T(pos.x), 4), y=round(T(pos.y), 4),
                 w=round(T(bb.GetWidth()), 4), h=round(T(bb.GetHeight()), 4),
                 r=round(T(rad), 4),
-                side="B" if fp.IsFlipped() else "F", attr=int(p.GetAttribute())))
+                side="B" if fp.IsFlipped() else "F", attr=int(p.GetAttribute()),
+                paste=bool(has_paste)))
     for t in board.GetTracks():
         if t.Type() == pcbnew.PCB_VIA_T:
             out["vias"].append(dict(
