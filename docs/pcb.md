@@ -111,7 +111,7 @@ The column "Checked" has three levels:
 | 100nF, 6.3V, X5R, 0201 | 39 capacitors (BOM line 2) | Samsung Electro-Mechanics | CL03A104KQ3NNNC | high |
 | 22uF, 10V, X5R, 0603 | C14 | Samsung Electro-Mechanics | CL10A226MP8NUNE | high |
 | 10uF, 6.3V, X5R, 0402 | C15, C31 | Samsung Electro-Mechanics | CL05A106MQ5NUNC | high |
-| 10nF, 6.3V, X7R, 0201 | 14 capacitors (BOM line 5) | Samsung Electro-Mechanics | CL03B103KQ3NNNC | medium |
+| 10nF, 10V, X7R, 0201 | 14 capacitors (BOM line 5) | Samsung Electro-Mechanics | CL03B103KP3NNNC | medium |
 | 4.7uF, 6.3V, X5R, 0603 | C26, C62, C63, C64 | Samsung Electro-Mechanics | CL10A475KQ8NNNC | high |
 | 1uF, 6.3V, X5R, 0201 | C50, C58, C59, C61 | Samsung Electro-Mechanics | CL03A105KQ3CSNC | high |
 | 6.8pF, 25V, C0G, 0201 | C51, C54 | Murata | GRM0335C1E6R8CA01D | high (a 25 V part, chosen for stock, for the 6.3 V line) |
@@ -144,9 +144,13 @@ Notes:
   2 V at 1 mA". The line has the part number APHHS1005LCGCK (Kingbright).
   The note of the line is "An equivalent part is OK." The example part
   is 570 nm and has 1.9 V.
-- The part numbers of the oscillators X1 and X2 (SiT8008BI-72-33E-25.000000
-  and SiT8008BI-72-33E-12.000000) have no letter for the packing at the
-  end.
+- The part numbers of the oscillators X1 and X2 (SiT8008BI-72-33E-25.000000G
+  and SiT8008BI-73-33E-12.000000G) have the letter G for the packing at the
+  end. The BOM notes say that a different packing letter is OK. The data
+  sheet does not define the letter G ([bom_stock.md](bom_stock.md)).
+- The BOM of 11 November 2026 has new part numbers for U3, U4, X1, X2 and
+  the 14 capacitors of 10 nF. [bom_stock.md](bom_stock.md) gives the stock
+  and the reasons.
 - The two Nexperia part numbers have the reel code: 74LVC4245ABQ,118 and
   74LVC1G17GW,125.
 - The assembly remark of the quote form says "Ask before you use a
@@ -669,7 +673,10 @@ Open decisions (PCBWay gives the answer in the review):
    lists 0.065 mm. PCBWay must confirm the 0.089 mm tracks.
 
 The order in the PCBWay cart (12 November 2026, PCBWay date): 5 boards,
-PCB item W1107905AS5C3 and assembly item T-5C4W1107905A. The files are
+PCB item W1107905AS5C5 and assembly item T-5C6W1107905A. The first two
+cart items (W1107905AS5C3 and T-5C4W1107905A) had the BOM from before
+the stock check ([bom_stock.md](bom_stock.md)). The owner removed the
+two old items. The files are
 `z80r-gerber.zip` (the 30 files of `hardware/pcb/fab/gerber/` and the
 full remarks as `z80r-order-remarks.txt`), `z80r-bom.csv` and
 `z80r-cpl.csv`. The two items have the status "Subject to audit". The

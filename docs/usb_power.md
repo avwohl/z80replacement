@@ -22,7 +22,7 @@ system, and a ground loop cannot occur.
 | ESD protection | 2-line USB ESD diode array | On D+ and D−. |
 | Regulator | 3.3 V LDO from VBUS | Supplies only the USB side, less than 50 mA. |
 | USB microcontroller | Raspberry Pi RP2354A | RP2350 with 2 MB of flash in the package, QFN-60 (7 mm × 7 mm). Needs a 12 MHz clock: a 12 MHz oscillator drives XIN ([cost.md](cost.md)). |
-| Isolator | Two 4-channel digital isolators in QSOP-16: Skyworks Si8641BA-B-IU (3 forward, 1 reverse) and Si8642EA-B-IU (2 forward, 2 reverse, default output high). TI ISO7741 and ISO7742 are alternatives. | 150 Mbit/s, 13 ns maximum delay at 3.3 V. [board_pins.md](board_pins.md) gives the pins and the channels. |
+| Isolator | Two 4-channel digital isolators in QSOP-16: Skyworks Si8641BB-B-IU (3 forward, 1 reverse) and Si8642EB-B-IU (2 forward, 2 reverse, default output high). TI ISO7741 and ISO7742 are alternatives. | 150 Mbit/s, 13 ns maximum delay at 3.3 V. [board_pins.md](board_pins.md) gives the pins and the channels. |
 
 The RP2354A firmware uses the Raspberry Pi pico-sdk (BSD 3-clause).
 
@@ -148,10 +148,13 @@ When the input side of a channel has no power, the isolator output goes
 to a default state. The part number sets the default state:
 
 - Si8641BA and Si8642BA: low.
-- Si8642EA, and the standard TI ISO7741 and ISO7742: high.
+- Si8642EA and Si8642EB, and the standard TI ISO7741 and ISO7742: high.
 - TI ISO7741F and ISO7742F: low.
 
-The module uses the Si8641BA (U3) and the Si8642EA (U4).
+The module uses the Si8641BB-B-IU (U3) and the Si8642EB-B-IU (U4). The
+Si8642EB has the same default state as the Si8642EA, and has an isolation
+rating of 2.5 kV. [bom_stock.md](bom_stock.md) gives the reason for the
+change.
 
 CAUTION: DO NOT USE THE Si8642BA FOR U4. With no USB cable, the USB side
 of the isolators has no power. The Si8642BA then sends a low /CORE_RESET,

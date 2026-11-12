@@ -91,8 +91,8 @@ a price break. Where it shows no break, both columns have the same price.
 | U5 (history, until 9 November 2026) | ISSI IS43TR16128DL-125KBLI, DDR3L 2 Gbit x16 | 1 | $22.36 | $22.36 | Digi-Key, 157 in stock |
 | U2 | Raspberry Pi RP2354A (SC1511-A4) | 1 | $1.15 | $1.15 | Digi-Key, 9,008 in stock |
 | U17 | Winbond W25Q128JVPIQ, 128 Mbit QSPI | 1 | $1.81 | $1.81 | aggregator, Digi-Key price |
-| U3 | Skyworks Si8641BA-B-IU, 3 forward + 1 reverse | 1 | $3.52 | $3.52 | Digi-Key |
-| U4 | Skyworks Si8642EA-B-IU, 2 forward + 2 reverse, default output high | 1 | $2.13 | $2.13 | Digi-Key search, 8 November 2026, stock not shown |
+| U3 | Skyworks Si8641BB-B-IU, 3 forward + 1 reverse | 1 | $3.52 | $3.52 | Mouser, 25,273 in stock (11 November 2026). The price is the price of the Si8641BA-B-IU at Digi-Key. The price is not read again. See [bom_stock.md](bom_stock.md) |
+| U4 | Skyworks Si8642EB-B-IU, 2 forward + 2 reverse, default output high | 1 | $2.13 | $2.13 | Mouser, 1,077 in stock (11 November 2026). The price is the price of the Si8642EA-B-IU at Digi-Key. The price is not read again |
 | U10–U15 | Nexperia 74LVC4245ABQ,118 (DHVQFN24) | 6 | $0.67 | $0.67 | Digi-Key, 13,590 in stock |
 | U16 | Nexperia 74LVC1G17GW | 1 | $0.14 | $0.14 | Digi-Key |
 | U6 | TI TLV75533PDBVR, 3.3 V LDO | 1 | $0.13 | $0.11 | LCSC |
@@ -100,9 +100,9 @@ a price break. Where it shows no break, both columns have the same price.
 | U18, U19 | TI TLV62569DRLR, buck converter | 2 | $0.24 | $0.24 | Digi-Key |
 | U20 (history, removed 9 November 2026) | TI TLV62569DRLR, 1.35 V buck converter for the DDR3L, with L3 | 1 | $0.24 | $0.24 | Digi-Key |
 | U21 | TI TLV75525PDRVR, 2.5 V LDO | 1 | $0.15 | $0.15 | LCSC |
-| X1 | SiTime SiT8008BI-72-33E-25.000000, 25 MHz | 1 | $2.30 | $1.81 | Digi-Key, 15,714 at the factory |
+| X1 | SiTime SiT8008BI-72-33E-25.000000G, 25 MHz | 1 | $2.30 | $1.81 | Mouser, 163 in stock (11 November 2026). The price is the price of the part with no packing letter at Digi-Key |
 | U22 | TI TPS259470ARPWR, eFuse for the USB power option | 1 | $1.48 | $1.48 | Digi-Key |
-| X2 | SiTime SiT8008BI-72-33E-12.000000, 12 MHz oscillator, 2.0 × 1.6 mm | 1 | $1.26 | $1.26 | LCSC, price for AI grade, no stock |
+| X2 | SiTime SiT8008BI-73-33E-12.000000G, 12 MHz oscillator, 50 ppm, 2.0 × 1.6 mm | 1 | $1.26 | $1.26 | Mouser, 292 in stock (11 November 2026). The price is the old LCSC price of the 25 ppm part. The price is not read again |
 | J1 | GCT USB4105-GF-A, USB-C | 1 | $0.73 | $0.44 | Digi-Key, Rutronik |
 | L1, L2 | Murata DFE201610E-2R2M, 2.2 µH | 2 | $0.11 | $0.11 | LCSC |
 | L4 | Abracon AOTA-B201610S3R3-101-T, 3.3 µH | 1 | $0.29 | $0.29 | LCSC |
@@ -138,8 +138,8 @@ Notes on the parts:
   package. Pins 1 to 8 are side 1 and pins 9 to 16 are side 2, as on the
   TI parts. Read the Si864x pin table before the schematic: do not think
   that the parts are pin-compatible. The "B" in Si8641BA sets a low output
-  when the input side has no power, and the "E" in Si8642EA sets a high
-  output. U4 must be the Si8642EA: with the Si8642BA, the CPU core stays in
+  when the input side has no power, and the "E" in Si8642EB sets a high
+  output. U4 must be the Si8642EB: with the Si8642BA, the CPU core stays in
   reset when the module has no USB cable ([board_pins.md](board_pins.md)).
   LCSC had a small stock of the ISO7742DBQR at about $2.01.
 - **Socket pins.** The chxunda header has a 0.50 mm pin on one end and a
@@ -222,8 +222,8 @@ form says that the final price comes after the PCBWay review.
 
 On 12 November 2026 (PCBWay date) the form gave the same PCB price for
 5 boards of the third round: $851.73. This quote is in the PCBWay cart
-as item W1107905AS5C3, with the files of the third round. The order is
-not paid. PCBWay reviews the files and can change the price.
+as item W1107905AS5C5, with the files of the third round. (The owner
+removed the first cart item, W1107905AS5C3.) The order is not paid. PCBWay reviews the files and can change the price.
 
 The price is almost the same for 5 and for 50 boards. One board is
 13.3 cm2, thus 50 boards are on one production panel, the same as
@@ -298,7 +298,9 @@ and X2).
 Quote of 12 November 2026 (PCBWay date), with the values of the third
 round: 45 unique parts, 152 SMD parts, 14 BGA and QFN parts, 2
 through-hole parts, X-ray test of 5 boards. This quote is in the PCBWay
-cart as item T-5C4W1107905A. The cost of the parts is not in the price:
+cart as item T-5C6W1107905A, with the BOM of the stock check
+([bom_stock.md](bom_stock.md)). The first cart item, T-5C4W1107905A,
+had the old BOM, and the owner removed that item. The cost of the parts is not in the price:
 PCBWay adds that cost after the review.
 
 | Quantity | Total | Per board |
@@ -358,7 +360,7 @@ send it to PCBWay in its sealed moisture barrier bag.
 - [Digi-Key, search RP2354A](https://www.digikey.com/en/products/result?keywords=RP2354A)
 - [Digi-Key, search 74LVC4245ABQ](https://www.digikey.com/en/products/result?keywords=74LVC4245ABQ)
 - [Digi-Key, ISO7742DBQR](https://www.digikey.com/en/products/detail/texas-instruments/ISO7742DBQR/7794739)
-- [Digi-Key, search SI8641BA-B-IU](https://www.digikey.com/en/products/result?keywords=Si8641BA-B-IU)
+- [Digi-Key, search SI8641BA-B-IU, history](https://www.digikey.com/en/products/result?keywords=Si8641BA-B-IU)
 - [Digi-Key, search 350-10-120-00-006000](https://www.digikey.com/en/products/result?keywords=350-10-120-00-006000)
 - [LCSC, XDZ254C-1-20-Z-3.0-G1](https://www.lcsc.com/product-detail/C19184352.html) and [its data sheet](https://www.lcsc.com/datasheet/C19184352.pdf)
 - [Mill-Max 310, 311 and 315 SIP socket strips](https://static.chipdip.ru/lib/938/DOC011938017.pdf)

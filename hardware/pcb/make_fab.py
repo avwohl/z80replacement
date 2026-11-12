@@ -41,7 +41,12 @@ NET_V = {"+5V": 5.0, "VBUS": 5.5, "+5V_EFUSE": 5.5, "EFUSE_OVLO": 5.5,
          "EFUSE_DVDT": 5.5}
 # the text of the column "Your Instructions / Notes" for a part
 NOTES = {
-    "U4": "Default output HIGH type only (Si8642Ex). Do not use Si8642BA or Si8642BB.",
+    "U3": "Default output LOW type (Si8641Bx). Si8641BA-B-IU (1 kV) is OK too.",
+    "X1": "A different packing code (last letter) is OK.",
+    "X2": "2.0 x 1.6 mm package (code 7). A different packing code (last letter) is OK. "
+          "The type SiT8008BI-72-33E-12.000000 (25 ppm) is OK too.",
+    "U4": "Default output HIGH type only (Si8642Ex). Si8642EA-B-IU is OK too. "
+          "Do not use Si8642BA or Si8642BB.",
     "L4": "Polarised: the end with the dot goes to pad 1, net VREG_LX (U2 pin 48). "
           "See the placement file and the order remarks.",
 }
@@ -61,7 +66,17 @@ MAKER = {"74LVC": "Nexperia", "LFE5U": "Lattice", "W25Q": "Winbond", "SiT8008": 
 # the part number with the package code, where the value has only the type
 # (GW: SOT353-1, SC-70-5; ",125" and ",118" are the reel codes of Nexperia)
 FULL_MPN = {"74LVC1G17": "74LVC1G17GW,125", "74LVC4245ABQ": "74LVC4245ABQ,118",
-            "RP2354A": "RP2354A0A4 (SC1511-A4)"}
+            "RP2354A": "RP2354A0A4 (SC1511-A4)",
+            # stock of 11 November 2026: the 1 kV types of U3 and U4 (Si8641BA, Si8642EA)
+            # had no distributor stock.  The 2.5 kV types (Si8641BB, Si8642EB) have the
+            # same data sheet rows but for the isolation rating, and the same pins.
+            "Si8641BA-B-IU": "Si8641BB-B-IU", "Si8642EA-B-IU": "Si8642EB-B-IU",
+            # the 12 MHz part with +/-25 ppm (code 72) is programmed to order only.  The
+            # +/-50 ppm part (code 73) has the same 2.0 x 1.6 mm package and has stock.
+            # USB full speed permits 2500 ppm.  "G" is the packing code with stock
+            # (tape and reel of 250 pieces).
+            "SiT8008BI-72-33E-12.000000": "SiT8008BI-73-33E-12.000000G",
+            "SiT8008BI-72-33E-25.000000": "SiT8008BI-72-33E-25.000000G"}
 # a part number for each passive line (11 November 2026).  The key is the description
 # without the "Capacitor, ceramic, " or "Resistor, thick film, " at the start.  The
 # numbers come from distributor pages; docs/pcb.md ("Part numbers of the passive parts")
@@ -72,7 +87,7 @@ PASSIVE = {
     "100nF, 6.3V, X5R, 0201": (SAMSUNG, "CL03A104KQ3NNNC"),
     "22uF, 10V, X5R, 0603": (SAMSUNG, "CL10A226MP8NUNE"),
     "10uF, 6.3V, X5R, 0402": (SAMSUNG, "CL05A106MQ5NUNC"),
-    "10nF, 6.3V, X7R, 0201": (SAMSUNG, "CL03B103KQ3NNNC"),
+    "10nF, 6.3V, X7R, 0201": (SAMSUNG, "CL03B103KP3NNNC"),   # the 6.3 V type had no stock
     "4.7uF, 6.3V, X5R, 0603": (SAMSUNG, "CL10A475KQ8NNNC"),
     "1uF, 6.3V, X5R, 0201": (SAMSUNG, "CL03A105KQ3CSNC"),
     "6.8pF, 6.3V, C0G, 0201": (MURATA, "GRM0335C1E6R8CA01D"),
@@ -93,7 +108,7 @@ PASSIVE = {
     "383k ohm, 1%, 0201": (YAGEO, "RC0201FR-07383KL"),
     "2.21k ohm, 1%, 0201": (YAGEO, "RC0201FR-072K21L"),
 }
-PART_RATING = {"GRM0335C1E6R8CA01D": "25V"}
+PART_RATING = {"GRM0335C1E6R8CA01D": "25V", "CL03B103KP3NNNC": "10V"}
 PASSIVE_NOTE = ("An equivalent part is OK: same value, tolerance, size and dielectric, "
                 "same or higher voltage.")
 LED_NOTE = "An equivalent part is OK."

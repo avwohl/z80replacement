@@ -72,8 +72,8 @@ GPIO 4 to 7 and GPIO 12 to 29 are free.
 
 | Ref | Part | Default output |
 |---|---|---|
-| U3 | Skyworks Si8641BA-B-IU | low |
-| U4 | Skyworks Si8642EA-B-IU | high |
+| U3 | Skyworks Si8641BB-B-IU | low |
+| U4 | Skyworks Si8642EB-B-IU | high |
 
 The default output is the output state when the input side of a channel
 has no power. The module normally operates with no USB cable. Then side 1
@@ -84,8 +84,9 @@ CAUTION: DO NOT USE THE Si8642BA FOR U4. With the Si8642BA, /CORE_RESET
 is low when the module has no USB cable. The FPGA then holds the CPU core in
 reset, and the module does not operate in the Z80 system.
 
-The Si8642EA has the same pins, channels, speed and isolation rating
-(1.0 kV) as the Si8642BA. Only the default output is different:
+The Si8642EB has the same pins, channels and speed as the Si8642BA. The
+Si8642EB has an isolation rating of 2.5 kV (1.0 kV for the Si8642BA).
+The default output is different:
 
 - No USB cable: /CORE_RESET is high and the console input is high (idle).
   TCK, TMS and TDI from U3 are low and do not change, so the ECP5 TAP
@@ -106,7 +107,7 @@ The Si8642EA has the same pins, channels, speed and isolation rating
   to the USB 3.3 V. After a reset, each GPIO pad has its pull-down on until
   the firmware sets the pin. Without a pull-up, a USB cable that you
   connect to an operating Z80 system resets the CPU core. The isolator
-  inputs of the Si8642EA have pull-ups of about 2 µA only, which is too
+  inputs of the Si8642EB have pull-ups of about 2 µA only, which is too
   weak against the pull-down of the pad.
 - **eFuse.** GPIO 12 drives EN of the eFuse U22 (EFUSE_EN), and GPIO 13
   reads its open-drain fault output (EFUSE_FLT_N). The board has no
@@ -132,6 +133,8 @@ The Si8642EA has the same pins, channels, speed and isolation rating
 
 - Compare the RP2354A pin numbers with the pin table in the RP2350 data
   sheet. The KiCad symbol is the only source of this list.
-- Find the stock of the Si8642EA-B-IU. Digi-Key listed the part at $2.13 on
-  8 November 2026, and the search page did not show the stock.
+- Done (11 November 2026): the stock of the isolators. The Si8642EA-B-IU
+  has no stock, and the BOM has the Si8642EB-B-IU (Mouser 1,077). The BOM
+  has the Si8641BB-B-IU (Mouser 25,273) in place of the Si8641BA-B-IU. See
+  [bom_stock.md](bom_stock.md).
 - Read the RP2350 hardware design guide for RUN, XOUT and the regulator.

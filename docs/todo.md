@@ -7,6 +7,22 @@ the result.
 
 ## Before the order of the boards
 
+Stock check of 11 November 2026 ([bom_stock.md](bom_stock.md)): each
+line of the BOM has stock at a distributor. Do these items before the
+payment:
+
+- Done (12 November 2026, PCBWay date): the PCBWay cart has a new quote
+  for 5 boards with the new BOM, the file `hardware/pcb/fab/z80r-bom.csv`.
+  The items are W1107905AS5C5 (PCB) and T-5C6W1107905A (assembly), with
+  the status "Subject to audit". The old cart items W1107905AS5C3 and
+  T-5C4W1107905A had the old BOM, and the owner removed them. The order
+  is not paid.
+- Read the PCBWay review result (1 to 2 days). The review gives the cost
+  of the parts and can name parts that PCBWay cannot get.
+- Check the stock again on the day of the payment. Stock changes each day.
+  Thin lines: U1 (104 and 150), U5 (548, Mouser only), X1 (163), X2 (292),
+  and the parts that only LCSC has.
+
 1. Check the SRAM ball map. Compare all 48 balls of the IS62WV20488FBLL
    with the official ISSI datasheet (Rev A5 or later). Compare
    `SRAM_BALLS` in `hardware/schematic/make_lib.py` and the footprint of
@@ -80,7 +96,8 @@ the result.
      the KiCad DRC. [pcb.md](pcb.md), "The DHVQFN24 footprint", gives
      the details.
    - Other checks in the browser (10 November 2026):
-     - Si8641BA-B-IU and Si8642EA-B-IU (Skyworks Si864x data sheet,
+     - Si8641BA-B-IU and Si8642EA-B-IU (history: the BOM now has the
+     -C-IU and the EB, see bom_stock.md) (Skyworks Si864x data sheet,
        section 5): QSOP-16, pin 1 VDD1, 2 and 8 GND1, 3 to 6 A1 to A4,
        7 EN1, 9 and 15 GND2, 10 EN2, 11 to 14 B4 to B1, 16 VDD2. The
        schematic agrees. The reverse channels are A4/B4 (Si8641) and
@@ -390,7 +407,8 @@ the result.
      `build/sram-85k.bit` (a JTAG load into the SRAM of the FPGA) use
      `SRAMOPT = --compress`. The time of 0.084 s is the data transfer
      only.
-   - The 12 MHz oscillator X2 (SiT8008) had no confirmed stock.
+   - Done (11 November 2026): the 12 MHz oscillator X2 had no confirmed
+     stock. The BOM has the SiT8008BI-73-33E-12.000000G (Mouser 292).
    - 0.089 mm tracks outside the BGA areas: see the open decision 6
      below. An earlier count was 130 tracks.
    - Z_A10, Z_A9 and Z_A12 go 11 mm to 14 mm along the gap between the
@@ -595,12 +613,13 @@ the result.
      header body. Push each header strip outward before you solder the
      header, and measure a sample header. The pads of other bottom parts
      are 0.210 mm or more from the strip.
-   - The searches found no distributor stock of the Si8642EA-B-IU (U4).
-     The Si8642EB-B-IU is the same part with a rating of 2.5 kV. Confirm
-     this before you use the Si8642EB-B-IU.
-   - The CL03B103KQ3NNNC (10 nF, 6.3 V) has long lead times. The 10 V
-     type CL03B103KP3NNNC is in stock at LCSC, and the BOM note permits
-     this part.
+   - Done (11 November 2026): the Si8642EA-B-IU (U4) has no stock. The
+     BOM has the Si8642EB-B-IU (Mouser 1,077). The fit check shows the
+     same pins, package and default state, and a rating of 2.5 kV. See
+     [bom_stock.md](bom_stock.md).
+   - Done (11 November 2026): the CL03B103KQ3NNNC (10 nF, 6.3 V) has a
+     long lead time. The BOM has the 10 V type CL03B103KP3NNNC (LCSC
+     67,250).
    - Done: the number of unique parts in the PCBWay form is 45
      ([cost.md](cost.md), "Assembly").
 6. Update the totals in [cost.md](cost.md).
