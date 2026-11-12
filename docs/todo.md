@@ -726,3 +726,38 @@ These items do not stop the order of the boards:
   [bus_timing.md](bus_timing.md), "The /WAIT path and 20 MHz", gives the
   details.
 - Hardware test: the SRAM pin timing on the real board.
+
+## Share the board on PCBWay (after the boards work)
+
+The owner wants to share the board with the PCBWay "Share&Sell" function
+after the test of the boards. A new order is not necessary. These facts
+come from the page "Shared Projects" of the PCBWay account (read on
+12 November 2026):
+
+- The "Share&Sell" button is under "Product files" on the order
+  management page. The button belongs to the order. Thus the button of
+  the paid order stays there after the delivery.
+- A click on "Share&Sell" opens a page for the shared project. The files
+  are not open to other persons until the owner clicks "Start Sharing".
+- The owner can stop the sharing at any time.
+- When a different person orders the board, PCBWay gives 10 % of the PCB
+  cost to the owner as account balance. PCBWay gives the commission when
+  that order has the status "Delivery".
+- PCBWay says that the function is for open source hardware projects.
+
+Do these steps:
+
+1. Test the boards of the first order.
+2. Click "Share&Sell" on the delivered order. Do not click "Start
+   Sharing" yet.
+3. Determine if the shared project includes the BOM and the assembly
+   item, or only the Gerber files. The page "Shared Projects" speaks only
+   of the PCB cost.
+4. Determine if the shared project keeps the two request texts of the
+   order form ([pcb.md](pcb.md), "Order remarks for PCBWay"). Without
+   the stack-up and via-fill requests, a buyer gets a wrong board. If the
+   shared project does not keep the texts, put them in the description
+   of the shared project.
+5. Check the stock of each BOM line again ([bom_stock.md](bom_stock.md)),
+   because stock changes.
+6. Click "Start Sharing".
