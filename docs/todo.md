@@ -762,17 +762,24 @@ Load the bitstream:
 5. Apply 5 V to socket pin 11 and GND to socket pin 29 from a
    current-limited supply. As an alternative, use the USB power option
    ([usb_power.md](usb_power.md)).
-6. Read the IDCODE of the ECP5. The command must show the LFE5U-85F.
+6. Read the IDCODE of the ECP5 and the ID of the flash U17. The command
+   must show the LFE5U-85F and a Winbond flash of 128 Mbit.
 
    ```
-   openFPGALoader -c dirtyJtag --detect
+   openFPGALoader -c dirtyJtag --detect -f
    ```
 
-7. Write the bitstream to the flash U17.
+7. Write the bitstream to the flash U17. With `--verify`, openFPGALoader
+   reads the data back and compares the data.
 
    ```
-   openFPGALoader -c dirtyJtag -f build/top-85k.bit
+   openFPGALoader -c dirtyJtag -f --verify build/top-85k.bit
    ```
+
+   Note: openFPGALoader does not write the text header of the `.bit`
+   file. Thus the data in the flash U17 start after the header, and a
+   flash dump is not equal to `top-85k.bit`. Use `--verify` for the
+   bitstream.
 
 8. Remove the 5 V supply and apply the 5 V supply again. The ECP5 then
    loads the bitstream from the flash U17. Measure DONE: DONE must be high.
@@ -789,8 +796,20 @@ Load the ROM:
    openFPGALoader -c dirtyJtag -f -o 0x400000 select.bin
    ```
 
-10. On the first board, read the flash U17 back and compare the data with
-    the files ([memory.md](memory.md), the CAUTION in "The USB tool").
+10. On the first board, read the slot and the selector back from the
+    flash U17. Compare each dump with its file ([memory.md](memory.md),
+    the CAUTION in "The USB tool"). `--file-size` is the size of the file
+    in bytes. `cmp` prints nothing when the two files are equal.
+
+    CAUTION: GIVE A NEW FILE NAME FOR EACH DUMP. openFPGALoader writes
+    the dump into the file of the command line and overwrites that file.
+
+    ```
+    openFPGALoader -c dirtyJtag --dump-flash -o 0x500000 --file-size SIZE slot0-dump.bin
+    cmp slot0.bin slot0-dump.bin
+    openFPGALoader -c dirtyJtag --dump-flash -o 0x400000 --file-size SIZE select-dump.bin
+    cmp select.bin select-dump.bin
+    ```
 11. Do a power cycle. The bitstream copies the selected slot into the
     block RAM, and then the Z80 core starts.
 
