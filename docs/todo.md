@@ -727,6 +727,80 @@ These items do not stop the order of the boards:
   details.
 - Hardware test: the SRAM pin timing on the real board.
 
+## First load of a new board
+
+A new board has an empty RP2354A flash and an empty configuration flash
+U17. The board needs no JTAG adapter and no SWD probe. The RP2354A is the
+JTAG adapter, and all loads go through the USB-C port. This procedure
+has no board test yet.
+
+Do the electrical steps 1 and 2 of [plan.md](plan.md), "Phase 4:
+bring-up", before this procedure.
+
+Build the files first:
+
+- The firmware: `firmware/build/z80r_usb.uf2` ([firmware.md](firmware.md),
+  "Build").
+- The bitstream: `mingw32-make bit-85k` in `gateware/top` makes
+  `build/top-85k.bit` for the flash U17.
+- The ROM files: `tools/z80r_romimg.py` ([memory.md](memory.md), "The USB
+  tool").
+
+Load the RP2354A firmware:
+
+1. Push and hold SW1 (BOOTSEL).
+2. Connect the USB-C cable to the computer.
+3. Release SW1. The computer shows the drive `RP2350`.
+4. Copy `z80r_usb.uf2` to the drive `RP2350`. The RP2354A then starts the
+   firmware.
+
+Note: an RP2354A with an empty flash starts the USB boot loader without
+SW1. The boot loader is in the mask ROM of the RP2354A.
+
+Load the bitstream:
+
+5. Apply 5 V to socket pin 11 and GND to socket pin 29 from a
+   current-limited supply. As an alternative, use the USB power option
+   ([usb_power.md](usb_power.md)).
+6. Read the IDCODE of the ECP5. The command must show the LFE5U-85F.
+
+   ```
+   openFPGALoader -c dirtyJtag --detect
+   ```
+
+7. Write the bitstream to the flash U17.
+
+   ```
+   openFPGALoader -c dirtyJtag -f build/top-85k.bit
+   ```
+
+8. Remove the 5 V supply and apply the 5 V supply again. The ECP5 then
+   loads the bitstream from the flash U17. Measure DONE: DONE must be high.
+
+Load the ROM:
+
+9. Make the slot file and the selector file, and write the two files to
+   the flash U17. This example puts a ROM in slot 0 and selects slot 0.
+
+   ```
+   python3 tools/z80r_romimg.py --map C003 --ro 0003 --kb 16 --slot 0 rom.bin@0000 -o slot0.bin
+   openFPGALoader -c dirtyJtag -f -o 0x500000 slot0.bin
+   python3 tools/z80r_romimg.py --select 0 -o select.bin
+   openFPGALoader -c dirtyJtag -f -o 0x400000 select.bin
+   ```
+
+10. On the first board, read the flash U17 back and compare the data with
+    the files ([memory.md](memory.md), the CAUTION in "The USB tool").
+11. Do a power cycle. The bitstream copies the selected slot into the
+    block RAM, and then the Z80 core starts.
+
+If the firmware load fails, use the SWD test pads (SWCLK, SWDIO, RUN)
+with a Raspberry Pi Debug Probe. The SWD test pads are the last path to
+the RP2354A ([recovery.md](recovery.md), "Level 0"). The JTAG pins of the
+ECP5 have no second path: the JTAG pins connect only to the RP2354A.
+
+Write the result of each step here when the first board is done.
+
 ## Share the board on PCBWay (after the boards work)
 
 The owner wants to share the board with the PCBWay "Share&Sell" function
