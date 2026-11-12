@@ -205,10 +205,9 @@ remarks for PCBWay"):
 - HDI (buried and blind vias), IPC 6012 class 2, single pieces
 - 52.4 mm × 25.34 mm, 8 layers, Tg170 FR-4, 1.2 mm thick
 - 3/3 mil track and space, 0.15 mm minimum hole
-- ENIG 2U", 1 oz outer copper, 0.5 oz inner copper. The form does not
-  say if "1 oz" is base copper or finished copper. The board needs 0.5 oz
-  base copper (about 35 µm finished). Confirm the meaning in the PCBWay
-  review ([pcb.md](pcb.md), open decision 3).
+- ENIG 2U", 1 oz outer copper, 0.5 oz inner copper. The form field has
+  the name "Finished copper". Thus "1 oz" is the finished copper, and
+  the field agrees with 0.5 oz base copper plus plating.
 - custom stack-up, via in pad, via filled with copper
 - build time 11 to 12 days
 
@@ -220,6 +219,11 @@ remarks for PCBWay"):
 Shipping: $28.95 (DHL to the USA, 2 to 4 days, 0.52 kg for 5 boards,
 0.70 kg for 50). The form gave an order discount of the same value. The
 form says that the final price comes after the PCBWay review.
+
+On 12 November 2026 (PCBWay date) the form gave the same PCB price for
+5 boards of the third round: $851.73. This quote is in the PCBWay cart
+as item W1107905AS5C3, with the files of the third round. The order is
+not paid. PCBWay reviews the files and can change the price.
 
 The price is almost the same for 5 and for 50 boards. One board is
 13.3 cm2, thus 50 boards are on one production panel, the same as
@@ -278,7 +282,7 @@ the order, count the lines of the BOM again and put that number in the
 PCBWay form.
 
 The form field of different parts takes 51 (one for each BOM line) or 45
-(one for each part number). See open decision 2 in [pcb.md](pcb.md). The number of 12 BGA and QFN parts is also stale: the
+(one for each part number). The order uses 45. The number of 12 BGA and QFN parts is also stale: the
 BOM has 14 parts without leads (U1, U2, U5, U10 to U15, U17, U21, U22, X1
 and X2).
 
@@ -290,6 +294,19 @@ and X2).
 | 200 | $1,096.97 | $5.48 |
 | 500 | $1,477.07 | $2.95 |
 | 1000 | $1,978.90 | $1.98 |
+
+Quote of 12 November 2026 (PCBWay date), with the values of the third
+round: 45 unique parts, 152 SMD parts, 14 BGA and QFN parts, 2
+through-hole parts, X-ray test of 5 boards. This quote is in the PCBWay
+cart as item T-5C4W1107905A. The cost of the parts is not in the price:
+PCBWay adds that cost after the review.
+
+| Quantity | Total | Per board |
+|---|---|---|
+| 5 | $142.51 | $28.50 |
+| 20 | $579.93 | $29.00 |
+| 50 | $751.09 | $15.02 |
+| 200 | $1,155.79 | $5.78 |
 
 This price is for the assembly work only, as in the quote below. The form
 says that the cost of the X-ray test and of the other special options is

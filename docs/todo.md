@@ -558,26 +558,23 @@ the result.
      placement or the escape, run the variants again.
 
    Open for the owner:
+   - The order of 5 boards is in the PCBWay cart (12 November 2026,
+     PCBWay date), with the files of the third round. The status is
+     "Subject to audit". The order is not paid. Read the answer of the
+     PCBWay review before the payment. See [pcb.md](pcb.md), "Order
+     remarks for PCBWay".
    - Open decisions before the order (the same list as in
      [pcb.md](pcb.md), "Order remarks for PCBWay"):
-     1. The X-ray quantity: every board or 5 boards. The form text says
-        all boards, and the form setting says 5 boards.
-     2. The number for the form field of different parts: 51 (one for
-        each BOM line) or 45 (one for each part number). The BOM has 51
-        lines and 45 different part numbers. See [cost.md](cost.md),
-        "Assembly".
-     3. The quote form has 1 oz outer copper, and the stack-up has 18 um
-        base copper plus plating. Confirm in the PCBWay review if "1 oz"
-        means base copper or finished copper. Ask PCBWay which value
-        they use for 0.089 mm tracks.
-     4. The 4 statements about the PCBWay web pages (read on 8 November
-        2026): the dielectric of 0.15 mm or less for a 0.20 mm laser
-        hole, the inner layers of 4/3.5 mil, the plugs for holes of 0.20
-        mm to 0.40 mm only, and 8:1 or less as the normal aspect ratio.
-        Read the pages again.
+     1. Done: the X-ray quantity is 5 boards, the quantity of the
+        first order.
+     2. Done: the form field of unique parts gets 45.
+     3. Done: the form field has the name "Finished copper". Thus
+        "1 oz" is the finished copper.
+     4. Done: the 4 statements about the PCBWay web pages are correct
+        (read again on 11 November 2026).
      5. The medium-difficulty items: the 0.15 mm drill, the 0.089 mm
-        track and space and the 0.06 mm laser ring. Decide if the order
-        accepts the extra cost.
+        track and space and the 0.06 mm laser ring. The PCBWay review
+        can add cost for these items.
      6. 0.089 mm tracks outside the BGA areas. On the board of the third
         round, 237 tracks of 0.089 mm have both ends outside the
         rectangles of the pads of U1 and U5 plus 2.0 mm (243 on the
@@ -604,8 +601,8 @@ the result.
    - The CL03B103KQ3NNNC (10 nF, 6.3 V) has long lead times. The 10 V
      type CL03B103KP3NNNC is in stock at LCSC, and the BOM note permits
      this part.
-   - The number of unique parts in the PCBWay form: see the open decision
-     2 above ([cost.md](cost.md), "Assembly").
+   - Done: the number of unique parts in the PCBWay form is 45
+     ([cost.md](cost.md), "Assembly").
 6. Update the totals in [cost.md](cost.md).
    Status (10 November 2026): the parts total and the summary have the
    SRAM, with a price range. Do the item again when the owner selects the

@@ -639,28 +639,41 @@ of 600 characters in each special request box. Thus the form gets these
 short versions. Send the full remarks below with the order, as a text
 file or as a message in the order chat.
 
-Open decisions before the order:
+Decisions of 12 November 2026 (the order in the cart, see below):
 
-1. X-ray quantity: every board or 5 boards. The assembly text below
-   asks for every board. The quote in [cost.md](cost.md) has an X-ray
-   test of 5 boards. Make the box text and the form number agree.
-2. The number for the form field of different parts: 51 (one for each
-   BOM line) or 45 (one for each part number).
-3. The form field "1 oz" for the outer copper. Confirm in the PCBWay
-   review if "1 oz" means base copper or finished copper. The board
-   needs 0.5 oz base copper.
-4. The 4 statements about the PCBWay web pages (read on 8 November
-   2026). Read the pages again. The statements are these. The dielectric
-   is 0.15 mm or less for a 0.20 mm laser hole. The inner layers are
-   4/3.5 mil. PCBWay plugs holes of 0.20 mm to 0.40 mm only. The normal
-   aspect ratio is 8:1 or less.
+1. X-ray quantity: 5 boards. The first order is 5 boards, thus each
+   board gets an X-ray test. The assembly text and the form number agree.
+2. The form field "Number of Unique Parts" gets 45 (one for each part
+   number).
+3. The form field for the outer copper has the name "Finished copper".
+   Thus "1 oz" is the finished copper, and the field agrees with 0.5 oz
+   base copper plus plating.
+4. The 4 statements about the PCBWay web pages are correct (read again
+   on 11 November 2026). The dielectric is 0.15 mm or less for a 0.20 mm
+   laser hole. The inner layers are 4/3.5 mil at medium difficulty.
+   PCBWay plugs holes of 0.20 mm to 0.40 mm only. The normal thickness
+   to diameter ratio is 8 or less. The HDI page also gives a minimum
+   track and space of 0.065 mm and a standard laser hole of 4 mil
+   (0.10 mm).
+
+Open decisions (PCBWay gives the answer in the review):
+
 5. The medium-difficulty items: the 0.15 mm drill, the 0.089 mm track
-   and space and the 0.06 mm laser ring. Decide if the order accepts the
-   extra cost of these items.
+   and space and the 0.06 mm laser ring. The review can add cost for
+   these items.
 6. 0.089 mm tracks outside the U1 and U5 areas. 237 tracks of 0.089 mm
    have both ends outside the pad rectangle of U1 and U5 plus 2.0 mm.
-   All 237 are on L2 and L7. PCBWay lists 3.5/3.5 mil for BGA areas
-   only. Decide if the order keeps 0.089 mm on these tracks.
+   All 237 are on L2 and L7. The capability table of PCBWay lists a
+   track width of 4 mil as the medium limit of the inner layers, and
+   3.5/3.5 mil for BGA areas only on the outer layers. The HDI page
+   lists 0.065 mm. PCBWay must confirm the 0.089 mm tracks.
+
+The order in the PCBWay cart (12 November 2026, PCBWay date): 5 boards,
+PCB item W1107905AS5C3 and assembly item T-5C4W1107905A. The files are
+`z80r-gerber.zip` (the 30 files of `hardware/pcb/fab/gerber/` and the
+full remarks as `z80r-order-remarks.txt`), `z80r-bom.csv` and
+`z80r-cpl.csv`. The two items have the status "Subject to audit". The
+order is not paid. The prices are in [cost.md](cost.md).
 
 "Other special request" of the PCB (remarks 1 to 7, 9):
 
@@ -671,7 +684,7 @@ HDI 1+1+4+1+1 staggered, none stacked, 1.2 mm, ENIG, outer base copper 0.5 oz (n
 "Detailed information of assembly" (remarks 8, 11 and 12):
 
 ```
-Both sides: 25 parts top, 127 bottom. X-ray U1 and U5 (BGA) on every board. P1 is two 20-pin THT headers, body on the bottom side: solder by hand or in a THT step after SMD. Pin 1 (KiCad frame, board mm, y down; CPL y = 25.34 - y; CPL rotation is the KiCad value, if yours differs use pin 1): U1 ball A2 (no A1) 33.350,8.920; U5 A1 41.725,14.545; U22 13.500,7.300; bottom: U10 31.500,7.975; U11 37.100,17.375; U12 44.800,17.375; U13 46.000,7.975; U14 51.600,17.375; U15 39.200,7.975; P1 square pad 2.070,20.290. L4 (bottom): dot end to pad 1 at 10.650,8.000. Substitutes: follow BOM notes.
+Both sides: 25 parts top, 127 bottom. X-ray U1 and U5 (BGA) on all 5 boards. P1 is two 20-pin THT headers, body on the bottom side: solder by hand or in a THT step after SMD. Pin 1 (KiCad frame, board mm, y down; CPL y = 25.34 - y; CPL rotation is the KiCad value, if yours differs use pin 1): U1 ball A2 (no A1) 33.350,8.920; U5 A1 41.725,14.545; U22 13.500,7.300; bottom: U10 31.500,7.975; U11 37.100,17.375; U12 44.800,17.375; U13 46.000,7.975; U14 51.600,17.375; U15 39.200,7.975; P1 square pad 2.070,20.290. L4 (bottom): dot end to pad 1 at 10.650,8.000. Substitutes: follow BOM notes.
 ```
 
 The other settings of the form:
@@ -685,8 +698,8 @@ The other settings of the form:
   Do not start with 1 oz base copper. Layers L4 and L5: 0.5 oz (18 µm)
   finished. Layers L2, L3, L6 and L7: 0.5 oz (18 µm) base copper plus
   the plating of the HDI process. The form field for the outer copper
-  is "1 oz". If the field means base copper, ask PCBWay for 0.5 oz
-  base copper before you pay (open decision 3).
+  has the name "Finished copper": select "1 oz Cu". Select 0.5 oz for
+  the inner copper.
 - Options: custom stack-up, via in pad, via filled with copper. These
   options apply to the V1 only (files `z80r-front-in1.drl` and
   `z80r-in6-back.drl`).
@@ -717,16 +730,17 @@ The other settings of the form:
   (P1). The BOM has 51 lines and 45 different part numbers (the LED
   line has a part number too). U10 to U15 are 6 lines with the same
   part number, and U18 and U19 are 2 lines with the same part number.
-  The quote in [cost.md](cost.md) used an old value. The number for the
-  form field of different parts: see open decision 2.
+  The form field of unique parts gets 45.
 - Assembly, special parts: 14 parts without leads (BGA, QFN, DHVQFN,
   WSON, VQFN-HR and PQFN-4): U1, U2, U5, U10 to U15, U17, U21, U22, X1
   and X2. P1 is 2 through-hole headers (1 BOM line, quantity 2). J1 is an
   SMD part with plated shield slots: solder J1 in the SMD step.
-- X-ray quantity: the owner has not made this decision (open decision 1).
-  The assembly box above asks for an X-ray of U1 and U5 on every board.
-  The quote in [cost.md](cost.md) has an X-ray test of 5 boards. Before
-  the order, make the box text and the form number agree.
+- X-ray quantity: 5 (the form field "Number of X-ray test"). The order
+  is 5 boards, thus each board gets an X-ray test of U1 and U5.
+- Number of Unique Parts: 45. Number of SMD Parts: 152. Number of
+  BGA/QFP Parts: 14. Number of Through-Hole Parts: 2.
+- The form selects "No" for sensitive parts and "No" for substitutes
+  made in China.
 
 1. Stack-up and finish. The board file and the file `z80r-job.gbrjob`
    have this stack-up. The values are what the buyer asks for. You can
