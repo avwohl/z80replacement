@@ -19,6 +19,88 @@ payment:
   is not paid.
 - Read the PCBWay review result (1 to 2 days). The review gives the cost
   of the parts and can name parts that PCBWay cannot get.
+  Status (13 November 2026): the cart gives PCB $851.73, assembly
+  $100.68 and parts $1151.83 for 5 boards ($2104.24 without shipping).
+  The estimate of [cost.md](cost.md) for the parts was about $113 a
+  board. The PCBWay site gives no price for each BOM line. The review
+  stopped until the owner answered 3 items of the sales rep (Tori). The
+  answers went to the Message Center on 14 November 2026 (PCBWay date):
+  1. Panel 2x3 with edge rails: OK. Routed slots and breakaway tabs, no
+     V-cut (copper is 0.29 mm from the edge). No tab or rail on the edge
+     x = 0 from y = 7 mm to y = 18 mm (J1). Send the panel drawing
+     before production. Depanel the boards before delivery.
+  2. X-out: a maximum of 1 per panel, if 5 good boards come. No parts on
+     an X-out board.
+  3. PCBWay changed the outer copper field to "0.5 oz". The owner wants
+     0.5 oz base copper and about 1 oz after plating, and asked which of
+     the two the field means.
+  The message also asks for the quoted BOM with the price of each line.
+  Quantity change (14 November 2026, 01:24 PCBWay date): the cart does
+  not let the owner edit the quantity while the items are under review.
+  A Message Center message asks Tori to change both items to 2 (2
+  boards, 2 assemblies, parts for 2 boards) and to quote again. The
+  message also asks for the panel that PCBWay recommends for 2 boards.
+  The cart still shows 5 until Tori changes the items.
+  Answer of Tori (23 November 2026, 09:58 PCBWay date): for 2 boards,
+  PCBWay suggests a 1x2 panel. The outer copper field gives the finished
+  copper after the plating. Tori asked if 0.5 oz finished outer copper
+  is OK. The answer gives no price for each BOM line.
+  Answers of the owner (24 November 2026, 04:34 PCBWay date, 3 Message
+  Center messages):
+  1. Panel 1x2: OK, with these conditions:
+     - The 2 boards are long edge to long edge, in the same direction,
+       with a routed slot of about 2 mm. The rails are only on the 2
+       outer long edges.
+     - Routed slots and breakaway tabs, no V-cut.
+     - Tabs of 2 mm only on the long edges, at x = 4, 14 and 51 mm. No
+       tab from x = 18 mm to x = 49.5 mm.
+     - No tab, rail or other panel material on the 2 short edges.
+     - The mouse-bite holes stay outside the board edge, or the tabs have
+       no holes.
+     - PCBWay sends the panel drawing before production, and removes
+       the tab remains flush with the edge before delivery.
+     - PCBWay uses fiducials on the rails. PCBWay tells the owner if U1
+       and U5 need fiducials on the board (the board has none).
+  2. X-out: none. The owner needs 2 good assembled boards. If a bare
+     board fails the test, PCBWay makes a new panel before the assembly
+     and gives the price first.
+  3. Outer copper: 0.5 oz (18 um) finished is OK, with these conditions:
+     - PCBWay fills and caps all 1035 V1 laser vias with copper, with no
+       dimple on the BGA pads. PCBWay gives the base copper.
+     - The 0.089 mm track and space on the outer layers stays possible.
+     - The inner layers and the thickness of 1.2 mm do not change.
+     - PCBWay sends the stack-up with the finished thickness of each
+       layer.
+  The reasons for item 3 (check of 23 November 2026, board file and
+  docs):
+  - The outer layers have no copper fill. The supply copper on L1 and L8
+    is 11 short tracks on B.Cu, each about 1 mm long. The long supply
+    tracks are on the inner layers.
+  - At 18 um the 11 tracks add a maximum of about 4.5 milliohm to the
+    paths of "Supply resistance" in [pcb.md](pcb.md). The rise of
+    temperature (IPC-2221) is less than 2 C at the 0.4 A estimate and
+    about 13 C at 1 A.
+  - The PCBWay row for 3.5/3.5 mil on the outer layers is for 18 um
+    copper. The outer layers have 855 tracks of 0.089 mm (604 on F.Cu,
+    251 on B.Cu). Thus about 35 um finished copper did not agree with
+    the 0.089 mm tracks.
+  - The earlier value of about 35 um came only from the plating of the
+    via fill, not from a current limit.
+  The facts for item 1 (same check):
+  - The planes on L2, L6 and L7 stop 0.30 mm from all 4 edges (board
+    file and Gerber files). A mouse-bite hole of 0.5 mm on the outline
+    leaves only about 0.05 mm to this copper.
+  - The J1 courtyard is y = 7.35 to 17.99 mm at x = 0. The earlier
+    keep-out of y = 7 to 18 mm was too small.
+  - The pads of U13 and U14 are 0.35 mm from the edge x = 52.4.
+  - Copper is 0.35 mm from the long edges every 2.54 mm, from x = 18.4
+    to x = 49.2 mm.
+  Next: read the answer of Tori, the panel drawing, the stack-up and the
+  new quote for 2 boards. Compare the price of each BOM line with
+  [bom_stock.md](bom_stock.md). When PCBWay confirms item 3, change the
+  outer copper text of [pcb.md](pcb.md) (the notes, the remarks and the
+  stack-up table) and of [cost.md](cost.md) from about 35 um to 18 um
+  finished.
 - Check the stock again on the day of the payment. Stock changes each day.
   Thin lines: U1 (104 and 150), U5 (548, Mouser only), X1 (163), X2 (292),
   and the parts that only LCSC has.
