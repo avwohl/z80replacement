@@ -95,6 +95,42 @@ payment:
   - The pads of U13 and U14 are 0.35 mm from the edge x = 52.4.
   - Copper is 0.35 mm from the long edges every 2.54 mm, from x = 18.4
     to x = 49.2 mm.
+  Request of Tori (24 November 2026, 17:54 PCBWay date): send a short
+  panel requirement, because the long text is not clear for the factory.
+  Answer of the owner (25 November 2026, 03:32 and 03:33 PCBWay date): 2
+  Message Center messages, one in English and one in Chinese with the
+  same 8 items. The short text replaces the panel text of the 24 November
+  messages. The changes and the other facts:
+  - Each message has the panel drawing
+    `hardware/pcb/fab/order/z80r-panel-1x2.png`, with labels in English
+    and Chinese. `hardware/pcb/make_panel_drawing.py` makes the drawing.
+  - The copper answer and the quote request for 2 boards do not change.
+  - Solid tabs of 2 mm, with no mouse-bite holes. The earlier text gave
+    no hole diameter, and a hole wider than 0.5 mm cuts into the board.
+  - Tab centers at x = 4, 14 and 51 mm (the text says "centres").
+  - A 2 mm routed slot also between each board and its rail.
+  - Rails of 5 mm or the PCBWay standard. With 5 mm rails, the panel is
+    about 52.4 x 66.7 mm.
+  - PCBWay separates the boards with a router or a cutter, not by hand.
+  Translation check (24 November 2026): the Google translation of the
+  English text into Chinese changed "No X-out" to "no need to mark bad
+  boards" and removed the fiducials. Thus the Chinese message uses
+  the factory terms 打叉板 (X-out), Mark点 (fiducial), 工艺边 (rail),
+  连接位 (tab) and 邮票孔 (mouse-bite hole). The Google translation of the
+  Chinese message back into English gave all 8 items correctly.
+  Board check for the short text (24 November 2026, board file):
+  - At each tab (x 3 to 5, 13 to 15 and 50 to 52 mm, both long edges),
+    the nearest copper is the inner plane at 0.30 mm. No pad, track or
+    via is nearer than 0.8 mm.
+  - The copper near the long edges from x = 18.40 to 49.24 mm is a row
+    of 13 GND through vias on each edge. The vias are 0.35 mm from the
+    edge y = 0 and 0.45 mm from the edge y = 25.34.
+  - No courtyard is within 4 mm of a tab. Only J1 goes past an edge: the
+    shell is about 0.07 mm past x = 0.
+  - Two PCBWay pages give different minimum panel sizes for assembly:
+    50 x 50 mm and 50 x 100 mm. Wider rails or a carrier are not a
+    problem for the board. A rail, tab or hole on a short edge, a V-cut,
+    or a hole into the board edge is not acceptable.
   Next: read the answer of Tori, the panel drawing, the stack-up and the
   new quote for 2 boards. Compare the price of each BOM line with
   [bom_stock.md](bom_stock.md). When PCBWay confirms item 3, change the
