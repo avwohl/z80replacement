@@ -131,12 +131,54 @@ payment:
     50 x 50 mm and 50 x 100 mm. Wider rails or a carrier are not a
     problem for the board. A rail, tab or hole on a short edge, a V-cut,
     or a hole into the board edge is not acceptable.
-  Next: read the answer of Tori, the panel drawing, the stack-up and the
-  new quote for 2 boards. Compare the price of each BOM line with
-  [bom_stock.md](bom_stock.md). When PCBWay confirms item 3, change the
-  outer copper text of [pcb.md](pcb.md) (the notes, the remarks and the
-  stack-up table) and of [cost.md](cost.md) from about 35 um to 18 um
-  finished.
+  Messages of 25 November 2026 (PCBWay date):
+  - 19:49, a new Message Center thread for W1107905AS5C5: "Review
+    failure. Need to update the Gerber files." The message gives no
+    reason and names no file. The Notifications page is empty.
+  - 19:57, Tori: the panel drawing is in the order files. The factory
+    sends working files for approval before production. The full quote
+    comes on 26 November.
+  Cart at 21:55 (PCBWay date):
+  - PCB W1107905AS5C5: status "Pass, Payment". Board type "Panel by
+    Supplier", 1 panel 1x2 (2 boards), 66.68 x 52.4 mm. The size agrees
+    with 2 x 25.34 mm + 3 slots of 2 mm + 2 rails of 5 mm.
+  - PCB price $672.49 (was $851.73 for 5 boards). Finished copper 0.5
+    oz, inner copper 0.5 oz. The manufacturing remark did not change.
+  - PCB build time 26-27 days (was 11-12 days). The estimated finish is
+    22 December 2026.
+  - The PCB change log sets "X-out Allowance in Panel" to "Yes", and the
+    detail page shows "Accept". The value does not agree with item 6
+    (no X-out).
+  - Assembly T-5C6W1107905A: status "Awaiting reply", with the note
+    "Related pcb order still has problem to confirm". Quantity 2. Parts
+    $1151.83 (the 5-board value), assembly $41.68. Quoted BOM: "File
+    not upload".
+  - Assembly fields: "Depanel the boards to delivery: No", "Board type:
+    Single pieces", "Number of X-ray test: 5". The assembly remark still
+    says "X-ray U1 and U5 (BGA) on all 5 boards". The Gerber file of the
+    assembly item has the name `W1107905AS5C5_z80r-gerber.zip`.
+  Answer of the owner (25 November 2026, 22:04 PCBWay date): 2 Message
+  Center messages, English (784 characters) and Chinese (558
+  characters), with the same 6 items:
+  1. Does PCBWay need a new Gerber file from the owner? If yes, which
+     file and which problem? If PCBWay changed the Gerber, send a copy.
+  2. PCB: set "X-out Allowance in Panel" to "No".
+  3. Assembly: set "Depanel the boards to delivery" to "Yes". Use a
+     router or a cutter, not the hands. Grind the tab remains flush.
+  4. Assembly: make "Board type" agree with the 1x2 panel of the PCB.
+  5. X-ray U1 and U5 on the 2 boards, not on 5.
+  6. Quote the parts for 2 boards, with the price of each BOM line.
+  The owner sent no file. Google Translate gave all 6 items of the
+  Chinese message correctly in English.
+  Next: read the answer of Tori to the 6 items, the working files with
+  the panel drawing, the stack-up and the new quote for 2 boards. Do not
+  send a new Gerber file before Tori names the file and the problem.
+  Before the payment, make sure that the cart shows no X-out, depanel
+  "Yes" and X-ray on 2 boards. Compare the price of each BOM line with
+  [bom_stock.md](bom_stock.md). When PCBWay confirms the copper
+  conditions (item 3 of 24 November), change the outer copper text of
+  [pcb.md](pcb.md) (the notes, the remarks and the stack-up table) and
+  of [cost.md](cost.md) from about 35 um to 18 um finished.
 - Check the stock again on the day of the payment. Stock changes each day.
   Thin lines: U1 (104 and 150), U5 (548, Mouser only), X1 (163), X2 (292),
   and the parts that only LCSC has.
