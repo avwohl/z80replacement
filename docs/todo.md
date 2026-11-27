@@ -170,13 +170,73 @@ payment:
   6. Quote the parts for 2 boards, with the price of each BOM line.
   The owner sent no file. Google Translate gave all 6 items of the
   Chinese message correctly in English.
-  Next: read the answer of Tori to the 6 items, the working files with
-  the panel drawing, the stack-up and the new quote for 2 boards. Do not
-  send a new Gerber file before Tori names the file and the problem.
-  Before the payment, make sure that the cart shows no X-out, depanel
-  "Yes" and X-ray on 2 boards. Compare the price of each BOM line with
-  [bom_stock.md](bom_stock.md). When PCBWay confirms the copper
-  conditions (item 3 of 24 November), change the outer copper text of
+  Answer of Tori (27 November 2026, 15:54 PCBWay date) to the 6 items:
+  1. The review failure was only a step to add the reference image to
+     the order files. No new Gerber file is necessary.
+  2. No X-out boards.
+  3. Tori added an internal note: depanel with a dedicated machine. The
+     note can be invisible to the customer.
+  4. PCBWay uses the panel for production.
+  5. X-ray on 2 boards. The price changed.
+  6. The message has a quote file for 2 boards:
+     `Quotation for T-5C6W1107905A-2units-z80r-bom(2026-11-27).xls`.
+  Two more messages at 15:54: "[W1107905AS5C5] has been approved" and
+  "[T-5C6W1107905A] has been approved".
+  Cart at 22:54 (PCBWay date):
+  - Both items have the status "Pass, Payment". Total $1124.86 for 2
+    boards, without shipping: PCB $672.49, assembly $29.00, parts
+    $423.37. PayPal is not available. Payment is by bank transfer or
+    Payoneer (credit card).
+  - PCB: "X-out Allowance in Panel: Not Accept". The change log also
+    says "No". Finished copper 0.5 oz, inner 0.5 oz, min track/spacing
+    3/3 mil. The manufacturing remark still says "outer base copper 0.5
+    oz (not 1 oz)". Estimated finish 23 December 2026.
+  - Assembly: "Number of X-ray test: 2". "Depanel the boards to
+    delivery" is still "No" and "Board type" is still "Single pieces"
+    (see items 3 and 4). The assembly remark still says "all 5 boards".
+    Estimated finish 2 January 2027. The estimated dates move each day
+    until the payment.
+  Quoted BOM (check of 27 November 2026, script and Excel export):
+  - The 51 lines agree with `hardware/pcb/fab/z80r-bom.csv`
+    (designators, quantities, part numbers). The line totals add up to
+    $423.37, $211.69 a board. [cost.md](cost.md) gives $113.39 a board.
+  - The largest differences for each board: U1 $128.82 (cost.md
+    $69.63), U5 $34.21 (cost.md $22.10), U4 $5.73 (cost.md $2.13).
+  - PCBWay note on U5: "made in the year of 2020+ OK?", and the final
+    price is the price on the day of the purchase.
+  - "7-10 Workdays" delivery on L4, U1, U2 and X1.
+  - Distributor pages read in Chrome on 27 November 2026: U1 Digi-Key
+    $69.63, 150 in stock. U1 Mouser $82.40, 104 in stock. U5 Mouser
+    $23.39, 548 in stock, factory lead time 12 weeks, "Moisture
+    Sensitive: Yes".
+  - If the owner buys U1 and U5 and sends them to PCBWay (consigned
+    parts), the saving is at most about $80 after the courier cost.
+    PCBWay asks for 1 to 5 spares of expensive parts. The assembly time
+    starts only when all parts are at PCBWay. Thus the order stays
+    turnkey.
+  Still open from 24 November: the base copper, the fill of the 1035 V1
+  vias, the stack-up, the fiducials for U1 and U5, and the panel working
+  file. Tori has not answered these.
+  Answer of the owner (27 November 2026, 23:30 PCBWay date): 2 Message
+  Center messages, English (789 characters) and Chinese (446
+  characters), with the same 6 items:
+  1. Ask PCBWay to buy U1 at Digi-Key and U5 at Mouser.
+  2. U5 from another source: date code 2020 or later only in the
+     original sealed ISSI bag with a humidity card. No used or reballed
+     parts. A label photo and the price come before the purchase. Bake
+     per J-STD-033 if necessary.
+  3. Finished outer copper 0.5 oz is correct. The remark "base 0.5 oz"
+     is old. Confirm the copper fill of all 1035 V1 vias, flat on the
+     pads. Send the stack-up.
+  4. Are the fiducials on the rails sufficient for U1 and U5?
+  5. X-ray on 2 boards. The remark "all 5" is old.
+  6. Send the panel working file for approval before production.
+  Google Translate gave all 6 items of the Chinese message correctly in
+  English.
+  Next: read the answer of Tori, the new prices of U1 and U5, the
+  stack-up and the panel working file. Before the
+  payment, check the stock of each BOM line again. When PCBWay confirms
+  the copper conditions, change the outer copper text of
   [pcb.md](pcb.md) (the notes, the remarks and the stack-up table) and
   of [cost.md](cost.md) from about 35 um to 18 um finished.
 - Check the stock again on the day of the payment. Stock changes each day.
