@@ -68,8 +68,9 @@ Other contests:
   prototype. The module has no AI function. Thus the module does not fit.
 - The 2026 KiCad PCB Design Contest closed on 15 June 2026.
 - The PCBWay 12th Anniversary Badge Design Contest (closed) did not
-  accept AI-generated content. Thus ask PCBWay about AI-assisted design
-  before the submission.
+  accept AI-generated content. The rules of the 9th contest have no such
+  limit. The owner states the AI help on the PCBWay project page (see
+  "The statement about AI") and does not ask PCBWay about the AI help.
 
 The estimate of the chances of the entry (27 November 2026): the strong
 criteria are Project Design and Documentation. Practical Impact is the
@@ -81,22 +82,23 @@ Design prize. A third prize is possible with a video of a working board.
 ## Questions to PCBWay
 
 Send these questions to partner@pcbway.com (the contact on the contest
-page) before 15 January 2027. Send the e-mail only after the owner
-approves the text.
+page) before 15 January 2027. The e-mail is in English only. The draft
+of 27 November 2026 has the 6 questions below, in this order:
 
-1. Can a design that nobody has built yet enter the contest?
-2. Claude (an AI model) helped to make the design. Must the PCBWay
-   project page say so? Is such a design permitted?
-3. Can the owner change the PCBWay project page after the submission,
-   during the review?
-4. Which time zone applies to the deadline of 24 January 2027?
-5. Can one PCBWay project page have the contest entry and the
-   Share&Sell order link?
-6. The project form needs a CAD file or a technical drawing. Is a
+1. Can a design that nobody has built and tested yet enter the
+   contest? If the boards arrive late, the owner submits the design
+   files, renders and documents with a "not tested yet" status.
+2. Can the owner change the PCBWay project page after the submission,
+   during the review? For example, to add the results of the board test
+   and photos.
+3. Which time zone applies to the deadline of 24 January 2027?
+4. Can one PCBWay project page be the contest entry and the Share&Sell
+   project of the order?
+5. The project form needs a CAD file or a technical drawing. Is a
    schematic PDF with a PNG drawing of the panel sufficient, with
    "Gerber Download" set to "Not allowed"?
-7. Can the PCBWay project page link to a GitHub repository for the
-   source files?
+6. Can the PCBWay project page link to a GitHub repository for the
+   source files, in place of an upload of the files?
 
 ## The board test
 
@@ -117,7 +119,9 @@ pass.
 
 Phase 4 steps 6 to 11 (trace comparison, bus clock to 20 MHz, memory
 modes, USB power, GDB debug, current) can come after the submission.
-The PCBWay project page then gives the status of each step.
+This order needs an answer to question 2 that permits a change of the
+PCBWay project page during the review. The PCBWay project page then
+gives the status of each step.
 
 ## Timeline
 
@@ -142,7 +146,7 @@ dates move each day until the payment.
 | Thu 21 Jan 2027 | Repository, release, videos and PCBWay project page text are complete. |
 | Fri 22 Jan 2027 | Target day of the submission. |
 | Sat 23 Jan 2027 | Last safe day. |
-| Sun 24 Jan 2027 | Deadline. Do not use this day: the time zone is not known. |
+| Sun 24 Jan 2027 | Deadline. Do not use this day: the time zone is not known until PCBWay answers question 3. |
 | 25 Jan to 25 Feb 2027 | Review. Promotion for the popularity score continues. |
 | Sat 6 Feb 2027 | Chinese New Year. A delay of the boards past mid January is a risk. A revision B order waits until after the holiday. |
 | Fri 5 Mar 2027 | Results. |
@@ -157,7 +161,9 @@ texts and videos in step 0.
 
 Gate: none. Nothing in this step is public.
 
-1. Get the answers of PCBWay to the 6 items of 27 November 2026.
+1. Get the answers of PCBWay to the 6 order items of 27 November 2026
+   ([todo.md](todo.md), "Before the order of the boards"). The 6 order
+   items are not the questions of "Questions to PCBWay".
 2. Do a new stock check of each BOM line ([bom_stock.md](bom_stock.md)).
 3. Pay for the order on Monday 30 November or Tuesday 1 December 2026. A
    payment after Friday 4 December 2026 puts the plan in case 3 of
@@ -247,19 +253,23 @@ passed.
 
 ### Step 5: the PCBWay project page and the contest entry
 
-Gate: steps 2 to 4 are done, and the answers of PCBWay permit the entry.
+Gate: steps 2 to 4 are done, and the answers of PCBWay to the questions
+permit the entry.
 
 1. In the PCBWay Community, click "Create a project". Select the type
    PCB.
 2. Fill in the form from the local text of step 0. Use "Save drafts"
    while you write.
 3. Attach the cover image, the photos, the schematic PDF, the renders
-   and the panel drawing.
+   and the panel drawing. If the answer to question 5 asks for a CAD
+   file, attach the KiCad files also.
 4. Give the links to the GitHub release for the Gerber files and the
-   BOM.
+   BOM. If the answer to question 6 does not permit a link, upload the
+   files.
 5. Select "Submit Project to..." and "9th Project Design Contest - Open
    Theme". Click "Submit".
-6. Do the submission on Friday 22 January 2027 at the latest.
+6. Do the submission on Friday 22 January 2027 at the latest, or
+   earlier if the answer to question 3 gives an early time zone.
 7. Add the URL of the PCBWay project page to the description of each
    video and to the GitHub "About" web site field.
 
@@ -272,7 +282,7 @@ Gate: all of these conditions are true.
 
 - The board test passes.
 - The order has the status "Delivery" in the PCBWay account.
-- The answer to question 5 permits the contest entry and Share&Sell on
+- The answer to question 4 permits the contest entry and Share&Sell on
   one PCBWay project page, or the owner makes a second page.
 - A new stock check of each BOM line is done on the same day.
 
@@ -308,7 +318,10 @@ In cases 2 and 3:
 - Keep the repository private. Give no repository URL on the PCBWay
   project page, in the video descriptions or in the README.
 - Attach the schematic PDF and the panel drawing as the technical
-  drawing. Set "Gerber Download" to "Not allowed".
+  drawing (question 5). Set "Gerber Download" to "Not allowed".
+- If the answer to question 5 asks for a CAD file, attach a STEP model
+  of the board (`kicad-cli pcb export step`). A STEP model has no
+  copper or drill data.
 - Put no Gerber, BOM, placement or KiCad files on the PCBWay project
   page. Do no Share&Sell.
 - Give the design log and the PCBWay log as text in the description.
@@ -604,4 +617,4 @@ Do not show:
   plan), or make the repository public with a "NOT TESTED" warning and
   no release files.
 - The order of the contest entry and Share&Sell, after the answer to
-  question 5.
+  question 4.
