@@ -71,6 +71,7 @@ The project has a plan and no hardware yet.
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
 - [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet
 - [docs/todo.md](docs/todo.md) - the work that is not done yet, in order
+- [docs/pcbway_contest.md](docs/pcbway_contest.md) - the plan for the PCBWay contest entry and the order of the public steps
 - [docs/licensing.md](docs/licensing.md) - which files use CERN-OHL-S-2.0 and which use GPL-3.0, and the notices
 
 ## License
