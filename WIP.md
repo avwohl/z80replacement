@@ -29,21 +29,16 @@ no broken link in the changed files.
 `docs/todo.md`, "Before the order of the boards", has the 2 answers and
 the cart of 29 November 2026. Open:
 
-- The owner answers the copper question: the sales rep wrote that the
-  online order selected 1 oz finished copper, and asked if PCBWay must
-  change the value to 0.5 oz. The owner wrote "0.5 oz finished is
-  correct" on 27 November.
-- Check the updated quoted BOM
-  (`Updated-...-2units-z80r-bom(2026-11-29).xls`, attachment of the
-  message of 29 November in the Message Center thread) line by line
-  against `hardware/pcb/fab/z80r-bom.csv`. On 29 November 2026 Chrome
-  on the Mac did not save the file: a script save and a click on the
-  link both gave no file in `~/temp/in` (the Chrome download folder).
-  The page fetch of the file worked (121,344 bytes).
-- Add log entries for the messages of 28 and 29 November and the cart of
-  29 November to `web/pages/pcbway.md`. Then change the dates in the
-  lede and the desc of the page ("6 to 27 November 2026") and the
-  section "Open items on 27 November 2026".
+- The owner answered on 30 November 2026 (01:54 PCBWay date): yes to
+  0.5 oz finished outer copper, and a list of the 4 questions of 24 to
+  27 November that are still open (V1 via fill, the U5 conditions, the
+  fiducials, the stack-up and the panel working file). Read the answer
+  of the sales rep.
+- Add log entries for the messages of 28, 29 and 30 November and the
+  cart of 29 November to `web/pages/pcbway.md`, with the full texts of
+  the 2 messages of 30 November. Then change the dates in the lede and
+  the desc of the page ("6 to 27 November 2026") and the section "Open
+  items on 27 November 2026".
 
 ## Decisions of the owner that are open
 

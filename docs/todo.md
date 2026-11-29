@@ -257,11 +257,45 @@ payment:
   - The cart on 29 November 2026 (16:03 GMT): PCB $672.49, assembly
     $29.00, parts $369.40 (before: $423.37), total $1,070.89 without
     shipping. Assembly lead time "PCB+Assembly+IC: 34-36 days".
-  Next: answer the copper question (0.5 oz finished outer copper, see
-  item 3 of 27 November). Check the updated quoted BOM line by line
-  against `hardware/pcb/fab/z80r-bom.csv`, as on 27 November. Read the
-  stack-up and the panel working file when PCBWay sends them. Before the
-  payment, check the stock of each BOM line again. When PCBWay confirms
+  Updated quoted BOM (check of 29 November 2026, script with xlrd):
+  - The 51 lines agree with the BOM of `make_fab.py` (designators,
+    quantities, part numbers). Unit price x quantity x 2 is the line
+    total on each line. The line totals add up to $369.40, thus
+    $184.70 a board ([cost.md](cost.md): $113.28 a board).
+  - U1 is now $101.835 (before: $128.82, Digi-Key $69.63 on
+    27 November). 2 x ($128.82 - $101.835) = $53.97, which is all of the
+    change of the parts total. U5 stays at $34.213 (Mouser $23.39 on
+    27 November), U4 at $5.727.
+  - Column "Actual Purchase Mfg Part #": U2 SC1511-A4, U3
+    SI8641BB-B-IU, U4 SI8642EB-B-IU, X2 SIT8008BI-73-33E-12.000000G.
+    These are the parts of the BOM.
+  - If the owner buys U1 at Digi-Key and U5 at Mouser (prices of
+    27 November) and sends the parts to PCBWay, the parts cost $86.06
+    less for 2 boards (U1 $64.41, U5 $21.65), before the courier cost
+    and the spares.
+  Answer of the owner (30 November 2026, 01:54 PCBWay date): 2 Message
+  Center messages, English (786 characters) and Chinese (483
+  characters), with the same 5 items. Google Translate gave all 5 items
+  of the Chinese message correctly in English.
+  1. Copper: yes, change to 0.5 oz (18 um) finished outer copper. The
+     inner layers and the thickness of 1.2 mm do not change. Change the
+     old remark "outer base copper 0.5 oz" to "outer finished copper
+     0.5 oz". If the PCB price changes, tell the owner first.
+  Questions of 24 to 27 November that are still open:
+  2. Confirm the copper fill of all 1035 V1 laser vias, plated flat,
+     with no dimple on the BGA pads (no answer yet).
+  3. U5 from local stock: only in the original sealed ISSI bag with a
+     humidity card, date code 2020 or later, no used or reballed parts.
+     A label photo (date code, lot) comes first, and PCBWay buys only
+     after the OK of the owner (no answer yet).
+  4. Are the fiducials on the rails sufficient for U1 and U5? (The
+     sales rep asks the factory.)
+  5. Send the stack-up (base and finished copper of each layer) and the
+     panel working file. No production before the OK of the owner. (The
+     sales rep wrote that PCBWay sends them.)
+  Next: read the answer of the sales rep to the 5 items, the stack-up
+  and the panel working file. Before the payment, check the stock of
+  each BOM line again. When PCBWay confirms
   the copper conditions, change the outer copper text of
   [pcb.md](pcb.md) (the notes, the remarks and the stack-up table) and
   of [cost.md](cost.md) from about 35 um to 18 um finished.
