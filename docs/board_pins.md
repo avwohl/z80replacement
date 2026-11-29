@@ -6,9 +6,11 @@ of the RP2354A (U2), the two isolators (U3, U4) and the ECP5 (U1).
 `gateware/top/make_lpf.py` has the same ECP5 balls. If you change a pin
 here, change those two files too.
 
-STATUS: IN THE DRAFT SCHEMATIC. The draft schematic ([schematic.md](schematic.md))
-uses this list, and `check_sch.py` compares the schematic with the table
-below. No board uses the list yet.
+STATUS: THE TABLE AGREES WITH THE SCHEMATIC AND THE PCB OF THE ORDER
+(checked on 29 November 2026). `hardware/schematic` and
+`hardware/pcb/z80r.kicad_pcb` use the pin assignment of the table below.
+`check_sch.py` compares the schematic with the table ([schematic.md](schematic.md)).
+The boards are in the PCBWay order process ([todo.md](todo.md)).
 
 ## Sources
 

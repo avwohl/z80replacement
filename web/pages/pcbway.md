@@ -211,9 +211,9 @@ repository record.
 - **25 November, 03:32 and 03:33.** The owner sent 2 Message Center
   messages, one in English and one in Chinese, with the same 8 items.
   Each message had the [panel drawing](#the-labels-of-the-panel-drawing).
-  The short text replaced the panel text of 24 November. The repository
-  record does not give the 8 items one by one. The record gives these
-  changes and facts:
+  The short text replaced the panel text of 24 November. The section
+  [The full texts of the Chinese messages](#the-full-texts-of-the-chinese-messages)
+  gives the 2 messages. The short text gave these changes and facts:
     - Solid tabs of 2 mm, with no mouse-bite holes. The earlier text
       gave no hole diameter, and a hole wider than 0.5 mm cuts into the
       board.
@@ -360,10 +360,10 @@ Chinese text has an English translation.
 
 The owner wrote the Chinese messages with the terms of the factory,
 not with the words of a machine translation. The section
-[The translation check](#the-translation-check) tells why. The first 5
-terms of the table are in the Chinese message with the short panel text
-of 25 November. The other terms are in the list of factory terms that
-the owner keeps for the Chinese messages.
+[The translation check](#the-translation-check) tells why. Each term of
+the table is in the Chinese message of 25 November (03:33) or in a
+label of the panel drawing. The owner also keeps the terms in a list
+for the Chinese messages.
 
 | Chinese | Word for word | English term in the messages | Meaning, and the request of the owner |
 |---|---|---|---|
@@ -432,6 +432,12 @@ of the Chinese message into English gave all 8 items correctly.
 The same check of the Chinese messages of 25 November (22:04) and
 27 November (23:30) gave all 6 items correctly in English.
 
+On 29 November 2026, the check was done again on the 3 texts of the
+section [The full texts of the Chinese messages](#the-full-texts-of-the-chinese-messages).
+A hash showed that each text in Google Translate was the same as the
+text on this page. Google Translate gave each item of the
+3 texts with the correct meaning.
+
 The checks gave these rules for the Chinese text:
 
 | Chinese text | Translation | Rule |
@@ -448,20 +454,204 @@ only when each item came back with the correct meaning.
 
 ## The full texts of the Chinese messages
 
-The full text of each Chinese message is in the PCBWay Message Center.
-The repository does not hold these texts yet. Thus this page cannot
-show the texts now. The English items of the log are the content of
-each message. The English message and the Chinese message of one time
-have the same items.
+On 29 November 2026, the texts of this section came from the PCBWay
+Message Center. The section gives only the messages of the owner. The
+owner sent each Chinese message right after an English message with
+the same items.
+
+Each text is the same as in the Message Center, with one exception:
+"[...]" replaces the name of the sales rep. The 6 messages have no PCBWay item number. The
+English translation of each Chinese text is word for word where
+possible.
 
 | PCBWay date | Messages | Items | Length |
 |---|---|---|---|
-| 25 November 2026, 03:32 and 03:33 | English and Chinese, each with the panel drawing | 8: the short panel text | not in the record |
+| 25 November 2026, 03:32 and 03:33 | English and Chinese, each with the panel drawing | 8: the short panel text | 775 and 434 characters |
 | 25 November 2026, 22:04 | English and Chinese | 6: Gerber question, X-out, depanel, board type, X-ray test, parts quote | 784 and 558 characters |
 | 27 November 2026, 23:30 | English and Chinese | 6: purchase of U1 and U5, U5 conditions, copper, fiducials, X-ray test, panel working file | 789 and 446 characters |
 
-When the texts are in the repository, this page will show each Chinese
-text with an English translation.
+### The Chinese message of 25 November 2026, 03:33
+
+The message had the [panel drawing](#the-labels-of-the-panel-drawing).
+
+```text
+[...] 您好，
+以下中文与上一条英文内容相同。
+拼板要求，见附图。本要求取代我之前的拼板内容。铜厚的答复不变。仍请按总共2块单板（1个1x2拼板）提供新报价和BOM每行的价格。
+1. 1x2拼板。2块板长边并排，USB-C端在同一侧。
+2. 板与板之间、板与工艺边之间铣2 mm槽。不可V割。
+3. 只在两条外侧长边加工艺边，宽5 mm或按贵司标准，工艺边上加Mark点。短边不可加工艺边或连接位。
+4. 实心连接位，宽2 mm，不打邮票孔。连接位中心在 x = 4、14、51 mm（x = 0 为USB-C端）。x = 18 至 49.5 mm 之间不可加连接位。
+5. 板内没有Mark点。如果U1/U5（BGA）需要板内Mark点，请在生产前告诉我。
+6. 不接受打叉板（X-out）。如有光板测试不良，请在贴片前重新做一块拼板，并先告诉我价格。
+7. 生产前请把拼板图发给我确认。
+8. 用铣刀或分板机分板，不要用手掰。连接位残留磨平，与板边齐平。
+谢谢！
+```
+
+The English translation of the Chinese text:
+
+> [...], hello.
+> The Chinese text below has the same content as the last English
+> message.
+> Panel requirements: see the attached drawing. These requirements
+> replace my earlier panel text. The answer about the copper thickness
+> does not change. Please still give a new quote and the price of each
+> BOM line for a total of 2 single boards (1 panel of 1x2).
+>
+> 1. A 1x2 panel. The 2 boards are side by side on the long edges. The
+>    USB-C ends are on the same side.
+> 2. Mill a 2 mm slot between the 2 boards and between each board and
+>    the rail. Do not make a V-cut.
+> 3. Add a rail only on the 2 outer long edges, 5 mm wide or as the
+>    standard of your company. Add fiducials (Mark points) on the rails.
+>    Do not add a rail or a tab on a short edge.
+> 4. Solid tabs, 2 mm wide. Make no mouse-bite holes. The tab centers
+>    are at x = 4, 14 and 51 mm (x = 0 is the USB-C end). Do not add a
+>    tab between x = 18 and 49.5 mm.
+> 5. The board has no fiducials (Mark points) in the board. If U1/U5
+>    (BGA) need fiducials in the board, please tell me before the
+>    production.
+> 6. X-out boards are not accepted (X-out). If a bare board fails the
+>    test, please make a new panel before the SMT assembly. Tell me the
+>    price first.
+> 7. Before the production, please send me the panel drawing for
+>    confirmation.
+> 8. Depanel with a milling cutter or a depaneling machine. Do not break
+>    the boards with the hands. Grind the tab remains flat, flush with
+>    the board edge.
+>
+> Thank you!
+
+The English message of 03:32, for comparison. This message also had
+the panel drawing.
+
+```text
+Hi [...],
+Panel requirement (drawing attached) replaces my earlier panel text. Copper answer and quote request: no change.
+1. 1x2 panel, boards side by side on long sides, USB-C ends on one side.
+2. 2 mm routed slots between boards and rails. No V-cut.
+3. Rails 5 mm (or your standard) with fiducials, only on the 2 outer long sides. No rail or tab on short edges.
+4. Solid 2 mm tabs, no mouse-bite holes. Tab centres x = 4, 14, 51 mm (x = 0 at USB-C end). No tab at x = 18 to 49.5 mm.
+5. Board has no fiducials. If U1/U5 (BGA) need some, tell me first.
+6. No X-out. If a bare board fails, make a new panel before assembly. Price first.
+7. Send me the panel drawing before production.
+8. Depanel by router or cutter, not by hand. Grind tab remains flush with the edge.
+Thanks.
+```
+
+### The Chinese message of 25 November 2026, 22:04
+
+```text
+[...] 您好，
+以下中文与上一条英文内容相同。购物车页面上有6点需要处理：
+1. 消息"Review failure. Need to update the Gerber files."没有写原因，但光板订单的状态现在是"Pass, Payment"。我是否需要重新提供Gerber文件？如需要，请说明是哪个文件、哪里有问题。如果贵司已修改了Gerber文件，请把修改后的文件发给我一份。
+2. 光板订单："X-out Allowance in Panel"现在是"Accept"。请改为"No"，即不接受打叉板。
+3. PCBA订单："Depanel the boards to delivery"现在是"No"。请改为"Yes"：用铣刀或分板机分板，不要用手掰，连接位残留磨平，与板边齐平。
+4. PCBA订单的"Board type"是"Single pieces"，但光板是1个1x2拼板。请把两个订单改为一致。
+5. "Number of X-ray test"是5，我的备注写"all 5 boards"。总共2块单板（1个1x2拼板）：请对2块单板的U1和U5都做X-ray（X光）检测。
+6. 元件费$1151.83是5块单板的价格。请按总共2块单板重新报价元件费，并给出BOM每行的价格。
+谢谢！
+```
+
+The English translation of the Chinese text:
+
+> [...], hello.
+> The Chinese text below has the same content as the last English
+> message. On the cart page, 6 points need action:
+>
+> 1. The message "Review failure. Need to update the Gerber files." gives
+>    no reason. But the status of the bare board order is now "Pass,
+>    Payment". Must I send the Gerber files again? If yes, please tell me
+>    which file and where the problem is. If your company changed the
+>    Gerber files, please send me a copy of the changed files.
+> 2. Bare board order: "X-out Allowance in Panel" is now "Accept".
+>    Please change the value to "No", thus X-out boards are not
+>    accepted.
+> 3. PCBA order: "Depanel the boards to delivery" is now "No". Please
+>    change the value to "Yes". Depanel with a milling cutter or a
+>    depaneling machine. Do not break the boards with the hands. Grind
+>    the tab remains flat, flush with the board edge.
+> 4. The "Board type" of the PCBA order is "Single pieces". But the bare
+>    board is 1 panel of 1x2. Please change the 2 orders so that they
+>    agree.
+> 5. "Number of X-ray test" is 5, and my remark says "all 5 boards". A
+>    total of 2 single boards (1 panel of 1x2): please do the X-ray test
+>    of U1 and U5 on both single boards.
+> 6. The parts cost of $1151.83 is the price of 5 single boards. Please
+>    quote the parts cost again for a total of 2 single boards. Give the
+>    price of each BOM line.
+>
+> Thank you!
+
+The English message of 22:04, for comparison:
+
+```text
+Hi [...],
+6 points from the cart:
+1. "Review failure. Need to update the Gerber files." gives no reason, but PCB status is now "Pass, Payment". Do you need a new Gerber from me? If yes, which file and what problem? If you changed the Gerber, send me a copy.
+2. PCB: "X-out Allowance in Panel" is "Accept". Please set "No" (no X-out).
+3. Assembly: "Depanel the boards to delivery" is "No". Please set "Yes": router or cutter, not by hand, tab remains flush.
+4. Assembly "Board type" is "Single pieces", but PCB is 1 panel (1x2). Please make both agree.
+5. "Number of X-ray test" is 5; my remark says "all 5 boards". Total 2 boards (1 panel of 1x2): X-ray U1 and U5 on both.
+6. Parts cost $1151.83 is the 5-board price. Please quote parts for 2 boards, with a price per BOM line.
+Thanks.
+```
+
+### The Chinese message of 27 November 2026, 23:30
+
+```text
+[...] 您好，以下中文与上一条英文内容相同。付款前有6点：
+1. 授权代理商有现货，价格更低：U1在Digi-Key $69.63，现货150个（贵司报价$128.82）。U5在Mouser $23.39，现货548个（贵司报价$34.21）。能否从这两家采购？
+2. 如果U5从其他渠道采购：2020年以后的生产日期可以接受，但必须是ISSI原厂密封防潮袋，带湿度指示卡。不可使用旧料、拆机料或重新植球的料。采购前请先发标签照片（生产日期、批号）和价格给我确认。如有需要，按J-STD-033烘烤。
+3. 铜厚：外层成品铜厚0.5 oz是正确的。我备注里的"base 0.5 oz"是旧的。请确认全部1035个V1激光孔电镀填平，焊盘上无凹陷。请发叠层结构给我：底铜和成品铜厚、每层厚度、总厚1.2 mm。
+4. 板上没有Mark点。工艺边上的Mark点对U1和U5够用吗？
+5. X-ray：只做2块单板（备注里的"all 5"是旧的）。
+6. 生产前请把拼板工作稿发给我确认。
+谢谢！
+```
+
+The English translation of the Chinese text:
+
+> [...], hello. The Chinese text below has the same content as the last
+> English message. Before the payment, there are 6 points:
+>
+> 1. Authorized distributors have stock, at a lower price. U1 at
+>    Digi-Key $69.63, 150 in stock (quote of your company $128.82). U5
+>    at Mouser $23.39, 548 in stock (quote of your company $34.21). Can
+>    you buy from these 2 companies?
+> 2. If U5 comes from a different source: a production date of 2020 or
+>    later is acceptable. But the parts must be in the original sealed
+>    moisture barrier bag of ISSI, with a humidity indicator card. Do
+>    not use old parts, parts removed from boards, or reballed parts.
+>    Before the purchase, please first send me a photo of the label
+>    (production date, lot number) and the price for confirmation. If
+>    necessary, bake the parts as J-STD-033 specifies.
+> 3. Copper thickness: the finished copper thickness of 0.5 oz on the
+>    outer layers is correct. The "base 0.5 oz" in my remark is old.
+>    Please confirm that all 1035 V1 laser vias are plated and filled
+>    flat, with no dent on the pads. Please send me the stack-up: base
+>    and finished copper thickness, the thickness of each layer, total
+>    thickness 1.2 mm.
+> 4. The board has no fiducials (Mark points). Are the fiducials on the
+>    rails enough for U1 and U5?
+> 5. X-ray: only 2 single boards (the "all 5" in the remark is old).
+> 6. Before the production, please send me the panel working file for
+>    confirmation.
+>
+> Thank you!
+
+The English message of 23:30, for comparison:
+
+```text
+Hi [...], thanks! 6 points before payment:
+1. Lower prices with stock: U1 Digi-Key $69.63, 150 pcs (quote $128.82). U5 Mouser $23.39, 548 pcs (quote $34.21). Can you buy them there?
+2. U5 from another source: 2020+ date code OK only in the original sealed ISSI bag with humidity card. No used or reballed parts. First send a label photo (date code, lot) and the price. Bake per J-STD-033 if needed.
+3. Copper: 0.5 oz finished is correct. "Base 0.5 oz" in my remark is old. Confirm: all 1035 V1 laser vias copper filled, flat on pads. Send the stack-up: base and finished copper, each layer, total 1.2 mm.
+4. No fiducials on the board: are rail fiducials enough for U1 and U5?
+5. X-ray 2 boards; "all 5" in the remark is old.
+6. Send the panel working file for my approval before production.
+```
 
 ## Open items on 27 November 2026
 

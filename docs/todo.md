@@ -199,7 +199,8 @@ payment:
   Quoted BOM (check of 27 November 2026, script and Excel export):
   - The 51 lines agree with `hardware/pcb/fab/z80r-bom.csv`
     (designators, quantities, part numbers). The line totals add up to
-    $423.37, $211.69 a board. [cost.md](cost.md) gives $113.39 a board.
+    $423.37, $211.69 a board. [cost.md](cost.md) gave $113.39 a board on 27 November 2026 and gives
+    $113.28 a board since 29 November 2026 (the inductor L3 left the board).
   - The largest differences for each board: U1 $128.82 (cost.md
     $69.63), U5 $34.21 (cost.md $22.10), U4 $5.73 (cost.md $2.13).
   - PCBWay note on U5: PCBWay asks if a part with a date code of 2020
@@ -234,8 +235,32 @@ payment:
   6. Send the panel working file for approval before production.
   Google Translate gave all 6 items of the Chinese message correctly in
   English.
-  Next: read the answer of the sales rep, the new prices of U1 and U5, the
-  stack-up and the panel working file. Before the
+  Answer of the sales rep (28 November 2026, 11:46 PCBWay date), to the
+  6 items of 27 November:
+  - Items 1 and 2: PCBWay checks U1 and U5 again.
+  - Item 3: the sales rep wrote that the online order selected 1 oz
+    finished copper, and asked if PCBWay must change the value to 0.5 oz.
+    The cart of 27 November showed "Finished copper 0.5 oz". The owner
+    must answer this question.
+  - Item 4: the sales rep asks the factory about the fiducials.
+  - Item 5: the sales rep wrote that the internal notes are correct, and
+    that the cart possibly does not show the change to the customer.
+  - Item 6: PCBWay sends the working files and the stack-up before the
+    production.
+  Second answer (29 November 2026, 09:43 PCBWay date), with an updated
+  quoted BOM (`Updated-...-2units-z80r-bom(2026-11-29).xls`):
+  - U1: PCBWay changed the price to a promotional price. The sales rep
+    wrote that Digi-Key prices in China are higher than the prices
+    outside China, and that the quote includes tax and freight.
+  - U5: Mouser China does not sell the part. The quote uses local stock
+    from local suppliers.
+  - The cart on 29 November 2026 (16:03 GMT): PCB $672.49, assembly
+    $29.00, parts $369.40 (before: $423.37), total $1,070.89 without
+    shipping. Assembly lead time "PCB+Assembly+IC: 34-36 days".
+  Next: answer the copper question (0.5 oz finished outer copper, see
+  item 3 of 27 November). Check the updated quoted BOM line by line
+  against `hardware/pcb/fab/z80r-bom.csv`, as on 27 November. Read the
+  stack-up and the panel working file when PCBWay sends them. Before the
   payment, check the stock of each BOM line again. When PCBWay confirms
   the copper conditions, change the outer copper text of
   [pcb.md](pcb.md) (the notes, the remarks and the stack-up table) and
@@ -848,7 +873,8 @@ payment:
    SRAM, with a price range. Do the item again when the owner selects the
    SRAM part and the 8-layer PCB quote is available.
    Status (10 November 2026): the SRAM part is selected, and the parts
-   total has the IS61 ($113.39 for 5 boards). Only the 8-layer PCB quote
+   total has the IS61 ($113.39 a board on that date, $113.28 since
+   29 November 2026 without the inductor L3). Only the 8-layer PCB quote
    is still open.
    Done (10 November 2026): the summary has the 8-layer quote for
    5 boards: PCB $851.73, assembly $141.75, about $312 a board. The
@@ -950,94 +976,8 @@ These items do not stop the order of the boards:
 
 ## First load of a new board
 
-A new board has an empty RP2354A flash and an empty configuration flash
-U17. The board needs no JTAG adapter and no SWD probe. The RP2354A is the
-JTAG adapter, and all loads go through the USB-C port. This procedure
-has no board test yet.
-
-Do the electrical steps 1 and 2 of [plan.md](plan.md), "Phase 4:
-bring-up", before this procedure.
-
-Build the files first:
-
-- The firmware: `firmware/build/z80r_usb.uf2` ([firmware.md](firmware.md),
-  "Build").
-- The bitstream: `mingw32-make bit-85k` in `gateware/top` makes
-  `build/top-85k.bit` for the flash U17.
-- The ROM files: `tools/z80r_romimg.py` ([memory.md](memory.md), "The USB
-  tool").
-
-Load the RP2354A firmware:
-
-1. Push and hold SW1 (BOOTSEL).
-2. Connect the USB-C cable to the computer.
-3. Release SW1. The computer shows the drive `RP2350`.
-4. Copy `z80r_usb.uf2` to the drive `RP2350`. The RP2354A then starts the
-   firmware.
-
-Note: an RP2354A with an empty flash starts the USB boot loader without
-SW1. The boot loader is in the mask ROM of the RP2354A.
-
-Load the bitstream:
-
-5. Apply 5 V to socket pin 11 and GND to socket pin 29 from a
-   current-limited supply. As an alternative, use the USB power option
-   ([usb_power.md](usb_power.md)).
-6. Read the IDCODE of the ECP5 and the ID of the flash U17. The command
-   must show the LFE5U-85F and a Winbond flash of 128 Mbit.
-
-   ```
-   openFPGALoader -c dirtyJtag --detect -f
-   ```
-
-7. Write the bitstream to the flash U17. With `--verify`, openFPGALoader
-   reads the data back and compares the data.
-
-   ```
-   openFPGALoader -c dirtyJtag -f --verify build/top-85k.bit
-   ```
-
-   Note: openFPGALoader does not write the text header of the `.bit`
-   file. Thus the data in the flash U17 start after the header, and a
-   flash dump is not equal to `top-85k.bit`. Use `--verify` for the
-   bitstream.
-
-8. Remove the 5 V supply and apply the 5 V supply again. The ECP5 then
-   loads the bitstream from the flash U17. Measure DONE: DONE must be high.
-
-Load the ROM:
-
-9. Make the slot file and the selector file, and write the two files to
-   the flash U17. This example puts a ROM in slot 0 and selects slot 0.
-
-   ```
-   python3 tools/z80r_romimg.py --map C003 --ro 0003 --kb 16 --slot 0 rom.bin@0000 -o slot0.bin
-   openFPGALoader -c dirtyJtag -f --verify -o 0x500000 slot0.bin
-   python3 tools/z80r_romimg.py --select 0 -o select.bin
-   openFPGALoader -c dirtyJtag -f --verify -o 0x400000 select.bin
-   ```
-
-10. On the first board, read the slot and the selector back from the
-    flash U17. Compare each dump with its file ([memory.md](memory.md),
-    the CAUTION in "The USB tool"). `--file-size` is the size of the file
-    in bytes. `cmp` prints nothing when the two files are equal.
-
-    CAUTION: GIVE A NEW FILE NAME FOR EACH DUMP. openFPGALoader writes
-    the dump into the file of the command line and overwrites that file.
-
-    ```
-    openFPGALoader -c dirtyJtag --dump-flash -o 0x500000 --file-size SIZE slot0-dump.bin
-    cmp slot0.bin slot0-dump.bin
-    openFPGALoader -c dirtyJtag --dump-flash -o 0x400000 --file-size SIZE select-dump.bin
-    cmp select.bin select-dump.bin
-    ```
-11. Do a power cycle. The bitstream copies the selected slot into the
-    block RAM, and then the Z80 core starts.
-
-If the firmware load fails, use the SWD test pads (SWCLK, SWDIO, RUN)
-with a Raspberry Pi Debug Probe. The SWD test pads are the last path to
-the RP2354A ([recovery.md](recovery.md), "Level 0"). The JTAG pins of the
-ECP5 have no second path: the JTAG pins connect only to the RP2354A.
+The procedure moved to [recovery.md](recovery.md), "First load of a new
+board" (11 steps, published on the web site).
 
 Write the result of each step here when the first board is done.
 

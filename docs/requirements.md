@@ -16,7 +16,7 @@ When the remaining stock is gone, these kits need a different CPU.
 | ID | Requirement |
 |---|---|
 | R1 | The module plugs into a Z80 DIP-40 socket and replaces the Z80 CPU. |
-| R2 | The module has the same length and width as a DIP-40 Z80. The module can be taller than the chip. |
+| R2 | Target: the module has the same length and width as a DIP-40 Z80. The module can be taller than the chip. Status: the length is met (52.4 mm). The width is not met: the board is 25.34 mm wide, 4 mm wider than the DIP-40 outline on each long side (8 mm in total). The strips hold the long tracks to the socket pins and have no parts. See [mechanical.md](mechanical.md). |
 | R3 | The module drives and receives 5 V Z80 bus levels. The FPGA operates at 3.3 V or less, so the module has level translators. |
 | R4 | The module puts the address bus, the data bus, MREQ, IORQ, RD and WR into the high-impedance state when a real Z80 does: during reset and after BUSACK. |
 | R5 | Every bus cycle that goes outside the module has Z80 timing. Existing memory and I/O boards must operate with no change. The module operates from DC to 10 MHz. 20 MHz is a goal. See [clock_speeds.md](clock_speeds.md). |

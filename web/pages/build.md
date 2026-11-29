@@ -666,7 +666,9 @@ step that fails.
 11. Measure the current at 5 V.
 
 Steps 3 and 4 use the commands of "Load a board through the USB-C port"
-above.
+above. The document [Recovery](/z80replacement/docs/recovery/) has the same
+procedure for a new board, with the ROM load and the check, in the section
+"First load of a new board".
 
 ## Detailed documents
 

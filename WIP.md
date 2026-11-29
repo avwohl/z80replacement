@@ -1,83 +1,49 @@
 # Work in progress
 
-State of 29 November 2026. The owner stops this session and starts a
-new session on a computer with Chrome. Read this file first. When an
-item is done, remove the item from this file.
+State of 29 November 2026, second session (on the Mac with Chrome).
+Read this file first. When an item is done, remove the item from this
+file.
 
-## Next task: the Chinese PCBWay message texts
+Done in the second session: the Chinese PCBWay message texts are on the
+PCBWay page (`web/pages/pcbway.md`), the GitHub social preview image is
+set, and the small document items (R2 width, `board_pins.md` status,
+JP1 and JP2, the cost totals, the first-load procedure in
+`docs/recovery.md`) are fixed.
 
-The owner asked: "add the Chinese PCBWay message texts to the PCBWay
-page".
+## Next task: build the site on the Linux web server
 
-Goal: the PCBWay page (`web/pages/pcbway.md`, section "The full texts
-of the Chinese messages") shows each Chinese message of the owner with
-an English translation.
+The site does not show the changes of the second session yet. Only the
+Linux web server has KiCad 10, `kicad-cli` and the awohl.com files:
 
-Facts:
+```
+cd ~/src/z80replacement
+git pull
+python3 web/make_web.py --verify https://www.awohl.com/z80replacement/
+```
 
-- The full Chinese texts are only in the PCBWay Message Center. The
-  Linux web server has no copy. A search of `~/src`, `~/.claude` and
-  the git histories of this repository and of `awohl-claude` found only
-  the factory terms (memory note `pcbway-messages-short-bilingual`) and
-  the labels of the panel drawing (`hardware/pcb/make_panel_drawing.py`).
-  The page already shows these terms and labels.
-- The messages (PCBWay date, GMT+8). Each time, the owner sent one
-  English message and one Chinese message with the same items:
+A scratch build on the Mac (pages and documents only, no KiCad) found
+no broken link in the changed files.
 
-  | PCBWay date | Items | Length (English, Chinese) |
-  |---|---|---|
-  | 25 November 2026, 03:32 and 03:33 | 8: the short panel text, with the panel drawing | not in the record |
-  | 25 November 2026, 22:04 | 6: Gerber question, X-out, depanel, board type, X-ray test, parts quote | 784, 558 characters |
-  | 27 November 2026, 23:30 | 6: purchase of U1 and U5, U5 conditions, copper, fiducials, X-ray test, panel working file | 789, 446 characters |
+## PCBWay answered on 28 and 29 November 2026
 
-Steps:
+`docs/todo.md`, "Before the order of the boards", has the 2 answers and
+the cart of 29 November 2026. Open:
 
-1. Start Claude Code in this repository on the computer with Chrome.
-   Type `/chrome`.
-2. Open the Message Center thread with the sales rep. The memory note
-   `pcbway-message-center` gives the URL and how to read the page. The
-   owner must be logged in. Never type the password.
-3. Copy only the messages of the owner (the messages that show "Me"):
-   the 3 Chinese messages and the 3 English messages. Do not copy a
-   message of the sales rep. PCBWay did not give permission for a copy.
-4. In each copied text, replace each PCBWay item number (`W1107905...`,
-   `T-...W1107905...`) with "[PCB item]" or "[assembly item]". Remove a
-   name of a PCBWay person. Show each change as "[...]".
-5. In `web/pages/pcbway.md`, replace the section "The full texts of the
-   Chinese messages". For each of the 3 times, give:
-   - the Chinese text, unchanged except the changes of step 4, in a
-     fenced code block with the language `text`
-   - an English translation of the Chinese text. Make the translation
-     word for word where possible. Check the translation with a Google
-     Translate round trip (memory note `pcbway-messages-short-bilingual`).
-   - the English message of the owner, for comparison
-6. Run the checks:
-   - `python3 ~/src/claude-skills/tools/ste_check.py --tier B web/pages/pcbway.md`
-     (the Chinese blocks and the copied English messages are Tier E:
-     do not change them)
-   - `grep -n "W1107905\|T-5C" web/pages/pcbway.md` gives nothing
-   - the Markdown lint of `web/make_web.py`:
-     `python3 -c "import sys; sys.path.insert(0, 'web'); import make_web as m; t = open('web/pages/pcbway.md').read(); meta, b = m.front_matter(t, 'pcbway.md'); print(m.lint_page(b, 'pcbway.md') or 'lint ok')"`
-7. Commit and push.
-8. Build the site on the Linux web server (only that machine has KiCad
-   10, `kicad-cli` and the awohl.com files):
-
-   ```
-   cd ~/src/z80replacement
-   git pull
-   python3 web/make_web.py --verify https://www.awohl.com/z80replacement/
-   ```
-
-## Second task with Chrome: the GitHub social preview
-
-The GitHub API cannot set the social preview image.
-
-1. Open https://github.com/avwohl/z80replacement/settings in Chrome.
-2. In "Social preview", click "Edit", then "Upload an image...".
-3. Select `web/files/social-preview.png` (1280 x 640 pixels). The image
-   is also at https://www.awohl.com/z80replacement/files/social-preview.png.
-4. Open https://github.com/avwohl/z80replacement and check the image in
-   a link preview.
+- The owner answers the copper question: the sales rep wrote that the
+  online order selected 1 oz finished copper, and asked if PCBWay must
+  change the value to 0.5 oz. The owner wrote "0.5 oz finished is
+  correct" on 27 November.
+- Check the updated quoted BOM
+  (`Updated-...-2units-z80r-bom(2026-11-29).xls`, attachment of the
+  message of 29 November in the Message Center thread) line by line
+  against `hardware/pcb/fab/z80r-bom.csv`. On 29 November 2026 Chrome
+  on the Mac did not save the file: a script save and a click on the
+  link both gave no file in `~/temp/in` (the Chrome download folder).
+  The page fetch of the file worked (121,344 bytes).
+- Add log entries for the messages of 28 and 29 November and the cart of
+  29 November to `web/pages/pcbway.md`. Then change the dates in the
+  lede and the desc of the page ("6 to 27 November 2026") and the
+  section "Open items on 27 November 2026".
 
 ## Decisions of the owner that are open
 
@@ -94,18 +60,6 @@ The GitHub API cannot set the social preview image.
 
 ## Small items that are open
 
-- Documents that disagree (the site publishes these documents):
-  - `docs/requirements.md` R2 says that the module has the width of a
-    DIP-40 Z80. The board is 8 mm wider (25.34 mm).
-  - `docs/board_pins.md` still says "STATUS: IN THE DRAFT SCHEMATIC".
-  - `docs/recovery.md` and `docs/usb_power.md` disagree about JP1 and
-    JP2.
-  - `docs/todo.md` (lines 202 and 851) says that `docs/cost.md` gives
-    $113.39 a board. `docs/cost.md` now gives $113.28 (the inductor L3
-    left the board with the DDR3L).
-- `web/pages/build.md` uses the commands of `docs/todo.md`, "First load
-  of a new board". Move these commands into a published document, for
-  example `docs/recovery.md`.
 - The 3D renders show only the pads of the parts with no 3D model: U1,
   U5, U10 to U15, U22, L4, P1, U2, X1, X2 and SW1 (`docs/website.md`).
 - On the Linux web server, `install.sh` of `awohl-claude` replaced

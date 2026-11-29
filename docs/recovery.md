@@ -82,8 +82,9 @@ If the call fails, the firmware tries it again, 3 times at most
 the chip after 16.7 s and starts the old image. In a normal boot, the
 call does nothing.
 
-An update thus needs power on the FPGA side (5 V on the socket, or JP1
-closed). Without power, the IDCODE is not valid, and the image does not
+An update thus needs power on the FPGA side (5 V on the socket, or the
+USB power option: JP1 and JP2 closed and the eFuse on,
+[usb_power.md](usb_power.md)). Without power, the IDCODE is not valid, and the image does not
 buy. The old image then comes back.
 
 The update with `picotool` uses the other partition:
@@ -107,8 +108,11 @@ bitstream, the selector sector and each ROM slot again
 
 Conditions:
 
-- The FPGA side must have power: 5 V on the socket, or JP1 closed (the
-  USB 5 V then supplies the Z80 side through the eFuse).
+- The FPGA side must have power: 5 V on the socket, or the USB power
+  option. For the USB power option, close JP1 (bottom side, +5V from USB)
+  and JP2 (top side, GND to USB), then turn the eFuse U22 on with
+  `python3 firmware/tools/efuse.py on`. The firmware does not turn the
+  eFuse on by itself ([usb_power.md](usb_power.md)).
 - The RP2354A firmware must operate (level 0 repairs it).
 - The test of a write with an empty or a bad flash on the board is to do.
 
@@ -189,6 +193,98 @@ first stage prevents an accidental overwrite.
 There is no spare isolator channel (the eight signals use all eight
 channels of U3 and U4, [board_pins.md](board_pins.md)). Thus the RP2354A cannot pull
 PROGRAMN. It uses the JTAG REFRESH instruction instead.
+
+## First load of a new board
+
+A new board has an empty RP2354A flash and an empty configuration flash
+U17. The board needs no JTAG adapter and no SWD probe. The RP2354A is the
+JTAG adapter, and all loads go through the USB-C port. This procedure
+has no board test yet.
+
+Do the electrical steps 1 and 2 of [plan.md](plan.md), "Phase 4:
+bring-up", before this procedure.
+
+Build the files first:
+
+- The firmware: `firmware/build/z80r_usb.uf2` ([firmware.md](firmware.md),
+  "Build").
+- The bitstream: `mingw32-make bit-85k` in `gateware/top` makes
+  `build/top-85k.bit` for the flash U17.
+- The ROM files: `tools/z80r_romimg.py` ([memory.md](memory.md), "The USB
+  tool").
+
+Load the RP2354A firmware:
+
+1. Push and hold SW1 (BOOTSEL).
+2. Connect the USB-C cable to the computer.
+3. Release SW1. The computer shows the drive `RP2350`.
+4. Copy `z80r_usb.uf2` to the drive `RP2350`. The RP2354A then starts the
+   firmware.
+
+Note: an RP2354A with an empty flash starts the USB boot loader without
+SW1. The boot loader is in the mask ROM of the RP2354A.
+
+Load the bitstream:
+
+5. Apply 5 V to socket pin 11 and GND to socket pin 29 from a
+   current-limited supply. As an alternative, use the USB power option
+   ([usb_power.md](usb_power.md)): close JP1 and JP2, then run
+   `python3 firmware/tools/efuse.py on`.
+6. Read the IDCODE of the ECP5 and the ID of the flash U17. The command
+   must show the LFE5U-85F and a Winbond flash of 128 Mbit.
+
+   ```
+   openFPGALoader -c dirtyJtag --detect -f
+   ```
+
+7. Write the bitstream to the flash U17. With `--verify`, openFPGALoader
+   reads the data back and compares the data.
+
+   ```
+   openFPGALoader -c dirtyJtag -f --verify build/top-85k.bit
+   ```
+
+   Note: openFPGALoader does not write the text header of the `.bit`
+   file. Thus the data in the flash U17 start after the header, and a
+   flash dump is not equal to `top-85k.bit`. Use `--verify` for the
+   bitstream.
+
+8. Remove the 5 V supply and apply the 5 V supply again. The ECP5 then
+   loads the bitstream from the flash U17. Measure DONE: DONE must be high.
+
+Load the ROM:
+
+9. Make the slot file and the selector file, and write the two files to
+   the flash U17. This example puts a ROM in slot 0 and selects slot 0.
+
+   ```
+   python3 tools/z80r_romimg.py --map C003 --ro 0003 --kb 16 --slot 0 rom.bin@0000 -o slot0.bin
+   openFPGALoader -c dirtyJtag -f --verify -o 0x500000 slot0.bin
+   python3 tools/z80r_romimg.py --select 0 -o select.bin
+   openFPGALoader -c dirtyJtag -f --verify -o 0x400000 select.bin
+   ```
+
+10. On the first board, read the slot and the selector back from the
+    flash U17. Compare each dump with its file ([memory.md](memory.md),
+    the CAUTION in "The USB tool"). `--file-size` is the size of the file
+    in bytes. `cmp` prints nothing when the two files are equal.
+
+    CAUTION: GIVE A NEW FILE NAME FOR EACH DUMP. openFPGALoader writes
+    the dump into the file of the command line and overwrites that file.
+
+    ```
+    openFPGALoader -c dirtyJtag --dump-flash -o 0x500000 --file-size SIZE slot0-dump.bin
+    cmp slot0.bin slot0-dump.bin
+    openFPGALoader -c dirtyJtag --dump-flash -o 0x400000 --file-size SIZE select-dump.bin
+    cmp select.bin select-dump.bin
+    ```
+11. Do a power cycle. The bitstream copies the selected slot into the
+    block RAM, and then the Z80 core starts.
+
+If the firmware load fails, use the SWD test pads (SWCLK, SWDIO, RUN)
+with a Raspberry Pi Debug Probe. The SWD test pads are the last path to
+the RP2354A ("Level 0" above). The JTAG pins of the
+ECP5 have no second path: the JTAG pins connect only to the RP2354A.
 
 ## When Z80 code removed the debug unit
 

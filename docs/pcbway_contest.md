@@ -109,7 +109,7 @@ minimum:
 - [plan.md](plan.md), "Phase 4: bring-up", steps 1 to 5: rails, USB, a
   test bitstream, the configuration flash and DONE, and a ROM boot in an
   RC2014 at 7.3728 MHz.
-- [todo.md](todo.md), "First load of a new board", steps 1 to 11.
+- [recovery.md](recovery.md), "First load of a new board", steps 1 to 11.
 
 Suggested rule for 2 boards: the board test passes if at least one board
 passes the minimum. The owner must also know the cause of a failure on

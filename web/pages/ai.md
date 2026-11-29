@@ -259,7 +259,7 @@ If the fpga chip is expensive it might be good to plan a lite version with littl
 - **The end of the Z80.** Zilog issued an end-of-life notice for the
   Z84C00 family on 15 April 2024. The last-time-buy date was 14 June 2024
   ([requirements.md](/z80replacement/docs/requirements/)).
-- **The same x and y size.** The module has the length of a DIP-40 Z80
+- **The x and y size.** The module has the length of a DIP-40 Z80
   and is 8 mm wider: 52.4 mm × 25.34 mm. On a board of the DIP-40 width
   (17.34 mm), the router left at least 56 of 189 nets open. Strips
   outside the socket pin rows, first 3 mm and then 4 mm on each long
