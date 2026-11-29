@@ -673,9 +673,8 @@ Open decisions (PCBWay gives the answer in the review):
    lists 0.065 mm. PCBWay must confirm the 0.089 mm tracks.
 
 The order in the PCBWay cart (12 November 2026, PCBWay date): 5 boards,
-PCB item W1107905AS5C5 and assembly item T-5C6W1107905A. The first two
-cart items (W1107905AS5C3 and T-5C4W1107905A) had the BOM from before
-the stock check ([bom_stock.md](bom_stock.md)). The owner removed the
+one PCB item and one assembly item. The first two cart items had the BOM
+from before the stock check ([bom_stock.md](bom_stock.md)). The owner removed the
 two old items. The files are
 `z80r-gerber.zip` (the 30 files of `hardware/pcb/fab/gerber/` and the
 full remarks as `z80r-order-remarks.txt`), `z80r-bom.csv` and

@@ -10,10 +10,12 @@ STATUS: BUILT AND TESTED ON THE HOST ONLY. The host test has 213 checks. The fir
 RP2354A, and a host test examines its JTAG logic on a model of the ECP5
 TAP. No board test is done yet.
 
-CAUTION: No schematic exists yet. `firmware/src/board.h` has the GPIO
-numbers of [board_pins.md](board_pins.md), the pin list for the schematic.
-If the schematic changes a GPIO, change `board.h` and `board_pins.md`
-together.
+CAUTION: `firmware/src/board.h` has the GPIO numbers of
+[board_pins.md](board_pins.md), the pin list for the schematic. The
+schematic ([schematic.md](schematic.md)) uses these GPIO numbers.
+`check_sch.py` compares the schematic with the isolator table of
+`board_pins.md` (PASS on 29 November 2026). If the schematic changes a
+GPIO, change `board.h` and `board_pins.md` together.
 
 ## Tools
 
@@ -286,4 +288,3 @@ mounted the USB device, and a fresh read gives a valid IDCODE, for 1 s.
   [safe_bitstream.md](safe_bitstream.md)).
 - A board test of each function, with openFPGALoader, a terminal program
   and the bridge.
-- A schematic that uses the GPIO numbers of [board_pins.md](board_pins.md).

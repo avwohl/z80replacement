@@ -97,9 +97,16 @@ data sheet is for the 0.50 mm end.) The space between the
 pin courtyards is 13.5 mm wide.
 
 A DIP Z80 has a U-shaped notch at the pin 1 end, between pins 1 and 40.
-The module has a U on the top silkscreen at the same end. The USB-C
-receptacle fills the position of a small notch, so the U goes around the
-receptacle.
+The board has no place for a notch mark at that end, because the USB-C
+receptacle J1 is there. Since 11 November 2026 the top silkscreen has a
+filled triangle west of the square pad of pin 1 ("Placement" in
+[pcb.md](pcb.md)).
+
+History: the placement study of 7 November 2026 had a U on the top
+silkscreen at the pin 1 end (`pin1_notch()` in
+`hardware/placement_study/make_study.py`). The
+USB-C receptacle filled the position of a small notch, so the U went
+around the receptacle.
 
 The pin numbers of P1 are the pin numbers of a DIP-40 seen from the top.
 On 10 November 2026 the numbers were wrong (a mirror image). See
@@ -238,10 +245,15 @@ connect the inner balls:
 - vias in pads, filled and plated over (VIPPO)
 
 The first method is not possible on this module: the through vias take
-the bottom side under the BGAs, where the parts are. The board is HDI
-1+4+1. See [pcb.md](pcb.md). HDI costs more than a standard board.
+the bottom side under the BGAs, where the parts are. The board is an HDI
+board with 8 layers, 1+1+4+1+1 (second-order staggered microvias, see
+[pcb.md](pcb.md)). HDI costs more than a standard board.
 [cost.md](cost.md) has the PCBWay online-form prices for 5 to 100 boards.
 PCBWay gives the final price after it reviews the files.
+
+History: the first board plan of 8 November 2026 was HDI 1+4+1. A study
+of the same day selected the structure 1+1+N+1+1 ([pcb.md](pcb.md), "PCB
+technology: second-order staggered HDI").
 
 The lite version uses the same PCB. Thus the lite version also needs HDI.
 If the lite version must cost much less, a separate lite PCB with an FPGA

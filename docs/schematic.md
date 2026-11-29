@@ -5,10 +5,20 @@
 the circuit. Do not edit the `.kicad_sch` files by hand: change the model in
 `make_sch.py`, and write the files again.
 
-STATUS: DRAFT, NOT REVIEWED. The schematic passes ERC with no errors, and
-the netlist agrees with the pin assignment of the FPGA and of the RP2354A.
-A person must still check the values and the footprints in "Items to check"
-below against the data sheets. No layout exists yet.
+STATUS: REVIEWED, ROUTED, NOT BUILT. [pcb.md](pcb.md) describes the
+routed board of the third board round of 11 November 2026, but no board
+exists yet.
+
+Five reviews by AI models examined the schematic and the board on 10 and
+11 November 2026. The fifth review found no blocker. Then a verification
+of the second board round of 11 November 2026 found no blocker, but found
+other problems. The third board round of the same day corrected the board
+problems.
+
+The schematic passes ERC with no errors, and the netlist agrees with the
+pin assignment of the FPGA and of the RP2354A (`check_sch.py` gave PASS
+on 29 November 2026). Items 2 and 6 in "Items to check" below have no
+result yet. Items 4 and 7 ask for one more check before the order.
 
 ## Files
 
@@ -114,7 +124,7 @@ nets on the USB side of the isolators end with `_U`, for example
 
 ## Items to check
 
-Check these items against the data sheets before the layout:
+Check these items against the data sheets before the order:
 
 1. **CFG[2:0].** Done: 010 is master SPI. The OrangeCrab r0.2.1, which
    boots from its SPI flash, ties CFG_1 to 3.3 V and CFG_0 and CFG_2 to GND
@@ -158,16 +168,22 @@ Check these items against the data sheets before the layout:
    resistor, and from table 4 two 22 µF on the 1.1 V output and one 22 µF
    on the 3.3 V output. Check the saturation current of the
    2016 inductors against the load of each rail.
-7. **SRAM ball map and footprint.** The ball map in `make_lib.py`
-   (`SRAM_BALLS`) comes from the ISSI IS62/65WV20488 data sheet as read
-   through a text extract (Rev A5, ball G2 = A20). On 10 November 2026
-   the ball map and the footprint were compared with the official PDF
-   (May 2020), and they agree ([sram.md](sram.md), "The ball map"). Also
-   compare the footprint `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm` (0.35 mm round pads,
-   `make_fp.py`) with the package drawing. Find the stock before the
-   order: the LCSC page showed no stock figure, and Digikey showed 0 in
-   stock. The IS61WV20488FBLL (10 ns) has the same package and is the
-   fallback.
+7. **SRAM ball map and footprint.** `SRAM_BALLS` in `make_lib.py` has
+   the ball map of the IS61WV20488FBLL (U5 since 10 November 2026). On
+   10 November 2026 one reader took the map from the ISSI data sheet
+   "IS61WV20488FALL, IS61/64WV20488FBLL" (August 2019, see
+   [sram.md](sram.md)). The fourth review (11 November 2026) could not
+   get the data sheet and did not check the map. Before the order,
+   compare all 48 balls with page 2 of the data sheet. Check the stock of
+   U5 again before the order ([bom_stock.md](bom_stock.md)). The footprint
+   `z80r:ISSI_miniBGA-48_6x8mm_P0.75mm` (0.35 mm round pads, `make_fp.py`)
+   did not change with the part.
+
+   History: until 10 November 2026 U5 was the IS62WV20488FBLL-45BLI. A
+   text extract of the ISSI IS62/65WV20488 data sheet gave its ball map
+   (Rev A5, ball G2 = A20). On 10 November 2026 a check compared that map
+   and the footprint with the official PDF (May 2020), and they agreed
+   ([sram.md](sram.md), "The ball map").
 8. **Inductor footprints.** L1 and L2 use `L_Murata_DFE201610P` (KiCad),
    the 2.0 × 1.6 mm body of the Murata DFE201610E. L4 (the Abracon
    AOTA-B201610S3R3) has its own footprint `z80r:L_Abracon_AOTA-B201610S`

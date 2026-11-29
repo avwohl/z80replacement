@@ -76,8 +76,8 @@ pads with fill and plating over the fill (VIPPO). PCBWay offers this technology.
 | FPGA | LFE5U-12F-6MG285C | LFE5U-85F-6MG285C |
 | LUT4 | about 12,000 (see the note below the table) | about 84,000 |
 | Block RAM | 32 EBR, 576 Kbit (72 KB) | 208 EBR, 3744 Kbit (468 KB) |
-| RAM | not fitted | 16 Mbit asynchronous SRAM (2 MB), IS62WV20488FBLL-45BLI |
-| Internal memory | up to 64 KB in block RAM | 2 MB SRAM (memory mode 2 uses 1 MB), and up to about 440 KB in block RAM |
+| RAM | not fitted | 16 Mbit asynchronous SRAM (2 MB), IS61WV20488FBLL-10BLI ([sram.md](sram.md)) |
+| Internal memory | up to 32 KB in block RAM (memory mode 1, see [memory.md](memory.md)) | 2 MB SRAM (memory mode 2 uses 1 MB), and up to about 440 KB in block RAM |
 | Price of the FPGA | US$23.02 (Digi-Key) | US$69.63 (Digi-Key). LCSC listed US$41.54 for one part. |
 
 The LFE5U-12F uses the same die as the LFE5U-25F. nextpnr thus permits

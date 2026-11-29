@@ -16,8 +16,15 @@ again before an order.
 | Parts | $113 | $109 | $45 | $44 |
 | PCB, HDI 8 layers | $170 | $19.50 | $170 | $19.50 |
 | Assembly | $28 | $14.50 | $28 | $14.50 |
-| **Total per board** | **about $312** | **about $143** | **about $244** | **about $78** |
-| **Total for the order** | **about $1,560** | **about $7,150** | **about $1,220** | **about $3,900** |
+| **Total per board** | **about $312** | **about $143** | **about $243** | **about $78** |
+| **Total for the order** | **about $1,560** | **about $7,150** | **about $1,220** | **about $3,880** |
+
+The totals are the sums of the parts totals in the tables below and the
+PCB and assembly quotes of 10 November 2026. The exact sums for each
+board are $311.98 and $143.07 for the full version, and $243.27 and
+$77.55 for the lite version. The exact sums for the order are $1,559.88,
+$7,153.49, $1,216.33 and $3,877.49. The table rounds the total for each
+board to $1 and the total for the order to $10.
 
 The parts line of the full version has the IS61WV20488FBLL-10BLI at
 $22.10 (Mouser, 548 in stock, 10 November 2026). For 50 boards Mouser
@@ -30,6 +37,13 @@ line is the only line with the parts: PCBWay adds the turnkey parts after
 its review.
 
 History of this summary:
+- Until 29 November 2026: the parts totals still had the inductor L3 at
+  $0.11. The SRAM change of 9 November 2026 removed L3 from the board.
+  Full version $113.39 and $109.18 for the parts, lite version $44.68
+  and $43.66. The lite version was about $244 a board for 5 boards and
+  about $3,900 for the order of 50 boards. The exact sums with L3 were
+  $243.38 and $3,882.99: the rounding rule of 29 November 2026, not L3,
+  changed these two values. The other rounded values did not change.
 - On 10 November 2026, before the 50-board quote: the 50-board PCB line
   was the 6-layer quote ($11 a board). Full version about $135 a board,
   about $6,725 for the order. Lite version about $70 a board, about
@@ -67,15 +81,25 @@ USA for 5 bare PCBs.
 NOTE (9 November 2026): On this date the user replaced the DDR3L with a 2 MB
 SRAM (U5, ISSI IS62WV20488FBLL-45BLI), to make the PCB routable. The totals in
 this file are estimates from before this change. Do them again with the new
-part list: the SRAM is about $14 to $22 cheaper than the DDR3L. These parts are no
-longer on the board: the 1.35 V buck converter U20 with L3, the DDR3L
-passives, the VREF parts and the two ferrite beads FB1 and FB2. The board had
-158 footprints after this change (it had 185). Since the third board round
-of 11 November 2026 the board has 159 footprints: R47 is new.
-The lines for the removed parts stay in the tables below as history.
+part list: the SRAM is about $14 to $22 cheaper than the DDR3L.
+
+These parts are no longer on the board: the 1.35 V buck converter U20
+with L3, the DDR3L passives, the VREF parts and the two ferrite beads FB1
+and FB2. The board had 158 footprints after this change (it had 185).
+Since the third board round of 11 November 2026 the board has 159
+footprints: R47 is new. The lines for the removed parts stay in the
+tables below as history.
 
 On 10 November 2026 the summary and the parts total of the full version
 got the new values. The lite table and the PCB quote are not done again.
+
+On 29 November 2026 a correction removed the inductor L3 ($0.11) from
+the parts totals of the full version and of the lite table. The totals
+of 10 November 2026 still had L3. The SRAM change of 9 November 2026
+removed L3 with U20 ([sram.md](sram.md), "Parts that the SRAM
+removed"). The inductors in
+`hardware/schematic/parts.json`, in the board file and in the BOM
+`hardware/pcb/fab/z80r-bom.csv` are L1, L2 and L4 only.
 
 ## Parts, full version
 
@@ -109,8 +133,8 @@ a price break. Where it shows no break, both columns have the same price.
 | P1, P2 | chxunda XDZ254C-1-20-Z-3.0-G1, 20-pin round-pin header (LCSC C19184352) | 2 | $0.48 | $0.37 | LCSC, 798 in stock |
 | C, R, LED | About 55 capacitors, 32 resistors, 2 LEDs (estimate from before the SRAM change). The BOM of the third round has 79 capacitors, 45 resistors and 2 LEDs. The price is not calculated again. | | | | LCSC, about $0.65 a board |
 | | **Total per board** (history: the estimate with the DDR3L, until 10 November 2026) | | **$113.89** | **$109.68** | |
-| | **Total per board** (10 November 2026, with the IS61WV20488FBLL-10BLI at $22.10) | | **$113.39** | **$109.18** | |
-| | Total per board (history, with the IS62WV20488FBLL-45BLI at $8.60 to $13.40) | | **$99.89 to $104.69** | **$95.68 to $100.48** | |
+| | **Total per board** (prices of 10 November 2026, with the IS61WV20488FBLL-10BLI at $22.10, sum of 29 November 2026) | | **$113.28** | **$109.07** | |
+| | Total per board (history, with the IS62WV20488FBLL-45BLI at $8.60 to $13.40, sum of 29 November 2026) | | **$99.78 to $104.58** | **$95.57 to $100.37** | |
 
 Notes on the parts:
 
@@ -183,9 +207,9 @@ Notes on the parts:
 
 The lite version uses the LFE5U-12F and does not fit the memory part (the
 DDR3L until 9 November 2026, the SRAM since then). The table is from the
-time of the DDR3L, with the 1.35 V buck converter and the DDR3L capacitors.
-The 1.35 V buck converter is not on the board any more, so do the table
-again.
+time of the DDR3L. The table removes the DDR3L, the 1.35 V buck converter
+U20 and its inductor L3. The table keeps the DDR3L capacitors in the line
+"C, R, LED". Do the table again with the parts of the SRAM board.
 
 | Change from the full version | 5 boards | 50 boards |
 |---|---|---|
@@ -193,8 +217,15 @@ again.
 | Remove LFE5U-85F | −$69.63 | −$66.44 |
 | Remove DDR3L | −$22.36 | −$22.36 |
 | Remove one buck converter | −$0.24 | −$0.24 |
+| Remove the inductor L3 of the buck converter | −$0.11 | −$0.11 |
 | Add LFE5U-12F-6MG285C (Digi-Key, 153 in stock) | +$23.02 | +$23.02 |
-| **Total per board, lite version** | **$44.68** | **$43.66** |
+| **Total per board, lite version** | **$44.57** | **$43.55** |
+
+The full version with the SRAM gives the same totals, without the
+LFE5U-85F and the SRAM and with the LFE5U-12F. For 5 boards:
+$113.28 − $69.63 − $22.10 + $23.02 = $44.57. For 50 boards:
+$109.07 − $66.44 − $22.10 + $23.02 = $43.55. Until 29 November 2026 the
+table had no line for L3, and the totals were $44.68 and $43.66.
 
 ## PCB
 
@@ -222,8 +253,8 @@ form says that the final price comes after the PCBWay review.
 
 On 12 November 2026 (PCBWay date) the form gave the same PCB price for
 5 boards of the third round: $851.73. This quote is in the PCBWay cart
-as item W1107905AS5C5, with the files of the third round. (The owner
-removed the first cart item, W1107905AS5C3.) The order is not paid. PCBWay reviews the files and can change the price.
+as the new PCB item, with the files of the third round. (The owner
+removed the first PCB item of the cart.) The order is not paid. PCBWay reviews the files and can change the price.
 
 The price is almost the same for 5 and for 50 boards. One board is
 13.3 cm2, thus 50 boards are on one production panel, the same as
@@ -298,9 +329,9 @@ and X2).
 Quote of 12 November 2026 (PCBWay date), with the values of the third
 round: 45 unique parts, 152 SMD parts, 14 BGA and QFN parts, 2
 through-hole parts, X-ray test of 5 boards. This quote is in the PCBWay
-cart as item T-5C6W1107905A, with the BOM of the stock check
-([bom_stock.md](bom_stock.md)). The first cart item, T-5C4W1107905A,
-had the old BOM, and the owner removed that item. The cost of the parts is not in the price:
+cart as the new assembly item, with the BOM of the stock check
+([bom_stock.md](bom_stock.md)). The first assembly item of the cart had
+the old BOM, and the owner removed that item. The cost of the parts is not in the price:
 PCBWay adds that cost after the review.
 
 | Quantity | Total | Per board |

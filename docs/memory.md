@@ -20,18 +20,24 @@ rail. The FPGA pins of the SRAM are in 3.3 V banks.
 
 | Item | Selection |
 |---|---|
-| Part | ISSI IS62WV20488FBLL-45BLI (LCSC C1352595) |
+| Part | ISSI IS61WV20488FBLL-10BLI (Mouser 870-61W20488FBLL10BI) |
 | Size | 16 Mbit, 2M × 8 |
-| Supply | 2.2 V to 3.6 V (3.3 V on the module) |
-| Access time | 45 ns |
+| Supply | 2.4 V to 3.6 V (3.3 V on the module) |
+| Access time | 10 ns |
 | Package | 48-ball mini BGA, 6 mm × 8 mm, 0.75 mm pitch |
 | FPGA pins | 32 balls in banks 3 and 6: 8 data, 21 address, CE#, WE# and OE# |
 | Controller | `gateware/sram/z80r_mem2_sram.sv`, 164 LUT4 and 383 flip-flops |
 
-CAUTION: Find the stock of the part before the PCB order. The
-IS61WV20488FBLL (10 ns) has the same package and is the fallback. Compare
+CAUTION: Find the stock of the part before the PCB order. Compare
 the ball map in `make_lib.py` with the official data sheet before the order
-([sram.md](sram.md), "The ball map").
+([sram.md](sram.md), "The IS61WV20488FBLL-10BLI (10 November 2026)").
+
+History: until 10 November 2026 the part was the ISSI
+IS62WV20488FBLL-45BLI (LCSC C1352595, 45 ns, 2.2 V to 3.6 V). On
+10 November 2026 LCSC, Digi-Key, Mouser, Newark, Avnet and TME had no
+stock of that part. The IS61WV20488FBLL (10 ns) has the same package and
+was the fallback ([sram.md](sram.md), "Stock and replacements
+(10 November 2026)").
 
 The DDR3L design is history. [ddr3.md](ddr3.md) keeps the DDR3L text that
 was in this file: the reasons for DDR3L, the problems that DDR3L added, and
