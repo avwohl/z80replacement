@@ -40,7 +40,9 @@ function z80r_start(array $o): void
         'path'  => (string) ($o['canonical'] ?? z80r_url($path)),
         'head'  => '<link rel="stylesheet" href="' . h(Z80R_CSS) . '">' . "\n"
                  . '<link rel="alternate" type="application/rss+xml" title="z80replacement blog" href="'
-                 . h(z80r_url('blog/feed')) . '">' . ($o['head'] ?? ''),
+                 . h(z80r_url('blog/feed')) . '">' . "\n"
+                 . '<meta property="og:image" content="' . h(SITE_ORIGIN . Z80R_BASE . '/files/social-preview.png') . '">'
+                 . ($o['head'] ?? ''),
     ]);
     ?>
 <section class="page-head z80r-head">

@@ -28,12 +28,17 @@ The web server is the Linux machine that has the `~/www` checkout. The
 Apache files in `/etc/apache2/sites-enabled` are symbolic links to
 `~/etc/apache2`. The virtual host `httpx-awohl.conf` serves `~/www` and
 runs each `.php`, `.html` and `.htm` file through PHP. The project site
-needs two blocks in `httpx-awohl.conf` (added on 29 November 2026):
+needs three blocks in `httpx-awohl.conf` (added on 29 November 2026):
 
 - `<Location /z80replacement/blog/review>`: the login of awohl.com
   (`~/etc/apache2/htpasswd`) for the review queue of the blog.
 - `<Directory /home/wohl/www/z80replacement/_inc>`: `Require all
   denied`. The folder holds the PHP code and the settings of the pages.
+- `<Directory /home/wohl/www/z80replacement>`: `Options -Indexes` (no
+  folder lists).
+
+The build script gives www-data only read access to the site that it
+makes. The web server writes only to the data folder of the blog.
 
 `~/www` is a git repository (the awohl.com site). Its `.gitignore` has
 `z80replacement/`, because the build script makes that folder. The
@@ -178,7 +183,7 @@ The checks of a reader post:
 
 The site shows a reader post as plain text: the code escapes all HTML,
 makes a paragraph from each block of lines, and makes links only from
-http and https URLs, with `rel="nofollow ugc"`.
+http and https URLs, with `rel="nofollow ugc noopener noreferrer"`.
 
 To do a test of the form with no real post and no e-mail:
 

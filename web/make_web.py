@@ -597,6 +597,14 @@ def main():
         raise SystemExit("make_web: %d broken links, %s is not changed (the new site is in %s)"
                          % (len(bad), out, new))
 
+    # The web server reads the site and never writes to the site.  The ACL
+    # of ~/www gives www-data write access to each new file, so take the
+    # write access away (the reader posts are in the data folder).
+    if shutil.which("setfacl"):
+        for args in (["-R", "-m", "u:www-data:rX"], ["-R", "-d", "-m", "u:www-data:rX"]):
+            subprocess.run(["setfacl"] + args + [new], check=False,
+                           stderr=subprocess.DEVNULL)
+
     old = out + ".old"
     if os.path.exists(old):
         shutil.rmtree(old)

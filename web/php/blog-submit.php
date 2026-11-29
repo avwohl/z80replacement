@@ -85,8 +85,8 @@ the post before the post goes on the site. If the owner approves the post, the p
 
     <div class="form-group">
       <label for="link">Link</label>
-      <input type="url" id="link" name="link" maxlength="<?= Z80B_LIMITS['link'] ?>" placeholder="https://"
-             value="<?= $val('link') ?>">
+      <input type="text" inputmode="url" id="link" name="link" maxlength="<?= Z80B_LIMITS['link'] ?>"
+             placeholder="https://" autocomplete="url" value="<?= $val('link') ?>">
       <p class="hint">Optional. For example a page about your build.</p>
     </div>
 
@@ -96,8 +96,8 @@ the post before the post goes on the site. If the owner approves the post, the p
     </div>
 
     <div class="form-group">
-      <label><input type="checkbox" name="agree" value="yes" required>
-      The site can show my name, the title, the text and the link after the review.</label>
+      <label class="z80r-check"><input type="checkbox" name="agree" value="yes" required>
+      <span>The site can show my name, the title, the text and the link after the review.</span></label>
     </div>
 
 <?php if ($sitekey !== ''): ?>

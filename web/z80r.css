@@ -68,3 +68,15 @@
 .z80r-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .z80r-inline-form { display: inline-block; margin: 0 0.5rem 0.5rem 0; }
 .z80r-preview { border-left: 3px solid var(--line-2); padding-left: 1rem; }
+.z80r-prose .form-box label.z80r-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-weight: normal;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  margin-top: 1rem;
+}
+.z80r-prose .form-box label.z80r-check input { margin-top: 0.3rem; flex: none; }
+.z80r-head h1, .z80r-posts h2 { overflow-wrap: anywhere; }
+.z80r-prose blockquote.z80r-warning { margin-top: 1.15rem; }

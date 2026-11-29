@@ -127,7 +127,9 @@ if ($id !== '') {
 <ul>
   <li>State: <strong><?= h($where) ?></strong></li>
   <li>Name: <?= h((string) $p['name']) ?></li>
-  <li>E-mail (not on the site): <?= ($p['email'] ?? '') !== '' ? '<a href="mailto:' . h((string) $p['email']) . '">' . h((string) $p['email']) . '</a>' : '(none)' ?></li>
+  <li>E-mail (not on the site): <?= ($p['email'] ?? '') !== '' && z80b_valid_email((string) $p['email'])
+      ? '<a href="mailto:' . h(str_replace('%40', '@', rawurlencode((string) $p['email']))) . '">' . h((string) $p['email']) . '</a>'
+      : h(($p['email'] ?? '') !== '' ? (string) $p['email'] : '(none)') ?></li>
   <li>Link: <?= ($p['link'] ?? '') !== '' ? z80b_link((string) $p['link']) : '(none)' ?></li>
   <li>Sent: <?= h((string) $p['submitted']) ?></li>
 <?php foreach (['approved' => 'Approved', 'rejected' => 'Rejected', 'removed' => 'Removed', 'requeued' => 'Back in the queue'] as $k => $label): ?>

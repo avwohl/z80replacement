@@ -9,8 +9,8 @@ desc: How to build z80replacement from source: the repository folders, the tools
 This page gives the state of the repository on 29 November 2026.
 
 - The source files are in the repository
-  <https://github.com/avwohl/z80replacement>. The repository is not
-  public yet.
+  <https://github.com/avwohl/z80replacement>. The repository is public
+  from 29 November 2026.
 - No board exists yet. Thus nobody did the steps of this page on a
   board. The gateware test benches pass in simulation, and the firmware
   passes its host test with 213 checks. These results come from
@@ -18,10 +18,11 @@ This page gives the state of the repository on 29 November 2026.
 - The project has no user guide yet. Phase 6 of the
   [project plan](/z80replacement/docs/plan/) has this work: a user guide
   for the installation, the memory modes and the USB tool.
-- This site does not give the files that let a person build a board:
-  the Gerber files, the placement file and the KiCad board file. The
-  project publishes these files only after the first boards pass the
-  board test.
+- This site does not give the Gerber files or the placement file. The
+  project puts these files in a release only after the first boards pass
+  the board test. The repository has the KiCad files, and
+  `hardware/pcb/make_fab.py` makes the Gerber files from them. Do not
+  order a board before the first boards pass the board test.
 
 ## The folders of the repository
 

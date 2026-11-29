@@ -14,7 +14,7 @@ desc: The z80replacement project has a web site, a blog and a public GitHub repo
 On 29 November 2026 the project got these three items:
 
 - **This web site.** The pages give the [design](/z80replacement/design/),
-  the [schematics](/z80replacement/design/), the
+  the [schematics](/z80replacement/design/#schematics), the
   [BOM](/z80replacement/bom/), the [costs](/z80replacement/pricing/), the
   [build steps](/z80replacement/build/), the
   [PCBWay messages](/z80replacement/pcbway/) and

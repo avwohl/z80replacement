@@ -153,7 +153,9 @@ function z80b_valid_url(string $url): bool
         return false;
     }
     $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-    return in_array($scheme, ['http', 'https'], true) && (string) parse_url($url, PHP_URL_HOST) !== '';
+    // No user part: https://www.awohl.com@other.example/ goes to other.example.
+    return in_array($scheme, ['http', 'https'], true) && (string) parse_url($url, PHP_URL_HOST) !== ''
+        && parse_url($url, PHP_URL_USER) === null;
 }
 
 /** A link to a page outside the site, or plain text if the URL is not valid. */
@@ -238,6 +240,18 @@ function z80b_all_posts(): array
 
 // --- A new reader post ------------------------------------------------------
 
+/**
+ * A plain e-mail address only: letters, digits and . _ + - before the @.
+ * FILTER_VALIDATE_EMAIL alone accepts ? & = and quoted parts, which make
+ * extra fields in a mailto link.
+ */
+function z80b_valid_email(string $e): bool
+{
+    return strlen($e) <= Z80B_LIMITS['email']
+        && filter_var($e, FILTER_VALIDATE_EMAIL) !== false
+        && preg_match('/^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/D', $e) === 1;
+}
+
 /** Remove control characters and spaces at the ends.  Keep one character
  *  more than the limit, so that a text that is too long fails the check. */
 function z80b_clean(mixed $s, int $max): string
@@ -245,15 +259,34 @@ function z80b_clean(mixed $s, int $max): string
     if (!is_string($s)) {
         return '';
     }
-    $s = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s);
+    if (!mb_check_encoding($s, 'UTF-8')) {
+        $s = mb_convert_encoding($s, 'UTF-8', 'UTF-8');
+    }
+    // Control characters, Unicode noncharacters (XML does not permit
+    // U+FFFE and U+FFFF, and one of them breaks the RSS feed), bidi
+    // controls (they can show the text in a different order) and invisible
+    // characters.
+    $s = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]'
+        . '|[\x{FDD0}-\x{FDEF}\x{FFFE}\x{FFFF}]'
+        . '|[\x{061C}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2069}\x{FEFF}]/u', '', $s);
+    $s = str_replace(["\u{2028}", "\u{2029}"], "\n", $s);
     return trim(mb_substr($s, 0, $max + 1, 'UTF-8'));
 }
 
-/** The hash of the address of the client, for the rate limit only. */
+/**
+ * The hash of the address of the client, for the rate limit only.  For an
+ * IPv6 address the key is the /64 network, because one client can use
+ * many addresses of its /64 network.
+ */
 function z80b_client_key(): string
 {
+    $addr = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $bin = @inet_pton($addr);
+    if ($bin !== false && strlen($bin) === 16) {
+        $addr = bin2hex(substr($bin, 0, 8)) . '::/64';
+    }
     $salt = (string) (z80b_config()['hcaptcha_secret'] ?? 'z80r');
-    return hash('sha256', $salt . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    return hash('sha256', $salt . '|' . $addr);
 }
 
 /** True if the client can send one more post.  Records the send if $record. */
@@ -337,8 +370,7 @@ function z80b_submit(array $in): array
             $errors[] = "Make the $label shorter: at most " . Z80B_LIMITS[$k] . ' characters.';
         }
     }
-    if ($v['email'] !== '' && (strlen($v['email']) > Z80B_LIMITS['email']
-            || filter_var($v['email'], FILTER_VALIDATE_EMAIL) === false)) {
+    if ($v['email'] !== '' && !z80b_valid_email($v['email'])) {
         $errors[] = 'Write a correct e-mail address, or leave the field empty.';
     }
     if ($v['link'] !== '' && !z80b_valid_url($v['link'])) {
@@ -402,7 +434,7 @@ function z80b_notify(array $p): bool
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
     ];
-    if ($p['email'] !== '' && filter_var($p['email'], FILTER_VALIDATE_EMAIL) !== false) {
+    if ($p['email'] !== '' && z80b_valid_email($p['email'])) {
         $headers[] = 'Reply-To: ' . $one_line($p['email']);
     }
     $subject = '[z80replacement blog] Post for review: ' . $one_line(mb_substr($p['title'], 0, 80));
