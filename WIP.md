@@ -44,10 +44,6 @@ The owner keeps these 4 items as they are, with no change:
 
 - The 3D renders show only the pads of the parts with no 3D model: U1,
   U5, U10 to U15, U22, L4, P1, U2, X1, X2 and SW1 (`docs/website.md`).
-- On the Linux web server, `install.sh` of `awohl-claude` replaced
-  `~/.claude/settings.json` with the shared settings. The old file is
-  `~/.claude/settings.json.pre-awohl-claude.20261129-090207` (model
-  `opus[1m]`, mode `bypassPermissions`).
 
 ## State of the site
 
