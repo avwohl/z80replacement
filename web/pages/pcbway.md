@@ -1,12 +1,12 @@
 ---
 title: PCBWay correspondence
-lede: The quotes, the cart states and the messages between the owner and PCBWay for the first order, from 6 to 27 November 2026. Each Chinese text has an English translation.
-desc: The z80replacement order at PCBWay, 6 to 27 November 2026: quotes, cart states, messages, and the Chinese factory terms and panel labels in English.
+lede: The quotes, the cart states and the messages between the owner and PCBWay for the first order, from 6 to 30 November 2026. Each Chinese text has an English translation.
+desc: The z80replacement order at PCBWay, 6 to 30 November 2026: quotes, cart states, messages, and the Chinese factory terms and panel labels in English.
 ---
 
 > **NOTE:** No board exists yet. PCBWay approved the order of 2 boards
-> on 27 November 2026. The owner did not pay for the order on that day.
-> Nobody did a test of a board.
+> on 27 November 2026. On 30 November 2026 the owner had not paid for
+> the order yet. Nobody did a test of a board.
 
 ## How the owner works with PCBWay
 
@@ -345,6 +345,75 @@ repository record.
     5. X-ray on 2 boards. The remark "all 5" is old.
     6. Send the panel working file for approval before production.
 
+### The copper question, the new parts quote and the reply (28 to 30 November 2026)
+
+- **28 November, 11:46.** The sales rep answered the items of
+  27 November:
+    - PCBWay checks the prices of U1 and U5 again.
+    - Item 3: the sales rep wrote that the online order had 1 oz
+      finished copper, and asked if PCBWay must change the value to
+      0.5 oz. The cart of 27 November showed 0.5 oz finished copper.
+    - Item 4: the sales rep asks the factory about the fiducials.
+    - Item 5: the sales rep wrote that the internal notes of PCBWay are
+      correct, and that the cart possibly does not show the change.
+    - Item 6: PCBWay sends the working files and the stack-up before the
+      production.
+
+- **29 November, 09:43.** The sales rep sent an updated quoted BOM for
+  2 boards, with these reasons:
+    - U1: PCBWay changed the price to a promotional price. The sales rep
+      wrote that the Digi-Key prices in China are higher than the prices
+      outside China, and that the quote includes tax and freight.
+    - U5: Mouser China does not sell the part. PCBWay quotes local stock
+      from local suppliers.
+
+- **29 November.** A check of the updated quoted BOM, with a script,
+  found these facts:
+    - The 51 lines agree with the
+      [BOM of the order](/z80replacement/files/z80r-bom.csv). On each
+      line, the unit price × quantity × 2 is the line total. The line
+      totals add up to $369.40, thus $184.70 a board.
+    - U1 is $101.835 (on 27 November: $128.82). 2 × ($128.82 −
+      $101.835) = $53.97, and this difference is all of the change of
+      the parts total. U5 stays at $34.213, and U4 stays at $5.727.
+    - With the distributor prices of 27 November, consigned parts U1 and
+      U5 cost $86.06 less for 2 boards (U1 $64.41, U5 $21.65), before
+      the courier cost and the spares.
+
+- **30 November, 00:03.** The cart showed these values:
+    - PCB $672.49, assembly work $29.00 and parts $369.40 (on
+      27 November: $423.37). The total for 2 boards was $1,070.89
+      without shipping.
+    - The lead time of the assembly item: "PCB+Assembly+IC: 34-36 days".
+
+- **30 November, 01:54.** The owner sent 2 Message Center messages, in
+  English (786 characters) and in Chinese (483 characters), with the
+  same 5 items. Item 1 answers the copper question. Items 2 to 5 are
+  questions of 24 to 27 November with no full answer. Each of these
+  items has a status note.
+    1. Copper: change to 0.5 oz (18 µm) finished outer copper. The inner
+       layers and the thickness of 1.2 mm do not change. Change the old
+       remark "outer base copper 0.5 oz" to "outer finished copper
+       0.5 oz". If the PCB price changes, tell the owner first.
+    2. Confirm the copper fill of all 1035 V1 laser vias, plated flat,
+       with no dimple on the BGA pads (no answer yet).
+    3. U5 from local stock: only in the original sealed ISSI bag with a
+       humidity card, date code 2020 or later, no used or reballed
+       parts. A label photo comes first, and PCBWay buys the part only
+       after the OK of the owner (no answer yet).
+    4. Are the fiducials on the rails sufficient for U1 and U5? (The
+       sales rep asks the factory.)
+    5. Send the stack-up (base and finished copper of each layer) and
+       the panel working file. No production before the OK of the owner.
+       (The sales rep wrote that PCBWay sends them.)
+
+- **30 November, 02:22.** The owner sent 2 more messages, in English
+  (528 characters) and in Chinese (269 characters). The owner made this
+  web site for the PCBWay "Build with AI" contest, but missed the
+  deadline. The owner told the sales rep about this page, and PCBWay can
+  comment on the page. The owner makes the PCB and assembly orders
+  public when the boards work.
+
 The [Pricing](/z80replacement/pricing/) page gives all costs of the
 project. The [BOM](/z80replacement/bom/) page gives the BOM of the
 order.
@@ -438,6 +507,20 @@ A hash showed that each text in Google Translate was the same as the
 text on this page. Google Translate gave each item of the
 3 texts with the correct meaning.
 
+On 30 November 2026, the owner did the same check on the 2 new Chinese
+texts before each send. A hash showed that each posted text was the
+checked text. Before the check of 01:54, two reviews changed these
+words of the Chinese text:
+
+- 同意改为 ("agree to change to") in place of 可以 ("it is possible").
+- 日期代码（D/C） (date code) in place of 生产日期 (production date).
+- 激光盲孔 (blind laser via) for the V1 vias.
+- "状态：" ("status:") before each status note.
+
+Before the check of 02:22,
+惯例 (convention) replaced 做法 (way of work). Google had read 做法 as
+"in the style of a formal news report".
+
 The checks gave these rules for the Chinese text:
 
 | Chinese text | Translation | Rule |
@@ -454,21 +537,23 @@ only when each item came back with the correct meaning.
 
 ## The full texts of the Chinese messages
 
-On 29 November 2026, the texts of this section came from the PCBWay
-Message Center. The section gives only the messages of the owner. The
-owner sent each Chinese message right after an English message with
+On 29 and 30 November 2026, the texts of this section came from the
+PCBWay Message Center. The section gives only the messages of the owner.
+The owner sent each Chinese message right after an English message with
 the same items.
 
 Each text is the same as in the Message Center, with one exception:
-"[...]" replaces the name of the sales rep. The 6 messages have no PCBWay item number. The
-English translation of each Chinese text is word for word where
-possible.
+"[...]" replaces the name of the sales rep. The messages have no PCBWay
+item number. The English translation of each Chinese text is word for
+word where possible.
 
 | PCBWay date | Messages | Items | Length |
 |---|---|---|---|
 | 25 November 2026, 03:32 and 03:33 | English and Chinese, each with the panel drawing | 8: the short panel text | 775 and 434 characters |
 | 25 November 2026, 22:04 | English and Chinese | 6: Gerber question, X-out, depanel, board type, X-ray test, parts quote | 784 and 558 characters |
 | 27 November 2026, 23:30 | English and Chinese | 6: purchase of U1 and U5, U5 conditions, copper, fiducials, X-ray test, panel working file | 789 and 446 characters |
+| 30 November 2026, 01:54 | English and Chinese | 5: copper, V1 via fill, U5 conditions, fiducials, stack-up and panel working file | 786 and 483 characters |
+| 30 November 2026, 02:22 | English and Chinese | The web site, the "Build with AI" contest, this page, the orders made public later | 528 and 269 characters |
 
 ### The Chinese message of 25 November 2026, 03:33
 
@@ -653,24 +738,118 @@ Hi [...], thanks! 6 points before payment:
 6. Send the panel working file for my approval before production.
 ```
 
-## Open items on 27 November 2026
+### The Chinese message of 30 November 2026, 01:54
 
-The last PCBWay entry of the repository record is from 27 November
-2026, 23:30 (PCBWay date). On that day these items were open with
+Item 1 answers the copper question of the sales rep. Items 2 to 5 are
+questions of 24 to 27 November with no full answer.
+
+```text
+[...] 您好，谢谢！以下中文与英文内容相同。
+1. 铜厚：同意改为外层成品铜厚0.5 oz（18 um）。内层铜厚不变，板厚1.2 mm不变。请把我旧备注"outer base copper 0.5 oz"（外层基铜0.5 oz）改为"outer finished copper 0.5 oz"（外层成品铜厚0.5 oz）。如PCB价格有变化，请先告诉我。
+以下是仍在等待答复的之前问题（11月24日至27日）：
+2. 请确认：全部1035个V1激光盲孔均电镀填铜填平，BGA焊盘表面无凹陷。（状态：尚未答复）
+3. U5如使用本地库存：只接受ISSI原厂密封防潮袋，带湿度指示卡，日期代码（D/C）2020年及以后。不可使用旧料、拆机料或重新植球的料。采购前请先把标签照片（日期代码、批号）发给我，我确认后再采购。（状态：尚未答复）
+4. 单板上没有Mark点。工艺边上的Mark点是否足够用于U1和U5的贴片定位？（状态：您正在向工厂确认）
+5. 请把叠层结构（每层的基铜和成品铜厚）和拼板工程文件（拼板图）发给我。我确认前不可开始生产。（状态：您已答应发送）
+```
+
+The English translation of the Chinese text:
+
+> [...], hello, thank you! The Chinese text below has the same content
+> as the English text.
+>
+> 1\. Copper thickness: agreed, change to an outer-layer finished copper
+> thickness of 0.5 oz (18 um). The copper thickness of the inner layers
+> does not change. The board thickness of 1.2 mm does not change. Please
+> change my old remark "outer base copper 0.5 oz" (outer-layer base
+> copper 0.5 oz) to "outer finished copper 0.5 oz" (outer-layer finished
+> copper thickness 0.5 oz). If the PCB price changes, please tell me
+> first.
+>
+> Below are the earlier questions that still wait for an answer
+> (24 to 27 November):
+>
+> 2\. Please confirm: all 1035 V1 blind laser vias are plated and filled
+> flat with copper. The surface of the BGA pads has no dent. (Status: no
+> answer yet)
+>
+> 3\. If U5 comes from local stock: only the original sealed moisture
+> barrier bag of ISSI is accepted, with a humidity indicator card, date
+> code (D/C) 2020 and later. Do not use old parts, parts removed from
+> machines, or reballed parts. Before the purchase, please first send me
+> the photo of the label (date code, lot number). Buy after my
+> confirmation. (Status: no answer yet)
+>
+> 4\. The single board has no fiducials (Mark points). Are the fiducials
+> on the rails enough for the placement of U1 and U5? (Status: you are
+> asking the factory)
+>
+> 5\. Please send me the stack-up (the base copper and the finished
+> copper thickness of each layer) and the panel engineering file (panel
+> drawing). Production must not start before my confirmation. (Status:
+> you promised to send them)
+
+The English message of 01:54, for comparison:
+
+```text
+Hi [...], thanks!
+1. Copper: yes, change to 0.5 oz (18 um) FINISHED outer copper. Inner layers, 1.2 mm: no change. Change my old remark "outer base copper 0.5 oz" to "outer finished copper 0.5 oz". If the PCB price changes, tell me first.
+Still waiting on (asked 24-27 Nov):
+2. Confirm: all 1035 V1 laser vias copper filled, plated flat, no dimple on BGA pads. (No answer yet.)
+3. U5 from local stock: only original sealed ISSI bag with humidity card, date code 2020+, no used or reballed parts. Send a label photo (date code, lot); buy after my OK. (No answer yet.)
+4. No fiducials on the board: are rail fiducials enough for U1 and U5? (You asked the factory.)
+5. Send the stack-up (base + finished copper per layer) and panel working file. No production before my OK. (You will send.)
+```
+
+### The Chinese message of 30 November 2026, 02:22
+
+```text
+[...] 您好，
+我为这个项目做了一个网站（https://www.awohl.com/z80replacement/），原本打算投稿参加贵司的"Build with AI"活动。不过，我好像错过了截止日期。贵司的规则要求提供项目的基本信息。作为其中的一部分，我在 https://www.awohl.com/z80replacement/pcbway/ 介绍了与PCBWay合作的情况。按照正规新闻报道的惯例，我把这些内容告诉您，如果您愿意，欢迎发表意见。在确认我正在制作的电路板能正常工作之后，我计划尽快公开PCB制板订单和贴片订单。
+```
+
+The English translation of the Chinese text:
+
+> [...], hello.
+> I made a web site for this project
+> (https://www.awohl.com/z80replacement/). I first planned to send it to
+> the "Build with AI" event of your company. But I possibly missed the
+> deadline. The rules of your company ask for the basic information of
+> the project. As a part of that, I described the work with PCBWay
+> (https://www.awohl.com/z80replacement/pcbway/). As is the convention
+> of proper news reports, I tell you about this content. If you want,
+> you are welcome to give your opinion. First I confirm that the circuit
+> boards that I make operate correctly. Then I plan to make the PCB
+> fabrication order and the SMT assembly order public as soon as
+> possible.
+
+The English message of 02:22, for comparison:
+
+```text
+Hi [...],
+I created a website about this project (https://www.awohl.com/z80replacement/) that I intended to submit to your build with AI content.  However, I seem to have missed the deadline.  Your rules ask for general project information.  As part of that, I have info on working with PCBWAY at https://www.awohl.com/z80replacement/pcbway/.  I'm sharing this as proper journalism, so you can comment if you wish.  I do plan to make the PCB build and assembly orders public as soon as I verify that the boards I'm building work.
+```
+
+## Open items on 30 November 2026
+
+The last PCBWay entry of the repository record is from 30 November
+2026, 02:22 (PCBWay date). On that day these items were open with
 PCBWay:
 
-- The answer of the sales rep to the 6 items of 27 November: the
-  purchase of U1 at Digi-Key and of U5 at Mouser, and the new prices of
-  U1 and U5.
-- Five questions of 24 November that the sales rep did not answer: the
-  base copper, the copper fill of the 1035 V1 vias, the stack-up, the
-  fiducials for U1 and U5, and the panel working file.
-- Cart fields that do not agree with the messages. "Depanel the boards
-  to delivery" is "No", "Board type" is "Single pieces", and the
-  assembly remark says "all 5 boards". The sales rep answered items 3
-  and 4 with an internal note and with the statement that the
-  production uses the 1x2 panel. The PCB remark still says "outer base
-  copper 0.5 oz (not 1 oz)".
+- The answer of the sales rep to the 5 items of 30 November, 01:54:
+    - the change to 0.5 oz finished outer copper and the new remark
+    - the copper fill of the 1035 V1 vias
+    - the conditions for U5 from local stock, and the label photo
+    - the fiducials for U1 and U5
+    - the stack-up (with the base copper of each layer) and the panel
+      working file
+- Cart fields that do not agree with the messages (cart of 27 November).
+  "Depanel the boards to delivery" is "No", "Board type" is "Single
+  pieces", and the assembly remark says "all 5 boards". The sales rep
+  answered with an internal note and with the statement that the
+  production uses the 1x2 panel. On 28 November, the sales rep wrote
+  that the internal notes are correct. The PCB remark says "outer base copper
+  0.5 oz (not 1 oz)" until PCBWay changes it.
 - The payment. Before the payment, the owner checks the stock of each
   BOM line again. The lines with little stock are U1, U5, X1, X2 and the
   parts that only LCSC has.

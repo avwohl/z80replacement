@@ -1,6 +1,6 @@
 ---
 title: Pricing: the projected costs
-lede: This page gives each projected cost of the module, with the date and the source of each number. On 27 November 2026, the PCBWay cart gave $1,124.86 for 2 assembled boards, without shipping.
+lede: This page gives each projected cost of the module, with the date and the source of each number. On 30 November 2026 (PCBWay date), the PCBWay cart gave $1,070.89 for 2 assembled boards, without shipping. On 27 November 2026, the cart gave $1,124.86.
 desc: Projected costs of the z80replacement module: the PCBWay cart for 2 boards, the parts against the estimate, the quotes for 5 and 50 boards and the open costs.
 ---
 
@@ -12,20 +12,24 @@ duty and no shipping, unless a line says otherwise. The sources are
 [pcb.md](/z80replacement/docs/pcb/), the record of the PCBWay order in
 the repository and the git log. The [PCBWay](/z80replacement/pcbway/)
 page gives the steps of the order. No board exists yet. Up to
-29 November 2026, the repository records no payment for the order.
+30 November 2026, the repository records no payment for the order.
 
 > **CAUTION:** DO A NEW CHECK OF THE PRICES AND THE STOCK BEFORE AN
 > ORDER. Prices and stock change each day. The numbers on this page are
-> from 6 to 27 November 2026.
+> from 6 to 30 November 2026.
 
 ## Summary
 
 | Cost | Amount | Quantity | Date | Source |
 |---|---|---|---|---|
+| The order: PCB, assembly and parts, without shipping | $1,070.89 ($535.45 a board) | 2 boards | 30 November 2026 | PCBWay cart |
 | The order: PCB, assembly and parts, without shipping | $1,124.86 ($562.43 a board) | 2 boards | 27 November 2026 | PCBWay cart |
-| PCB of the order, 8-layer HDI, one 1x2 panel | $672.49 | 2 boards | 27 November 2026 | PCBWay cart |
-| Assembly of the order, turnkey, X-ray test of 2 boards | $29.00 | 2 boards | 27 November 2026 | PCBWay cart |
+| PCB of the order, 8-layer HDI, one 1x2 panel | $672.49 | 2 boards | 30 November 2026 | PCBWay cart |
+| Assembly of the order, turnkey, X-ray test of 2 boards | $29.00 | 2 boards | 30 November 2026 | PCBWay cart |
+| Parts of the order (the quoted BOM) | $369.40 ($184.70 a board) | 2 boards | 30 November 2026 | PCBWay cart |
 | Parts of the order (the quoted BOM) | $423.37 ($211.69 a board) | 2 boards | 27 November 2026 | PCBWay cart |
+| U1 in the quoted BOM | $101.835 | 1 part | 29 November 2026 | PCBWay quote |
+| U1 in the quoted BOM | $128.82 | 1 part | 27 November 2026 | PCBWay quote |
 | Shipping and customs of the order | not known | 2 boards | | none |
 | Parts of the full version | $113.28 a board | 5 boards | 10 November 2026 | estimate from distributor pages |
 | Parts of the full version | $109.07 a board | 50 boards | 10 November 2026 | estimate from distributor pages |
@@ -54,19 +58,26 @@ The sections below give the details of each line.
 ## The order of 2 boards
 
 On 27 November 2026 (PCBWay date), PCBWay approved the PCB and the
-assembly of the order. At 22:54 (PCBWay date), the cart gave these
-amounts:
+assembly of the order. At 22:54 (PCBWay date), the cart gave $1,124.86
+without shipping. On 29 November 2026, PCBWay sent a new quote for the
+parts. On 30 November 2026 at 00:03 (PCBWay date), the cart gave these
+amounts. The order is not paid.
 
-| Item | For 2 boards | For each board |
-|---|---|---|
-| PCB: 8-layer HDI, one 1x2 panel | $672.49 | $336.25 |
-| Assembly: turnkey, both sides, X-ray test of 2 boards | $29.00 | $14.50 |
-| Parts: the quoted BOM, 51 lines | $423.37 | $211.69 |
-| **Total without shipping** | **$1,124.86** | **$562.43** |
-| Shipping | not known | not known |
+| Item | For 2 boards, 30 November | For each board, 30 November | For 2 boards, 27 November |
+|---|---|---|---|
+| PCB: 8-layer HDI, one 1x2 panel | $672.49 | $336.25 | $672.49 |
+| Assembly: turnkey, both sides, X-ray test of 2 boards | $29.00 | $14.50 | $29.00 |
+| Parts: the quoted BOM, 51 lines | $369.40 | $184.70 | $423.37 |
+| **Total without shipping** | **$1,070.89** | **$535.45** | **$1,124.86** |
+| Shipping | not known | not known | not known |
 
-This page rounds each amount for each board to the cent. Thus the
-column for each board adds up to $562.44, 1 cent more than the total.
+The parts line is $53.97 lower than on 27 November 2026. The PCB line
+and the assembly line did not change. The quote file gives "PCBA Unit
+Price 535.45". The column for each board adds up to the total.
+
+On 30 November 2026, the owner agreed to 0.5 oz finished outer copper.
+PCBWay has not answered yet. The PCB price can change, and the owner
+asked PCBWay to give the new price first.
 
 The order has 2 boards of the full version in one 1x2 panel. PCBWay
 makes the panel. The panel is 66.68 mm x 52.4 mm. That size agrees with
@@ -74,7 +85,8 @@ makes the panel. The panel is 66.68 mm x 52.4 mm. That size agrees with
 [panel drawing](/z80replacement/files/z80r-panel-1x2.png) shows the
 panel, with labels in English and Chinese.
 
-Other facts of the cart on 27 November 2026:
+Other facts of the cart on 27 November 2026 (the cart of 30 November 2026 gives
+an assembly lead time "PCB+Assembly+IC: 34-36 days"):
 
 - The payment is by bank transfer or by Payoneer (credit card). PayPal
   is not available.
@@ -111,6 +123,9 @@ The repository gives no amount for customs, duty or tax.
 - 27 November 2026 (PCBWay date): PCBWay gave a quote for the parts of
   2 boards, $423.37. The X-ray test changed from 5 boards to 2 boards,
   and the assembly then cost $29.00.
+- 29 November 2026 (PCBWay date): PCBWay sent a new quote for the
+  parts of 2 boards, $369.40. On 30 November 2026 (00:03, PCBWay date),
+  the cart gave $369.40 for the parts and $1,070.89 for the order.
 
 ## The parts
 
@@ -119,26 +134,47 @@ The repository gives no amount for customs, duty or tax.
 [cost.md](/z80replacement/docs/cost/) gives an estimate of the parts
 from distributor pages (Digi-Key, Mouser and LCSC). At the prices for
 5 boards, the estimate is $113.28 a board (prices of 10 November 2026).
-On 27 November 2026, PCBWay gave a quote for the parts of 2 boards:
-$423.37, or $211.69 a board. Thus the PCBWay quote is $98.41 a board
-above the estimate.
+On 29 November 2026, PCBWay gave a new quote for the parts of 2
+boards: $369.40, or $184.70 a board. The cart of 30 November 2026 (PCBWay
+date) has this amount. Thus the PCBWay quote is $71.42 a board above the
+estimate.
+
+On 27 November 2026, the quote for the parts was $423.37, or $211.69 a
+board. That quote was $98.41 a board above the estimate.
 
 A check of 27 November 2026 compared the PCBWay quote file with the BOM
 file ([z80r-bom.csv](/z80replacement/files/z80r-bom.csv)). The 51 lines
 agree: the designators, the quantities and the part numbers. The line
-totals of the quote add up to $423.37. The [BOM](/z80replacement/bom/)
-page gives all lines of the BOM.
+totals of the quote added up to $423.37.
+
+A script made the same check
+of the new quote file on 29 November 2026. The 51 lines still agree
+with the BOM of make_fab.py, and the unit price x quantity x 2 is the
+line total on each line. The line totals add up to $369.40.
+
+The [BOM](/z80replacement/bom/) page gives all lines of the BOM.
+
+The change of the parts total is $53.97, and U1 gives all of the change:
+2 x ($128.82 - $101.835) = $53.97. 
+
+PCBWay gave these reasons. For U1, the
+price is a promotional price. The Digi-Key prices in China are higher
+than the prices outside China, and the quote includes tax and freight.
+For U5, Mouser China does not sell the part, and the quote uses local
+stock from local suppliers.
 
 The largest differences for each board:
 
-| Designator | Part number | Estimate (cost.md) | PCBWay quote | Difference |
-|---|---|---|---|---|
-| U1 | LFE5U-85F-6MG285C | $69.63 | $128.82 | $59.19 |
-| U5 | IS61WV20488FBLL-10BLI | $22.10 | $34.21 | $12.11 |
-| U4 | Si8642EB-B-IU | $2.13 | $5.73 | $3.60 |
+| Designator | Part number | Estimate (cost.md) | PCBWay quote, 27 November | PCBWay quote, 29 November | Difference, 29 November |
+|---|---|---|---|---|---|
+| U1 | LFE5U-85F-6MG285C | $69.63 | $128.82 | $101.84 | $32.21 |
+| U5 | IS61WV20488FBLL-10BLI | $22.10 | $34.21 | $34.21 | $12.11 |
+| U4 | Si8642EB-B-IU | $2.13 | $5.73 | $5.73 | $3.60 |
 
-These three lines give $74.90 of the difference of $98.41 a board. The
-other lines give $23.51.
+On 29 November 2026, these three lines give $47.92 of the difference of
+$71.42 a board. The other lines give $23.50. On 27 November 2026, the
+three lines gave $74.90 of the difference of $98.41 a board, and the
+other lines gave $23.51.
 
 On 27 November 2026, the distributor pages gave these prices:
 
@@ -148,9 +184,10 @@ On 27 November 2026, the distributor pages gave these prices:
   weeks.
 
 On the same day (PCBWay date), the owner asked PCBWay to buy U1 at
-Digi-Key and U5 at Mouser. Up to 29 November 2026, the repository
-records no new prices from PCBWay. Thus the parts line of the cart can
-change. Also, the final price of U5 is the price on the day of the
+Digi-Key and U5 at Mouser. On 29 November 2026, PCBWay answered with
+the new quote. The quote has U1 at $101.835 and U5 at $34.213, not the
+prices of the distributor pages. Thus the parts line of the cart can
+still change. Also, the final price of U5 is the price on the day of the
 purchase.
 
 [fpga.md](/z80replacement/docs/fpga/) gives one more price for U1:
@@ -181,6 +218,10 @@ PCBWay can buy all the parts (turnkey), take parts from the customer
 
 - If the owner buys U1 and U5 and sends them to PCBWay, the order costs
   at most about $80 less, after the courier cost.
+- A check with the new quote of 29 November 2026: the owner buys U1
+  at Digi-Key and U5 at Mouser (prices of 27 November 2026) and sends
+  the parts to PCBWay. Then the parts cost $86.06 less for 2 boards (U1
+  $64.41, U5 $21.65), before the courier cost and the spares.
 - PCBWay asks for 1 to 5 spare parts of an expensive part.
 - The assembly time starts only when all parts are at PCBWay.
 
@@ -201,6 +242,7 @@ header. Two Mill-Max headers cost $29.72 a board at Digi-Key
 
 | Quantity | Source and date | PCB | Assembly | Parts | Total for each board | Total for the order |
 |---|---|---|---|---|---|---|
+| 2 | PCBWay cart, 30 November 2026 | $336.25 | $14.50 | $184.70 | $535.45 | $1,070.89 |
 | 2 | PCBWay cart, 27 November 2026 | $336.25 | $14.50 | $211.69 | $562.43 | $1,124.86 |
 | 5 | PCBWay cart, 13 November 2026 | $170.35 | $20.14 | $230.37 | $420.85 | $2,104.24 |
 | 5 | Estimate, 10 November 2026 | $170.35 | $28.35 | $113.28 | $311.98 | $1,559.88 |
@@ -388,11 +430,14 @@ The repository gives no amount for these costs:
 - **Shipping and customs of the order of 2 boards.** The repository
   names no shipping method for the order. The amounts on this page
   contain no tax and no duty.
-- **The new prices of U1 and U5.** On 27 November 2026 (PCBWay date),
-  the owner asked PCBWay to buy U1 at Digi-Key and U5 at Mouser. Up to
-  29 November 2026, the repository records no new prices. If U5 comes
-  from another source, the owner asked for the price before the
-  purchase.
+- **The final prices of U1 and U5.** On 27 November 2026 (PCBWay date),
+  the owner asked PCBWay to buy U1 at Digi-Key and U5 at Mouser. The
+  quote of 29 November 2026 gives $101.835 for U1 and $34.213 for U5.
+  If U5 comes from another source, the owner asked for the price before
+  the purchase.
+- **The PCB price with 0.5 oz finished outer copper.** On 30 November
+  2026, the owner agreed to this copper. PCBWay has not answered yet,
+  and the PCB price can change.
 - **A new bare panel.** The owner asked for 2 good boards and no X-out
   board. If a bare board fails the test, the request asks PCBWay to make
   a new panel before the assembly and to give the price first.

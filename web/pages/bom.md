@@ -123,8 +123,14 @@ The answer of the owner on 27 November 2026 has these items:
 The order stays turnkey: PCBWay buys all the parts. Consigned parts
 from the owner save at most about $80 after the courier cost. But
 PCBWay asks for 1 to 5 spares of expensive parts. Also, the assembly time
-starts only when all parts are at PCBWay. On 29 November 2026, the
-repository records no new prices of U1 and U5 from PCBWay.
+starts only when all parts are at PCBWay.
+
+On 29 November 2026 (PCBWay date), PCBWay sent a new parts quote. U1 is
+$101.835 (before: $128.82), and U5 stays at $34.213. PCBWay buys U5 from
+local stock in China, because Mouser China does not sell the part. On
+30 November 2026, the owner asked PCBWay to confirm the U5 conditions
+and to send the label photo before the purchase. The
+[Pricing](/z80replacement/pricing/) page gives the new quote.
 
 ## BOM changes
 
