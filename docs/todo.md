@@ -293,6 +293,15 @@ payment:
   5. Send the stack-up (base and finished copper of each layer) and the
      panel working file. No production before the OK of the owner. (The
      sales rep wrote that PCBWay sends them.)
+  Note of the owner (30 November 2026, 02:22 PCBWay date), English (528
+  characters) and Chinese (269 characters):
+  - The owner made the project web site for the PCBWay "Build with AI"
+    contest, but missed the deadline.
+  - The PCBWay page of the site tells how the owner works with PCBWay.
+    PCBWay can comment on the page.
+  - The owner makes the PCB and assembly orders public when the boards
+    work.
+  - Google Translate gave the Chinese message correctly in English.
   Next: read the answer of the sales rep to the 5 items, the stack-up
   and the panel working file. Before the payment, check the stock of
   each BOM line again. When PCBWay confirms

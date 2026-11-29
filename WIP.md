@@ -25,7 +25,7 @@ the cart of 29 November 2026. Open:
   of the sales rep.
 - Add log entries for the messages of 28, 29 and 30 November and the
   cart of 29 November to `web/pages/pcbway.md`, with the full texts of
-  the 2 messages of 30 November. Then change the dates in the lede and
+  the 4 messages of the owner of 30 November (01:54 and 02:22). Then change the dates in the lede and
   the desc of the page ("6 to 27 November 2026") and the section "Open
   items on 27 November 2026".
 
