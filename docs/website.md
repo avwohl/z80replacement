@@ -31,7 +31,8 @@ runs each `.php`, `.html` and `.htm` file through PHP. The project site
 needs three blocks in `httpx-awohl.conf` (added on 29 November 2026):
 
 - `<Location /z80replacement/blog/review>`: the login of awohl.com
-  (`~/etc/apache2/htpasswd`) for the review queue of the blog.
+  (`~/etc/apache2/htpasswd`) for the review queue of the blog. Only the
+  user wohl can log in (`Require user wohl`).
 - `<Directory /home/wohl/www/z80replacement/_inc>`: `Require all
   denied`. The folder holds the PHP code and the settings of the pages.
 - `<Directory /home/wohl/www/z80replacement>`: `Options -Indexes` (no
@@ -143,7 +144,10 @@ To review the reader posts:
    goes to the `notify_to` address of `~/etc/z80r-blog.php` (the address
    of the awohl.com contact form).
 2. Open the link in the e-mail. The review page asks for the login of
-   awohl.com.
+   awohl.com. Only the user wohl can open the page: Apache has
+   `Require user wohl`, and the PHP page accepts only the logins in the
+   list `reviewers` of `~/etc/z80r-blog.php`. To add a reviewer, add the
+   name in both places.
 3. Click "Approve: show on the site" or "Reject". The review page also
    lists the posts on the site and the rejected posts. "Remove from the
    site" moves an approved post to the rejected posts.

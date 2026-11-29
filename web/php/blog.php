@@ -467,12 +467,16 @@ function z80b_csrf_ok(mixed $token): bool
 }
 
 /**
- * The name of the person who logged in to the review page, or ''.  Only
- * REMOTE_USER counts: Apache sets REMOTE_USER after a correct login.
- * PHP_AUTH_USER does not count, because PHP fills in PHP_AUTH_USER from
- * any Authorization header, also when Apache did no login check.
+ * The name of the person who logged in to the review page, or '' if that
+ * person cannot review.  Only REMOTE_USER counts: Apache sets REMOTE_USER
+ * after a correct login.  PHP_AUTH_USER does not count, because PHP fills
+ * in PHP_AUTH_USER from any Authorization header, also when Apache did no
+ * login check.  The login must also be in the list 'reviewers' of the
+ * settings file.  With no list, nobody can review.
  */
 function z80b_reviewer(): string
 {
-    return (string) ($_SERVER['REMOTE_USER'] ?? '');
+    $user = (string) ($_SERVER['REMOTE_USER'] ?? '');
+    $reviewers = z80b_config()['reviewers'] ?? [];
+    return $user !== '' && is_array($reviewers) && in_array($user, $reviewers, true) ? $user : '';
 }

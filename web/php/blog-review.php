@@ -3,9 +3,10 @@
 // Copyright (C) 2026 Aaron Wohl
 //
 // /z80replacement/blog/review/: the review queue of the reader posts.
-// Apache asks for the awohl.com login (a Location block in the virtual
-// host, see docs/website.md).  The page also refuses a request with no
-// login, so that a missing Apache block does not open the queue.
+// Apache asks for the awohl.com login and accepts only the user wohl (a
+// Location block in the virtual host, see docs/website.md).  The page also
+// refuses a login that is not in the list 'reviewers' of the settings
+// file, so that a missing or changed Apache block does not open the queue.
 // web/make_web.py copies this file to blog/review/index.php.
 declare(strict_types=1);
 
@@ -17,7 +18,7 @@ header('Cache-Control: no-store');
 if (z80b_reviewer() === '') {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
-    echo "The review page needs the login of awohl.com.\n";
+    echo "The review page needs the login of a reviewer of the blog.\n";
     exit;
 }
 
