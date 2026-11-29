@@ -3,7 +3,10 @@
 Top view.  x = 0 is the USB-C (J1) end of each board.  All sizes in mm.
 Labels in English and Simplified Chinese.  The rules are in the PCBWay
 messages of 25 November 2026 (see docs/todo.md); the drawing shows the
-geometry.  The Chinese labels need the Microsoft YaHei font (Windows).
+geometry.  The Chinese labels need the Microsoft YaHei font (Windows) or
+the Noto Sans CJK font (Linux: the package fonts-noto-cjk; matplotlib
+names the font file "Noto Sans CJK JP", and the file has all the
+Chinese glyphs).
 
 Usage: python make_panel_drawing.py [out.png]
 Default output: fab/order/z80r-panel-1x2.png next to this script.
@@ -14,7 +17,8 @@ import sys
 import matplotlib
 
 matplotlib.use("Agg")
-matplotlib.rcParams["font.family"] = ["Microsoft YaHei", "DejaVu Sans"]
+matplotlib.rcParams["font.family"] = ["Microsoft YaHei", "Noto Sans CJK SC",
+                                      "Noto Sans CJK JP", "DejaVu Sans"]
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle
 

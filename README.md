@@ -1,7 +1,10 @@
 # z80replacement
 
-**WARNING: NOBODY HAS BUILT THIS MODULE YET. WAIT UNTIL THE PROJECT HAS
-MADE AND TESTED A FEW SAMPLE MODULES BEFORE YOU BUILD ONE.**
+**WARNING: NOBODY HAS BUILT THIS MODULE YET. THE FIRST SAMPLE RUN (2
+BOARDS FROM PCBWAY) COMES SOON. WAIT UNTIL THE PROJECT HAS TESTED THESE
+BOARDS BEFORE YOU SEND AN ORDER OR A BUILD REQUEST TO A FACTORY.**
+
+The project web site is <https://www.awohl.com/z80replacement/>.
 
 An open-hardware module that replaces the Zilog Z80 CPU in a DIP-40
 socket. The module has the length of a DIP-40 Z80 and is 8 mm wider
@@ -16,7 +19,10 @@ module is one answer.
 
 ## Status
 
-The project has a plan and no hardware yet.
+Status on 29 November 2026: the KiCad schematic and the routed PCB of the
+full version exist ([schematic.md](docs/schematic.md), [pcb.md](docs/pcb.md)).
+PCBWay approved the order of 2 boards on 27 November 2026. The order is
+not paid, and no board exists yet.
 [docs/plan.md](docs/plan.md) gives the phases and the risks.
 
 ## Summary of the design
@@ -72,6 +78,7 @@ The project has a plan and no hardware yet.
 - [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet
 - [docs/todo.md](docs/todo.md) - the work that is not done yet, in order
 - [docs/pcbway_contest.md](docs/pcbway_contest.md) - the plan for the PCBWay contest entry and the order of the public steps
+- [docs/website.md](docs/website.md) - the project web site: the source, the build script and how to change the site
 - [docs/licensing.md](docs/licensing.md) - which files use CERN-OHL-S-2.0 and which use GPL-3.0, and the notices
 
 ## License
