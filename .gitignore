@@ -31,3 +31,5 @@ hardware/**/drc.rpt
 hardware/schematic/build/
 # The PCB checks (hardware/pcb/check_pcb.py)
 hardware/pcb/build/
+# Claude Code local settings
+.claude/

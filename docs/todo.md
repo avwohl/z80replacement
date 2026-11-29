@@ -23,7 +23,7 @@ payment:
   $100.68 and parts $1151.83 for 5 boards ($2104.24 without shipping).
   The estimate of [cost.md](cost.md) for the parts was about $113 a
   board. The PCBWay site gives no price for each BOM line. The review
-  stopped until the owner answered 3 items of the sales rep (Tori). The
+  stopped until the owner answered 3 items of the sales rep. The
   answers went to the Message Center on 14 November 2026 (PCBWay date):
   1. Panel 2x3 with edge rails: OK. Routed slots and breakaway tabs, no
      V-cut (copper is 0.29 mm from the edge). No tab or rail on the edge
@@ -37,13 +37,13 @@ payment:
   The message also asks for the quoted BOM with the price of each line.
   Quantity change (14 November 2026, 01:24 PCBWay date): the cart does
   not let the owner edit the quantity while the items are under review.
-  A Message Center message asks Tori to change both items to 2 (2
+  A Message Center message asks the sales rep to change both items to 2 (2
   boards, 2 assemblies, parts for 2 boards) and to quote again. The
   message also asks for the panel that PCBWay recommends for 2 boards.
-  The cart still shows 5 until Tori changes the items.
-  Answer of Tori (23 November 2026, 09:58 PCBWay date): for 2 boards,
+  The cart still shows 5 until the sales rep changes the items.
+  Answer of the sales rep (23 November 2026, 09:58 PCBWay date): for 2 boards,
   PCBWay suggests a 1x2 panel. The outer copper field gives the finished
-  copper after the plating. Tori asked if 0.5 oz finished outer copper
+  copper after the plating. The sales rep asked if 0.5 oz finished outer copper
   is OK. The answer gives no price for each BOM line.
   Answers of the owner (24 November 2026, 04:34 PCBWay date, 3 Message
   Center messages):
@@ -95,7 +95,7 @@ payment:
   - The pads of U13 and U14 are 0.35 mm from the edge x = 52.4.
   - Copper is 0.35 mm from the long edges every 2.54 mm, from x = 18.4
     to x = 49.2 mm.
-  Request of Tori (24 November 2026, 17:54 PCBWay date): send a short
+  Request of the sales rep (24 November 2026, 17:54 PCBWay date): send a short
   panel requirement, because the long text is not clear for the factory.
   Answer of the owner (25 November 2026, 03:32 and 03:33 PCBWay date): 2
   Message Center messages, one in English and one in Chinese with the
@@ -135,7 +135,7 @@ payment:
   - 19:49, a new Message Center thread for W1107905AS5C5: "Review
     failure. Need to update the Gerber files." The message gives no
     reason and names no file. The Notifications page is empty.
-  - 19:57, Tori: the panel drawing is in the order files. The factory
+  - 19:57, the sales rep: the panel drawing is in the order files. The factory
     sends working files for approval before production. The full quote
     comes on 26 November.
   Cart at 21:55 (PCBWay date):
@@ -170,11 +170,11 @@ payment:
   6. Quote the parts for 2 boards, with the price of each BOM line.
   The owner sent no file. Google Translate gave all 6 items of the
   Chinese message correctly in English.
-  Answer of Tori (27 November 2026, 15:54 PCBWay date) to the 6 items:
+  Answer of the sales rep (27 November 2026, 15:54 PCBWay date) to the 6 items:
   1. The review failure was only a step to add the reference image to
      the order files. No new Gerber file is necessary.
   2. No X-out boards.
-  3. Tori added an internal note: depanel with a dedicated machine. The
+  3. The sales rep added an internal note: depanel with a dedicated machine. The
      note can be invisible to the customer.
   4. PCBWay uses the panel for production.
   5. X-ray on 2 boards. The price changed.
@@ -202,8 +202,9 @@ payment:
     $423.37, $211.69 a board. [cost.md](cost.md) gives $113.39 a board.
   - The largest differences for each board: U1 $128.82 (cost.md
     $69.63), U5 $34.21 (cost.md $22.10), U4 $5.73 (cost.md $2.13).
-  - PCBWay note on U5: "made in the year of 2020+ OK?", and the final
-    price is the price on the day of the purchase.
+  - PCBWay note on U5: PCBWay asks if a part with a date code of 2020
+    or later is acceptable. The final price is the price on the day of
+    the purchase.
   - "7-10 Workdays" delivery on L4, U1, U2 and X1.
   - Distributor pages read in Chrome on 27 November 2026: U1 Digi-Key
     $69.63, 150 in stock. U1 Mouser $82.40, 104 in stock. U5 Mouser
@@ -216,7 +217,7 @@ payment:
     turnkey.
   Still open from 24 November: the base copper, the fill of the 1035 V1
   vias, the stack-up, the fiducials for U1 and U5, and the panel working
-  file. Tori has not answered these.
+  file. The sales rep did not answer these yet.
   Answer of the owner (27 November 2026, 23:30 PCBWay date): 2 Message
   Center messages, English (789 characters) and Chinese (446
   characters), with the same 6 items:
@@ -233,7 +234,7 @@ payment:
   6. Send the panel working file for approval before production.
   Google Translate gave all 6 items of the Chinese message correctly in
   English.
-  Next: read the answer of Tori, the new prices of U1 and U5, the
+  Next: read the answer of the sales rep, the new prices of U1 and U5, the
   stack-up and the panel working file. Before the
   payment, check the stock of each BOM line again. When PCBWay confirms
   the copper conditions, change the outer copper text of

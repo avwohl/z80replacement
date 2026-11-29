@@ -78,9 +78,9 @@ CERN-OHL-S-2.0
 The module is small. If the text does not fit on the top side, put the
 text on the bottom side.
 
-The repository is private at this time. Make the repository public before
-the first module goes to anyone outside the project. The source location
-must stay accessible for at least three years (section 1.9).
+The repository became public on 29 November 2026, before the first
+module goes to anyone outside the project. The source location must stay
+accessible for at least three years (section 1.9).
 
 ## Notice in each code file
 
