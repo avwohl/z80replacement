@@ -10,19 +10,8 @@ set, and the small document items (R2 width, `board_pins.md` status,
 JP1 and JP2, the cost totals, the first-load procedure in
 `docs/recovery.md`) are fixed.
 
-## Next task: build the site on the Linux web server
-
-The site does not show the changes of the second session yet. Only the
-Linux web server has KiCad 10, `kicad-cli` and the awohl.com files:
-
-```
-cd ~/src/z80replacement
-git pull
-python3 web/make_web.py --verify https://www.awohl.com/z80replacement/
-```
-
-A scratch build on the Mac (pages and documents only, no KiCad) found
-no broken link in the changed files.
+The site build of 29 November 2026 (commit `abd3c9a`, over ssh from the
+Mac) published these changes. `--verify` gave "ok" for all 11 pages.
 
 ## PCBWay answered on 28 and 29 November 2026
 
@@ -40,18 +29,16 @@ the cart of 29 November 2026. Open:
   the desc of the page ("6 to 27 November 2026") and the section "Open
   items on 27 November 2026".
 
-## Decisions of the owner that are open
+## Decisions of the owner (29 November 2026)
 
-- The public git history has the first name of the sales rep: the
-  message of commit `83ed6a2` and old versions of `docs/todo.md`. Only a
-  history rewrite and a force push remove the name. The commit hashes in
-  the documents then change.
-- `docs/todo.md` (HEAD) still has the PCBWay item numbers. The site does
-  not publish `docs/todo.md`, but the repository is public.
-- The repository became public before the board test. The KiCad files
-  are in the repository.
-- The 3 logins of `~/etc/apache2/htpasswd`: only `wohl` can open the
-  blog review page now.
+The owner keeps these 4 items as they are, with no change:
+
+- The first name of the sales rep stays in the git history (the message
+  of commit `83ed6a2` and old versions of `docs/todo.md`).
+- `docs/todo.md` keeps the PCBWay item numbers.
+- The repository stays public before the board test.
+- The 3 logins of `~/etc/apache2/htpasswd` stay. Only `wohl` can open
+  the blog review page.
 
 ## Small items that are open
 
