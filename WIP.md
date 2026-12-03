@@ -28,9 +28,9 @@ the cart of 29 November 2026. Open:
   English and Chinese: items 1 to 4 before the payment, the stack-up and
   the panel working file before the production (`docs/todo.md`). Read
   the answer of the sales rep.
-- The site does not show the 30 November answer and the 3 December
-  message yet. The site shows the events up to 30 November 2026, 02:22 (PCBWay,
-  Pricing and BOM pages, commit `81dce53`). For the next message or cart
+- The site shows the events up to 3 December 2026, 18:41 (PCBWay,
+  Pricing and BOM pages, commit `c614f13`, built on awohl6 over ssh
+  from Windows; `--verify` gave "ok" for all 11 pages). For the next message or cart
   change, follow `docs/website.md`, "Changes when the project changes".
 
 ## Decisions of the owner (29 November 2026)
