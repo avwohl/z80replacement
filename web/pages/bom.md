@@ -13,7 +13,7 @@ yet, and it has no BOM.
 
 The BOM went to PCBWay on 12 November 2026. On 27 November 2026, the
 order had 2 boards in one 1x2 panel, and PCBWay approved the PCB and the
-assembly. On 29 November 2026, the repository records no payment for
+assembly. On 3 December 2026, the repository records no payment for
 the order. No board exists yet. Thus no board has a test result.
 
 The BOM has 51 lines and 45 different part numbers. The script
@@ -127,9 +127,12 @@ starts only when all parts are at PCBWay.
 
 On 29 November 2026 (PCBWay date), PCBWay sent a new parts quote. U1 is
 $101.835 (before: $128.82), and U5 stays at $34.213. PCBWay buys U5 from
-local stock in China, because Mouser China does not sell the part. On
-30 November 2026, the owner asked PCBWay to confirm the U5 conditions
-and to send the label photo before the purchase. The
+local stock in China, because Mouser China does not sell the part.
+
+On 30 November 2026, the owner asked PCBWay to confirm the U5 conditions
+and to send the label photo before the purchase. On 3 December 2026,
+the owner asked again, and also asked for the price before the
+purchase. The
 [Pricing](/z80replacement/pricing/) page gives the new quote.
 
 ## BOM changes

@@ -302,6 +302,41 @@ payment:
   - The owner makes the PCB and assembly orders public when the boards
     work.
   - Google Translate gave the Chinese message correctly in English.
+  Answer of the sales rep (30 November 2026, 14:16 PCBWay date): only
+  about the contest. The sales rep asks if the owner means the PCBWay
+  and Tindie 2026 AI Hardware Design Contest, and will ask the contest
+  team. The message gives no answer to the 5 items.
+  Check of 3 December 2026 (18:05 PCBWay date): no other message in the
+  Message Center, and the Notifications page is empty. The cart did not
+  change: both items "Pass, Payment", total $1,070.89 without shipping
+  (PCB $672.49, assembly $29.00, parts $369.40). The quoted BOM is
+  still the file of 29 November. The PCB remark still says "outer base
+  copper 0.5 oz (not 1 oz)". The assembly still shows "Board type:
+  Single pieces" and "Depanel the boards to delivery: No".
+  Message of the owner (3 December 2026, 18:41 PCBWay date): 2 Message
+  Center messages, English (652 characters) and Chinese (426
+  characters), with the same 5 items. The owner did not answer the
+  contest question of the sales rep. Google Translate gave all 5 items
+  of the Chinese message correctly in English.
+  Heading "Please answer before payment":
+  1. The finished outer copper of 0.5 oz in the cart is correct. Change
+     the remark "outer base copper 0.5 oz" to "outer finished copper
+     0.5 oz". If the price changes, tell the owner before you continue.
+  2. Confirm the copper fill of all 1035 V1 laser vias, flat, with no
+     dimple on the BGA pads.
+  3. U5 from local stock: only in a sealed ISSI bag with a humidity
+     indicator card, date code 2020 or newer, not used or reballed.
+     The label photo (date code, lot) and the price come first. PCBWay
+     buys the part only after the approval of the owner.
+  4. The board has no fiducials. Are the fiducials on the rails
+     sufficient for U1 and U5?
+  Heading "Before production":
+  5. Send the stack-up (base and finished copper of each layer) and the
+     panel working file. No production before the approval of the
+     owner.
+  The 3 December message puts item 5 before the production, not before
+  the payment. The sales rep wrote on 28 November that PCBWay sends the
+  stack-up and the working files before the production.
   Next: read the answer of the sales rep to the 5 items, the stack-up
   and the panel working file. Before the payment, check the stock of
   each BOM line again. When PCBWay confirms

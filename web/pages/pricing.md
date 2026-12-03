@@ -12,11 +12,11 @@ duty and no shipping, unless a line says otherwise. The sources are
 [pcb.md](/z80replacement/docs/pcb/), the record of the PCBWay order in
 the repository and the git log. The [PCBWay](/z80replacement/pcbway/)
 page gives the steps of the order. No board exists yet. Up to
-30 November 2026, the repository records no payment for the order.
+3 December 2026, the repository records no payment for the order.
 
 > **CAUTION:** DO A NEW CHECK OF THE PRICES AND THE STOCK BEFORE AN
 > ORDER. Prices and stock change each day. The numbers on this page are
-> from 6 to 30 November 2026.
+> from 6 November to 3 December 2026.
 
 ## Summary
 
@@ -73,11 +73,13 @@ amounts. The order is not paid.
 
 The parts line is $53.97 lower than on 27 November 2026. The PCB line
 and the assembly line did not change. The quote file gives "PCBA Unit
-Price 535.45". The column for each board adds up to the total.
+Price 535.45". The column for each board adds up to the total. On
+3 December 2026 at 18:05 (PCBWay date), the cart gave the same amounts.
 
 On 30 November 2026, the owner agreed to 0.5 oz finished outer copper.
-PCBWay has not answered yet. The PCB price can change, and the owner
-asked PCBWay to give the new price first.
+On 3 December 2026, the cart showed 0.5 oz finished outer copper, but
+PCBWay had not answered the copper question yet. The PCB price can change, and
+the owner asked PCBWay to give the new price first.
 
 The order has 2 boards of the full version in one 1x2 panel. PCBWay
 makes the panel. The panel is 66.68 mm x 52.4 mm. That size agrees with
@@ -436,8 +438,8 @@ The repository gives no amount for these costs:
   If U5 comes from another source, the owner asked for the price before
   the purchase.
 - **The PCB price with 0.5 oz finished outer copper.** On 30 November
-  2026, the owner agreed to this copper. PCBWay has not answered yet,
-  and the PCB price can change.
+  2026, the owner agreed to this copper. On 3 December 2026, PCBWay had
+  not answered the copper question yet, and the PCB price can change.
 - **A new bare panel.** The owner asked for 2 good boards and no X-out
   board. If a bare board fails the test, the request asks PCBWay to make
   a new panel before the assembly and to give the price first.

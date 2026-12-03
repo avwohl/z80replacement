@@ -21,9 +21,15 @@ the cart of 29 November 2026. Open:
 - The owner answered on 30 November 2026 (01:54 PCBWay date): yes to
   0.5 oz finished outer copper, and a list of the 4 questions of 24 to
   27 November that are still open (V1 via fill, the U5 conditions, the
-  fiducials, the stack-up and the panel working file). Read the answer
-  of the sales rep.
-- The site shows the events up to 30 November 2026, 02:22 (PCBWay,
+  fiducials, the stack-up and the panel working file).
+- The sales rep answered on 30 November 2026 (14:16) only about the
+  contest. The owner leaves the contest question open for now.
+- The owner asked again on 3 December 2026 (18:41 PCBWay date), in
+  English and Chinese: items 1 to 4 before the payment, the stack-up and
+  the panel working file before the production (`docs/todo.md`). Read
+  the answer of the sales rep.
+- The site does not show the 30 November answer and the 3 December
+  message yet. The site shows the events up to 30 November 2026, 02:22 (PCBWay,
   Pricing and BOM pages, commit `81dce53`). For the next message or cart
   change, follow `docs/website.md`, "Changes when the project changes".
 
