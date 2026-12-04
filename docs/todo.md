@@ -337,12 +337,74 @@ payment:
   The 3 December message puts item 5 before the production, not before
   the payment. The sales rep wrote on 28 November that PCBWay sends the
   stack-up and the working files before the production.
-  Next: read the answer of the sales rep to the 5 items, the stack-up
-  and the panel working file. Before the payment, check the stock of
-  each BOM line again. When PCBWay confirms
-  the copper conditions, change the outer copper text of
-  [pcb.md](pcb.md) (the notes, the remarks and the stack-up table) and
-  of [cost.md](cost.md) from about 35 um to 18 um finished.
+  Answer of the sales rep (4 December 2026, 17:59 PCBWay date), to the 5
+  items of 3 December:
+  1. PCBWay removed the old note "outer base copper 0.5 oz". PCBWay uses
+     0.5 oz finished outer copper.
+  2. Confirmed: the copper fill of the V1 vias. The current quote
+     includes the fill.
+  3. U5 does not come from a full reel. Thus PCBWay does not seal U5
+     again in a bag. The answer says nothing about the date code, the
+     label photo and the approval before the purchase.
+  4. The fiducials on the rails are sufficient for U1 and U5.
+  5. PCBWay makes the stack-up and the panel working files after the
+     order ("after placement") and before the production.
+  Cart at 22:08 (4 December 2026, PCBWay date): the prices did not
+  change. Both items "Pass, Payment", total $1,070.89 without shipping
+  (PCB $672.49, assembly $29.00, parts $369.40). The quoted BOM is still
+  the file of 29 November. The PCB remark in the cart still says "outer
+  base copper 0.5 oz (not 1 oz)". The assembly still shows "Board type:
+  Single pieces" and "Depanel the boards to delivery: No". Estimated
+  finish: PCB 31 December 2026, assembly 2 January 2027.
+  Decisions of the owner (4 December 2026) for the reply:
+  - U5 from the local stock of PCBWay, with no sealed bag, is OK with
+    conditions: new ISSI parts, not used or reballed, date code 2020 or
+    newer, a bake per J-STD-033 before the reflow, and the label photo
+    and the price before the purchase.
+  - Ask PCBWay to confirm: no production before the owner approves the
+    stack-up and the panel working file.
+  - Tell PCBWay that the cart remark still shows the old copper text.
+  Moisture sensitivity of U5: the Digi-Key page of the
+  IS61WV20488FBLL-10BLI gives "Moisture Sensitivity Level (MSL) 3 (168
+  Hours)" (read in Chrome on 4 December 2026). Digi-Key had 0 in stock.
+  Message of the owner (5 December 2026, 01:08 and 01:09 PCBWay date): 2
+  Message Center messages, English (604 characters) and Chinese (317
+  characters), with the same 3 items:
+  1. Copper: thanks. The PCB remark in the cart still shows "outer base
+     copper 0.5 oz". Make sure that the factory uses 0.5 oz finished
+     outer copper.
+  2. U5 from local stock (not a full reel, not sealed again) is OK with
+     these conditions:
+     - New original ISSI parts, date code 2020 or newer. Not used, not
+       removed from boards, not reballed.
+     - U5 is moisture sensitive (MSL 3): bake per J-STD-033 before the
+       reflow.
+     - The label photo (date code, lot) and the price come first. No
+       purchase before the approval of the owner.
+  3. After the payment, send the stack-up (base and finished copper of
+     each layer) and the panel working file. No production before the
+     approval of the owner. Please confirm.
+  Translation check: two AI reviews translated the Chinese text into
+  English with no view of the English text. The reviews found 3 changes:
+  - 非整盘、未重新密封 (a statement about the parts) in place of
+    非整盘，不重新密封 (which can read as an instruction).
+  - 二手料 (used parts) in place of 旧料 (which can read as "old date
+    code").
+  - 我确认前不可采购 ("no purchase before I confirm") in place of
+    我确认后再采购.
+  Google
+  Translate (zh to en) then gave all 3 items correctly. A hash of the
+  sent texts, read back from the Message Center, agreed with the
+  checked texts.
+  Done (5 December 2026): PCBWay confirmed the copper conditions on
+  4 December 2026. [pcb.md](pcb.md) (the notes, the remarks, the form
+  settings, the stack-up table and "Supply resistance"),
+  [cost.md](cost.md) and the Design page give 18 um finished outer
+  copper. The stack-up table adds up to 1.166 mm. The board stays
+  1.2 mm. The board file and `z80r-job.gbrjob` still give 0.035 mm for
+  F.Cu and B.Cu (the fab files at PCBWay do not change).
+  Next: read the answer of the sales rep to the 3 items of 5 December.
+  Before the payment, check the stock of each BOM line again.
 - Check the stock again on the day of the payment. Stock changes each day.
   Thin lines: U1 (104 and 150), U5 (548, Mouser only), X1 (163), X2 (292),
   and the parts that only LCSC has.

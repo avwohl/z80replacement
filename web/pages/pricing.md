@@ -12,11 +12,11 @@ duty and no shipping, unless a line says otherwise. The sources are
 [pcb.md](/z80replacement/docs/pcb/), the record of the PCBWay order in
 the repository and the git log. The [PCBWay](/z80replacement/pcbway/)
 page gives the steps of the order. No board exists yet. Up to
-3 December 2026, the repository records no payment for the order.
+5 December 2026, the repository records no payment for the order.
 
 > **CAUTION:** DO A NEW CHECK OF THE PRICES AND THE STOCK BEFORE AN
 > ORDER. Prices and stock change each day. The numbers on this page are
-> from 6 November to 3 December 2026.
+> from 6 November to 4 December 2026.
 
 ## Summary
 
@@ -75,11 +75,16 @@ The parts line is $53.97 lower than on 27 November 2026. The PCB line
 and the assembly line did not change. The quote file gives "PCBA Unit
 Price 535.45". The column for each board adds up to the total. On
 3 December 2026 at 18:05 (PCBWay date), the cart gave the same amounts.
+On 4 December 2026 at 22:08 (PCBWay date), the cart again gave the same
+amounts.
 
 On 30 November 2026, the owner agreed to 0.5 oz finished outer copper.
 On 3 December 2026, the cart showed 0.5 oz finished outer copper, but
-PCBWay had not answered the copper question yet. The PCB price can change, and
-the owner asked PCBWay to give the new price first.
+PCBWay had not answered the copper question yet. On 4 December 2026
+(PCBWay date), PCBWay confirmed 0.5 oz finished outer copper. PCBWay also
+confirmed the copper fill of all 1035 laser vias, and the current quote
+includes the fill. The PCB price in the cart of 4 December 2026 did not
+change: $672.49.
 
 The order has 2 boards of the full version in one 1x2 panel. PCBWay
 makes the panel. The panel is 66.68 mm x 52.4 mm. That size agrees with
@@ -95,6 +100,8 @@ an assembly lead time "PCB+Assembly+IC: 34-36 days"):
 - The estimated finish was 23 December 2026 for the PCB and 2 January
   2027 for the assembly. The estimated dates move each day until the
   payment.
+- In the cart of 4 December 2026, the estimated finish was 31 December
+  2026 for the PCB and 2 January 2027 for the assembly.
 
 ### Shipping
 
@@ -435,11 +442,12 @@ The repository gives no amount for these costs:
 - **The final prices of U1 and U5.** On 27 November 2026 (PCBWay date),
   the owner asked PCBWay to buy U1 at Digi-Key and U5 at Mouser. The
   quote of 29 November 2026 gives $101.835 for U1 and $34.213 for U5.
-  If U5 comes from another source, the owner asked for the price before
+  On 4 December 2026, PCBWay answered that U5 comes from local stock,
+  not from a full reel. PCBWay does not seal U5 again in a bag.
+  On 5 December 2026, the owner accepted this with conditions: new
+  original ISSI parts, and a bake per J-STD-033 before the reflow (U5 is
+  MSL 3). The owner also asked for the label photo and the price before
   the purchase.
-- **The PCB price with 0.5 oz finished outer copper.** On 30 November
-  2026, the owner agreed to this copper. On 3 December 2026, PCBWay had
-  not answered the copper question yet, and the PCB price can change.
 - **A new bare panel.** The owner asked for 2 good boards and no X-out
   board. If a bare board fails the test, the request asks PCBWay to make
   a new panel before the assembly and to give the price first.

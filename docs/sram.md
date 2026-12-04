@@ -34,7 +34,11 @@ browser.
 | Access time | 10 ns |
 | Operating current | up to 90 mA |
 | Package | 48-ball mini BGA, 6 mm × 8 mm, 0.75 mm pitch, ball 0.30 mm to 0.40 mm: the same footprint as before |
+| Moisture sensitivity | MSL 3 (168 hours floor life). Source: the Digi-Key page of the part, read on 4 December 2026. |
 | Pins | A0 to A20, I/O0 to I/O7, CS#, OE#, WE#, 2 VDD, 2 GND. The -10BLI has one chip select (CS#). |
+
+PCBWay buys U5 from local stock and does not seal U5 again. Thus the
+order asks for a bake per J-STD-033 before the reflow (5 December 2026).
 
 The ball map (top view, rows A to H, columns 1 to 6):
 

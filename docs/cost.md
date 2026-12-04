@@ -238,7 +238,10 @@ remarks for PCBWay"):
 - 3/3 mil track and space, 0.15 mm minimum hole
 - ENIG 2U", 1 oz outer copper, 0.5 oz inner copper. The form field has
   the name "Finished copper". Thus "1 oz" is the finished copper, and
-  the field agrees with 0.5 oz base copper plus plating.
+  the field agrees with 0.5 oz base copper plus plating. These values
+  are the record of the quote. The order of 2 boards has 0.5 oz (18 µm) finished
+  outer copper (owner 30 November 2026, PCBWay confirmed 4 December
+  2026). The cart price did not change (PCB $672.49 on 4 December 2026).
 - custom stack-up, via in pad, via filled with copper
 - build time 11 to 12 days
 

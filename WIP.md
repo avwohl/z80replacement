@@ -24,14 +24,24 @@ the cart of 29 November 2026. Open:
   fiducials, the stack-up and the panel working file).
 - The sales rep answered on 30 November 2026 (14:16) only about the
   contest. The owner leaves the contest question open for now.
-- The owner asked again on 3 December 2026 (18:41 PCBWay date), in
-  English and Chinese: items 1 to 4 before the payment, the stack-up and
-  the panel working file before the production (`docs/todo.md`). Read
-  the answer of the sales rep.
-- The site shows the events up to 3 December 2026, 18:41 (PCBWay,
-  Pricing and BOM pages, commit `c614f13`, built on awohl6 over ssh
-  from Windows; `--verify` gave "ok" for all 11 pages). For the next message or cart
-  change, follow `docs/website.md`, "Changes when the project changes".
+- The owner asked again on 3 December 2026 (18:41 PCBWay date). The
+  sales rep answered all 5 items on 4 December 2026 (17:59). PCBWay
+  confirmed the copper and the V1 via fill. The rail fiducials are
+  sufficient. U5 comes from local stock with no sealed bag. The
+  stack-up and the panel working file come after the order.
+- The owner answered on 5 December 2026 (01:08 and 01:09 PCBWay date),
+  in English and Chinese (`docs/todo.md`):
+    - U5 from local stock is OK with conditions: date code 2020 or
+      newer, not used or reballed, a bake per J-STD-033 (U5 is MSL 3),
+      and the label photo and the price before the purchase.
+    - No production before the owner approves the stack-up and the
+      panel working file.
+    - The cart still shows the old copper remark.
+  Read the answer of the sales rep.
+- The site shows the events up to 5 December 2026, 01:09 (PCBWay,
+  Pricing, BOM and Design pages, and the docs pcb.md, cost.md and
+  sram.md). For the next message or cart change, follow
+  `docs/website.md`, "Changes when the project changes".
 
 ## Decisions of the owner (29 November 2026)
 

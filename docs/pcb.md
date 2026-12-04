@@ -603,11 +603,11 @@ request to the fab, not the PCBWay specification. The next section has
 the full remarks.
 
 1. HDI 1+1+4+1+1, staggered microvias, no stacked microvias. 8 layers,
-   1.2 mm, ENIG. Outer layers: start with 0.5 oz (18 µm) base copper.
-   The finished outer copper is about 35 µm (1 oz) after the plating.
-   Do not start with 1 oz base copper. Layers L4 and L5: 0.5 oz
-   (18 µm) finished. Layers L2, L3, L6 and L7: start with 0.5 oz
-   (18 µm) base copper. These layers get plating in the HDI process.
+   1.2 mm, ENIG. Outer layers: 0.5 oz (18 µm) finished copper after the
+   plating. PCBWay confirmed this on 4 December 2026. The earlier note
+   asked for 0.5 oz base copper and about 35 µm finished. Layers L4 and
+   L5: 0.5 oz (18 µm) finished. Layers L2, L3, L6 and L7: start with
+   0.5 oz (18 µm) base copper. These layers get plating in the HDI process.
    State the finished thickness of each layer in your stack-up. If a
    layer is thicker than 30 µm, tell the buyer before production. The
    finished board thickness is 1.2 mm including the solder mask and the
@@ -650,8 +650,10 @@ Decisions of 12 November 2026 (the order in the cart, see below):
 2. The form field "Number of Unique Parts" gets 45 (one for each part
    number).
 3. The form field for the outer copper has the name "Finished copper".
-   Thus "1 oz" is the finished copper, and the field agrees with 0.5 oz
-   base copper plus plating.
+   On 12 November 2026 the form got "1 oz" (old value). The owner
+   accepted 0.5 oz (18 µm) finished outer copper on 24 and 30 November
+   2026, and the cart has "0.5 oz Cu". PCBWay confirmed 0.5 oz finished
+   outer copper on 4 December 2026.
 4. The 4 statements about the PCBWay web pages are correct (read again
    on 11 November 2026). The dielectric is 0.15 mm or less for a 0.20 mm
    laser hole. The inner layers are 4/3.5 mil at medium difficulty.
@@ -687,6 +689,12 @@ order is not paid. The prices are in [cost.md](cost.md).
 HDI 1+1+4+1+1 staggered, none stacked, 1.2 mm, ENIG, outer base copper 0.5 oz (not 1 oz). Stack-up: z80r-job.gbrjob. Drill files: In1.Cu=L2, In6.Cu=L7. front-in1, in6-back: V1 L1-L2, L7-L8, 1035 holes. in1-in2, in5-in6: V2 L2-L3, L6-L7, 551. in2-in5: V3 L3-L6 buried, 242. PTH: V4, 51, no fill, 2 open (Gerber, y up) X2.15 Y11.37, X2.15 Y10.17. Laser 0.10 hole, 0.22 land, ring 0.06. V3, V4 0.15 hole, 0.36 land. Fill and cap ALL V1 with copper. Prepreg L2-L3, L6-L7: max 0.116 mm. Track/space 0.089 mm. Hole to copper 0.2, laser 0.15 mm. J1: 4 plated slots, 2 NPTH 0.65. No zone refill.
 ```
 
+On 4 December 2026 PCBWay wrote that it removed the old note "outer base
+copper 0.5 oz" and uses 0.5 oz finished outer copper. The remark in the
+cart still shows the old text (cart of 4 December 2026, 22:08 PCBWay
+date). The owner asked PCBWay on 5 December 2026 to make sure that the
+factory uses 0.5 oz finished outer copper.
+
 "Detailed information of assembly" (remarks 8, 11 and 12):
 
 ```
@@ -699,13 +707,13 @@ The other settings of the form:
 - Limits: select the smallest track and space that the form has (3/3
   mil). The board needs a minimum of 3.5 mil (0.089 mm) for track width
   and for space. Select 0.15 mm for the smallest hole.
-- Finish and copper: ENIG 2U". Outer layers: start with 0.5 oz (18 µm)
-  base copper. The finished copper after plating is about 35 µm (1 oz).
-  Do not start with 1 oz base copper. Layers L4 and L5: 0.5 oz (18 µm)
+- Finish and copper: ENIG 2U". Outer layers: 0.5 oz (18 µm) finished
+  copper after the plating. Layers L4 and L5: 0.5 oz (18 µm)
   finished. Layers L2, L3, L6 and L7: 0.5 oz (18 µm) base copper plus
   the plating of the HDI process. The form field for the outer copper
-  has the name "Finished copper": select "1 oz Cu". Select 0.5 oz for
-  the inner copper.
+  has the name "Finished copper": select "0.5 oz Cu" (the cart of 4
+  December 2026 has this value). Select 0.5 oz for the inner copper.
+  The first form of 12 November 2026 had "1 oz Cu" (old value).
 - Options: custom stack-up, via in pad, via filled with copper. These
   options apply to the V1 only (files `z80r-front-in1.drl` and
   `z80r-in6-back.drl`).
@@ -756,7 +764,7 @@ The other settings of the form:
    | Layer | Item | Thickness |
    |---|---|---|
    | Mask | Top solder mask | 0.020 mm |
-   | L1 | F.Cu, 18 µm base copper plus plating | 0.035 mm |
+   | L1 | F.Cu, 18 µm (0.5 oz) finished copper | 0.018 mm |
    | | Laser prepreg L1-L2 | 0.075 mm |
    | L2 | In1.Cu, 18 µm base copper plus plating | 0.018 mm base |
    | | Prepreg L2-L3 | 0.116 mm |
@@ -770,12 +778,17 @@ The other settings of the form:
    | | Prepreg L6-L7 | 0.116 mm |
    | L7 | In6.Cu, 18 µm base copper plus plating | 0.018 mm base |
    | | Laser prepreg L7-L8 | 0.075 mm |
-   | L8 | B.Cu, 18 µm base copper plus plating | 0.035 mm |
+   | L8 | B.Cu, 18 µm (0.5 oz) finished copper | 0.018 mm |
    | Mask | Bottom solder mask | 0.020 mm |
 
-   The total is 1.200 mm with the values of the table. The finished
-   thickness of L2, L3, L6 and L7 is more than the base value. State the
-   finished thickness of each layer in your stack-up. The surface finish
+   The table adds up to 1.166 mm, not 1.200 mm (L1 and L8 are each
+   0.017 mm thinner than before). The finished board thickness stays
+   1.2 mm. The finished thickness of L2, L3, L6 and L7 is more than the
+   base value. PCBWay gives the final layer values in its stack-up,
+   which it makes after the order and before the production. The board
+   file and `z80r-job.gbrjob` (the fab files at PCBWay) still give
+   0.035 mm for F.Cu and B.Cu. They do not change. State the finished
+   thickness of each layer in your stack-up. The surface finish
    is ENIG on all pads. The board file has `(copper_finish "ENIG")`, and
    the job file has `"Finish": "ENIG"`.
 2. Laser vias (V1 and V2): 0.10 mm hole, 0.22 mm land. The ring is only
@@ -1606,6 +1619,12 @@ when the models differ.
   milliamperes, and 132 milliohm is about 13 mV at 0.1 A.
 - +1V1: from pad 2 of L2 to the balls of U1 the largest result is 18
   milliohm (36 milliohm in the second round, one model).
+
+The order has 18 µm finished outer copper, but the models used 35 µm.
+The check of 23 November 2026 ([todo.md](todo.md)) found 11 short supply
+tracks on the outer layers, each about 1 mm long, on B.Cu. At 18 µm
+these tracks add a maximum of about 4.5 milliohm. The long supply tracks
+are on the inner layers.
 
 The new rules and settings of the routers, and the settings of the final
 board:

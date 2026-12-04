@@ -557,7 +557,7 @@ thickness of this process.
 | Layer | KiCad | Thickness | Use |
 |---|---|---|---|
 | Top solder mask | | 0.020 mm | |
-| L1 | F.Cu | 0.035 mm (18 µm base copper plus plating) | Parts. The escape of the 98 signal balls of U1, with L2. |
+| L1 | F.Cu | 0.018 mm (0.5 oz, finished) | Parts. The escape of the 98 signal balls of U1, with L2. |
 | Laser prepreg L1-L2 | | 0.075 mm | |
 | L2 | In1.Cu | 0.018 mm base copper plus plating | GND plane (GND and GND_USB). The escape of the other BGA signals. |
 | Prepreg L2-L3 | | 0.116 mm | |
@@ -571,14 +571,18 @@ thickness of this process.
 | Prepreg L6-L7 | | 0.116 mm | |
 | L7 | In6.Cu | 0.018 mm base copper plus plating | GND plane (GND and GND_USB) |
 | Laser prepreg L7-L8 | | 0.075 mm | |
-| L8 | B.Cu | 0.035 mm (18 µm base copper plus plating) | Parts, signals |
+| L8 | B.Cu | 0.018 mm (0.5 oz, finished) | Parts, signals |
 | Bottom solder mask | | 0.020 mm | |
 
-The total is 1.200 mm. The surface finish is ENIG on all pads. On
-24 November 2026, for the first order of 2 boards, the owner accepted
+The table adds up to 1.166 mm, not 1.200 mm. The finished board
+thickness stays 1.2 mm, and the final layer values are in the stack-up
+of PCBWay. The surface finish is ENIG on all pads.
+
+On 24 November 2026, for the first order of 2 boards, the owner accepted
 0.5 oz (18 µm) of finished copper on the outer layers, with conditions.
-Thus L1 and L8 can be thinner than the table shows. The repository has
-no stack-up from PCBWay yet (27 November 2026). The
+PCBWay confirmed 0.5 oz finished outer copper on 4 December 2026.
+PCBWay sends its stack-up after the order and before the production.
+The repository has no stack-up from PCBWay yet (5 December 2026). The
 [PCBWay page](/z80replacement/pcbway/) gives the details of the order.
 
 ### Design rules and vias

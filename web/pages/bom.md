@@ -13,7 +13,7 @@ yet, and it has no BOM.
 
 The BOM went to PCBWay on 12 November 2026. On 27 November 2026, the
 order had 2 boards in one 1x2 panel, and PCBWay approved the PCB and the
-assembly. On 3 December 2026, the repository records no payment for
+assembly. On 5 December 2026, the repository records no payment for
 the order. No board exists yet. Thus no board has a test result.
 
 The BOM has 51 lines and 45 different part numbers. The script
@@ -134,6 +134,22 @@ and to send the label photo before the purchase. On 3 December 2026,
 the owner asked again, and also asked for the price before the
 purchase. The
 [Pricing](/z80replacement/pricing/) page gives the new quote.
+
+On 4 December 2026 (PCBWay date), PCBWay answered that U5 comes from
+local stock, not from a full reel. Thus PCBWay does not seal U5 again in
+a bag. On 5 December 2026, the owner accepted this with these
+conditions:
+
+- The parts are new original ISSI parts with a date code of 2020 or
+  later. The parts are not used, not removed from boards and not
+  reballed.
+- U5 is MSL 3 (168 hours floor life) on the Digi-Key page, read on
+  4 December 2026. Thus PCBWay must bake U5 per J-STD-033 before the
+  reflow.
+- Before the purchase, PCBWay must send the photo of the label (date
+  code and lot) and the price. The owner approves before PCBWay buys.
+
+On 5 December 2026, PCBWay had not answered these conditions yet.
 
 ## BOM changes
 
