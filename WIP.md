@@ -40,8 +40,9 @@ the cart of 29 November 2026. Open:
   Read the answer of the sales rep.
 - The site shows the events up to 5 December 2026, 01:09 (PCBWay,
   Pricing, BOM and Design pages, and the docs pcb.md, cost.md and
-  sram.md). For the next message or cart change, follow
-  `docs/website.md`, "Changes when the project changes".
+  sram.md; commit `0596093`, built on awohl6 over ssh from Windows;
+  `--verify` gave "ok" for all 11 pages). For the next message or cart
+  change, follow `docs/website.md`, "Changes when the project changes".
 
 ## Decisions of the owner (29 November 2026)
 
