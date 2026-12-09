@@ -167,9 +167,21 @@ for the 1+1+4+1+1 stack-up and the VIPPO.
 ## Next steps
 
 1. The owner asks Sierra Circuits, AdvancedPCB and MacroFab for a
-   quote: 2 and 5 boards, PCB, parts and assembly. Each quote form
-   needs an account and an upload of the Gerber, BOM and placement
-   files (`hardware/pcb/fab/`).
+   quote: 2 and 5 boards, PCB, parts and assembly. The script
+   `hardware/pcb/make_quote_zip.py` makes the ZIP for the request:
+   the Gerber and drill files, the BOM, the placement file and a
+   readme. On 9 December 2026, Claude filled in these forms for the owner
+   to send:
+    - Sierra Circuits: the Custom Quote form
+      (<https://www.protoexpress.com/customer-portal/custom-quote>),
+      with the ZIP. No account is necessary.
+    - AdvancedPCB: the contact form
+      (<https://www.advancedpcb.com/en-us/contact-us/>). The form has
+      no file upload. The quote tool (my4pcb.com) needs an account.
+      The message asks where to send the ZIP.
+    - MacroFab: the RFQ form
+      (<https://factory.macrofab.com/purchasing/rfq>). The form has a
+      file upload.
 2. Each request asks three questions:
     - Is the bare board made in your own plant in the USA?
     - Is 1+1+4+1+1 with staggered 0.10 mm microvias and VIPPO in your

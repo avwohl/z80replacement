@@ -32,6 +32,7 @@ from the circuit model of the schematic, in the same way as the schematic
 | `hardware/pcb/route_signals.py`, `sigroute.c` | The signal router: a negotiated-congestion grid router in C, called from Python. Writes `signals/signals.json`. |
 | `hardware/pcb/check_pcb.py` | Runs the KiCad DRC with the rules of the project |
 | `hardware/pcb/make_fab.py` | Makes the PCBWay BOM, the placement file, and the Gerber and drill files in `hardware/pcb/fab/` |
+| `hardware/pcb/make_quote_zip.py` | Makes `hardware/pcb/fab/quote/z80r-quote.zip` for a quote request to a company other than PCBWay: the Gerber and drill files, the BOM, the placement file and a readme (the PCBWay order remarks without the PCBWay-only text, plus the items of December 2026) |
 | `hardware/schematic/parts.json` | The footprint, value and owner IC of each part. `make_sch.py` writes it. |
 
 To make the board again and check it (in `hardware/pcb`):
