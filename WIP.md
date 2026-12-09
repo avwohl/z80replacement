@@ -45,11 +45,18 @@ the cart of 29 November 2026. Open:
   the board before the owner approves the U5 label and chip photos.
 - The stock check of 9 December 2026 (`docs/bom_stock.md`) found no
   unavailable line. U3 is thin: Mouser 0, LCSC 13, Digi-Key 5.
-- Next: the owner pays the cart ($1,070.89 without shipping). Then
-  PCBWay sends the stack-up, the panel working file and the U5 photos
-  for approval.
-- The site does not show the events after 5 December 2026. Follow
-  `docs/website.md`, "Changes when the project changes".
+- The checkout of 10 December 2026 gave $1,598.42 for 2 boards. The
+  US duty and tax is $441.42: 37.5% Section 301 duty plus the customs
+  processing fee. The owner did not pay. `docs/us_build.md` gives the
+  duty rules and 3 companies in the USA that can possibly make the
+  board: Sierra Circuits, AdvancedPCB and MacroFab. None publishes a
+  price.
+- Next: the owner decides. One way is quotes from the companies in the
+  USA (the owner makes the accounts and uploads the files). The other
+  way is the PCBWay payment. After the payment, PCBWay sends the
+  stack-up, the panel working file and the U5 photos for approval.
+- The site shows the events up to 10 December 2026 (Pricing, PCBWay
+  and BOM pages, and the docs cost.md, bom_stock.md and us_build.md).
 - The site shows the events up to 5 December 2026, 01:09 (PCBWay,
   Pricing, BOM and Design pages, and the docs pcb.md, cost.md and
   sram.md; commit `0596093`, built on awohl6 over ssh from Windows;

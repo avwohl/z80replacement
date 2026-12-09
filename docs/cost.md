@@ -6,16 +6,25 @@ for 2 boards and 5 boards. It also gives an estimate for two order sizes,
 5 boards and 50 boards, and two versions, full and lite
 ([fpga.md](fpga.md)).
 
-All prices are in US dollars, without tax, duty or shipping. I read them on
-6 November 2026 from the Digi-Key web site and from the PCBWay quote forms,
-unless a line says otherwise. Prices and stock change often. Check them
-again before an order.
+All prices are in US dollars, without tax, duty or shipping, unless a
+line says otherwise. I read them on 6 November 2026 from the Digi-Key
+web site and from the PCBWay quote forms, unless a line says otherwise.
+Prices and stock change often. Check them again before an order.
+
+The PCBWay checkout of 10 December 2026 gave the first cost with
+shipping, US import duty and fees: $1,598.42 for 2 boards. The section
+[Delivered cost in the USA](#delivered-cost-in-the-usa) gives the
+details and a delivered estimate for the other quantities.
 
 ## Summary
 
 The PCBWay carts give the real cost of the full version. The table after
 this list is an estimate, and its totals are lower than the carts.
 
+- The order of 2 boards, delivered to the USA, PCBWay checkout of
+  10 December 2026 (PCBWay date): $1,598.42, thus $799.21 a board. This
+  amount has shipping, US duty and tax, and the fees. The US duty and
+  tax is $441.42, 41.2% of the cart. The order is not paid.
 - The order of 2 boards, PCBWay cart of 30 November 2026 (PCBWay date):
   $1,070.89 without shipping, thus $535.45 a board. The PCB is $672.49
   ($336.25 a board), the assembly is $29.00 ($14.50 a board) and the
@@ -106,8 +115,10 @@ The largest costs:
 The 40 socket pins cost less than $1 a board. Two Mill-Max headers cost
 $29.72 (see the notes on the parts).
 
-The order totals do not include shipping. PCBWay gave $26.55 for DHL to the
-USA for 5 bare PCBs.
+The order totals do not include shipping, duty or fees. PCBWay gave
+$26.55 for DHL to the USA for 5 bare PCBs. For a delivery to the USA,
+multiply each total by about 1.485 and add the shipping (see
+[Delivered cost in the USA](#delivered-cost-in-the-usa)).
 
 NOTE (9 November 2026): On this date the user replaced the DDR3L with a 2 MB
 SRAM (U5, ISSI IS62WV20488FBLL-45BLI), to make the PCB routable. The totals in
@@ -399,6 +410,60 @@ This price is for the assembly work only. The parts are a separate cost:
 with turnkey assembly, PCBWay buys them and adds their price after the
 review. The form gives no separate stencil or X-ray line. The review can
 change these prices.
+
+## Delivered cost in the USA
+
+On 10 December 2026 (PCBWay date), the owner started the payment of the
+cart of 2 boards. The checkout page gave these amounts. The owner did
+not pay.
+
+| Line of the checkout | Amount |
+|---|---|
+| Subtotal (the cart: PCB, assembly and parts) | $1,070.89 |
+| Shipping | $38.08 |
+| Order discount | −$30.00 |
+| Bank handling fee | $69.12 |
+| Duty and tax (prepaid, PCBWay "DTP" service) | $441.42 |
+| DTP service fee | $8.91 |
+| **Total** | **$1,598.42** |
+
+The total is $799.21 a board. The checkout adds $527.53 to the cart,
+49.3%. The parts of the addition:
+
+- The duty and tax is 41.2% of the cart. PCBWay prepays the US import
+  duty, thus the courier collects nothing at the delivery. The duty
+  agrees with 37.5% of the cart (Section 301: 25% for goods from China
+  and 12.5% forced-labor duty) plus the customs processing fee of
+  $34.58 ([us_build.md](us_build.md)). On
+  9 December 2026, the Mouser page of U5 also gave a note: "A tariff of
+  38% may be applied if shipping to the United States".
+- The DTP service fee is 2.0% of the duty.
+- The bank handling fee is 4.5% of the other lines. The fee changes with
+  the payment method.
+
+Thus a delivered estimate for the USA is about 1.485 times the cart or
+the estimate, plus the shipping:
+
+(1 + 0.412 + 0.412 × 0.020) × 1.045 = 1.485.
+
+| Delivered estimate, per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
+|---|---|---|---|---|
+| Estimate without duty (Summary) | $312 | $143 | $243 | $78 |
+| **Delivered in the USA, without shipping** | **about $463** | **about $212** | **about $361** | **about $115** |
+| **Delivered, for the order** | **about $2,320** | **about $10,620** | **about $1,810** | **about $5,760** |
+
+The exact products are $463.20, $212.42, $361.19 and $115.14 a board,
+and $2,315.99, $10,620.95, $1,805.91 and $5,757.00 for the order. The
+factor comes from one checkout. The duty rate can change with the US
+tariff rules, and the rate for a different HTS code can be different.
+
+A board that a company makes and assembles in the USA has no import
+duty on the board. The parts can still have tariffs: a distributor adds
+the tariff of a part to its price. A bare PCB from China that a US
+company assembles still pays the duty on the PCB. For the order of
+2 boards, a build in the USA removes at most $263.06 of duty plus the
+processing fee. [us_build.md](us_build.md) gives the duty rules and the
+companies in the USA that can possibly make the board.
 
 ## Turnkey or consigned parts
 

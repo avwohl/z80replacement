@@ -1,28 +1,33 @@
 ---
 title: Pricing: the projected costs
-lede: This page gives each projected cost of the module, with the date and the source of each number. On 30 November 2026 (PCBWay date), the PCBWay cart gave $1,070.89 for 2 assembled boards, without shipping. On 27 November 2026, the cart gave $1,124.86.
-desc: Projected costs of the z80replacement module: the PCBWay cart for 2 boards, the parts against the estimate, the quotes for 5 and 50 boards and the open costs.
+lede: This page gives each projected cost of the module, with the date and the source of each number. On 10 December 2026 (PCBWay date), the PCBWay checkout gave $1,598.42 for 2 assembled boards delivered to the USA, with shipping, US duty and fees. The cart without these costs is $1,070.89.
+desc: Projected costs of the z80replacement module: the PCBWay checkout and cart for 2 boards, the US import duty, the parts against the estimate, the quotes for 5 and 50 boards and the open costs.
 ---
 
 All amounts are in US dollars (USD). The amounts contain no tax, no
-duty and no shipping, unless a line says otherwise. The sources are
+duty and no shipping, unless a line says otherwise. The section
+[The checkout of 10 December 2026](#the-checkout-of-10-december-2026)
+gives the cost with shipping, US duty and fees. The sources are
 [cost.md](/z80replacement/docs/cost/),
 [bom_stock.md](/z80replacement/docs/bom_stock/),
 [fpga.md](/z80replacement/docs/fpga/),
 [pcb.md](/z80replacement/docs/pcb/), the record of the PCBWay order in
 the repository and the git log. The [PCBWay](/z80replacement/pcbway/)
 page gives the steps of the order. No board exists yet. Up to
-5 December 2026, the repository records no payment for the order.
+10 December 2026, the repository records no payment for the order.
 
 > **CAUTION:** DO A NEW CHECK OF THE PRICES AND THE STOCK BEFORE AN
 > ORDER. Prices and stock change each day. The numbers on this page are
-> from 6 November to 4 December 2026.
+> from 6 November to 10 December 2026.
 
 ## Summary
 
 | Cost | Amount | Quantity | Date | Source |
 |---|---|---|---|---|
-| The order: PCB, assembly and parts, without shipping | $1,070.89 ($535.45 a board) | 2 boards | 30 November 2026 | PCBWay cart |
+| The order delivered to the USA: cart, shipping, US duty and tax, fees | $1,598.42 ($799.21 a board) | 2 boards | 10 December 2026 | PCBWay checkout |
+| US duty and tax of the order (prepaid, "DTP") | $441.42 (41.2% of the cart) | 2 boards | 10 December 2026 | PCBWay checkout |
+| Shipping, discount and fees of the order | $86.11 | 2 boards | 10 December 2026 | PCBWay checkout |
+| The order: PCB, assembly and parts, without shipping | $1,070.89 ($535.45 a board) | 2 boards | 30 November to 10 December 2026 | PCBWay cart |
 | The order: PCB, assembly and parts, without shipping | $1,124.86 ($562.43 a board) | 2 boards | 27 November 2026 | PCBWay cart |
 | PCB of the order, 8-layer HDI, one 1x2 panel | $672.49 | 2 boards | 30 November 2026 | PCBWay cart |
 | Assembly of the order, turnkey, X-ray test of 2 boards | $29.00 | 2 boards | 30 November 2026 | PCBWay cart |
@@ -30,7 +35,8 @@ page gives the steps of the order. No board exists yet. Up to
 | Parts of the order (the quoted BOM) | $423.37 ($211.69 a board) | 2 boards | 27 November 2026 | PCBWay cart |
 | U1 in the quoted BOM | $101.835 | 1 part | 29 November 2026 | PCBWay quote |
 | U1 in the quoted BOM | $128.82 | 1 part | 27 November 2026 | PCBWay quote |
-| Shipping and customs of the order | not known | 2 boards | | none |
+| Full version delivered to the USA, without shipping | about $463 a board (about $2,320) | 5 boards | 10 December 2026 | estimate × 1.485 |
+| Full version delivered to the USA, without shipping | about $212 a board (about $10,620) | 50 boards | 10 December 2026 | estimate × 1.485 |
 | Parts of the full version | $113.28 a board | 5 boards | 10 November 2026 | estimate from distributor pages |
 | Parts of the full version | $109.07 a board | 50 boards | 10 November 2026 | estimate from distributor pages |
 | U1, LFE5U-85F-6MG285C | $69.63 at Digi-Key, $82.40 at Mouser | 1 part | 27 November 2026 | distributor page |
@@ -103,10 +109,56 @@ an assembly lead time "PCB+Assembly+IC: 34-36 days"):
 - In the cart of 4 December 2026, the estimated finish was 31 December
   2026 for the PCB and 2 January 2027 for the assembly.
 
+### The checkout of 10 December 2026
+
+On 10 December 2026 (PCBWay date), the cart did not change: $1,070.89
+without shipping. A stock check of each BOM line on 9 December 2026
+found no unavailable line ([BOM](/z80replacement/bom/)). Then the owner
+started the payment. The checkout page gave these amounts:
+
+| Line of the checkout | Amount |
+|---|---|
+| Subtotal (the cart: PCB, assembly and parts) | $1,070.89 |
+| Shipping | $38.08 |
+| Order discount | −$30.00 |
+| Bank handling fee | $69.12 |
+| Duty and tax (prepaid, PCBWay "DTP" service) | $441.42 |
+| DTP service fee | $8.91 |
+| **Total** | **$1,598.42** |
+
+The total is $799.21 a board. The checkout adds $527.53 to the cart,
+49.3%. The owner did not pay.
+
+- The duty and tax is the US import duty. It is 41.2% of the cart.
+  PCBWay prepays the duty, thus the courier collects nothing at the
+  delivery. The amount agrees with 37.5% of the cart plus the customs
+  processing fee of $34.58. The 37.5% is two Section 301 duties on
+  goods from China: 25% (since 2018) and 12.5% (forced-labor duty, from
+  24 July 2026). On 9 December 2026, the Mouser page of the SRAM U5 also
+  gave a note: "A tariff of 38% may be applied if shipping to the
+  United States".
+- The DTP service fee is 2.0% of the duty.
+- The bank handling fee is 4.5% of the other lines. The fee changes
+  with the payment method.
+
+[cost.md](/z80replacement/docs/cost/#delivered-cost-in-the-usa) uses
+these rates for a delivered estimate: about 1.485 times the cart or the
+estimate, plus the shipping. A board that a company makes and assembles
+in the USA has no import duty on the board. The parts keep their
+tariffs, because the distributors add the tariff to the price. Thus a
+build in the USA removes at most $263.06 of the duty on this order,
+plus the processing fee. On 10 December 2026, the owner asked for a
+search of companies in the USA that make and assemble boards of this
+type. [us_build.md](/z80replacement/docs/us_build/) gives the result:
+three companies can possibly make the board, and none publishes a
+price. A build in the USA costs less only if a delivered quote for
+2 boards is less than $1,598.42.
+
 ### Shipping
 
-The repository gives no shipping cost for the order of 2 boards. The
-two shipping amounts in the repository are for bare PCBs, from the PCB
+The checkout of 10 December 2026 gave $38.08 for the shipping of the
+order of 2 boards, and an order discount of $30.00. The two earlier
+shipping amounts in the repository are for bare PCBs, from the PCB
 quote forms:
 
 - 6 November 2026: $26.55 for DHL to the USA, for 5 bare PCBs of the
@@ -117,7 +169,8 @@ quote forms:
   same value as the shipping.
 
 DHL from China to the USA takes 2 to 4 days, plus the time in customs.
-The repository gives no amount for customs, duty or tax.
+Until 10 December 2026, the repository gave no amount for customs, duty
+or tax.
 
 ### From 5 boards to 2 boards
 
@@ -436,9 +489,10 @@ the USB-C port.
 
 The repository gives no amount for these costs:
 
-- **Shipping and customs of the order of 2 boards.** The repository
-  names no shipping method for the order. The amounts on this page
-  contain no tax and no duty.
+- **The cost of a build in the USA.** On 10 December 2026, the owner
+  asked for a search of companies in the USA that make and assemble
+  boards of this type ([us_build.md](/z80replacement/docs/us_build/)).
+  The repository has no quote from such a company yet.
 - **The final prices of U1 and U5.** On 27 November 2026 (PCBWay date),
   the owner asked PCBWay to buy U1 at Digi-Key and U5 at Mouser. The
   quote of 29 November 2026 gives $101.835 for U1 and $34.213 for U5.
@@ -446,8 +500,10 @@ The repository gives no amount for these costs:
   not from a full reel. PCBWay does not seal U5 again in a bag.
   On 5 December 2026, the owner accepted this with conditions: new
   original ISSI parts, and a bake per J-STD-033 before the reflow (U5 is
-  MSL 3). The owner also asked for the label photo and the price before
-  the purchase.
+  MSL 3). On 8 December 2026, PCBWay answered that the supplier sends
+  the photos only after the order. On 10 December 2026, the owner
+  accepted this. The condition is no SMT assembly of the board before
+  the owner approves the photos of the U5 label and chip marking.
 - **A new bare panel.** The owner asked for 2 good boards and no X-out
   board. If a bare board fails the test, the request asks PCBWay to make
   a new panel before the assembly and to give the price first.

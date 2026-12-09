@@ -1,7 +1,7 @@
 ---
 title: Bill of materials
 lede: This page gives the BOM of the full version, the stock check of each BOM line and the parts that the project replaced. No board exists yet.
-desc: The BOM of the z80replacement full version (LFE5U-85F), the stock check of 11 November 2026 and the part changes.
+desc: The BOM of the z80replacement full version (LFE5U-85F), the stock checks of 11 November and 9 December 2026 and the part changes.
 ---
 
 ## What the BOM covers
@@ -13,7 +13,7 @@ yet, and it has no BOM.
 
 The BOM went to PCBWay on 12 November 2026. On 27 November 2026, the
 order had 2 boards in one 1x2 panel, and PCBWay approved the PCB and the
-assembly. On 5 December 2026, the repository records no payment for
+assembly. On 10 December 2026, the repository records no payment for
 the order. No board exists yet. Thus no board has a test result.
 
 The BOM has 51 lines and 45 different part numbers. The script
@@ -52,11 +52,34 @@ These documents give the details:
 ## The stock check
 
 Each line of the BOM must have distributor stock before an order. The
-last check of all BOM lines is from 11 November 2026
-([bom_stock.md](/z80replacement/docs/bom_stock/)). The check covers
-5 boards. The PCBWay order has 2 boards (cart of 27 November 2026).
+last check of all BOM lines is from 9 December 2026, before the
+payment ([bom_stock.md](/z80replacement/docs/bom_stock/)). That check
+covers the 2 boards of the PCBWay order. The first check, of
+11 November 2026, covers 5 boards.
 
-### Method
+### The check of 9 December 2026
+
+Each line of the BOM had shelf stock for 2 boards at one distributor or
+more. Chrome read the live Mouser, Digi-Key and LCSC pages of the lines
+with little stock. Agents read the other lines, most of them on the
+aggregator oemstrade.com.
+
+| Designators | Part number | Stock read on 9 December 2026 | Note |
+|---|---|---|---|
+| U1 | LFE5U-85F-6MG285C | Mouser 104, Digi-Key 150 | Lead time 40 weeks for more |
+| U3 | Si8641BB-B-IU | LCSC 13, Digi-Key 5 | Mouser 0 (25,273 on 11 November). The permitted Si8641BA-B-IUR: LCSC 1,655 |
+| U5 | IS61WV20488FBLL-10BLI | Mouser 548 | Mouser only. PCBWay buys U5 from local stock in China |
+| U6 | TLV75533PDBVR | LCSC C404027: 31,075 | LCSC only |
+| U18, U19 | TLV62569DRLR | LCSC C163217: 3,415 | Digi-Key 4,974 (agent). No longer LCSC only |
+| U22 | TPS259470ARPWR | LCSC C3662799: 5,220 | LCSC only |
+| P1 | XDZ254C-1-20-Z-3.0-G1 | LCSC C19184352: 799 | LCSC only |
+| C14 | CL10A226MP8NUNE (22 µF) | LCSC C86295: 1,886,690 | The LCSC page shows no "not recommended" flag |
+| D2, D3 | APHHS1005LCGCK | LCSC C5354975: 4,080 (agent) | One source found |
+| L1, L2 | DFE201610E-2R2M=P2 | LCSC C337891: 7,455 (agent) | Mouser 0 |
+| X1 | SiT8008BI-72-33E-25.000000G | Mouser 158 | Lead time 6 weeks |
+| X2 | SiT8008BI-73-33E-12.000000G | Mouser 190 | Lead time 6 weeks |
+
+### Method of 11 November 2026
 
 - The check read distributor pages in a web browser and by web fetch.
 - When a distributor blocked a page, the check read an aggregator page
@@ -73,7 +96,7 @@ last check of all BOM lines is from 11 November 2026
 On 11 November 2026, each line of the BOM had stock at a distributor.
 The check found no open problem.
 
-### Lines with thin or single-source stock
+### Lines with thin or single-source stock (11 November 2026)
 
 | Designators | Part number | Stock read on 11 November 2026 | Note |
 |---|---|---|---|
@@ -149,7 +172,16 @@ conditions:
 - Before the purchase, PCBWay must send the photo of the label (date
   code and lot) and the price. The owner approves before PCBWay buys.
 
-On 5 December 2026, PCBWay had not answered these conditions yet.
+On 8 December 2026 (PCBWay date), PCBWay answered that the supplier
+sends the photos only after the order. On 10 December 2026, the owner
+accepted this with these conditions:
+
+- Before the SMT assembly, PCBWay sends photos of the U5 label and of
+  the top marking of the chip (date code and lot).
+- No SMT assembly of the board, no part at all, before the owner
+  approves the photos. Thus the factory cannot put the U5 BGA on the
+  board later by rework.
+- The conditions of 5 December 2026 stay.
 
 ## BOM changes
 

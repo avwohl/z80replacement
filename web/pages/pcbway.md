@@ -1,12 +1,13 @@
 ---
 title: PCBWay correspondence
-lede: The quotes, the cart states and the messages between the owner and PCBWay for the first order, from 6 November to 5 December 2026. Each Chinese text has an English translation.
-desc: The z80replacement order at PCBWay, 6 November to 5 December 2026: quotes, cart states, messages, and the Chinese factory terms and panel labels in English.
+lede: The quotes, the cart states and the messages between the owner and PCBWay for the first order, from 6 November to 10 December 2026. Each Chinese text has an English translation.
+desc: The z80replacement order at PCBWay, 6 November to 10 December 2026: quotes, cart states, messages, the checkout with US duty, and the Chinese factory terms and panel labels in English.
 ---
 
 > **NOTE:** No board exists yet. PCBWay approved the order of 2 boards
-> on 27 November 2026. On 5 December 2026 the owner had not paid for
-> the order yet. Nobody did a test of a board.
+> on 27 November 2026. On 10 December 2026 the owner had not paid for
+> the order yet. The checkout gave $1,598.42 with shipping, US duty and
+> fees. Nobody did a test of a board.
 
 ## How the owner works with PCBWay
 
@@ -523,6 +524,65 @@ repository record.
        each layer) and the panel working file. No production before the
        approval of the owner. Please confirm.
 
+### The U5 photos, the stock check and the checkout (6 to 10 December 2026)
+
+- **6 December, 20:08.** The sales rep answered 2 of the 3 items of
+  5 December:
+    1. PCBWay uses 0.5 oz finished outer copper. PCBWay cannot change
+       the notes in the cart now.
+    2. PCBWay asks the supplier again about the U5 conditions.
+
+- **8 December, 03:25.** The owner sent 2 Message Center messages, in
+  English (560 characters) and in Chinese (219 characters), with the
+  same 3 items:
+    1. Copper: OK, the cart remark cannot change. The factory must use
+       0.5 oz finished outer copper, not the cart remark.
+    2. U5: the owner waits for the answer of the supplier to the
+       conditions of 5 December. Send the label photo (date code, lot)
+       and the price. No purchase of U5 before the approval of the
+       owner.
+    3. Item 3 of 5 December has no answer yet. PCBWay must confirm:
+       after the payment and before the production, PCBWay sends the
+       stack-up and the panel working file for review. No production
+       before the approval of the owner.
+
+- **8 December, 14:16.** The sales rep answered the 3 items:
+    1. PCBWay uses 0.5 oz finished outer copper.
+    2. The supplier can send the U5 photos only after the order. The
+       sales rep asked if this is acceptable.
+    3. After the order and before the production, PCBWay sends the
+       stack-up and the working files. The production does not start
+       without the approval of the owner.
+
+- **9 December.** A new stock check of each BOM line found stock for
+  2 boards on each line ([BOM](/z80replacement/bom/)). U3 has little
+  stock: LCSC 13 and Digi-Key 5, Mouser 0. The BOM permits a second
+  type of U3, with 1,655 at LCSC.
+
+- **10 December, 00:23.** The owner sent 2 Message Center messages, in
+  English (493 characters) and in Chinese (227 characters), with the
+  same 2 items:
+    1. Thanks for the confirmation of the copper, the stack-up and the
+       working file.
+    2. U5: photos after the order are acceptable, with these
+       conditions. Before the SMT assembly, PCBWay sends photos of the
+       U5 label and of the top marking of the chip (date code, lot). No
+       SMT assembly of the board, no part at all, before the approval of
+       the owner. The conditions of 5 December stay: new original ISSI
+       parts, date code 2020 or newer, not used, not pulled from boards,
+       not reballed, and a bake per J-STD-033 (MSL 3) before the
+       placement.
+
+- **10 December.** The cart did not change: both items "Pass, Payment",
+  $1,070.89 without shipping. The assembly item gave "PCB+Assembly+IC:
+  34-36 days". The owner started the payment. The checkout page gave
+  $1,598.42. The lines after the cart were: shipping $38.08, order
+  discount −$30.00, bank handling fee $69.12, US duty and tax $441.42
+  (prepaid, PCBWay "DTP" service) and DTP service fee $8.91. The US duty
+  and tax is 41.2% of the cart. The owner did not pay, and asked for a
+  search of companies in the USA that make and assemble boards of this
+  type ([Pricing](/z80replacement/pricing/#the-checkout-of-10-december-2026)).
+
 The [Pricing](/z80replacement/pricing/) page gives all costs of the
 project. The [BOM](/z80replacement/bom/) page gives the BOM of the
 order.
@@ -650,6 +710,27 @@ Before each send, a hash of the text in the reply box was the same as
 the checked text. The hash of the text that came back from the Message
 Center history was the same too.
 
+On 8 December 2026, the hash of the Chinese text on the PCBWay server
+was the same as the hash of the approved draft. The Chrome browser of
+the Mac translated the page, thus the history showed an English text.
+The server had the Chinese text.
+
+On 9 December 2026, the owner did the same checks on the Chinese text
+of 10 December. Two AI reviews translated the first draft into English
+with no view of the English text. A third AI compared the draft with
+the English text. The reviews found 2 problems:
+
+- "Do not assemble U5" let the factory assemble the other parts first
+  and put the U5 BGA on the board later by rework. The sent text has
+  整板不可开始贴片（任何元件都不可先贴） ("the SMT assembly of the
+  whole board must not start, no part may go on first").
+- 请按J-STD-033烘烤 ("please bake per J-STD-033") made the bake look
+  optional. The sent text has 须按J-STD-033烘烤 ("must bake per
+  J-STD-033").
+
+After the change, Google Translate gave both items with the correct
+meaning, and a third blind AI translation agreed.
+
 The checks gave these rules for the Chinese text:
 
 | Chinese text | Translation | Rule |
@@ -669,7 +750,7 @@ only when each item came back with the correct meaning.
 
 ## The full texts of the Chinese messages
 
-From 29 November to 5 December 2026, the texts of this section came
+From 29 November to 10 December 2026, the texts of this section came
 from the PCBWay Message Center. The section gives only the messages of the owner.
 The owner sent each Chinese message right after an English message with
 the same items.
@@ -688,6 +769,8 @@ word where possible.
 | 30 November 2026, 02:22 | English and Chinese | The web site, the "Build with AI" contest, this page, the orders made public later | 528 and 269 characters |
 | 3 December 2026, 18:41 | English and Chinese | 5: copper remark, V1 via fill, U5 conditions, fiducials, stack-up and panel working file | 652 and 426 characters |
 | 5 December 2026, 01:09 | English and Chinese | 3: copper remark, U5 from local stock (conditions, MSL 3 bake, photo and price), stack-up and panel working file | 604 and 317 characters |
+| 8 December 2026, 03:25 | English and Chinese | 3: copper remark, U5 photo and price, stack-up and panel working file before the production | 560 and 219 characters |
+| 10 December 2026, 00:23 | English and Chinese | 2: thanks for the confirmations, U5 photos after the order with no SMT assembly before the approval | 493 and 227 characters |
 
 ### The Chinese message of 25 November 2026, 03:33
 
@@ -1076,20 +1159,98 @@ Hi [...], thank you!
 3. After payment, send stack-up (base, finished copper per layer) and panel working file. No production before I approve. Please confirm.
 ```
 
-## Open items on 5 December 2026
+### The Chinese message of 8 December 2026, 03:25
 
-The last PCBWay entry of the repository record is from 5 December
-2026, 01:09 (PCBWay date). On that day these items were open with
-PCBWay. The copper text of [pcb.md](/z80replacement/docs/pcb/) and
-[cost.md](/z80replacement/docs/cost/) gives 18 µm finished outer copper
-since 5 December 2026, thus it is not an open item.
+```text
+[...] 您好，谢谢！以下中文与英文内容相同。
+1. 铜厚：好的。我明白购物车里的备注现在无法修改。请工厂按外层成品铜厚0.5 oz生产，不按购物车备注。
+2. U5：我在等供应商对我12月5日所提条件的答复。请把标签照片（日期代码、批号）和价格发给我。在我确认前，请勿采购U5。
+3. 12月5日消息的第3项还未答复。请确认：付款后、投产前，你们把叠层结构（每层的基铜和成品铜厚）和拼板工程文件发给我审核。在我确认前，工厂不得开始生产。
+```
 
-- The answer of the sales rep to the 3 items of 5 December, 01:08:
-    - the conditions for U5 from local stock, the label photo and the
-      price
-    - the hold of the production until the owner approves the stack-up
-      and the panel working file
-    - the cart remark for the copper
+The English translation of the Chinese text:
+
+> [...], hello, thank you! The Chinese text below has the same content
+> as the English text.
+>
+> 1\. Copper thickness: OK. I understand that the note in the shopping
+> cart cannot change now. Please have the factory produce with an
+> outer-layer finished copper thickness of 0.5 oz, not by the note in
+> the shopping cart.
+>
+> 2\. U5: I am waiting for the answer of the supplier to the conditions
+> that I gave on 5 December. Please send me the photo of the label (date
+> code, lot number) and the price. Before my confirmation, please do not
+> buy U5.
+>
+> 3\. Item 3 of the message of 5 December has no answer yet. Please
+> confirm: after the payment and before the production, you send me the
+> stack-up (the base copper and the finished copper thickness of each
+> layer) and the panel engineering file for review. Before my
+> confirmation, the factory must not start the production.
+
+The English message of 03:25, for comparison:
+
+```text
+Hi [...], thank you!
+1. Copper: OK. I understand the cart remark cannot change. Please make sure the factory uses outer FINISHED copper 0.5 oz, not the cart remark.
+2. U5: I am waiting for the supplier answer to my conditions of 5 December. Please send the label photo (date code, lot) and the price. Do not buy U5 before I approve.
+3. Item 3 of 5 December has no answer yet. Please confirm: after payment and before production, you send me the stack-up (base and finished copper per layer) and the panel working file for review. No production before I approve.
+```
+
+### The Chinese message of 10 December 2026, 00:23
+
+```text
+[...] 您好，谢谢！以下中文与英文内容相同。
+1. 铜厚、叠层结构和拼板工程文件：谢谢确认。
+2. U5：可以接受，供应商可在下单后提供照片。
+- 贴片前，请先把U5的标签照片和芯片丝印照片（日期代码、批号）发给我。我确认前，整板不可开始贴片（任何元件都不可先贴）。
+- 我12月5日的条件不变：ISSI原厂新料，日期代码（D/C）2020年及以后。不可使用二手料、拆机料或重新植球的料。U5是湿敏器件（MSL 3）：贴片前须按J-STD-033烘烤。
+```
+
+The English translation of the Chinese text:
+
+> [...], hello, thank you! The Chinese text below has the same content
+> as the English text.
+>
+> 1\. Copper thickness, stack-up and panel engineering file: thank you
+> for the confirmation.
+>
+> 2\. U5: acceptable. The supplier can give the photos after the order.
+>
+> - Before the SMT placement, please first send me the photo of the U5
+>   label and the photo of the chip marking (date code, lot number).
+>   Before my confirmation, the SMT placement of the whole board must
+>   not start (no part may go on first).
+> - My conditions of 5 December do not change: new original ISSI parts,
+>   date code (D/C) 2020 and later. Do not use used parts, parts removed
+>   from machines, or reballed parts. U5 is a moisture-sensitive device
+>   (MSL 3): before the SMT placement, it must be baked per J-STD-033.
+
+The English message of 00:23, for comparison:
+
+```text
+Hi [...], thank you!
+1. Copper, stack-up and working file: thank you for the confirmation.
+2. U5: OK, the supplier can send the photos after the order.
+- Before SMT assembly, send me photos of the U5 label and the chip top marking (date code, lot). Do not start SMT assembly of the board (no part) before I approve.
+- My conditions of 5 December stay: new original ISSI parts, date code 2020 or newer; not used, not pulled from boards, not reballed; bake per J-STD-033 (MSL 3) before placement.
+```
+
+## Open items on 10 December 2026
+
+The last PCBWay entry of the repository record is from 10 December
+2026, 00:23 (PCBWay date). On that day these items were open with
+PCBWay. PCBWay confirmed the copper, the stack-up and the working file
+before the production, thus these are not open items.
+
+- The payment. The checkout gave $1,598.42 with shipping, US duty and
+  fees ([Pricing](/z80replacement/pricing/#the-checkout-of-10-december-2026)).
+  The owner asked for a search of companies in the USA that make and
+  assemble boards of this type, before the payment.
+- After the payment: the U5 photos (label and chip marking), the
+  stack-up and the panel working file. The owner approves them before
+  the SMT assembly and the production.
 - The contest question of the sales rep of 30 November, 14:16. The owner
   has not answered the question.
 - Cart fields that do not agree with the messages (cart of 4 December).

@@ -448,8 +448,17 @@ payment:
   "PCB+Assembly+IC: 34-36 days".
   Stock check of 9 December 2026 ([bom_stock.md](bom_stock.md)): no
   line is unavailable for 2 boards.
-  Next: the payment. After the payment, approve the stack-up, the panel
-  working file and the U5 photos.
+  Checkout of 10 December 2026 (PCBWay date): the owner started the
+  payment. The checkout page gave $1,598.42: cart $1,070.89, shipping
+  $38.08, order discount −$30.00, bank handling fee $69.12, duty and tax
+  $441.42 (prepaid, "DTP") and DTP service fee $8.91. The owner did not
+  pay, and asked for a search of companies in the USA that make and
+  assemble boards of this type. [cost.md](cost.md), "Delivered cost in
+  the USA", and [us_build.md](us_build.md) give the result.
+  Next: the owner decides between the PCBWay payment and quotes from
+  companies in the USA ([us_build.md](us_build.md), "Next steps"). After
+  the payment, approve the stack-up, the panel working file and the U5
+  photos.
 - Check the stock again if the payment is not on 9 or 10 December 2026.
   Stock changes each day. Thin lines: U1 (Mouser 104, Digi-Key 150), U3
   (Si8641BB-B-IU: LCSC 13, Digi-Key 5, Mouser 0), U5 (548, Mouser only),

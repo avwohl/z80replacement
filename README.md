@@ -74,6 +74,7 @@ not paid, and no board exists yet.
 - [docs/console.md](docs/console.md) - the console ACIA in the FPGA
 - [docs/cost.md](docs/cost.md) - estimated cost of the parts, the PCB and the assembly
 - [docs/bom_stock.md](docs/bom_stock.md) - the distributor stock of each BOM line, and the BOM changes
+- [docs/us_build.md](docs/us_build.md) - the US import duty of the PCBWay order, and companies that can make the board in the USA
 - [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay, placement study
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
