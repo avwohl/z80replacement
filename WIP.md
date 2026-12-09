@@ -47,11 +47,11 @@ the cart of 29 November 2026. Open:
 ## Replies in the Google Groups (9 December 2026)
 
 `docs/group_replies.md` has the replies in rc2014-z80, retro-comp and
-s100computers up to 9 December 2026, the checks of the claims, the
-proposed work and the questions for the owner. The fixes to `cost.md`,
-R5, the README, `prior_art.md` and 3 site pages are on the site (commit
-`e3bd322`, built on awohl6 over ssh from Windows; `--verify` gave "ok"
-for all 11 pages). Open:
+s100computers up to 9 December 2026. It also has the checks of the
+claims, the proposed work and the questions for the owner. The fixes to
+`cost.md`, R5, the README, `prior_art.md` and 3 site pages are on the
+site (commit `e3bd322`, built on awohl6 over ssh from Windows). The
+`--verify` check gave "ok" for all 11 pages. Open:
 
 - The owner reads `docs/group_replies.md`, which names the posters with
   the names that the groups show.
