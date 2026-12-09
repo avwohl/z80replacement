@@ -154,7 +154,7 @@ study below gives the measured result.
 | Choice | Description | Advantages | Problems |
 |---|---|---|---|
 | A, one board, parts on two sides | 6-layer HDI board. Tall parts on the top. Thin parts (translators, capacitors) on the bottom, between the pin rows. | One board, no board-to-board connector. | The bottom parts must clear the socket. Some sockets have a plastic bar between the rows. |
-| B, two boards | The lower board has the pins, the translators and the 5 V input. The upper board has the FPGA, SRAM, flash, USB and isolator. A board-to-board connector joins them. | Each board is simpler. The lower board can be a 4-layer board with no HDI. | Two boards, a connector with about 60 contacts, more height. |
+| B, two boards | The lower board has the pins, the translators and the 5 V input. The upper board has the FPGA, SRAM, flash, USB and isolator. A board-to-board connector joins them. | Each board is simpler. The lower board can be a 4-layer board with no HDI. | Two boards, a connector with about 60 contacts, more height. The review of 9 December 2026 estimates 80 to 100 contacts with the grounds and the power, and about 11.5 mm to 12.5 mm above the socket ([group_replies.md](group_replies.md)). |
 
 Choice A is the first choice. The placement study below shows that the
 parts fit with choice A. Before the final decision, measure the space

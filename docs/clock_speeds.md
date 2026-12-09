@@ -47,10 +47,15 @@ crystal. Some RC2014 clock modules also divide 7.3728 MHz by 2, 3, 6, 8,
 
 ## The requirement for the module
 
-| Range | Status |
-|---|---|
-| DC to 10 MHz | Required. This range covers the vintage systems and the standard RC2014. |
-| 10 MHz to 20 MHz | Goal. The timing table in phase 1 gives the real limit. |
+Requirement R5 of [requirements.md](requirements.md) gives the range.
+
+| Range | Status | AC limits |
+|---|---|---|
+| DC to 10 MHz | Required. This range contains the clocks of the vintage systems and of the standard RC2014. | Z84C0010, at the clock of the host |
+| 10 MHz to 20 MHz | Goal. The design does not meet this goal yet: see [bus_timing.md](bus_timing.md), "The /WAIT path and 20 MHz". | Z84C0020 |
+
+The clocks in the table "Clock speeds of common systems" are examples in
+these ranges. They are not limits of the module.
 
 A stopped CLK is part of the required range. The ZX Spectrum ULA stops
 CLK during contended memory cycles, and single-step clock circuits stop

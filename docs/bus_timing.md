@@ -77,6 +77,12 @@ signal. "min" is a time that the system must give the Z84C00.
 | 38 | TsBUSREQ(Cr) | /BUSREQ setup to CLK rise, min | 50 | 50 | 40 | 30 | 15 |
 | 48 | TsINTf(Cr) | /INT setup to CLK rise, min | 80 | 70 | 55 | 50 | 15 |
 
+The columns are the speed grades of PS0178. The 10 MHz column gives the
+limits of the Z84C0010, and the 20 MHz column gives the limits of the
+Z84C0020. Requirement R5 uses these two grades
+([requirements.md](requirements.md)). The table gives selected limits
+only: it has no hold limits and no minimum output delays.
+
 ## Delays of the module
 
 An output of the module goes through this chain:

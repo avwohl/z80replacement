@@ -13,9 +13,11 @@ a Lattice ECP5 FPGA, 5 V bus transceivers, optional 2 MB SRAM and an
 isolated USB-C port. The USB-C port loads the FPGA, the ROM images and the
 RAM.
 
-Zilog stopped the Z84C00 (the standalone Z80) in 2024. Kits such as the
-[RC2014](https://rc2014.co.uk/) need a CPU that stays available. This
-module is one answer.
+Zilog issued an end-of-life notice for the Z84C00 (the standalone Z80)
+on 15 April 2024. The last-time-buy date was 14 June 2024. Distributors
+and resellers still sell the stock that is left, but no new parts come.
+Kits such as the [RC2014](https://rc2014.co.uk/) need a CPU that stays
+available. This module is one answer.
 
 ## Status
 
@@ -75,6 +77,7 @@ not paid, and no board exists yet.
 - [docs/mechanical.md](docs/mechanical.md) - outline, socket pins, PCB technology, assembly at PCBWay, placement study
 - [docs/toolchain.md](docs/toolchain.md) - the open-source tools, and why KiCad
 - [docs/prior_art.md](docs/prior_art.md) - other Z80 replacement projects
+- [docs/group_replies.md](docs/group_replies.md) - the replies to the Google Groups posts of 29 November 2026, the checks of the claims, and the work that comes from them
 - [docs/open_questions.md](docs/open_questions.md) - decisions that are not made yet
 - [docs/todo.md](docs/todo.md) - the work that is not done yet, in order
 - [docs/pcbway_contest.md](docs/pcbway_contest.md) - the plan for the PCBWay contest entry and the order of the public steps

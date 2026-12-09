@@ -1,8 +1,10 @@
 # Cost
 
 This file gives the cost of one module: the parts, the PCB and the
-assembly at PCBWay. It gives two order sizes, 5 boards and 50 boards, and
-two versions, full and lite ([fpga.md](fpga.md)).
+assembly at PCBWay. It gives the real PCBWay carts of the full version
+for 2 boards and 5 boards. It also gives an estimate for two order sizes,
+5 boards and 50 boards, and two versions, full and lite
+([fpga.md](fpga.md)).
 
 All prices are in US dollars, without tax, duty or shipping. I read them on
 6 November 2026 from the Digi-Key web site and from the PCBWay quote forms,
@@ -11,7 +13,36 @@ again before an order.
 
 ## Summary
 
-| Per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
+The PCBWay carts give the real cost of the full version. The table after
+this list is an estimate, and its totals are lower than the carts.
+
+- The order of 2 boards, PCBWay cart of 30 November 2026 (PCBWay date):
+  $1,070.89 without shipping, thus $535.45 a board. The PCB is $672.49
+  ($336.25 a board), the assembly is $29.00 ($14.50 a board) and the
+  turnkey parts are $369.40 ($184.70 a board). [todo.md](todo.md)
+  records this cart (29 November 2026, 16:03 GMT).
+- The first cart, 5 boards, 13 November 2026: $2,104.24 without
+  shipping, thus $420.85 a board. The parts were $1,151.83 ($230.37 a
+  board). PCBWay changed the order to 2 boards after this cart.
+
+The estimate is lower than the carts for two reasons:
+
+1. The estimate uses distributor prices for the parts, $113 a board.
+   PCBWay buys the turnkey parts at its own prices: $184.70 to $230.37 a
+   board in the carts. For example, U1 is $101.835 in the quoted BOM of
+   29 November 2026, and $69.63 at Digi-Key.
+2. Most of the PCB price is the fixed setup cost of the HDI PCB. The
+   order of 2 boards divides this cost by 2, not by 5. Thus the PCB is
+   $336.25 a board for 2 boards and $170.35 a board for 5.
+
+No cart and no quote exist for the lite version. The lite columns use
+the PCB and assembly quotes of the full version and distributor prices
+for the parts.
+
+The site page <https://www.awohl.com/z80replacement/pricing/> gives each
+cart and quote with its date.
+
+| Estimate, per board | Full, 5 boards | Full, 50 boards | Lite, 5 boards | Lite, 50 boards |
 |---|---|---|---|---|
 | Parts | $113 | $109 | $45 | $44 |
 | PCB, HDI 8 layers | $170 | $19.50 | $170 | $19.50 |
