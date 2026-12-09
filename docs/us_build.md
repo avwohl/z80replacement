@@ -170,18 +170,20 @@ for the 1+1+4+1+1 stack-up and the VIPPO.
    quote: 2 and 5 boards, PCB, parts and assembly. The script
    `hardware/pcb/make_quote_zip.py` makes the ZIP for the request:
    the Gerber and drill files, the BOM, the placement file and a
-   readme. On 9 December 2026, Claude filled in these forms for the owner
-   to send:
+   readme. The state on 9 December 2026:
     - Sierra Circuits: the Custom Quote form
       (<https://www.protoexpress.com/customer-portal/custom-quote>),
-      with the ZIP. No account is necessary.
-    - AdvancedPCB: the contact form
+      with the ZIP. No account is necessary. The form is filled in. The
+      owner must answer one question and do the reCAPTCHA, then send
+      the form.
+    - AdvancedPCB: sent on 9 December 2026 with the contact form
       (<https://www.advancedpcb.com/en-us/contact-us/>). The form has
       no file upload. The quote tool (my4pcb.com) needs an account.
       The message asks where to send the ZIP.
-    - MacroFab: the RFQ form
-      (<https://factory.macrofab.com/purchasing/rfq>). The form has a
-      file upload.
+    - MacroFab: sent on 9 December 2026 with the RFQ form
+      (<https://factory.macrofab.com/purchasing/rfq>), with the ZIP.
+      The RFQ made a MacroFab user for the e-mail address of the owner.
+      MacroFab says that its sales team replies in one business day.
 2. Each request asks three questions:
     - Is the bare board made in your own plant in the USA?
     - Is 1+1+4+1+1 with staggered 0.10 mm microvias and VIPPO in your

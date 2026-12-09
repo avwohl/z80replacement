@@ -51,9 +51,12 @@ the cart of 29 November 2026. Open:
   duty rules and 3 companies in the USA that can possibly make the
   board: Sierra Circuits, AdvancedPCB and MacroFab. None publishes a
   price.
-- Next: the owner decides. One way is quotes from the companies in the
-  USA (the owner makes the accounts and uploads the files). The other
-  way is the PCBWay payment. After the payment, PCBWay sends the
+- Quote requests of 9 December 2026: AdvancedPCB (contact form, no
+  file) and MacroFab (RFQ with `hardware/pcb/fab/quote/z80r-quote.zip`)
+  are sent. The Sierra Circuits form is filled in, but waits for the
+  owner: one question and the reCAPTCHA.
+- Next: the owner decides between the quotes from the companies in the
+  USA and the PCBWay payment. After the payment, PCBWay sends the
   stack-up, the panel working file and the U5 photos for approval.
 - The site shows the events up to 10 December 2026 (Pricing, PCBWay
   and BOM pages, and the docs cost.md, bom_stock.md and us_build.md).

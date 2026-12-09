@@ -455,8 +455,11 @@ payment:
   pay, and asked for a search of companies in the USA that make and
   assemble boards of this type. [cost.md](cost.md), "Delivered cost in
   the USA", and [us_build.md](us_build.md) give the result.
-  Next: the owner decides between the PCBWay payment and quotes from
-  companies in the USA ([us_build.md](us_build.md), "Next steps"). After
+  Quote requests of 9 December 2026: AdvancedPCB and MacroFab are sent.
+  The Sierra Circuits form waits for the owner (one question and the
+  reCAPTCHA). [us_build.md](us_build.md), "Next steps", gives the state.
+  Next: the owner decides between the PCBWay payment and the quotes from
+  companies in the USA. After
   the payment, approve the stack-up, the panel working file and the U5
   photos.
 - Check the stock again if the payment is not on 9 or 10 December 2026.
