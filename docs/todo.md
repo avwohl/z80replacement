@@ -403,11 +403,57 @@ payment:
   copper. The stack-up table adds up to 1.166 mm. The board stays
   1.2 mm. The board file and `z80r-job.gbrjob` still give 0.035 mm for
   F.Cu and B.Cu (the fab files at PCBWay do not change).
-  Next: read the answer of the sales rep to the 3 items of 5 December.
-  Before the payment, check the stock of each BOM line again.
-- Check the stock again on the day of the payment. Stock changes each day.
-  Thin lines: U1 (104 and 150), U5 (548, Mouser only), X1 (163), X2 (292),
-  and the parts that only LCSC has.
+  Answer of the sales rep (6 December 2026, 20:08 PCBWay date): PCBWay
+  uses 0.5 oz finished outer copper. PCBWay cannot edit the notes in
+  the cart now. PCBWay asks the supplier again about U5.
+  Message of the owner (8 December 2026, 03:25 PCBWay date): 2 Message
+  Center messages, English and Chinese, with the same 3 items:
+  1. Copper: OK, the cart remark cannot change. The factory must use
+     0.5 oz finished outer copper, not the cart remark.
+  2. U5: send the label photo (date code, lot) and the price. Do not buy
+     U5 before the approval of the owner.
+  3. PCBWay must confirm: after the payment and before the production,
+     PCBWay sends the stack-up and the panel working file. No production
+     before the approval of the owner.
+  Answer of the sales rep (8 December 2026, 14:16 PCBWay date):
+  1. PCBWay uses 0.5 oz finished outer copper.
+  2. The supplier can send the U5 photos only after the order. The sales
+     rep asks if this is acceptable.
+  3. Confirmed: after the order and before the production, PCBWay sends
+     the stack-up and the working files. No production before the
+     approval of the owner.
+  Message of the owner (10 December 2026, 00:23 PCBWay date): 2 Message
+  Center messages, English (493 characters) and Chinese (227
+  characters), with the same 2 items:
+  1. Thanks for the confirmation of the copper, the stack-up and the
+     working file.
+  2. U5: photos after the order are OK, with these conditions:
+     - Before the SMT assembly, PCBWay sends photos of the U5 label and
+       of the top marking of the chip (date code, lot).
+     - No SMT assembly of the board (no part) before the approval of
+       the owner. Thus the factory cannot put the U5 BGA on the board
+       later by rework.
+     - The conditions of 5 December stay: new original ISSI parts, date
+       code 2020 or newer, not used, not pulled from boards, not
+       reballed, and a bake per J-STD-033 (MSL 3) before the placement.
+  Translation check: Google Translate (zh to en) gave all items
+  correctly. Two blind AI translations and an AI comparison with the
+  English found 2 problems in the first draft. "Do not assemble U5"
+  let the factory assemble the other parts first, and 请 ("please")
+  made the bake look optional. The sent text has 整板不可开始贴片 and
+  须 ("must"). A hash of the sent texts, read back from the server,
+  agreed with the checked texts.
+  Cart on 10 December 2026 (PCBWay date): no change. Both items "Pass,
+  Payment", total $1,070.89 without shipping. The cart gives
+  "PCB+Assembly+IC: 34-36 days".
+  Stock check of 9 December 2026 ([bom_stock.md](bom_stock.md)): no
+  line is unavailable for 2 boards.
+  Next: the payment. After the payment, approve the stack-up, the panel
+  working file and the U5 photos.
+- Check the stock again if the payment is not on 9 or 10 December 2026.
+  Stock changes each day. Thin lines: U1 (Mouser 104, Digi-Key 150), U3
+  (Si8641BB-B-IU: LCSC 13, Digi-Key 5, Mouser 0), U5 (548, Mouser only),
+  X1 (158), X2 (190), and the parts that only LCSC has.
 
 1. Check the SRAM ball map. Compare all 48 balls of the IS62WV20488FBLL
    with the official ISSI datasheet (Rev A5 or later). Compare

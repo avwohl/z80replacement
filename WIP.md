@@ -37,7 +37,19 @@ the cart of 29 November 2026. Open:
     - No production before the owner approves the stack-up and the
       panel working file.
     - The cart still shows the old copper remark.
-  Read the answer of the sales rep.
+- Messages of 6 to 10 December 2026 (`docs/todo.md`). PCBWay confirmed
+  the copper. PCBWay also confirmed: no production before the owner
+  approves the stack-up and the working files. The supplier sends the
+  U5 photos only after the order. The owner accepted this on
+  10 December (00:23 PCBWay date). The condition is no SMT assembly of
+  the board before the owner approves the U5 label and chip photos.
+- The stock check of 9 December 2026 (`docs/bom_stock.md`) found no
+  unavailable line. U3 is thin: Mouser 0, LCSC 13, Digi-Key 5.
+- Next: the owner pays the cart ($1,070.89 without shipping). Then
+  PCBWay sends the stack-up, the panel working file and the U5 photos
+  for approval.
+- The site does not show the events after 5 December 2026. Follow
+  `docs/website.md`, "Changes when the project changes".
 - The site shows the events up to 5 December 2026, 01:09 (PCBWay,
   Pricing, BOM and Design pages, and the docs pcb.md, cost.md and
   sram.md; commit `0596093`, built on awohl6 over ssh from Windows;

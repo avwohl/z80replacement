@@ -4,15 +4,17 @@
 
 Each line of the BOM must have distributor stock before an order. The BOM
 is `hardware/pcb/fab/z80r-bom.csv`. The script `hardware/pcb/make_fab.py`
-generates the BOM. This file records the stock check of 11 November 2026
-and the BOM changes that the check caused.
+generates the BOM. This file records the stock checks of 11 November
+2026 and 9 December 2026, and the BOM changes that the first check
+caused.
 
 Stock changes each day. Do the check again on the day of each order, and
 on the day of the payment.
 
 ## Open problems
 
-None on 11 November 2026. Two points of the first check are closed:
+None on 9 December 2026. Each line of the BOM has stock for the order of
+2 boards. Two points of the first check are closed:
 
 - The packing letter G of X1 and X2. The data sheet of the SiT8008B
   (Rev 1.08) does not define the letter G. The Mouser product page of the
@@ -25,7 +27,90 @@ None on 11 November 2026. Two points of the first check are closed:
   the Si8641BB-B-IU is the row of the Si8641BA-B-IU with an isolation
   rating of 2.5 kV in place of 1.0 kV.
 
-## Method
+## Stock check of 9 December 2026
+
+The check is for the PCBWay order of 2 boards, before the payment. The
+column "Need" is the quantity for 2 boards. PCBWay buys the parts
+(turnkey order), at the price of the day of the purchase.
+
+Result: no line is unavailable. Each line has shelf stock of at least
+the need at one distributor or more.
+
+Method:
+
+- Chrome readings of live distributor pages:
+  - Mouser: U1, U5, X1 and X2.
+  - Digi-Key: U1 and U3.
+  - LCSC: P1, U3, U6, U18, U19, U22 and C14.
+- An agent also read Mouser and LCSC pages in Chrome for D1, D2, D3,
+  J1, L1, L2, L4, SW1, U2, U3 and U4.
+- All other readings are agent readings. Most come from the aggregator
+  oemstrade.com. Some are from the Digi-Key Canada pages or the TME
+  pages. The column "Distributor and stock read" shows which.
+- Only part numbers were sent to web services.
+
+Stock by line of the BOM:
+
+| Part number | Designators | Need | Distributor and stock read | Note |
+|---|---|---|---|---|
+| CL03A104KP3NNNC | C1, C3, C5, C7, C9, C11 | 12 | Mouser 2,612, TME 996 (aggregator) | |
+| CL03A104KQ3NNNC | 39 capacitors | 78 | TME 21,216, Mouser 3,351 (aggregator) | |
+| CL10A226MP8NUNE | C14 | 2 | LCSC C86295 1,886,690 (Chrome), Mouser 559 (aggregator) | The LCSC page shows no "not recommended" flag |
+| CL05A106MQ5NUNC | C15, C31 | 4 | TME 1,001,400, Newark 31,391 (aggregator) | Mouser 0 |
+| CL03B103KP3NNNC | 14 capacitors | 28 | Newark 19,900, TME 2,964, Mouser 1,895 (aggregator) | |
+| CL10A475KQ8NNNC | C26, C62, C63, C64 | 8 | LCSC C8032 507,560 (aggregator) | Newark, TME and Mouser 0. Digi-Key not read |
+| CL03A105KQ3CSNC | C50, C58, C59, C61 | 8 | Mouser 2,136, LCSC C318541 15,550 (aggregator) | |
+| GRM0335C1E6R8CA01D | C51, C54 | 4 | Mouser 14,642, TME 6,215 (aggregator) | |
+| CL10A106KP8NNNC | C52, C55 | 4 | TME 396,633, Newark 12,000 (aggregator) | Mouser 0 |
+| CL05A226MQ5QUNC | C53, C56, C57 | 6 | TME 11,049 (aggregator) | Newark 0. Future sells reels only |
+| CL05A105KA5NQNC | C60 | 2 | Mouser 399,106, TME 41,311 (aggregator) | |
+| GRM033R71E103KE14D | C79 | 2 | TME 13,260, Newark 8,070, LCSC 274,200 (aggregator) | |
+| USBLC6-2SC6 | D1 | 2 | Mouser 6,404, LCSC C7519 4,240 (agent, Chrome) | |
+| APHHS1005LCGCK | D2, D3 | 4 | LCSC C5354975 4,080 (agent, Chrome) | One source only. The BOM permits an equivalent part |
+| USB4105-GF-A | J1 | 2 | Mouser 352,944 (agent, Chrome), TME 44,818 (TME page) | |
+| DFE201610E-2R2M=P2 | L1, L2 | 4 | LCSC C337891 7,455 (agent, Chrome) | Mouser 0, lead time 17 weeks |
+| AOTA-B201610S3R3-101-T | L4 | 2 | Mouser 15,702 (agent, Chrome) | LCSC 0 |
+| XDZ254C-1-20-Z-3.0-G1 | P1 (2 pieces) | 4 | LCSC C19184352 799 (Chrome) | LCSC only |
+| RC0201FR-075K1L | R3, R4 | 4 | Mouser 528,155, Newark 8,726 (aggregator) | |
+| RC0201FR-0710KL | 20 resistors | 40 | TME 189,654 (TME page), Mouser 9,712,977 (aggregator) | |
+| RC0201FR-07470RL | R17, R19 | 4 | Mouser 270,578, Newark 8,720 (aggregator) | |
+| RC0201FR-074K7L | R23 to R26, R41, R42 | 12 | Mouser 2,437,679, Newark 190,592 (aggregator) | TME 0 |
+| RC0201FR-071KL | R28, R29, R40, R47 | 8 | Mouser 1,209,291, Newark 797,860 (aggregator) | |
+| RC0201FR-07453KL | R32 | 2 | Newark 9,400, Arrow 6,201, LCSC C474730 700 (aggregator) | Mouser 0 |
+| RC0201FR-07100KL | R33, R34, R43, R45 | 8 | Mouser 689,468, Newark 106,169 (aggregator) | |
+| RC0201FR-07120KL | R35 | 2 | Mouser 120,435, Newark 9,003 (aggregator) | |
+| RC0201FR-0727RL | R36, R37 | 4 | Mouser 79,540, Newark 389 (aggregator) | |
+| RC0201FR-0733RL | R38 | 2 | Mouser 915,199, Newark 72,244 (aggregator) | |
+| RC0201FR-07383KL | R44 | 2 | Mouser 104,089, Arrow 5,269 (aggregator) | |
+| RC0201FR-072K21L | R46 | 2 | Newark 18,791, LCSC C273270 7,600 (aggregator) | Mouser 0 |
+| KXT311LHS | SW1 | 2 | Mouser 20,063 (agent, Chrome) | LCSC 0 |
+| LFE5U-85F-6MG285C | U1 | 2 | Mouser 104, Digi-Key 150 (Chrome) | Thin. Factory lead time 40 weeks |
+| RP2354A0A4 (SC1511-A4) | U2 | 2 | Mouser 733 (agent, Chrome), TME 352 (TME page) | |
+| Si8641BB-B-IU | U3 | 2 | LCSC C6488071 13, Digi-Key 5 (Chrome) | Thin. Mouser 0 (25,273 on 11 November). LCSC has the permitted Si8641BA-B-IUR (C461887): 1,655 (Chrome) |
+| Si8642EB-B-IU | U4 | 2 | Mouser 852 (agent, Chrome), LCSC C7315806 10 (agent, Chrome) | |
+| IS61WV20488FBLL-10BLI | U5 | 2 | Mouser 548 (Chrome) | Mouser only. PCBWay buys U5 from local stock ([todo.md](todo.md)) |
+| TLV75533PDBVR | U6 | 2 | LCSC C404027 31,075 (Chrome) | LCSC only. Digi-Key, Mouser and TME 0 |
+| 74LVC4245ABQ,118 | U10 to U15 | 12 | Digi-Key 16,066 (Digi-Key Canada page), Mouser 2,121 (aggregator) | |
+| 74LVC1G17GW,125 | U16 | 2 | Arrow 50,191, TME 1,512 (aggregator) | Mouser 0 |
+| W25Q128JVPIQ | U17 | 2 | Digi-Key 131,339 (Digi-Key Canada page) | |
+| TLV62569DRLR | U18, U19 | 4 | LCSC C163217 3,415 (Chrome), Digi-Key 4,974 (Digi-Key Canada page) | |
+| TLV75525PDRVR | U21 | 2 | Digi-Key 1,682 (Digi-Key Canada page), Mouser 888 (aggregator) | |
+| TPS259470ARPWR | U22 | 2 | LCSC C3662799 5,220 (Chrome) | LCSC only. Digi-Key and Mouser 0 |
+| SiT8008BI-72-33E-25.000000G | X1 | 2 | Mouser 158 (Chrome) | Thin. Factory lead time 6 weeks |
+| SiT8008BI-73-33E-12.000000G | X2 | 2 | Mouser 190 (Chrome) | Thin. Factory lead time 6 weeks |
+
+Changes since 11 November 2026:
+
+- U3 Si8641BB-B-IU: Mouser went from 25,273 to 0. LCSC has 13 and
+  Digi-Key has 5. The BOM note permits the Si8641BA-B-IU (1 kV). The
+  reel type Si8641BA-B-IUR has 1,655 at LCSC.
+- U6 TLV75533PDBVR, U22 TPS259470ARPWR, P1, D2 and D3, and L1 and L2:
+  only LCSC has stock.
+- U18 and U19 TLV62569DRLR: Digi-Key now has stock. The line is no
+  longer LCSC only.
+- C14 CL10A226MP8NUNE: the LCSC page shows no "not recommended" flag.
+
+## Method of 11 November 2026
 
 - Distributor pages were read in a web browser and by web fetch. A page
   that a distributor blocked was read through an aggregator page (for
@@ -41,7 +126,7 @@ None on 11 November 2026. Two points of the first check are closed:
   distributor page.
 - Only part numbers were sent to web services.
 
-## Stock of the new BOM
+## Stock of the new BOM (11 November 2026)
 
 The column "Qty" is the quantity for each board. The check covers 5
 boards. Where a reading covers 50 boards, the note says so only if the
@@ -129,7 +214,7 @@ still has `-72-`. Thus the schematic and the board files did not change.
 The BOM notes still permit the old parts of U3, U4 and X2. The stock check
 shows that the old parts are not available.
 
-## Lines with thin or single-source stock
+## Lines with thin or single-source stock (11 November 2026)
 
 - U1 LFE5U-85F-6MG285C: Mouser 104, Digi-Key Canada 150. Lead time 40
   weeks for more.
