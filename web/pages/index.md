@@ -20,9 +20,11 @@ port loads the FPGA, the ROM images and the RAM.
 
 Zilog (a Littelfuse company) issued an end-of-life notice for the
 Z84C00 family on 15 April 2024. The last-time-buy date was 14 June
-2024. The Z84C00 is the standalone CMOS Z80. Kits such as the
-[RC2014](https://rc2014.co.uk/) use the DIP-40 part. When no stock
-remains, these kits need a different CPU. This module is one answer.
+2024. The Z84C00 is the standalone CMOS Z80. Distributors and
+resellers still sell the stock that is left, but no new parts come. Kits
+such as the [RC2014](https://rc2014.co.uk/) use the DIP-40 part. When
+no stock remains, these kits need a different CPU. This module is one
+answer.
 
 The module is for owners of RC2014 kits and of other Z80 systems with a
 DIP-40 socket. Requirement R5 says that the memory and I/O boards of
@@ -34,9 +36,11 @@ these systems must operate with no change
 A search in November 2026 found no other FPGA-based Z80 replacement in
 the DIP-40 size ([prior_art.md](/z80replacement/docs/prior_art/)). The
 picoZ80 also fits a DIP-40 socket, but software on an RP2350B emulates
-the CPU. In this module, the Z80 core is logic in the FPGA. The
-announced license of the picoZ80 permits only personal, educational and
-non-commercial use. The hardware license of this module,
+the CPU. In this module, the Z80 core is logic in the FPGA. The README
+of the picoZ80 gives GPL v3 for the firmware and CC BY-NC-SA 4.0 for the
+hardware. The README also says that all of the picoZ80 project is for
+personal, educational and non-commercial use, unless the author gives
+written permission. The hardware license of this module,
 CERN-OHL-S-2.0, lets anyone make products from the design, under the
 terms of the license.
 
@@ -45,6 +49,8 @@ The other projects of the search are different in these ways:
 - FOSS Z80 is an open-source Z80 chip. The chip has no internal memory
   and no USB.
 - eZ80 for RC2014 is a module for the RC2014 bus, not a DIP-40 part.
+  In October 2026, Littelfuse announced the end of the eZ80. Littelfuse
+  accepts orders until 21 December 2026.
 - z80fpga is the Z80 core of this module. z80fpga operates on
   development boards and has no 5 V bus interface.
 

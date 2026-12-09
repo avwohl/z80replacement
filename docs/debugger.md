@@ -304,4 +304,6 @@ unit (`DEBUG = 0`), the highest bus clock is 17.4 MHz to 18.5 MHz.
 
 `make timing` in `gateware/top` measures the pin groups with `DEBUG = 1`.
 All pin groups meet the Z84C00 limits at 10 MHz and at 20 MHz
-([routing_study.md](routing_study.md), "With the debug unit").
+([routing_study.md](routing_study.md), "With the debug unit"). The
+limit of the bus clock is the /WAIT path inside the FPGA, not a pin
+group.

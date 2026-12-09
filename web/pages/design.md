@@ -136,8 +136,10 @@ from simulation and from place and route:
   with the edge table of the Z84C00. The test bench finds no failures at
   4 MHz and at 10 MHz, with random /WAIT, /BUSREQ, /INT and /NMI.
 - On the FPGA balls from before the pin swap of 9 November 2026, all pin
-  groups meet the Z84C00 limits at 10 MHz and at 20 MHz. These values
-  are estimates from nextpnr and the data sheets. The routing study does
+  groups meet the Z84C00 limits at 10 MHz and at 20 MHz. The result is
+  for the pin paths only: the next item gives the path inside the FPGA
+  that limits the bus clock. These values are estimates from nextpnr and
+  the data sheets. The routing study does
   not have the values for the new balls yet.
 - A path inside the FPGA limits the bus clock. The path starts at /WAIT
   on the falling edge and must end at the next rising edge. On

@@ -258,7 +258,8 @@ If the fpga chip is expensive it might be good to plan a lite version with littl
   public.
 - **The end of the Z80.** Zilog issued an end-of-life notice for the
   Z84C00 family on 15 April 2024. The last-time-buy date was 14 June 2024
-  ([requirements.md](/z80replacement/docs/requirements/)).
+  ([requirements.md](/z80replacement/docs/requirements/)). Distributors
+  and resellers still sell the stock that is left.
 - **The x and y size.** The module has the length of a DIP-40 Z80
   and is 8 mm wider: 52.4 mm × 25.34 mm. On a board of the DIP-40 width
   (17.34 mm), the router left at least 56 of 189 nets open. Strips
@@ -624,7 +625,9 @@ Commits `ddfe442` to `70be0d6` (19 commits).
   about 26 ns of data setup. The Z84C00 gives only 25 ns at 10 MHz.
 - `bb67a46`: a change in the z80fpga core (version 0.2.0) made that path
   6.7 ns to 8.1 ns long. Every pin group then met the Z84C00 limits at
-  10 MHz and at 20 MHz.
+  10 MHz and at 20 MHz. The /WAIT path inside the FPGA is a different
+  path: without a patch of the core, it limits the bus clock to less
+  than 20 MHz ([bus_timing.md](/z80replacement/docs/bus_timing/)).
 - `f766819` to `6d9f618`, and `c2ecfd0`: the debug unit for GDB and
   udb80 through the USB-C debug port, with a cosim and tests of the GDB
   protocol. The first GDB on the PATH had no z80 target, but
