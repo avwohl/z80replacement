@@ -44,6 +44,20 @@ the cart of 29 November 2026. Open:
   `--verify` gave "ok" for all 11 pages). For the next message or cart
   change, follow `docs/website.md`, "Changes when the project changes".
 
+## Replies in the Google Groups (9 December 2026)
+
+`docs/group_replies.md` has the replies in rc2014-z80, retro-comp and
+s100computers up to 9 December 2026, the checks of the claims, the
+proposed work and the questions for the owner. The fixes to `cost.md`,
+R5, the README, `prior_art.md` and 3 site pages are on the site (commit
+`e3bd322`, built on awohl6 over ssh from Windows; `--verify` gave "ok"
+for all 11 pages). Open:
+
+- The owner reads `docs/group_replies.md`, which names the posters with
+  the names that the groups show.
+- The owner answers the questions in `docs/group_replies.md`.
+- Nobody replied in the threads. The posts still say "optically".
+
 ## Decisions of the owner (29 November 2026)
 
 The owner keeps these 4 items as they are, with no change:
